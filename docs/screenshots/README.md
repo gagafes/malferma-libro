@@ -1,12 +1,15 @@
 # Application screenshots
 
-The README screenshot shows the full Xfce 4.20 desktop at 1280 × 800, with
+The README screenshots show the full Xfce 4.20 desktop at 1280 × 800, with
 the Ceratopsian wallpaper, the Xfce panel and Malferma Libro in dark mode.
-It was captured on a live X11 session using an isolated demonstration library.
+They were captured in a live X11 session using an isolated demonstration library.
 
 - `moby-dick-xfce-dark.png` shows chapter LXVIII, “The Blanket,” from Herman Melville’s
   *Moby-Dick* (1851) in the original English, from the
   [Standard Ebooks edition](https://standardebooks.org/ebooks/herman-melville/moby-dick).
+- `opds-xfce-dark.png` shows the OPDS catalog menu, including the selector and
+  the controls for connecting, adding and removing catalogs, over the public
+  [Unglue.it catalog](https://unglue.it/api/help).
 
 The four application-window captures below were made with an X11 virtual
 display at scale 100% on Debian 13. The Skovoroda scene uses the Ukrainian
