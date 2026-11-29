@@ -43,6 +43,7 @@ class ReleaseBuildTests(unittest.TestCase):
         self.put("packaging/malferma-libro", "#!/usr/bin/python3\n")
         self.put("packaging/build.py", BUILDER_PATH.read_text(encoding="utf-8"))
         self.put("packaging/copyright", "Copyright test fixture\n")
+        self.put("packaging/README.Debian.md", "Installed package guide\n")
         self.put("packaging/control.in", (BUILDER_PATH.parent / "control.in").read_text())
         self.put("data/malferma-libro.1", ".TH MALFERMA-LIBRO 1\n")
         self.put("data/applications/example.desktop", "[Desktop Entry]\nName=Example\n")
@@ -96,6 +97,8 @@ class ReleaseBuildTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("dpkg-deb"), "dpkg-deb is unavailable")
     def test_debian_payload_control_and_reproducible_build(self):
         self.put("src/malferma_libro/.env.local", "TOKEN=secret")
+        self.put("docs/MANUAL.en.md", "English manual\n")
+        self.put("docs/RELEASE_CHECKLIST.md", "Maintainer instructions\n")
         output = self.root / "dist"
         path = builder.build_deb(self.root, output, 0)
         original = path.read_bytes()
@@ -107,6 +110,10 @@ class ReleaseBuildTests(unittest.TestCase):
             self.assertIn("./usr/share/malferma-libro/malferma_libro/reader.py", names)
             self.assertIn("./usr/share/man/man1/malferma-libro.1.gz", names)
             self.assertIn("./usr/share/doc/malferma-libro/copyright", names)
+            self.assertIn("./usr/share/doc/malferma-libro/MANUAL.en.md", names)
+            with archive.extractfile("./usr/share/doc/malferma-libro/README.md") as readme:
+                self.assertEqual(readme.read(), b"Installed package guide\n")
+            self.assertNotIn("./usr/share/doc/malferma-libro/RELEASE_CHECKLIST.md", names)
             self.assertFalse(any("/dist/" in name or "/tests/" in name for name in names))
             self.assertFalse(any(".env" in name for name in names))
             for member in archive.getmembers():
