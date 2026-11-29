@@ -150,7 +150,7 @@ msgstr "line\\nwith \\"quotes\\""
             with self.subTest(language=language):
                 self.assertEqual(manual_language(language), language)
                 self.assertIn(f"--manual={language}", short_help(language))
-                self.assertIn("0.1.2", short_help(language))
+                self.assertIn("0.1.3", short_help(language))
         self.assertEqual(manual_language("ar"), "en")
         self.assertEqual(short_help("he"), short_help("en"))
 
