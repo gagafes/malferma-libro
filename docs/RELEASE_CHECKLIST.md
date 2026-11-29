@@ -24,12 +24,13 @@ checksums. See the [validation record](../VALIDATION.md) for dated results.
 
 1. Verify the [repository publication controls](RELEASE_SECURITY.md).
 2. On protected `main`, run **Check and build** with **Publish the checked
-   build** enabled. Set `release_channel` to `release` for a stable release
-   or leave it set to `prerelease` for a development build.
+   build** enabled. Enter the SHA-256 from the desktop-tested DEB in
+   `expected_deb_sha256`. Set `release_channel` to `release` for a stable
+   release or leave it set to `prerelease` for a development build.
 3. Confirm the GitHub release has the intended channel and tag, plus the DEB,
    both source archives and `SHA256SUMS` from that workflow run. Stable
    releases should be marked Latest.
-4. Update the README download link after the stable release is published.
+4. Confirm the latest-release link in the README opens the published stable release.
 
 [release page]: https://github.com/gagafes/malferma-libro/releases/latest
 [published 0.1.2-1 DEB]: https://github.com/gagafes/malferma-libro/releases/tag/v0.1.2-1

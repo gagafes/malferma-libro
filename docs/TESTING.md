@@ -9,9 +9,8 @@ to perform, not desktops or features that have already been verified.
 ## Before you start
 
 - Follow the [installation instructions](../README.md#installation-and-launch).
-  Record the application version and full package version, such as application
-  `0.1.2` and DEB `0.1.2-1`. Use `malferma-libro --version` for the application
-  version and `dpkg-query -W malferma-libro` for the installed DEB version.
+  Record the application version from `malferma-libro --version` and the full
+  installed package version from `dpkg-query -W malferma-libro`.
   For a source build, record the commit instead.
 - Choose a local test book you may freely share, preferably an EPUB with at
   least two chapters, several screens of text and a known embedded illustration.

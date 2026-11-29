@@ -8,14 +8,16 @@ Open-source GTK 4 / libadwaita ebook reader for Debian 13 and Ubuntu 24.04, with
 
 ## Installation and launch
 
-[Download DEB 0.1.2-1](https://github.com/gagafes/malferma-libro/releases/download/v0.1.2-1/malferma-libro_0.1.2-1_all.deb) · [Release notes, source archives and SHA256SUMS](https://github.com/gagafes/malferma-libro/releases/tag/v0.1.2-1)
+[Get the latest release](https://github.com/gagafes/malferma-libro/releases/latest) and download its DEB. The release page also provides the source archives and `SHA256SUMS`.
+
+Run these commands from the download directory, replacing `VERSION` with the version in the downloaded filename.
 
 ```sh
-sudo apt install ./malferma-libro_0.1.2-1_all.deb
+sudo apt install ./malferma-libro_VERSION_all.deb
 malferma-libro
 ```
 
-Run these commands from the download directory. Library data lives in `$XDG_DATA_HOME/malferma-libro` when `XDG_DATA_HOME` is an absolute path, and in `~/.local/share/malferma-libro` otherwise.
+Library data lives in `$XDG_DATA_HOME/malferma-libro` when `XDG_DATA_HOME` is an absolute path, and in `~/.local/share/malferma-libro` otherwise.
 
 ## Run from source
 

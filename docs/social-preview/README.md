@@ -9,7 +9,7 @@ screenshot's interface has not been redrawn.
 ## Sources and licensing
 
 - `social-preview.svg`: editable composition with embedded image resources.
-- `background.png`: decorative background generated with OpenAI image generation.
+- The decorative background embedded in `social-preview.svg` was generated with OpenAI image generation.
 - Logo: [`app-icon.svg`](../../src/malferma_libro/assets/branding/app-icon.svg),
   covered by the project's [logo license](../../LOGO_LICENSE.md).
 - Application view: [`reading-light.png`](../screenshots/reading-light.png).

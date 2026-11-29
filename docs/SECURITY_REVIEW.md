@@ -1,10 +1,15 @@
-# Security review
+# Security review of the 0.1.1 series
 
 Review date: 19 October 2026. Scope: the source tree for Debian package
 0.1.1-1, including application modules, packaging and GitHub Actions. The
 application version remains 0.1.1. This package revision contains the fixes
 below and matching complete sources, recorded under 0.1.1-1 in the changelog.
 The existing v0.1.1 release assets are unchanged.
+
+For later changes, see the [changelog](../CHANGELOG.md),
+[validation record](../VALIDATION.md) and [release publication controls](RELEASE_SECURITY.md).
+Starting with 0.1.3, automatic OPDS cover requests require public IP addresses.
+User-selected local and LAN catalogs are still supported.
 
 ## Follow-up corrections — 26 October 2026 (Debian 0.1.1-4)
 
