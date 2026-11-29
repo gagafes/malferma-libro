@@ -12,6 +12,9 @@ These controls apply to release publication from the current `main` branch.
   run, including data preservation across the checksum-pinned upgrade baseline
   listed in the [release checklist](RELEASE_CHECKLIST.md).
   Their job dependency blocks publication on failure or a skipped required job.
+- The publication job compares the candidate DEB with the SHA-256 supplied
+  for the desktop-tested DEB. An absent, invalid or mismatched value stops
+  publication.
 - The job references the `github-release` environment and serializes publication
   attempts. This YAML reference alone does **not** configure environment rules.
 - Immediately before publication, `packaging/release_guard.py` checks the local

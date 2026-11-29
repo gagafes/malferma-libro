@@ -19,8 +19,8 @@ interface. The other three use English.
 - `reading-dark.png`: the same book in the night theme.
 - `library-light.png`: local EPUB and FB2 demonstration books with covers.
 - `skovoroda-dark.png`: Hryhorii Skovoroda’s Ukrainian prose in the dark reading theme.
-- `capture-manifest.json`: capture date, interface language, runtime versions,
-  dimensions and SHA-256 for each image.
+- `capture-manifest.json` records the date, interface language, runtime versions,
+  dimensions and SHA-256 for the four virtual-display captures.
 
 ## Sample content and licensing
 
@@ -38,9 +38,10 @@ The sample book covers, landscape illustration, English demonstration prose
 and Ukrainian adaptation in `packaging/screenshots.py` use GPL-3.0-or-later.
 They are demonstration material for the reader. The screenshots and capture
 script use the project's GPL-3.0-or-later license; existing font and UI library
-licenses remain unchanged. No personal library or external catalog is used.
+licenses remain unchanged. The virtual-display scenes use only bundled test
+books. The live OPDS scene uses the public Unglue.it catalog.
 
-## Reproducing the captures
+## Reproducing the virtual-display captures
 
 Install the application's regular Debian dependencies first (see the main
 README), then the additional capture tools:
@@ -59,11 +60,4 @@ records the actual PNG and content dimensions. Rendering may vary with the
 distribution's GTK, fonts and image libraries.
 
 The manual **Capture screenshots** GitHub Actions workflow reproduces this
-process in a `debian:13` container. The
-[2026-10-19 capture run](https://github.com/gagafes/malferma-libro/actions/runs/39259007086)
-produced the three original gallery scenes with version 0.1.1 and checked the
-native interface geometry.
-At capture time, the published DEB was 0.1.1-1. The capture uncovered a GTK
-flag-alias compatibility issue and excessive expansion of library cover/card
-widgets; the fixes are included in Debian package 0.1.1-2. Earlier release
-assets remain unchanged.
+process in a `debian:13` container.
