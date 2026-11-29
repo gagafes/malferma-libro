@@ -33,7 +33,7 @@ Run these commands from the source directory. See [Contributing](CONTRIBUTING.md
 - CLI reference via `malferma-libro --help`, `malferma-libro --manual=en` or `man malferma-libro`.
 - [Recovery](docs/RECOVERY.en.md) · [Validation](VALIDATION.md) · [Security review](docs/SECURITY_REVIEW.md) · [More screenshots](docs/screenshots/README.md)
 
-![Malferma Libro in dark mode displaying Hryhorii Skovoroda’s fable «Бджола та Шершень» in Ukrainian](docs/screenshots/skovoroda-dark.png)
+![Malferma Libro in dark mode on Xfce 4.20, with the desktop panel and wallpaper visible, reading chapter 68 of Moby-Dick in English](docs/screenshots/moby-dick-xfce-dark.png)
 
 [GPL-3.0-or-later](LICENSE) · [Asset and dependency licenses](LICENSE_AUDIT.md)
 
