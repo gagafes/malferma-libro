@@ -11,7 +11,7 @@ checksums. See the [validation record](../VALIDATION.md) for dated results.
    [packaging/release-notes.md](../packaging/release-notes.md).
 2. Review the checksum-pinned upgrade baseline in
    [check.yml](../.github/workflows/check.yml) for both distributions.
-   The current baseline is the [published 0.1.1-4 DEB]. Check the version
+   The current baseline is the [published 0.1.2-1 DEB]. Check the version
    ordering and confirm that the seeded data survives the upgrade.
 3. Run **Check and build** on the exact candidate commit. Confirm the source,
    translation and GTK checks, artifact checksums, the Debian 13 job, and both
@@ -32,4 +32,4 @@ checksums. See the [validation record](../VALIDATION.md) for dated results.
 4. Update the README download link after the stable release is published.
 
 [release page]: https://github.com/gagafes/malferma-libro/releases/latest
-[published 0.1.1-4 DEB]: https://github.com/gagafes/malferma-libro/releases/tag/v0.1.1-4
+[published 0.1.2-1 DEB]: https://github.com/gagafes/malferma-libro/releases/tag/v0.1.2-1
