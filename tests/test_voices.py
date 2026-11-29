@@ -170,7 +170,16 @@ class VoiceStoreTests(unittest.TestCase):
         old_stat = model.stat()
         model.chmod(0o600)
         model.write_bytes(b"x" * len(self.model))
-        os.utime(model, ns=(old_stat.st_atime_ns, old_stat.st_mtime_ns))
+        original_times = (old_stat.st_atime_ns, old_stat.st_mtime_ns)
+        os.utime(model, ns=original_times)
+        # A fast rewrite on tmpfs can fall within the same ctime tick as installation.
+        deadline = time.monotonic() + 1.0
+        while model.stat().st_ctime_ns == old_stat.st_ctime_ns and time.monotonic() < deadline:
+            time.sleep(0.01)
+            os.utime(model, ns=original_times)
+        changed_stat = model.stat()
+        self.assertEqual(changed_stat.st_mtime_ns, old_stat.st_mtime_ns)
+        self.assertNotEqual(changed_stat.st_ctime_ns, old_stat.st_ctime_ns)
         self.assertIsNone(self.manager.get_model("en", self.entry.id))
 
     def test_symlinked_model_or_metadata_cannot_be_selected(self):
