@@ -1,6 +1,7 @@
 """Parse public options and provide offline documentation before loading GTK."""
 
 from dataclasses import dataclass
+import os
 import sys
 
 
@@ -96,6 +97,10 @@ def main(argv: list[str] | None = None):
             _write_utf8(f"malferma-libro: Cannot read bundled documentation: {error}\n", sys.stderr)
             return 1
         return 0
+    # Use the renderer exercised by our native UI tests. Default GPU
+    # backends can crash on resize/reflow with some desktop/driver combinations.
+    # Respect an explicit renderer choice and affect only this application.
+    os.environ.setdefault("GSK_RENDERER", "cairo")
     try:
         from .appearance import register_fonts
 

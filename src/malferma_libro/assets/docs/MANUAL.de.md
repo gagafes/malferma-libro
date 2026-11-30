@@ -322,8 +322,7 @@ der oberen Leiste oder mit Ctrl+Shift+A. Bei kyrillischer Tastaturbelegung
 funktioniert auch Ctrl+Shift+Ф. Das Tastenkürzel öffnet das Menü auch bei
 ausgeblendeter oberer Leiste.
 
-Das Menü enthält Vorlesen, Pause, Fortsetzen und Stopp sowie die Auswahl
-von Vorlesesprache und „Sprechtempo (%)“. Es bietet außerdem Textgröße verkleinern,
+Das Menü enthält Einstellungen für Vorlesesprache und „Sprechtempo (%)“. Es bietet außerdem Textgröße verkleinern,
 zurücksetzen und vergrößern, hohen Kontrast, Fettdruck, Zeilenabstand und
 die Voreinstellung für Menschen mit Sehschwäche. Die entsprechenden
 Darstellungseinstellungen bleiben auch im Einstellungsfenster verfügbar.
@@ -430,15 +429,21 @@ von Büchern ein.
 die relative Synthesegeschwindigkeit; die tatsächliche Wortzahl pro Minute
 hängt vom Modell und vom Text ab.
 
-Die Vorleseschaltfläche im Menü „Barrierefreiheit“ beginnt an der aktuellen
-Lesestelle, pausiert und setzt das Vorlesen fort. Während einer Pause lautet
-die Statusmeldung „Vorlesen pausiert“; mit „Fortsetzen“ geht es an derselben
-Stelle weiter. Dasselbe gilt für die
-Leertaste, wenn der Fokus im Lesebereich und nicht in einem Eingabefeld
-oder auf einer Schaltfläche liegt. Zum Beenden verwenden Sie
-„Stopp“ im selben Menü oder Ctrl+Shift+S. Beim Verlassen des Bereichs „Lesen“
-wird das Vorlesen pausiert. Bei einem manuellen Kapitelwechsel wird das
-bisherige Vorlesen beendet.
+Öffnen Sie ein Buch und drücken Sie ▶ in der oberen Leiste, um an der
+aktuellen Lesestelle mit dem Vorlesen zu beginnen. Während der Wiedergabe
+wechselt die Schaltfläche zu ⏸: Drücken Sie sie zum Pausieren und anschließend
+▶ zum Fortsetzen. Die benachbarte Schaltfläche ■ beendet das Vorlesen; sie
+ist nur während der Wiedergabe oder einer Pause aktiv. Beim Darüberfahren
+zeigt ein Hinweis die Aktion. Sprache, Tempo und Stimmenwahl bleiben im
+Menü „Barrierefreiheit“.
+
+Fehlt Piper oder die benötigte Stimme, bleibt eine Meldung bis zum Schließen
+sichtbar. Ihre Schaltfläche führt zur Installationsanleitung oder Stimmenwahl.
+Ohne Ihre Aktion wird nichts heruntergeladen.
+
+Die Leertaste startet, pausiert und setzt das Vorlesen fort, wenn der Fokus
+im Lesebereich liegt. Ctrl+Shift+S beendet es. Beim Verlassen des Bereichs
+„Lesen“ wird das Vorlesen pausiert; ein manueller Kapitelwechsel beendet es.
 
 Für PDF und DjVu verwendet die Vorlesefunktion die Textebene der aktuellen
 Seite. Besteht die Seite nur aus einem Bild, lässt sie sich anzeigen,
@@ -678,6 +683,13 @@ Benutzerverzeichnis nicht. Eine Synchronisierung zwischen Geräten und
 Cloud-Speicherung sind nicht implementiert.
 
 ## Formatgrenzen und Fehlerbehebung
+
+Das Leseprogramm verwendet standardmäßig die Softwaredarstellung Cairo.
+Damit wird der Darstellungspfad umgangen, bei dem Abstürze beim Ändern der
+Fenster- oder Textgröße gemeldet wurden. Die Einstellung gilt nur für diesen
+Anwendungsprozess. Ein ausdrücklich gesetzter Wert für `GSK_RENDERER`
+bleibt erhalten. Treten damit erneut Abstürze auf, schließen Sie das Programm
+vollständig und starten Sie es mit `GSK_RENDERER=cairo malferma-libro`.
 
 EPUB und FB2 werden in Textkapitel mit Abbildungen umgewandelt. Bilder passen
 sich der Breite des Lesebereichs an. Klicken Sie auf ein Bild, um es in einem

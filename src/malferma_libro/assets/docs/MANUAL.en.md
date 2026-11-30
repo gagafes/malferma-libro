@@ -270,7 +270,7 @@ buttons and Alt+← / Alt+→ work whether gestures are enabled or not.
 
 The “Accessibility” button in the reader's top bar opens a compact menu
 with text size, high contrast, bold text, line spacing from 1.0 to 2.0,
-a low-vision preset and narration controls. Appearance options can also
+a low-vision preset and narration settings. Appearance options can also
 be changed in Settings. Ctrl+Shift+A opens the menu even when the top bar
 is hidden in fullscreen; Ctrl+Shift+Ф also works with the Russian layout.
 The narration-language and text-size controls sit below their labels.
@@ -358,10 +358,19 @@ translations or the display of books.
 100% is the model's normal speed. Percentages control relative synthesis
 speed; the actual words per minute depend on the model and text.
 
-The “Accessibility” menu contains controls to start reading from the current
-position, pause, resume and stop. Space starts, pauses and resumes narration
-when focus is in the reading area rather than an input field or button.
-Ctrl+Shift+S also stops narration. Leaving the reader section pauses narration.
+Open a book and press ▶ in the top bar to read aloud from the current
+position. During playback it changes to ⏸; press it to pause, then press ▶
+to resume. The adjacent ■ button stops narration and is enabled only during
+playback or a pause. Hover over a button to see its action. Language, speed
+and voice selection remain in the “Accessibility” menu.
+
+If Piper or the required voice is missing, a message stays visible until
+dismissed and offers a button leading to installation instructions or voice
+selection. Nothing is downloaded without your action.
+
+Space starts, pauses and resumes narration when focus is in the reading area
+rather than an input field or button. Ctrl+Shift+S also stops narration.
+Leaving the reader section pauses narration.
 Manually switching to a different chapter stops the previous narration.
 
 For PDF and DjVu, narration uses the current page's text layer. A page that
@@ -577,6 +586,12 @@ your home directory. Cross-device synchronization and cloud storage
 are not implemented.
 
 ## Format limitations and troubleshooting
+
+The reader uses Cairo software rendering by default to avoid the reported
+crashes when resizing the window or enlarging text. This setting affects only
+the application process. An explicit `GSK_RENDERER` value takes precedence.
+If you previously set that variable and crashes return, close the reader
+completely and run `GSK_RENDERER=cairo malferma-libro`.
 
 EPUB and FB2 are converted into text chapters with illustrations. Images fit
 the reading column; select one to open a separate viewer. Use “Zoom in”,
