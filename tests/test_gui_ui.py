@@ -248,6 +248,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         for control in (self.window.open_button, self.window.toc_button,
                         self.window.previous_button, self.window.next_button,
                         self.window.search_button, self.window.bookmarks_button,
+                        self.window.speech_play, self.window.speech_stop,
                         self.window.day_night_button, self.window.fullscreen_button,
                         self.window.accessibility_button, self.window.main_menu_button):
             mapped, bounds = control.compute_bounds(self.window.header)
@@ -305,6 +306,159 @@ class ReaderInterfaceTests(unittest.TestCase):
                 self.assertTrue(window.on_key(None, self.Gdk.KEY_Escape, 0, self.Gdk.ModifierType(0)))
                 self.pump()
                 self.assertFalse(popover.get_visible())
+
+
+    def test_empty_library_survives_repeated_window_growth_and_shrink(self):
+        window = self.window
+        self.assertIsNone(window.book)
+        self.assertEqual(window.stack.get_visible_child_name(), "library")
+        widths = []
+        for width, height in ((560, 420), (800, 580), (1040, 720),
+                              (1200, 800), (1040, 720), (800, 580),
+                              (560, 420), (1080, 760)):
+            with self.subTest(width=width, height=height):
+                window.set_default_size(width, height)
+                self.pump(0.25)
+                self.assertTrue(window.get_mapped())
+                self.assertTrue(window.header.get_mapped())
+                self.assertIsNone(window.book)
+                self.assertFalse(window._closing)
+                self.assertGreater(window.get_width(), 0)
+                self.assertGreater(window.get_height(), 0)
+                widths.append(window.get_width())
+        self.assertGreater(max(widths), min(widths))
+        self.assertEqual(window.stack.get_visible_child_name(), "library")
+
+    def test_text_zoom_renders_each_step_with_unicode_book(self):
+        from malferma_libro.books import Book, Chapter
+
+        text = ("Українська кирилиця, Latin words and emoji 🙂. "
+                "עברית العربية. A long paragraph wraps as the font grows.\n\n") * 80
+        book = Book("Unicode reflow fixture", "", [Chapter("One", text)], "EPUB")
+        path = self.root / "unicode-reflow.txt"
+        path.write_text(text, encoding="utf-8")
+        record = self.library.import_book(path, book)
+        window = self.window
+        window.show_book(record, book)
+        self.pump(0.25)
+        window.accessibility_popover.popup()
+        self.pump()
+        previous = window.text_view.get_pango_context().get_font_description().get_size()
+        for expected in (22, 24, 26):
+            with self.subTest(font_size=expected):
+                window.text_size_increase.emit("clicked")
+                self.pump(0.25)
+                self.assertEqual(window.font_size.get_value_as_int(), expected)
+                actual = window.text_view.get_pango_context().get_font_description().get_size()
+                self.assertGreater(actual, previous)
+                previous = actual
+                self.assertTrue(window.text_view.get_mapped())
+                self.assertFalse(window._closing)
+                self.assertEqual(window.buffer.get_text(window.buffer.get_start_iter(),
+                                                       window.buffer.get_end_iter(), True), text)
+                self.assertGreaterEqual(window.current_offset(), 0)
+                self.assertLessEqual(window.current_offset(), len(text))
+        window.text_size_reset.emit("clicked")
+        self.pump(0.25)
+        self.assertEqual(window.font_size.get_value_as_int(), 20)
+        self.assertFalse(window.text_size_reset.get_sensitive())
+        window.accessibility_popover.popdown()
+        for width in (560, 1080, 800, 1200):
+            window.set_default_size(width, 700)
+            self.pump(0.25)
+            self.assertTrue(window.text_view.get_mapped())
+            self.assertEqual(window.buffer.get_char_count(), len(text))
+
+    def test_narration_toolbar_has_one_transport_and_tracks_playback(self):
+        from malferma_libro.live_i18n import localized as _
+
+        self.open_text_book()
+        window = self.window
+        self.assertIs(window.speech_play.get_parent(), window.speech_controls)
+        self.assertIs(window.speech_stop.get_parent(), window.speech_controls)
+        self.assertTrue(window.speech_controls.is_ancestor(window.reader_actions))
+        for control in (window.speech_play, window.speech_stop):
+            self.assertFalse(control.is_ancestor(window.accessibility_content))
+            self.assertTrue(control.get_mapped())
+
+        with patch.object(window.speech, "state", "idle"):
+            window._speech_offset = None
+            window.speech_state("idle", "")
+            self.assertTrue(window.speech_play.get_sensitive())
+            self.assertFalse(window.speech_stop.get_sensitive())
+            self.assertEqual(window.speech_play.get_tooltip_text(), str(_("Озвучить")))
+            with patch.object(window, "start_speech") as start:
+                window.speech_play.emit("clicked")
+                start.assert_called_once_with(None)
+
+            window.speech.state = "speaking"
+            window._speech_offset = 12
+            window.speech_state("speaking", "")
+            self.assertTrue(window.speech_stop.get_sensitive())
+            self.assertEqual(window.speech_play.get_tooltip_text(), str(_("Пауза")))
+            with patch.object(window.speech, "pause") as pause:
+                window.speech_play.emit("clicked")
+                pause.assert_called_once_with()
+
+            window.speech.state = "paused"
+            window.speech_state("paused", "")
+            self.assertTrue(window.speech_stop.get_sensitive())
+            self.assertEqual(window.speech_play.get_tooltip_text(), str(_("Продолжить")))
+            with patch.object(window.speech, "resume") as resume:
+                window.speech_play.emit("clicked")
+                resume.assert_called_once_with()
+
+            with patch.object(window.speech, "stop") as stop:
+                window.speech_stop.emit("clicked")
+                stop.assert_called_once_with()
+            self.assertIsNone(window._speech_offset)
+
+            for state in ("idle", "error", "unavailable"):
+                with self.subTest(state=state):
+                    window.speech.state = state
+                    window.speech_state(state, "")
+                    self.assertFalse(window.speech_stop.get_sensitive())
+                    self.assertTrue(window.speech_play.get_sensitive())
+
+    def test_narration_setup_errors_offer_persistent_actions(self):
+        from malferma_libro.live_i18n import localized as _
+
+        self.open_text_book()
+        window = self.window
+        cases = (
+            ("unavailable", "Piper runtime is missing", _("Установка Piper"), "show_manual"),
+            ("error", "Voice model is missing", _("Голоса Piper"), "show_voice_settings"),
+        )
+        with patch.object(window.speech, "state", "idle"):
+            for state, message, title, method in cases:
+                with self.subTest(state=state), patch.object(window, method) as setup:
+                    window.speech.state = state
+                    window.speech_state(state, message)
+                    self.pump(0.05)
+                    toast = window._speech_setup_toast
+                    self.assertIsNotNone(toast)
+                    self.assertEqual(toast.get_timeout(), 0)
+                    self.assertEqual(toast.get_button_label(), str(title))
+                    self.assertFalse(window.speech_stop.get_sensitive())
+                    toast.emit("button-clicked")
+                    setup.assert_called_once()
+
+                    window.speech.state = "speaking"
+                    window.speech_state("speaking", "")
+                    self.pump(0.05)
+                    self.assertIsNone(window._speech_setup_toast)
+
+    def test_repeated_narration_setup_error_connects_action_once(self):
+        self.open_text_book()
+        window = self.window
+        with patch.object(window.speech, "state", "error"):
+            with patch.object(window, "show_voice_settings") as setup:
+                window.speech_state("error", "Voice model is missing")
+                window.speech_state("error", "Voice model is missing")
+                toast = window._speech_setup_toast
+                self.assertIsNotNone(toast)
+                toast.emit("button-clicked")
+                setup.assert_called_once()
 
 
 if __name__ == "__main__":

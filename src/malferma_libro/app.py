@@ -342,6 +342,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.search_stack = Gtk.Stack(hhomogeneous=False, vhomogeneous=False)
         self.toast_overlay = Adw.ToastOverlay(child=self.stack)
         self._status_toast = None
+        self._speech_setup_toast = None
         self.toolbar_view = toolbar_view = Adw.ToolbarView()
         toolbar_view.set_content(self.toast_overlay)
         self.set_content(toolbar_view)
@@ -1001,7 +1002,12 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.reader_tools_button = translated(Gtk.MenuButton, icon_name="view-more-symbolic", tooltip_text=_("Страница книги"))
         accessible_label(self.reader_tools_button, _("Страница книги"))
         self.reader_tools_button.set_popover(self.reader_tools_popover)
-        self.speech_play = button(_("Озвучить"), self.toggle_speech, tooltip=_("Озвучить"))
+        self.speech_play = button(_("Озвучить"), self.toggle_speech, compact=True)
+        self.speech_stop = button(_("Стоп"), self.stop_speech, compact=True)
+        self.speech_controls = Gtk.Box(spacing=0)
+        self.speech_controls.add_css_class("linked")
+        self.speech_controls.append(self.speech_play)
+        self.speech_controls.append(self.speech_stop)
         self.reader_actions = Gtk.Box(spacing=2)
         self.text_size_actions = Gtk.Box()
         self.text_size_actions.add_css_class("linked")
@@ -1017,11 +1023,13 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         # Avoid separate toolbar and narrow-window copies of the same actions.
         self.reader_actions.append(self.bookmarks_button)
         self.reader_actions.append(self.reader_tools_button)
+        self.reader_actions.append(self.speech_controls)
         compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 680sp"))
         compact.add_setter(self.reader_split, "collapsed", True)
         compact.add_setter(self.reader_split, "show-sidebar", False)
         compact.add_setter(self.reader_title, "max-width-chars", 12)
         compact.add_setter(self.reading_progress, "max-width-chars", 16)
+        compact.add_setter(self.header_titles, "visible", False)
         self.add_breakpoint(compact)
         self.refresh_bookmarks()
         return self.reader_split
@@ -1528,15 +1536,37 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             return
         speech_label = (_("Пауза") if state == "speaking" else _("Продолжить")
                         if state == "paused" and self._speech_offset is not None else _("Озвучить"))
-        button_content(self.speech_play, speech_label)
+        button_content(self.speech_play, speech_label, compact=True)
         bind(self.speech_play, tooltip_text=speech_label)
         accessible_label(self.speech_play, speech_label)
         bind(self.speech_status, label=message or {
             "idle": _("Готово к озвучке"), "speaking": _("Идёт озвучка текущей главы"), "paused": _("Озвучка приостановлена"),
             "unavailable": _("Piper не установлен. Инструкция доступна в руководстве."),
         }.get(state, ""))
+        self.update_accessibility_state()
+        if self._speech_setup_toast is not None and (
+                state in {"idle", "speaking"} or (message and state in {"error", "unavailable"})):
+            old_toast = self._speech_setup_toast
+            self._speech_setup_toast = None
+            if self._status_toast is old_toast:
+                self._status_toast = None
+            old_toast.dismiss()
         if message and state in {"error", "unavailable"}:
+            # Keep setup guidance actionable until dismissed; repeated attempts
+            # must not attach several callbacks to the same status toast.
             self.set_status(message)
+            toast = self._status_toast
+            if toast is not None:
+                self._speech_setup_toast = toast
+                bind(toast, button_label=_("Установка Piper") if state == "unavailable" else _("Голоса Piper"))
+                toast.set_timeout(0)
+                toast.connect("button-clicked", self.show_manual if state == "unavailable" else self.show_voice_settings)
+
+                def dismissed(item):
+                    if self._speech_setup_toast is item:
+                        self._speech_setup_toast = None
+
+                toast.connect("dismissed", dismissed)
 
     def speech_range(self, start, end):
         if self._closing or not self.record or getattr(self, "_speech_book", None) != (self.record["id"], self.chapter_index):

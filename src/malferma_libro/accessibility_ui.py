@@ -235,12 +235,6 @@ class AccessibilityMixin:
             return widget
 
         content.append(label(_("Озвучка"), "heading", wrap=True))
-        transport = Gtk.Box(spacing=6)
-        self.speech_play.set_hexpand(True)
-        transport.append(self.speech_play)
-        self.accessibility_speech_stop = button(_("Стоп"), self.stop_speech)
-        transport.append(self.accessibility_speech_stop)
-        content.append(transport)
         self.speech_status.set_wrap(True)
         self.speech_status.set_max_width_chars(28)
         content.append(self.speech_status)
@@ -372,9 +366,11 @@ class AccessibilityMixin:
         if getattr(self, "_accessibility_closed", True) or not hasattr(self, "accessibility_speech_language"):
             return
         ready = self.book is not None and (not self.is_paged() or self._document_ready)
-        for control in (self.speech_play, self.accessibility_speech_stop,
-                        self.accessibility_speech_language, self.accessibility_speech_rate):
+        for control in (self.speech_play, self.accessibility_speech_language,
+                        self.accessibility_speech_rate):
             control.set_sensitive(ready)
+        state = getattr(getattr(self, "speech", None), "state", "idle")
+        self.speech_stop.set_sensitive(ready and state in {"speaking", "paused"})
 
     def close_accessibility_ui(self):
         if getattr(self, "_accessibility_closed", True):
