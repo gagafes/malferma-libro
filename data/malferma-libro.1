@@ -299,8 +299,10 @@ action, local model import and an offline sample preview. Selecting a voice
 sets its language; an incompatible language change restores automatic voice
 selection. Preview pauses book narration and leaves it paused.
 Models are stored under voices/ in the application data directory.
-Play, pause, resume and stop controls are in the header's Accessibility menu,
-along with language selection and relative speed from 44 to 250 percent,
+Play/pause/resume and Stop are in the reading toolbar. Stop is enabled
+only during playback or a pause. Missing-engine or voice errors stay visible
+with an action leading to setup.
+The Accessibility menu contains language selection and relative speed from 44 to 250 percent,
 defaulting to 100 percent. Actual words per minute depend on the voice and text.
 This does not restrict interface or book languages.
 PDF/DjVu narration requires a text layer; OCR is not provided.
@@ -338,6 +340,11 @@ as MANUAL.de.md and MANUAL.uk.md.
 Full GPL v3 text. See LOGO_LICENSE.md for the artwork permission record,
 FONT_LICENSES.md for fonts and LICENSE_AUDIT.md for the resource audit.
 .SH ENVIRONMENT
+.TP
+.B GSK_RENDERER
+The reader defaults to Cairo software rendering to avoid reported crashes
+during window resizing and text zoom. An explicit value overrides this default.
+Close the reader completely before retrying with GSK_RENDERER=cairo.
 GTK 4 selects the graphical display from the process environment, including
 DISPLAY and WAYLAND_DISPLAY. Display selection is not a reader command-line option.
 .PP

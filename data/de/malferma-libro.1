@@ -279,8 +279,8 @@ Leiste, offene Menüs, Dialoge, Gesten und hoher Kontrast halten sie sichtbar.
 Automatisches Ausblenden lässt sich abschalten. Normale Fenster und andere
 Anwendungsbereiche behalten ihre obere Leiste.
 .SH BARRIEREFREIHEIT UND BILDSCHIRME
-Das kompakte Menü „Barrierefreiheit“ in der oberen Leiste bietet Vorlesen,
-Pause, Fortsetzen und Stopp mit Sprache und Tempo. Dazu kommen Textgröße
+Das kompakte Menü „Barrierefreiheit“ in der oberen Leiste bietet
+Vorlesesprache und Tempo. Dazu kommen Textgröße
 verkleinern, zurücksetzen und vergrößern, hoher Kontrast, Fettdruck,
 Zeilenabstand und die Voreinstellung bei Sehschwäche. Ctrl+Shift+A öffnet
 das Menü auch bei ausgeblendeter Leiste; kyrillisch gilt auch Ctrl+Shift+Ф.
@@ -335,7 +335,10 @@ Modelle werden unter voices/ im Datenverzeichnis gespeichert.
 Wählen Sie Sprache und Geschwindigkeit von 44–250% im Menü
 „Barrierefreiheit“; beide Einstellungen sind auch im Einstellungsfenster verfügbar.
 Standard ist 100%. Die tatsächliche Wortzahl pro Minute hängt von Stimme und Text ab.
-Vorlesen, Pause, Fortsetzen und Stopp befinden sich in diesem Menü.
+Vorlesen/Pause/Fortsetzen und Stopp befinden sich direkt in der oberen Leseleiste.
+Stopp ist nur während der Wiedergabe oder einer Pause aktiv.
+Bei fehlendem Piper oder einer fehlenden Stimme bleibt eine Meldung mit
+einer Schaltfläche zur Einrichtung sichtbar.
 Dies schränkt weder Oberflächen- noch Buchsprachen ein.
 PDF-/DjVu-Vorlesen erfordert eine Textebene; OCR ist nicht vorhanden.
 CBZ-Bildseiten können nicht vorgelesen werden.
@@ -369,6 +372,12 @@ Russische, englische und ukrainische Fassungen werden ebenfalls mitgeliefert.
 Vollständiger GPL-v3-Text. LOGO_LICENSE.md dokumentiert die Grafikerlaubnis,
 FONT_LICENSES.md die Schriftlizenzen und LICENSE_AUDIT.md die Ressourcenprüfung.
 .SH UMGEBUNG
+.TP
+.B GSK_RENDERER
+Die Anwendung verwendet standardmäßig Cairo zur Softwaredarstellung, um
+gemeldete Abstürze beim Ändern der Fenster- oder Textgröße zu umgehen.
+Ein ausdrücklich gesetzter Wert bleibt erhalten. Schließen Sie das Programm
+vollständig, bevor Sie es mit GSK_RENDERER=cairo erneut starten.
 GTK 4 wählt die grafische Anzeige anhand der Prozessumgebung, darunter
 DISPLAY und WAYLAND_DISPLAY. Die Anzeigeauswahl ist keine Befehlszeilenoption
 des Leseprogramms. Die Sprachumgebung bestimmt die automatische Sprache
