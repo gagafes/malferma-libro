@@ -1,48 +1,51 @@
-# Лицензии Malferma Libro
+# Malferma Libro licenses
 
-В этой записи перечислены материалы проекта и их лицензии.
+This document lists the project's materials and their licenses.
 
-## Участие ИИ и атрибуция
+## AI assistance and attribution
 
-Проект разрабатывался при помощи **OpenAI Codex**. Идея, требования и
-руководство проектом — **Andrey Popovich**. Эта информация также опубликована
-на английском языке в README и включается в устанавливаемую документацию DEB.
+The project was developed with assistance from **OpenAI Codex**. The idea,
+requirements and project direction are by **Andrey Popovich**. This information
+is also published in English in the README and included in the documentation
+installed by the DEB package.
 
-Упоминание Codex описывает процесс разработки. Оно не объявляет ИИ автором
-или правообладателем, не передаёт права OpenAI и не означает одобрения
-проекта со стороны OpenAI. Оно также не заменяет существующие уведомления
-правообладателей и не добавляет ограничений к GPL-3.0-or-later.
-Охраноспособность конкретного результата, созданного с участием ИИ, зависит
-от применимого права и человеческого вклада; эта запись её не устанавливает.
+The reference to Codex describes the development process. It does not identify
+AI as an author or copyright holder, transfer rights to OpenAI, or imply
+OpenAI's endorsement of the project. It does not replace existing copyright
+notices or add restrictions to GPL-3.0-or-later.
+Whether a particular result created with AI assistance is eligible for copyright
+protection depends on applicable law and human contributions; this document
+does not determine that status.
 
-## Лицензии распространяемых материалов
+## Licenses of distributed materials
 
-| Материалы | Условия и уведомления |
+| Materials | Terms and notices |
 | --- | --- |
-| Код, переводы, тесты, документация и сценарии сборки проекта | GPL-3.0-or-later; полный текст в [LICENSE](LICENSE) |
-| Логотип и производные значки | GPL-3.0-or-later; подтверждение владельца и происхождение в [LOGO_LICENSE.md](LOGO_LICENSE.md) |
-| Девять встроенных файлов Noto/Liberation | SIL OFL 1.1; [FONT_LICENSES.md](https://github.com/gagafes/malferma-libro/blob/main/FONT_LICENSES.md) и оригинальные уведомления рядом с TTF |
-| XML AppStream | CC0-1.0; `project_license` в XML отдельно описывает лицензию приложения |
-| Отдельно установленные системные зависимости | Собственные лицензии соответствующих пакетов Debian |
-| Piper и загружаемые пользователем модели | Собственные лицензии; [PIPER_LICENSES.md](https://github.com/gagafes/malferma-libro/blob/main/PIPER_LICENSES.md) |
+| Project code, translations, tests, documentation and build scripts | GPL-3.0-or-later; full text in [LICENSE](LICENSE) |
+| Logo and derived icons | GPL-3.0-or-later; owner's confirmation and provenance in [LOGO_LICENSE.md](LOGO_LICENSE.md) |
+| Nine bundled Noto/Liberation font files | SIL OFL 1.1; see [FONT_LICENSES.md](https://github.com/gagafes/malferma-libro/blob/main/FONT_LICENSES.md) and the original notices alongside the TTF files |
+| AppStream XML | CC0-1.0; `project_license` in the XML separately describes the application's license |
+| Separately installed system dependencies | The respective Debian packages' own licenses |
+| Piper and models downloaded by users | Their own licenses; see [PIPER_LICENSES.md](https://github.com/gagafes/malferma-libro/blob/main/PIPER_LICENSES.md) |
 
-Сохранены уведомления правообладателей и условия в `packaging/copyright`,
-`src/malferma_libro/assets/fonts/LICENSE-Noto.txt` и
-`src/malferma_libro/assets/fonts/LICENSE-Liberation.txt`. Шрифты не
-перелицензируются под GPL. Владелец подтвердил свободную лицензию логотипа
-17 октября 2026 года; имя юридического правообладателя не выдумано.
+Copyright notices and license terms are preserved in `packaging/copyright`,
+`src/malferma_libro/assets/fonts/LICENSE-Noto.txt` and
+`src/malferma_libro/assets/fonts/LICENSE-Liberation.txt`. The fonts are not
+relicensed under the GPL. The owner confirmed the logo's free license on
+17 October 2026; no legal copyright holder's name has been invented.
 
-GTK, libadwaita, Python/PyGObject, markdown-it-py, defusedxml, Poppler и
-DjVuLibre устанавливаются как отдельные системные зависимости. Piper runtime и веса моделей
-также не входят в текущие артефакты. Проверка каталога моделей опирается на
-сохранённые upstream-сведения; она не доказывает права на произвольный
-локально импортированный голос или книгу.
+GTK, libadwaita, Python/PyGObject, markdown-it-py, defusedxml, Poppler and
+DjVuLibre are installed as separate system dependencies. The Piper runtime
+and model weights are also excluded from the current artifacts. Verification
+of the model catalog relies on retained upstream information; it does not
+establish rights to an arbitrary locally imported voice or book.
 
-Для распространения DEB предоставляйте соответствующие исходники этой же
-сборки, включая редактируемые переводы, ресурсы, документацию и сценарий
-сборки. `make release` создаёт согласованный комплект DEB, ZIP и TAR.GZ.
-Версия сама по себе не доказывает совпадение исходников и бинарного пакета:
-сохраните фактические контрольные суммы выпуска.
+When distributing a DEB, provide the corresponding source for that same build,
+including editable translations, assets, documentation and the build script.
+`make release` creates a matching set of DEB, ZIP and TAR.GZ files.
+The version alone does not prove that the source and binary package match:
+retain the actual release checksums.
 
-Происхождение логотипа и его производных записано в
-[LOGO_LICENSE.md](LOGO_LICENSE.md). Редактируемые SVG с контурами входят в исходники.
+The provenance of the logo and its derivatives is documented in
+[LOGO_LICENSE.md](LOGO_LICENSE.md). Editable SVG files with paths are included
+in the source.
