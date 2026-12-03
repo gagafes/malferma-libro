@@ -341,7 +341,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             Gdk.Display.get_default(), self.css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
         )
 
-        self.stack = Adw.ViewStack(vexpand=True)
+        self.stack = Adw.ViewStack(vexpand=True, hhomogeneous=False)
         self.header_titles = Gtk.Stack(hhomogeneous=False, vhomogeneous=False)
         self.search_stack = Gtk.Stack(hhomogeneous=False, vhomogeneous=False)
         self.toast_overlay = Adw.ToastOverlay(child=self.stack)
@@ -370,6 +370,9 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.file_controls.append(self.open_button)
         self.spinner = Gtk.Spinner()
         toolbar_view.add_top_bar(header)
+        self.narrow_document_row = Gtk.Box(halign=Gtk.Align.CENTER, visible=False)
+        self.narrow_document_row.add_css_class("toolbar")
+        toolbar_view.add_top_bar(self.narrow_document_row)
 
         translated_page(self.stack, self.build_library(), "library", _("Мои книги"))
         translated_page(self.stack, self.build_reader(), "reader", _("Чтение"))
@@ -1044,9 +1047,20 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         compact.add_setter(self.reader_title, "max-width-chars", 12)
         compact.add_setter(self.reading_progress, "max-width-chars", 16)
         compact.add_setter(self.header_titles, "visible", False)
+        compact.connect("apply", self.arrange_document_controls, True)
+        compact.connect("unapply", self.arrange_document_controls, False)
         self.add_breakpoint(compact)
         self.refresh_bookmarks()
         return self.reader_split
+
+    def arrange_document_controls(self, _breakpoint, narrow):
+        if narrow:
+            self.header_end.remove(self.document_controls)
+            self.narrow_document_row.append(self.document_controls)
+        else:
+            self.narrow_document_row.remove(self.document_controls)
+            self.header_end.prepend(self.document_controls)
+        self.narrow_document_row.set_visible(narrow)
 
     def adjust_text_size(self, direction):
         if self.book is None:
@@ -2217,7 +2231,9 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         hint.set_max_width_chars(38)
         manager.append(hint)
         shelf = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        controls = Gtk.Box(spacing=8)
+        controls = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=False,
+                               min_children_per_line=1, max_children_per_line=4,
+                               column_spacing=8, row_spacing=8)
         controls.append(label(_("Мои OPDS-каталоги"), "heading"))
         self.global_search_button = button(_("Поиск по всем каталогам"), lambda _b: self.open_search())
         controls.append(self.global_search_button)
