@@ -115,7 +115,7 @@ def seed(profile: Path) -> None:
 
 def verify(profile: Path) -> None:
     from malferma_libro.books import load_book
-    from malferma_libro.storage import Library
+    from malferma_libro.storage import DEFAULT_SETTINGS, Library
 
     require(not profile.is_symlink(), "The test profile must not be a symlink")
     expected = json.loads((profile / "expected.json").read_text(encoding="utf-8"))
@@ -125,7 +125,8 @@ def verify(profile: Path) -> None:
     library = Library(root)
     require(not library.warnings, f"Loading the test library produced warnings: {library.warnings}")
     require(library.books == expected["books"], "Books, positions or bookmarks changed")
-    require(library.settings == expected["settings"], "Reader settings changed")
+    expected_settings = DEFAULT_SETTINGS | expected["settings"]
+    require(library.settings == expected_settings, "Reader settings changed")
     require(library.catalogs == expected["catalogs"], "OPDS catalog settings changed")
     last = library.last_opened_book()
     require(last is not None and last["id"] == expected["last_book_id"],
