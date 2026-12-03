@@ -44,6 +44,8 @@ DEFAULT_SETTINGS = {
     "mouse_gestures": True,
     "reopen_last_book": False,
     "auto_hide_header": True,
+    "close_to_tray": False,
+    "last_catalog_url": "",
     "speech_rate": 180,
     "speech_language": "auto",
     "speech_voice": "auto",
@@ -72,7 +74,7 @@ def _normalize_settings(settings: dict[str, Any]) -> dict[str, Any]:
             settings[key] = DEFAULT_SETTINGS[key]
     width = settings["reader_width"]
     settings["reader_width"] = max(READER_WIDTH_MIN, min(READER_WIDTH_MAX, width)) if type(width) is int else DEFAULT_SETTINGS["reader_width"]
-    for key in ("high_contrast", "bold_text", "mouse_gestures", "reopen_last_book", "auto_hide_header"):
+    for key in ("high_contrast", "bold_text", "mouse_gestures", "reopen_last_book", "auto_hide_header", "close_to_tray"):
         if type(settings[key]) is not bool:
             settings[key] = DEFAULT_SETTINGS[key]
     line_spacing = settings["line_spacing"]
@@ -242,6 +244,8 @@ def _validate_document(value: Any) -> dict[str, Any]:
         if not isinstance(catalog, dict) or not all(isinstance(catalog.get(key), str) for key in ("name", "url")):
             raise LibraryError(_("Некорректный каталог."))
         _catalog_url(catalog["url"])
+    if not any(item["url"] == settings["last_catalog_url"] for item in value["catalogs"]):
+        settings["last_catalog_url"] = ""
     last_book_id = value.get("last_book_id")
     if not isinstance(last_book_id, str) or last_book_id not in seen:
         last_book_id = None
@@ -851,10 +855,14 @@ class Library:
         with self._lock:
             _position(index)
             catalog = self.catalogs.pop(index)
+            previous = self.settings["last_catalog_url"]
+            if previous == catalog["url"]:
+                self.settings["last_catalog_url"] = ""
             try:
                 self.save()
             except _CommittedSaveError:
                 raise
             except Exception:
+                self.settings["last_catalog_url"] = previous
                 self.catalogs.insert(index, catalog)
                 raise

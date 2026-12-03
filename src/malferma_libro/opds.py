@@ -44,7 +44,7 @@ MAX_CATALOG_REFERENCES = 8192
 MAX_CATALOG_URL_CHARS = 2 * 1024 * 1024
 MAX_FILENAME_BYTES = 255
 _COLLISION_SUFFIX = " (9999)"
-USER_AGENT = f"MalfermaLibro/{__version__}"
+USER_AGENT = f"MalfermaLibro/{__version__} (+https://github.com/gagafes/malferma-libro)"
 _XML_BASE = "{http://www.w3.org/XML/1998/namespace}base"
 _ATOM_TYPES = {"application/atom+xml", "application/xml", "text/xml"}
 _ACQUISITION_RELS = {
@@ -118,6 +118,7 @@ class CatalogPage:
     entries: list[CatalogEntry]
     next_url: str | None
     search_url: str | None
+    search_description: str | None = None
 
 
 def _validate_url(url: str) -> str:
@@ -440,7 +441,14 @@ def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
     if re.search(br"<!\s*(?:DOCTYPE|ENTITY)\b", data.replace(b"\x00", b""), re.I):
         raise OPDSError(_("Каталоги с DTD или XML-сущностями не поддерживаются."))
     try:
-        root = parse_xml(data, max_nodes=MAX_XML_NODES, max_depth=MAX_XML_DEPTH)
+        try:
+            root = parse_xml(data, max_nodes=MAX_XML_NODES, max_depth=MAX_XML_DEPTH)
+        except ET.ParseError:
+            # Some feeds use the HTML nonbreaking space in otherwise valid Atom.
+            if b"&nbsp;" not in data:
+                raise
+            root = parse_xml(data.replace(b"&nbsp;", b"&#160;"),
+                             max_nodes=MAX_XML_NODES, max_depth=MAX_XML_DEPTH)
     except XMLLimitError as exc:
         raise OPDSError(_('Каталог: {exc}.').format(exc=exc)) from exc
     except (ET.ParseError, LookupError, ValueError) as exc:
@@ -452,6 +460,7 @@ def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
     feed_base = urls.base(root, base_url)
     next_url = None
     search_url = None
+    search_description = None
     for link in urls.links(root):
         rels = set(link.get("rel", "").split())
         url = urls.resolve(link.get("href", ""), urls.base(link, feed_base))
@@ -460,6 +469,8 @@ def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
         if ("search" in rels and url and "{searchTerms}" in url
                 and _mime(link.get("type", "")) in _ATOM_TYPES | {""}):
             search_url = url
+        if "search" in rels and url and _mime(link.get("type", "")) == "application/opensearchdescription+xml":
+            search_description = url
     entries = []
     elements = _children(root, "entry")
     if len(elements) > MAX_CATALOG_ENTRIES:
@@ -499,7 +510,39 @@ def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
             downloads=downloads,
             cover_url=cover_url,
         ))
-    return CatalogPage(_child_text(root, "title") or _("Каталог"), entries, next_url, search_url)
+    return CatalogPage(_child_text(root, "title") or _("Каталог"), entries, next_url, search_url, search_description)
+
+
+def search_source(root_url, query, *, cancel=None):
+    root = fetch_catalog(root_url, cancel=cancel)
+    template = root.search_url
+    if not template and root.search_description:
+        limit = 128 * 1024
+        with _open_url(root.search_description, "application/opensearchdescription+xml",
+                       cancel=cancel, limit=limit) as response:
+            base = response.geturl()
+            raw = _read_bounded(response, limit, cancel=cancel)
+        description = parse_xml(raw, max_nodes=1024, max_depth=32)
+        if _local_name(description) == "OpenSearchDescription":
+            for node in _children(description, "Url"):
+                if _mime(node.get("type", "")) in _ATOM_TYPES and node.get("method", "GET").upper() == "GET":
+                    candidate = node.get("template", "")
+                    if "{searchTerms}" in candidate:
+                        template = _resolve_url(candidate, base)
+                        if template:
+                            break
+    if not template:
+        raise OPDSError(_("Каталог не предоставляет поиск OPDS."))
+    template = re.sub(r"\{[A-Za-z0-9_:.-]+\?\}", "", template)
+    root_parts, target = urlsplit(root_url), urlsplit(template)
+    if (root_parts.scheme == "https" and target.scheme == "http"
+            and root_parts.hostname == target.hostname and root_parts.port in (None, 443)
+            and target.port is None):
+        template = target._replace(scheme="https").geturl()
+    url = template.replace("{searchTerms}", quote(query, safe=""))
+    if "{" in url or "}" in url:
+        raise OPDSError(_("Каталог требует дополнительные параметры поиска."))
+    return fetch_catalog(url, cancel=cancel), url
 
 
 def _safe_filename(url: str, label: str, extension: str) -> str:

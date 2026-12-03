@@ -27,6 +27,9 @@ class NarrationMixin:
         self.voice_preview = None
         self._voice_ui_syncing = False
         self._voice_ui_closed = False
+        self._voice_model_key = None
+        self._voice_refresh_source = 0
+        self._voice_settings_source = 0
         self._voice_downloads = set()
         self._voice_selection_serial = 0
         self._voice_import_dialog = None
@@ -75,8 +78,13 @@ class NarrationMixin:
                 identifiers.append(selected)
                 names.append(localized_join(" · ", (_("Модель голоса не установлена"), selected)))
             self._voice_ids = tuple(identifiers)
-            self.speech_voice.set_model(translated_strings([_("Автоматически"), *names]))
-            self.speech_voice.set_selected(self._voice_ids.index(selected))
+            model_key = (self._voice_ids, tuple(names))
+            if model_key != self._voice_model_key:
+                self.speech_voice.set_model(translated_strings([_("Автоматически"), *names]))
+                self._voice_model_key = model_key
+            selected_index = self._voice_ids.index(selected)
+            if self.speech_voice.get_selected() != selected_index:
+                self.speech_voice.set_selected(selected_index)
             entry = self.selected_voice_entry()
             installed = entry is not None and self.voice_manager.get_model(entry.language, voice_id=entry.id) is not None
             downloading = entry is not None and entry.id in self._voice_downloads
@@ -122,7 +130,15 @@ class NarrationMixin:
             finally:
                 self._syncing_preferences = syncing
             self.apply_narration_options()
+        # Replacing a model while Gtk.DropDown is still processing a choice
+        # can mutate the open list during its own selection signal.
+        if not self._voice_refresh_source:
+            self._voice_refresh_source = GLib.idle_add(self.refresh_voice_choices_idle)
+
+    def refresh_voice_choices_idle(self):
+        self._voice_refresh_source = 0
         self.refresh_voice_choices()
+        return GLib.SOURCE_REMOVE
 
     def download_selected_voice(self, *_args, voice_id=None):
         entry = self.selected_voice_entry()
@@ -232,19 +248,34 @@ class NarrationMixin:
             self.voice_preview_state("idle", "")
 
     def show_voice_settings(self, *_args):
-        self.preferences_window.set_visible_page(self.general_preferences_page)
-        self.preferences_window.present()
-        self.refresh_voice_choices()
-        self.speech_voice.grab_focus()
+        if self._voice_ui_closed or self._voice_settings_source:
+            return
+        popover = getattr(self, "accessibility_popover", None)
+        if popover is not None and popover.get_visible():
+            popover.set_visible(False)
+        self._voice_settings_source = GLib.idle_add(self.present_voice_settings)
+
+    def present_voice_settings(self):
+        self._voice_settings_source = 0
+        if not self._voice_ui_closed:
+            self.preferences_window.set_visible_page(self.general_preferences_page)
+            self.preferences_window.present()
+            self.speech_voice.grab_focus()
+        return GLib.SOURCE_REMOVE
 
     def narration_preferences_visible(self, window, *_args):
         if window.get_visible():
             self.refresh_voice_choices()
         else:
+            self.flush_speech_rate_change()
             self.stop_voice_preview()
 
     def close_narration_ui(self):
         self._voice_ui_closed = True
+        for source in (self._voice_refresh_source, self._voice_settings_source):
+            if source:
+                GLib.source_remove(source)
+        self._voice_refresh_source = self._voice_settings_source = 0
         if self.voice_preview is not None:
             self.voice_preview.close()
         if self._voice_import_dialog is not None:

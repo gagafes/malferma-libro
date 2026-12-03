@@ -2,4 +2,4 @@
 
 APP_NAME = "Malferma Libro"
 APP_ID = "io.github.malferma_libro.Reader"
-__version__ = "0.1.3"
+__version__ = "0.1.4"

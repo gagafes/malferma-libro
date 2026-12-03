@@ -7,7 +7,6 @@ from xml.sax.saxutils import escape  # nosemgrep: python.lang.security.use-defus
 import logging
 import math
 import tempfile
-from urllib.parse import quote
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango
 
@@ -17,7 +16,7 @@ from .i18n import (
     INTERFACE_LANGUAGE_CODES, SPEECH_LANGUAGE_CODES,
 )
 from .live_i18n import LocalizedText, TranslationBindings, localized as _, localized_join
-from .opds import download_book, fetch_catalog
+from .opds import download_book, fetch_catalog, search_source
 from .storage import (
     Library, FONT_SIZE_MIN, FONT_SIZE_MAX, READER_WIDTH_MIN, READER_WIDTH_MAX,
     LINE_SPACING_MIN, LINE_SPACING_MAX,
@@ -42,6 +41,7 @@ from .keyboard_ui import KeyboardNavigationMixin
 from .keyboard_navigation import NAVIGATION_SHORTCUTS
 from .reading_state import ReadingProgressIndex
 from .tasks import OperationToken
+from .tray import ReaderTray
 from .importing import import_books
 from .helptext import MANUAL_LANGUAGES, manual_language, manual_text
 from .shortcuts import BindingError, SHORTCUTS, READING, effective_bindings, effective_binding, shortcut_for
@@ -295,6 +295,9 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self._restore_mark = None
         self._save_source = None
         self._closing = False
+        self._tray = None
+        self._exiting_tray = False
+        self._speech_rate_source = 0
         self._accessibility_popup_tick = None
         self.manual_window = None
         self.manual_text_view = None
@@ -305,6 +308,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self._syncing_preferences = False
         self._busy_count = 0
         self._catalog_serial = 0
+        self._catalog_search_tokens = []
         self.page_document = None
         self._document_serial = 0
         self._document_ready = False
@@ -391,6 +395,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.status = label(_("Добавьте книгу или подключите OPDS-каталог."))
 
         self.preferences_window = self.build_preferences()
+        self.sync_tray()
         self.preferences_window.connect("notify::visible", self.narration_preferences_visible)
         self.init_reading_magnifier(self.reader_overlay)
         self.accessibility_button = self.build_accessibility_menu()
@@ -732,6 +737,8 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             self.speech.pause()
         if page == "library":
             self.refresh_library()
+        elif page == "catalogs":
+            self.restore_catalog()
         self._last_page = page
         self.search_popover.popdown()
         self.update_header()
@@ -746,7 +753,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.catalog_navigation.set_visible(page == "catalogs")
         self.search_button.set_sensitive(
             page == "library" or (page == "reader" and self.book is not None)
-            or (page == "catalogs" and self.catalog_page is not None and bool(self.catalog_page.search_url)))
+            or (page == "catalogs" and bool(self.library.catalogs)))
         self.reader_navigation.set_sensitive(self.book is not None)
         self.reader_actions.set_sensitive(self.book is not None)
         self.update_text_size_controls()
@@ -947,6 +954,13 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         accessible_label(self.text_view, _("Страница книги"))
         self.text_view.add_css_class("reader-text")
         self.buffer = self.text_view.get_buffer()
+        self.footnote_tag = self.buffer.create_tag("footnote", underline=Pango.Underline.SINGLE)
+        note_click = Gtk.GestureClick(button=1)
+        note_click.connect("released", self.footnote_clicked)
+        self.text_view.add_controller(note_click)
+        note_keys = Gtk.EventControllerKey()
+        note_keys.connect("key-pressed", self.footnote_key_pressed)
+        self.text_view.add_controller(note_keys)
         self._reader_direction_tags = {
             "ltr": self.buffer.create_tag("reader-ltr", direction=Gtk.TextDirection.LTR,
                                           justification=Gtk.Justification.LEFT),
@@ -1004,7 +1018,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.reader_tools_button.set_popover(self.reader_tools_popover)
         self.speech_play = button(_("Озвучить"), self.toggle_speech, compact=True)
         self.speech_stop = button(_("Стоп"), self.stop_speech, compact=True)
-        self.speech_controls = Gtk.Box(spacing=0)
+        self.speech_controls = Gtk.Box(spacing=0, homogeneous=True)
         self.speech_controls.add_css_class("linked")
         self.speech_controls.append(self.speech_play)
         self.speech_controls.append(self.speech_stop)
@@ -1021,8 +1035,8 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             self.text_size_actions.append(control)
         # A single size group is placed in the accessibility menu below.
         # Avoid separate toolbar and narrow-window copies of the same actions.
-        self.reader_actions.append(self.bookmarks_button)
         self.reader_actions.append(self.reader_tools_button)
+        self.reader_actions.append(self.bookmarks_button)
         self.reader_actions.append(self.speech_controls)
         compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 680sp"))
         compact.add_setter(self.reader_split, "collapsed", True)
@@ -1167,6 +1181,8 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             INTERFACE_LANGUAGE_CODES.index(self._startup_interface_language))
         self.reopen_last_book_switch = Gtk.Switch(active=self.library.settings["reopen_last_book"])
         self.auto_hide_header_switch = Gtk.Switch(active=self.library.settings["auto_hide_header"])
+        self.close_to_tray_switch = Gtk.Switch(active=self.library.settings["close_to_tray"])
+        self.close_to_tray_switch.connect("notify::active", self.tray_preference_changed)
 
         def row(group, title, widget, subtitle=None):
             item = translated(Adw.ActionRow, title=title)
@@ -1199,6 +1215,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.reader_width.set_value(self.library.settings["reader_width"])
         row(reading, _("Фон страницы"), self.theme_selector)
         row(reading, _("Автоматически скрывать панель в полном экране"), self.auto_hide_header_switch)
+        row(reading, _("Сворачивать в трей при закрытии окна"), self.close_to_tray_switch)
         row(reading, _("Шрифт книги"), self.font_selector)
         row(reading, _("Размер текста"), self.font_size)
         row(reading, _("Максимальная ширина текста"), self.reader_width,
@@ -1236,7 +1253,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.brightness.connect("value-changed", self.style_changed)
         self.reader_width.connect("value-changed", self.style_changed)
         self.speech_language.connect("notify::selected", self.speech_options_changed)
-        self.speech_rate.connect("value-changed", self.speech_options_changed)
+        self.speech_rate.connect("value-changed", self.queue_speech_rate_change)
         self.high_contrast_switch.connect("notify::active", self.accessibility_changed)
         self.bold_text_switch.connect("notify::active", self.accessibility_changed)
         self.mouse_gestures_switch.connect("notify::active", self.accessibility_changed)
@@ -1448,6 +1465,23 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         if self.book:
             self.restore_position(offset)
 
+    def queue_speech_rate_change(self, *_args):
+        if self._syncing_preferences:
+            return
+        if self._speech_rate_source:
+            GLib.source_remove(self._speech_rate_source)
+        self._speech_rate_source = GLib.timeout_add(250, self.flush_speech_rate_change)
+
+    def flush_speech_rate_change(self):
+        if not self._speech_rate_source:
+            return GLib.SOURCE_REMOVE
+        GLib.source_remove(self._speech_rate_source)
+        self._speech_rate_source = 0
+        rate = round(self.speech_rate.get_value() * 1.8)
+        if rate != self.library.settings["speech_rate"] and self.save_settings({"speech_rate": rate}):
+            self.apply_narration_options()
+        return GLib.SOURCE_REMOVE
+
     def speech_options_changed(self, *_args):
         if self._syncing_preferences:
             return
@@ -1639,6 +1673,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
                 self.mouse_gestures_switch.set_active(settings["mouse_gestures"])
                 self.reopen_last_book_switch.set_active(settings["reopen_last_book"])
                 self.auto_hide_header_switch.set_active(settings["auto_hide_header"])
+                self.close_to_tray_switch.set_active(self.library.settings["close_to_tray"])
             finally:
                 self._syncing_preferences = False
             self.show_error(_("Не удалось сохранить библиотеку"), error)
@@ -1743,12 +1778,49 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             return
         self.set_reader_text(chapter.text)
         self.set_chapter_illustrations(chapter.images)
+        for note in chapter.footnotes:
+            self.buffer.apply_tag(self.footnote_tag, self.reader_iter_at_offset(note.start, after_images=True),
+                                  self.reader_iter_at_offset(note.end))
         offset = max(0, min(offset, len(chapter.text)))
         self.restore_position(offset)
         self.update_page_number()
         self.refresh_bookmarks()
         if autoplay:
             self.start_speech(0)
+
+    def show_footnote_at(self, iterator):
+        if self.book is None or self.is_paged() or not iterator.has_tag(self.footnote_tag):
+            return False
+        offset = self.reader_text_offset(iterator)
+        note = next((note for note in self.book.chapters[self.chapter_index].footnotes
+                     if note.start <= offset < note.end), None)
+        if note is None:
+            return False
+        dialog = translated(Gtk.Dialog, title=_("Сноска"), transient_for=self, modal=True,
+                            default_width=460, default_height=180)
+        translated_dialog_button(dialog, _("Закрыть"), Gtk.ResponseType.CLOSE)
+        dialog.set_default_response(Gtk.ResponseType.CLOSE)
+        text = Gtk.TextView(editable=False, wrap_mode=Gtk.WrapMode.WORD_CHAR,
+                            left_margin=12, right_margin=12, top_margin=12, bottom_margin=12)
+        text.get_buffer().set_text(note.text)
+        scroll = Gtk.ScrolledWindow(vexpand=True, child=text)
+        dialog.get_content_area().append(scroll)
+        dialog.connect("response", lambda window, _response: window.destroy())
+        dialog.present()
+        return True
+
+    def footnote_clicked(self, gesture, count, x, y):
+        if count != 1 or self.buffer.get_has_selection():
+            return
+        x, y = self.text_view.window_to_buffer_coords(Gtk.TextWindowType.WIDGET, int(x), int(y))
+        found, iterator, _trailing = self.text_view.get_iter_at_position(x, y)
+        if found and self.show_footnote_at(iterator):
+            gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+
+    def footnote_key_pressed(self, _controller, keyval, _keycode, modifiers):
+        if keyval not in {Gdk.KEY_Return, Gdk.KEY_KP_Enter} or modifiers & Gtk.accelerator_get_default_mod_mask():
+            return False
+        return self.show_footnote_at(self.buffer.get_iter_at_mark(self.buffer.get_insert()))
 
     def is_paged(self):
         return self.page_document is not None
@@ -2115,7 +2187,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.catalog_back = button(_("Назад"), self.catalog_go_back, compact=True)
         self.catalog_back.set_sensitive(False)
         self.catalog_navigation.append(self.catalog_back)
-        self.catalog_heading = label(_("Каталог не открыт"), "heading")
+        self.catalog_heading = label(_("Сетевые библиотеки"), "heading")
         self.catalog_heading.set_max_width_chars(30)
         self.catalog_heading.set_ellipsize(Pango.EllipsizeMode.END)
         self.header_titles.add_named(self.catalog_heading, "catalogs")
@@ -2123,11 +2195,11 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.catalog_next.set_sensitive(False)
         self.catalog_navigation.append(self.catalog_next)
         search = Gtk.Box(spacing=8)
-        self.catalog_search = translated(Gtk.SearchEntry, placeholder_text=_("Поиск (если каталог его поддерживает)"), hexpand=True)
+        self.catalog_search = translated(Gtk.SearchEntry, placeholder_text=_("Поиск книг по всем каталогам"), hexpand=True)
         self.catalog_search.set_sensitive(False)
         self.catalog_search.connect("activate", self.search_catalog)
         search.append(self.catalog_search)
-        self.catalog_search_button = button(_("Найти"), self.search_catalog)
+        self.catalog_search_button = button(_("Найти"), self.search_catalog, compact=True)
         self.catalog_search_button.set_sensitive(False)
         search.append(self.catalog_search_button)
         self.search_stack.add_named(search, "catalogs")
@@ -2139,14 +2211,66 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.catalog_content.add_named(margins(scroll, 8), "entries")
         self.catalog_content.add_named(translated(Adw.StatusPage,
             icon_name="network-server-symbolic", title=_("Сетевые библиотеки OPDS"),
-            description=_("Подключите публичный OPDS 1.x каталог или каталог Calibre в локальной сети.")), "empty")
+            description=_("Выберите каталог или добавьте свою сетевую библиотеку.")), "empty")
         self.catalog_content.set_visible_child_name("empty")
         hint = label(_("Поддерживаются прямые загрузки EPUB, FB2, TXT, PDF, DjVu, HTML, Markdown и CBZ. Каталоги с авторизацией и DRM пока не поддерживаются."), "dim-label", True)
         hint.set_max_width_chars(38)
         manager.append(hint)
-        return self.catalog_content
+        shelf = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        controls = Gtk.Box(spacing=8)
+        controls.append(label(_("Мои OPDS-каталоги"), "heading"))
+        self.global_search_button = button(_("Поиск по всем каталогам"), lambda _b: self.open_search())
+        controls.append(self.global_search_button)
+        controls.append(button(_("Добавить каталог"), self.add_catalog_dialog))
+        self.gutenberg_button = button(_("Добавить Project Gutenberg"), self.add_gutenberg)
+        controls.append(self.gutenberg_button)
+        shelf.append(controls)
+        self.catalog_sources = Gtk.FlowBox(
+            selection_mode=Gtk.SelectionMode.NONE, homogeneous=True,
+            min_children_per_line=2, max_children_per_line=3,
+            column_spacing=6, row_spacing=4)
+        sources_scroll = Gtk.ScrolledWindow(propagate_natural_height=True, max_content_height=260)
+        sources_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        sources_scroll.set_child(self.catalog_sources)
+        shelf.append(sources_scroll)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        page.append(margins(shelf, 8))
+        page.append(self.catalog_content)
+        return page
+
+    def add_gutenberg(self, _button):
+        try:
+            self.library.add_catalog("Project Gutenberg", "https://www.gutenberg.org/ebooks/search.opds/")
+        except (ValueError, OSError) as error:
+            self.show_error(_("Не удалось добавить каталог"), error)
+            return
+        self.refresh_catalogs()
+        self.catalog_select_source(len(self.library.catalogs) - 1)
+
+    def catalog_select_source(self, index):
+        self.catalog_selector.set_selected(index)
+        self.open_catalog(self.library.catalogs[index]["url"], remember=False, reset_history=True)
+
+    def restore_catalog(self):
+        catalogs = self.library.catalogs
+        if self._catalog_serial or not catalogs:
+            return
+        saved = self.library.settings.get("last_catalog_url")
+        index = next((i for i, item in enumerate(catalogs) if item["url"] == saved), 0)
+        self.catalog_selector.set_selected(index)
+        self.open_catalog(catalogs[index]["url"], remember=False, reset_history=True)
 
     def refresh_catalogs(self):
+        available = bool(self.library.catalogs)
+        for control in (self.global_search_button, self.catalog_search, self.catalog_search_button):
+            control.set_sensitive(available)
+        self.clear_list(self.catalog_sources)
+        for index, source in enumerate(self.library.catalogs):
+            action = button(source["name"], lambda _b, i=index: self.catalog_select_source(i))
+            action.set_tooltip_text(source["url"])
+            self.catalog_sources.append(action)
+        self.gutenberg_button.set_visible(not self.library.catalogs)
+        self.update_header()
         self.catalog_selector.set_model(translated_strings([item["name"] for item in self.library.catalogs] or [_("Добавьте каталог")]))
 
     def add_catalog_dialog(self, _button):
@@ -2171,6 +2295,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
                     self.library.add_catalog(name.get_text().strip() or "OPDS", address.get_text().strip())
                     self.refresh_catalogs()
                     self.catalog_selector.set_selected(len(self.library.catalogs) - 1)
+                    self.connect_selected_catalog()
                 except (ValueError, OSError) as error:
                     self.show_error(_("Не удалось добавить каталог"), error)
                     return
@@ -2197,6 +2322,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             self.add_catalog_dialog(None)
 
     def open_catalog(self, url, remember=True, going_back=False, reset_history=False):
+        self.cancel_catalog_search()
         if getattr(self, "_catalog_token", None) is not None:
             self._catalog_token.cancel()
         self._catalog_token = token = OperationToken()
@@ -2209,6 +2335,8 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
                 return
             if reset_history:
                 self.catalog_history.clear()
+                if any(catalog["url"] == url for catalog in self.library.catalogs):
+                    self.save_settings({"last_catalog_url": url})
             if remember and previous:
                 self.catalog_history.append(previous)
             if going_back and self.catalog_history and self.catalog_history[-1] == url:
@@ -2228,11 +2356,15 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.catalog_popover.popdown()
         self.catalog_back.set_sensitive(bool(self.catalog_history))
         self.catalog_next.set_sensitive(bool(page.next_url))
-        self.catalog_search.set_sensitive(bool(page.search_url))
-        self.catalog_search_button.set_sensitive(bool(page.search_url))
         self.update_header()
         self.clear_list(self.catalog_list)
-        for entry in page.entries:
+        self.append_catalog_entries(self.catalog_list, page.entries)
+        if not page.entries:
+            self.catalog_list.append(margins(label(_("В этом разделе книг нет.")), 24))
+        self.set_status(_("Каталог загружен. Записей: {count}.").format(count=len(page.entries)))
+
+    def append_catalog_entries(self, target, entries):
+        for entry in entries:
             row = Gtk.ListBoxRow(activatable=False)
             horizontal = margins(Gtk.Box(spacing=12))
             if entry.downloads or getattr(entry, "cover_url", None):
@@ -2257,10 +2389,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             box.append(actions)
             horizontal.append(box)
             row.set_child(horizontal)
-            self.catalog_list.append(row)
-        if not page.entries:
-            self.catalog_list.append(margins(label(_("В этом разделе книг нет.")), 24))
-        self.set_status(_("Каталог загружен. Записей: {count}.").format(count=len(page.entries)))
+            target.append(row)
 
     def catalog_go_back(self, _button):
         if self.catalog_history:
@@ -2270,11 +2399,63 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         if self.catalog_page and self.catalog_page.next_url:
             self.open_catalog(self.catalog_page.next_url)
 
+    def cancel_catalog_search(self):
+        for token in self._catalog_search_tokens:
+            token.cancel()
+        self._catalog_search_tokens.clear()
+
     def search_catalog(self, _entry):
         query = self.catalog_search.get_text().strip()
-        if query and self.catalog_page and self.catalog_page.search_url:
-            url = self.catalog_page.search_url.replace("{searchTerms}", quote(query, safe=""))
-            self.open_catalog(url)
+        if not query or not self.library.catalogs:
+            return
+        self.cancel_catalog_search()
+        if getattr(self, "_catalog_token", None) is not None:
+            self._catalog_token.cancel()
+        self._catalog_serial += 1
+        serial = self._catalog_serial
+        self.catalog_page = self.catalog_url = None
+        self.catalog_history.clear()
+        self.catalog_next.set_sensitive(False)
+        self.catalog_back.set_sensitive(False)
+        self.search_popover.popdown()
+        self.clear_list(self.catalog_list)
+        self.catalog_content.set_visible_child_name("entries")
+        bind(self.catalog_heading, label=query, tooltip_text=query)
+        for source in self.library.catalogs:
+            self.search_one_catalog(source["name"], source["url"], query, serial)
+
+    def search_one_catalog(self, name, url, query, serial):
+        group = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6))
+        group.append(label(name, "heading", True))
+        status = label(_("Идёт поиск…"), "dim-label", True)
+        group.append(status)
+        self.catalog_list.append(group)
+        token = OperationToken()
+        self._catalog_search_tokens.append(token)
+
+        def search():
+            try:
+                page, address = search_source(url, query, cancel=token)
+                return page, address, None
+            except Exception as error:
+                token.check()
+                return None, None, str(error)
+
+        def ready(result):
+            page, address, error = result
+            if error is not None or not page.entries:
+                bind(status, label=error or _("Ничего не найдено."))
+            else:
+                status.set_visible(False)
+                entries = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+                group.append(entries)
+                self.append_catalog_entries(entries, page.entries[:30])
+            if page is not None and (len(page.entries) > 30 or page.next_url):
+                group.append(button(_("Все результаты каталога"), lambda _b: self.open_catalog(address)))
+
+        self.run_task(search, ready, _("Поиск книг") + " · " + name,
+                      relevant=lambda: serial == self._catalog_serial, token=token,
+                      on_cancel=lambda: bind(status, label=_("Поиск отменён.")))
 
     def acquire_book(self, acquisition, cover_url=None):
         token, serial, navigation = self.begin_book_operation()
@@ -2384,7 +2565,31 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         callbacks[action]()
         return True
 
+    def sync_tray(self):
+        if self.library.settings["close_to_tray"]:
+            if self._tray is None:
+                self._tray = ReaderTray(self, APP_NAME, APP_ID, _("Открыть…"), _("Закрыть приложение"))
+        elif self._tray is not None:
+            self._tray.close()
+            self._tray = None
+
+    def tray_preference_changed(self, switch, *_args):
+        if not self._syncing_preferences and self.save_settings({"close_to_tray": switch.get_active()}):
+            self.sync_tray()
+
+    def exit_from_tray(self):
+        self._exiting_tray = True
+        self.close()
+
     def on_close(self, _window):
+        self.flush_speech_rate_change()
+        if not self._exiting_tray and self._tray is not None and self._tray.ready:
+            self.save_progress()
+            self.set_visible(False)
+            return True
+        if self._tray is not None:
+            self._tray.close()
+            self._tray = None
         self.cancel_mouse_gesture()
         self.reading_context_popover.popdown()
         if self.reading_context_popover.get_parent() is not None:
