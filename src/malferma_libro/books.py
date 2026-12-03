@@ -68,6 +68,13 @@ class BookError(ValueError):
     """A book is unsupported, malformed, unsafe or exceeds a resource limit."""
 
 
+@dataclass(frozen=True)
+class Footnote:
+    start: int
+    end: int
+    text: str
+
+
 @dataclass
 class Chapter:
     title: str
@@ -76,6 +83,7 @@ class Chapter:
     level: int = 0
     anchors: dict[str, int] = field(default_factory=dict)
     images: list[InlineImage] = field(default_factory=list)
+    footnotes: list[Footnote] = field(default_factory=list)
 
 
 @dataclass
@@ -388,6 +396,9 @@ class _TextHTML(HTMLParser):
         self.images: list[_ImageReference] = []
         self.image_contexts: list[tuple[str, str | None]] = []
         self.element_count = 0
+        self.note_positions: dict[object, int] = {}
+        self.note_frames: dict[int, list[object]] = {}
+        self.note_links: list[tuple[str, bool]] = []
 
     def _image_start(self, tag: str, attributes: dict[str, str | None]) -> None:
         if not self.image_limit:
@@ -454,6 +465,14 @@ class _TextHTML(HTMLParser):
             if anchor and anchor not in self.anchors:
                 self.anchors[anchor] = self.length
                 self.anchor_kinds[anchor] = kind
+                if tag not in self._void:
+                    self.note_frames.setdefault(len(self.elements), []).append(("target", anchor))
+        if tag == "a" and self.image_base and (href := attributes.get("href")) and "#" in href:
+            tokens = (attributes.get("epub:type") or "").split() + (attributes.get("role") or "").split()
+            index = len(self.note_links)
+            self.note_links.append((href, bool({"noteref", "doc-noteref"}.intersection(tokens))))
+            self.note_positions[("start", index)] = self.length
+            self.note_frames.setdefault(len(self.elements), []).append(("end", index))
         if tag in {"h1", "h2", "h3", "h4", "h5", "h6"} and not self.heading:
             self.heading_tag = tag
             self.heading_parts = []
@@ -480,6 +499,9 @@ class _TextHTML(HTMLParser):
             self._append("\n\n")
         for index in range(len(self.elements) - 1, -1, -1):
             if self.elements[index][0] == tag:
+                for depth in range(index + 1, len(self.elements) + 1):
+                    for key in self.note_frames.pop(depth, ()):
+                        self.note_positions[key] = self.length
                 del self.elements[index:]
                 break
 
@@ -511,6 +533,8 @@ class _HTMLContent:
     anchor_kinds: dict[str, str]
     kind: str
     images: list[_ImageReference] = field(default_factory=list)
+    note_links: list[tuple[int, int, str, bool]] = field(default_factory=list)
+    note_ends: dict[str, int] = field(default_factory=dict)
 
 
 def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLContent:
@@ -534,13 +558,18 @@ def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLCont
     except (UnicodeError, LookupError, ValueError) as exc:
         raise BookError(_('{label}: не удалось прочитать текст EPUB').format(label=label)) from exc
     positions: dict[object, int] = dict(parser.anchors)
+    positions.update(parser.note_positions)
     positions.update({("image", index): image.offset for index, image in enumerate(parser.images)})
     text, mapped = _clean_positions("".join(parser.parts), positions)
     images = [_ImageReference(mapped[("image", index)], image.path, image.alt)
               for index, image in enumerate(parser.images)]
     anchors = {key: offset for key, offset in mapped.items() if isinstance(key, str)}
     kind = parser.root_kind or ("notes" if parser.note_text and not parser.main_text else "")
-    return _HTMLContent(text, parser.heading, anchors, parser.anchor_kinds, kind, images)
+    links = [(mapped[("start", i)], mapped[("end", i)], href, explicit)
+             for i, (href, explicit) in enumerate(parser.note_links) if ("end", i) in mapped]
+    ends = {key[1]: offset for key, offset in mapped.items()
+            if isinstance(key, tuple) and key[0] == "target"}
+    return _HTMLContent(text, parser.heading, anchors, parser.anchor_kinds, kind, images, links, ends)
 
 
 def _html(data: bytes, label: str) -> tuple[str, str]:
@@ -828,6 +857,47 @@ def _epub(path: Path, *, cancel=None) -> Book:
                     chapters[locations[link.path]].kind = "notes"
         if not chapters:
             raise BookError(_("EPUB не содержит доступных текстовых глав"))
+        supplementary: dict[str, _HTMLContent | None] = {}
+        resolved_notes: dict[tuple[str, str], str] = {}
+        for source_path, content in details.items():
+            chapter = chapters[locations[source_path]]
+            for start, end, href, explicit in content.note_links:
+                if start >= end:
+                    continue
+                try:
+                    target_path = _reference(source_path, href)
+                    fragment = unquote(urlsplit(href).fragment, errors="strict")
+                except (BookError, UnicodeError, ValueError):
+                    continue
+                if not fragment:
+                    continue
+                target = details.get(target_path)
+                if target is None and explicit and available.get(target_path) in {"application/xhtml+xml", "text/html"}:
+                    if target_path not in supplementary and len(supplementary) < 128:
+                        check_cancel(cancel)
+                        try:
+                            auxiliary = _html_details(archive.read(target_path), target_path)
+                        except BookError:
+                            auxiliary = None
+                        supplementary[target_path] = auxiliary
+                    target = supplementary.get(target_path)
+                if target is None or fragment not in target.anchors:
+                    continue
+                target_index = locations.get(target_path)
+                in_notes_chapter = target_index is not None and chapters[target_index].kind == "notes"
+                if not (explicit or target.kind == "notes" or in_notes_chapter
+                        or target.anchor_kinds.get(fragment) == "notes"):
+                    continue
+                key = (target_path, fragment)
+                if key not in resolved_notes:
+                    note_start = target.anchors[fragment]
+                    note_end = target.note_ends.get(fragment, note_start)
+                    if note_end <= note_start:
+                        paragraph_end = target.text.find("\n\n", note_start)
+                        note_end = len(target.text) if paragraph_end == -1 else paragraph_end
+                    resolved_notes[key] = target.text[note_start:note_end].strip()
+                if note := resolved_notes[key]:
+                    chapter.footnotes.append(Footnote(start, end, note))
         outline: list[NavigationEntry] = []
         for link in navigation:
             chapter_index = locations.get(link.path)
@@ -867,11 +937,14 @@ def _epub(path: Path, *, cancel=None) -> Book:
 
 def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                 image_loader: Callable[[str], ImageData | None] | None = None,
-                images: list[InlineImage] | None = None) -> tuple[str, dict[str, int], dict[int, int]]:
+                images: list[InlineImage] | None = None,
+                references: list[tuple[int, int, str]] | None = None,
+                note_targets: dict[str, str] | None = None) -> tuple[str, dict[str, int], dict[int, int]]:
     parts: list[str] = []
     positions: dict[object, int] = {}
     length = 0
     artwork: list[tuple[ImageData, str]] = []
+    links: list[str] = []
     blocks = {"p", "title", "subtitle", "v", "stanza", "poem", "cite", "epigraph", "text-author", "annotation", "section"}
 
     def append(value: str) -> None:
@@ -900,6 +973,13 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
             positions.setdefault(node.attrib["id"], length)
         if tag == "section":
             positions[("section", id(node))] = length
+        link = None
+        if tag == "a" and references is not None:
+            href = node.get("{http://www.w3.org/1999/xlink}href") or node.get("href", "")
+            if href.startswith("#"):
+                link = len(links)
+                links.append(href[1:])
+                positions[("link-start", link)] = length
         if node.text:
             append(node.text)
         for child in node:
@@ -909,6 +989,10 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                 visit(child)
             if child.tail:
                 append(child.tail)
+        if link is not None:
+            positions[("link-end", link)] = length
+        if note_targets is not None and tag == "section" and node.get("id"):
+            positions[("note-end", node.attrib["id"])] = length
         if tag in blocks:
             append("\n\n")
 
@@ -918,6 +1002,14 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
     sections = {key[1]: offset for key, offset in mapped.items() if isinstance(key, tuple) and key[0] == "section"}
     if images is not None:
         images.extend(InlineImage(mapped[("image", index)], image, alt) for index, (image, alt) in enumerate(artwork))
+    if references is not None:
+        references.extend((mapped[("link-start", index)], mapped[("link-end", index)], target)
+                          for index, target in enumerate(links))
+    if note_targets is not None:
+        for identifier, start in anchors.items():
+            end = mapped.get(("note-end", identifier))
+            if end is not None:
+                note_targets.setdefault(identifier, text[start:end].strip())
     return text, anchors, sections
 
 
@@ -988,6 +1080,9 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
             text_chapters += 1
         return len(chapters) - 1
 
+    pending_links: list[tuple[Chapter, list[tuple[int, int, str]]]] = []
+    note_targets: dict[str, str] = {}
+
     def section(node: ET.Element, default_title: str, level: int, inherited: str = "chapter") -> None:
         source_title = _inline(_child(node, "title"))
         chapter_title = source_title or default_title
@@ -996,11 +1091,15 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
             notes.append((node, chapter_title, max(0, level)))
             return
         images: list[InlineImage] = []
-        text, anchors, _positions = _fb2_render(node, image_loader=load_image, images=images)
+        references: list[tuple[int, int, str]] = []
+        text, anchors, _positions = _fb2_render(node, image_loader=load_image, images=images, references=references)
         chapter_index = len(chapters)
         entry = None
         if text or images:
-            append_chapter(Chapter(chapter_title, text, kind, max(0, level), anchors, images))
+            chapter = Chapter(chapter_title, text, kind, max(0, level), anchors, images)
+            append_chapter(chapter)
+            if references:
+                pending_links.append((chapter, references))
         if text or images or _local(node.tag) == "section":
             entry = NavigationEntry(chapter_title, chapter_index, level=max(0, level), kind=kind)
             outline.append(entry)
@@ -1022,7 +1121,7 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
     # stable, including when a note section appears inside a main section.
     for node, note_title, level in notes:
         images = []
-        text, anchors, positions = _fb2_render(node, include_sections=True, image_loader=load_image, images=images)
+        text, anchors, positions = _fb2_render(node, include_sections=True, image_loader=load_image, images=images, note_targets=note_targets)
         if not text and not images:
             continue
         chapter_index = append_chapter(Chapter(note_title, text, "notes", level, anchors, images))
@@ -1036,6 +1135,14 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
                 outline.append(NavigationEntry(label, chapter_index, positions.get(id(child), 0), depth, "notes"))
                 note_entries(child, depth + 1)
         note_entries(node, level + 1)
+    for chapter, references in pending_links:
+        for start, end, identifier in references:
+            try:
+                identifier = unquote(identifier, errors="strict")
+            except UnicodeError:
+                continue
+            if start < end and (note := note_targets.get(identifier)):
+                chapter.footnotes.append(Footnote(start, end, note))
     if not chapters:
         raise BookError(_("FB2 не содержит доступного текста"))
     chapters, outline = _merge_image_only_chapters(chapters, outline)

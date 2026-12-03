@@ -2,13 +2,13 @@
 # Translation source recovered from the installed GNU gettext catalog.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.1.2\nLanguage: mt\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=4; plural=(n == 1 ? 0 : (n == 0 || (n % 100 > 1 && n % 100 < 11)) ? 1 : (n % 100 > 10 && n % 100 < 20) ? 2 : 3);\n"
+msgstr "Project-Id-Version: Malferma Libro 0.1.4\nLanguage: mt\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=4; plural=(n == 1 ? 0 : (n == 0 || (n % 100 > 1 && n % 100 < 11)) ? 1 : (n % 100 > 10 && n % 100 < 20) ? 2 : 3);\n"
 
-#: src/malferma_libro/library_ui.py:105
+#: src/malferma_libro/library_ui.py:106
 msgid " · Найдено: {count}"
 msgstr " · Misjuba: {count}"
 
-#: src/malferma_libro/app.py:886
+#: src/malferma_libro/app.py:895
 msgid "100% — по ширине окна; вёрстка PDF, DjVu и CBZ сохраняется"
 msgstr "100% — mal-wisa' tat-tieqa; it-tqassim tal-PDF, tad-DjVu u tas-CBZ jinżamm"
 
@@ -16,23 +16,23 @@ msgstr "100% — mal-wisa' tat-tieqa; it-tqassim tal-PDF, tad-DjVu u tas-CBZ jin
 msgid "DjVu с внешними файлами не поддерживается"
 msgstr "Dokumenti DjVu b'fajls esterni mhumiex appoġġjati"
 
-#: src/malferma_libro/library_ui.py:77
+#: src/malferma_libro/library_ui.py:78
 msgid "EPUB · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Книги копируются в локальную библиотеку."
 msgstr "EPUB · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Il-kotba jiġu kkupjati fil-librerija lokali."
 
-#: src/malferma_libro/books.py:808
+#: src/malferma_libro/books.py:859
 msgid "EPUB не содержит доступных текстовых глав"
 msgstr "L-EPUB ma fihx kapitli b'test aċċessibbli"
 
-#: src/malferma_libro/books.py:700
+#: src/malferma_libro/books.py:751
 msgid "EPUB не содержит описания книги"
 msgstr "L-EPUB ma fihx deskrizzjoni tal-ktieb"
 
-#: src/malferma_libro/books.py:1018
+#: src/malferma_libro/books.py:1147
 msgid "FB2 не содержит доступного текста"
 msgstr "L-FB2 ma fihx test aċċessibbli"
 
-#: src/malferma_libro/app.py:2194 src/malferma_libro/app.py:2195
+#: src/malferma_libro/app.py:2353 src/malferma_libro/app.py:2354
 msgid "OPDS-каталог"
 msgstr "Katalgu OPDS"
 
@@ -40,19 +40,19 @@ msgstr "Katalgu OPDS"
 msgid "PDF защищён паролем. Откройте незашифрованную копию книги."
 msgstr "Il-PDF huwa protett b'password. Iftaħ kopja mhux ikkriptata tal-ktieb."
 
-#: src/malferma_libro/app.py:1198
+#: src/malferma_libro/app.py:1224
 msgid "PDF, DjVu и CBZ сохраняют исходные шрифты и цвета; размер меняется масштабом."
 msgstr "Il-PDF, id-DjVu u s-CBZ jżommu t-tipi u l-kuluri oriġinali; id-daqs jinbidel permezz taż-żum."
 
-#: src/malferma_libro/app.py:1535
+#: src/malferma_libro/app.py:1578
 msgid "Piper не установлен. Инструкция доступна в руководстве."
 msgstr "Piper mhux installat. L-istruzzjonijiet jinsabu fil-gwida tal-utent."
 
-#: src/malferma_libro/books.py:1109
+#: src/malferma_libro/books.py:1244
 msgid "TXT должен быть в кодировке UTF-8 или Windows-1251"
 msgstr "Il-fajls TXT iridu jkunu kkodifikati f'UTF-8 jew Windows-1251"
 
-#: src/malferma_libro/books.py:1111
+#: src/malferma_libro/books.py:1246
 msgid "TXT содержит двоичные данные"
 msgstr "It-TXT fih data binarja"
 
@@ -60,43 +60,43 @@ msgstr "It-TXT fih data binarja"
 msgid "{count} из {limit} символов"
 msgstr "{count} minn {limit} karattru"
 
-#: src/malferma_libro/books.py:194
+#: src/malferma_libro/books.py:206
 msgid "{label}: XML превышает допустимый размер"
 msgstr "{label}: l-XML jaqbeż id-daqs permess"
 
-#: src/malferma_libro/books.py:529
+#: src/malferma_libro/books.py:559
 msgid "{label}: не удалось прочитать текст EPUB"
 msgstr "{label}: ma setax jinqara t-test tal-EPUB"
 
-#: src/malferma_libro/markup.py:106 src/malferma_libro/markup.py:352 src/malferma_libro/markup.py:425
+#: src/malferma_libro/markup.py:116 src/malferma_libro/markup.py:370 src/malferma_libro/markup.py:450
 msgid "{label}: не удалось прочитать текст."
 msgstr "{label}: ma setax jinqara t-test."
 
-#: src/malferma_libro/books.py:518
+#: src/malferma_libro/books.py:548
 msgid "{label}: объявления DTD запрещены"
 msgstr "{label}: id-dikjarazzjonijiet DTD huma pprojbiti"
 
-#: src/malferma_libro/books.py:200 src/malferma_libro/books.py:206 src/malferma_libro/markup.py:126
+#: src/malferma_libro/books.py:212 src/malferma_libro/books.py:218 src/malferma_libro/markup.py:137
 msgid "{label}: объявления DTD и сущностей XML запрещены"
 msgstr "{label}: id-dikjarazzjonijiet DTD u tal-entitajiet XML huma pprojbiti"
 
-#: src/malferma_libro/books.py:515
+#: src/malferma_libro/books.py:545
 msgid "{label}: объявления сущностей запрещены"
 msgstr "{label}: id-dikjarazzjonijiet tal-entitajiet huma pprojbiti"
 
-#: src/malferma_libro/books.py:212
+#: src/malferma_libro/books.py:224
 msgid "{label}: повреждённый XML"
 msgstr "{label}: XML bil-ħsara"
 
-#: src/malferma_libro/app.py:2053 src/malferma_libro/library_ui.py:115 src/malferma_libro/library_ui.py:186
+#: src/malferma_libro/app.py:2156 src/malferma_libro/library_ui.py:116 src/malferma_libro/library_ui.py:187
 msgid "{percent}% прочитано"
 msgstr "{percent}% moqri"
 
-#: src/malferma_libro/narration_ui.py:78
+#: src/malferma_libro/narration_ui.py:83
 msgid "Автоматически"
 msgstr "Awtomatikament"
 
-#: src/malferma_libro/app.py:1192
+#: src/malferma_libro/app.py:1217
 msgid "Автоматически скрывать панель в полном экране"
 msgstr "Aħbi l-pannell awtomatikament fl-iskrin sħiħ"
 
@@ -104,39 +104,39 @@ msgstr "Aħbi l-pannell awtomatikament fl-iskrin sħiħ"
 msgid "Автор PDF запретил извлечение текста из этого документа"
 msgstr "L-awtur tal-PDF ipprojbixxa l-estrazzjoni tat-test minn dan id-dokument"
 
-#: src/malferma_libro/library_ui.py:183
+#: src/malferma_libro/library_ui.py:184
 msgid "Автор не указан"
 msgstr "Awtur mhux speċifikat"
 
-#: src/malferma_libro/app.py:2130
+#: src/malferma_libro/app.py:2285
 msgid "Адрес OPDS-каталога"
 msgstr "Indirizz tal-katalgu OPDS"
 
-#: src/malferma_libro/storage.py:188
+#: src/malferma_libro/storage.py:191
 msgid "Адрес каталога должен начинаться с http:// или https:// и не содержать пароль."
 msgstr "L-indirizz tal-katalgu jrid jibda b'http:// jew https:// u ma jridx ikun fih password."
 
-#: src/malferma_libro/opds.py:118
+#: src/malferma_libro/opds.py:131
 msgid "Адрес содержит недопустимые символы."
 msgstr "L-indirizz fih karattri mhux validi."
 
-#: src/malferma_libro/opds.py:124
+#: src/malferma_libro/opds.py:137
 msgid "Адреса с логином или паролем не поддерживаются."
 msgstr "Indirizzi b'isem ta' utent jew password mhumiex appoġġjati."
 
-#: src/malferma_libro/books.py:147
+#: src/malferma_libro/books.py:159
 msgid "Архив CBZ превышает допустимый размер (512 МиБ)"
 msgstr "L-arkivju CBZ jaqbeż id-daqs permess (512 MiB)"
 
-#: src/malferma_libro/books.py:1091
+#: src/malferma_libro/books.py:1220
 msgid "Архив FB2 должен содержать ровно один файл .fb2"
 msgstr "L-arkivju FB2 irid ikun fih eżattament fajl .fb2 wieħed"
 
-#: src/malferma_libro/opds.py:432
+#: src/malferma_libro/opds.py:506
 msgid "Без названия"
 msgstr "Bla titlu"
 
-#: src/malferma_libro/storage.py:197
+#: src/malferma_libro/storage.py:200
 msgid "Библиотека создана более новой версией программы. Обновите приложение."
 msgstr "Il-librerija nħolqot b'verżjoni aktar ġdida tal-programm. Aġġorna l-applikazzjoni."
 
@@ -152,27 +152,27 @@ msgstr "Id-DjVu jista' jkollu sa {max_pages} paġni"
 msgid "В DjVu не найден корректный каталог страниц"
 msgstr "Ma nstabx direttorju validu tal-paġni fid-DjVu"
 
-#: src/malferma_libro/books.py:705
+#: src/malferma_libro/books.py:756
 msgid "В EPUB отсутствуют метаданные, список файлов или порядок глав"
 msgstr "L-EPUB ma fihx metadata, lista ta' fajls jew ordni tal-kapitli"
 
-#: src/malferma_libro/pdf.py:171
+#: src/malferma_libro/pdf.py:176
 msgid "В PDF должно быть от 1 до {max_pages} страниц"
 msgstr "Il-PDF irid ikollu bejn 1 u {max_pages} paġni"
 
-#: src/malferma_libro/cbz.py:425
+#: src/malferma_libro/cbz.py:405
 msgid "В архиве CBZ нет поддерживаемых изображений."
 msgstr "L-arkivju CBZ ma fih l-ebda immaġni appoġġjata."
 
-#: src/malferma_libro/books.py:584
+#: src/malferma_libro/books.py:634
 msgid "В книге отсутствует файл: {name}"
 msgstr "Fil-ktieb jonqos il-fajl: {name}"
 
-#: src/malferma_libro/app.py:1196
+#: src/malferma_libro/app.py:1222
 msgid "В пикселях; на широком окне текст располагается по центру."
 msgstr "F'pixels; f'tieqa wiesgħa t-test jitqiegħed fiċ-ċentru."
 
-#: src/malferma_libro/app.py:2231
+#: src/malferma_libro/app.py:2363
 msgid "В этом разделе книг нет."
 msgstr "Ma hemmx kotba f'din it-taqsima."
 
@@ -184,19 +184,19 @@ msgstr "Il-librerija tiegħek"
 msgid "Вернуться к месту до поиска"
 msgstr "Erġa’ lura għall-post ta’ qabel it-tfittxija"
 
-#: src/malferma_libro/app.py:482
+#: src/malferma_libro/app.py:489
 msgid "Включить дневной режим"
 msgstr "Attiva l-modalità tal-jum"
 
-#: src/malferma_libro/app.py:482
+#: src/malferma_libro/app.py:489
 msgid "Включить ночной режим"
 msgstr "Attiva l-modalità tal-lejl"
 
-#: src/malferma_libro/books.py:610
+#: src/malferma_libro/books.py:661
 msgid "Внутренняя ссылка EPUB выходит за пределы архива"
 msgstr "Il-ħolqa interna tal-EPUB toħroġ barra mil-limiti tal-arkivju"
 
-#: src/malferma_libro/books.py:602
+#: src/malferma_libro/books.py:653
 msgid "Внутренняя ссылка EPUB указывает за пределы книги"
 msgstr "Il-ħolqa interna tal-EPUB tindika post barra mill-ktieb"
 
@@ -208,6 +208,14 @@ msgstr "Irrisettja s-shortcuts kollha"
 msgid "Все книги"
 msgstr "Il-kotba kollha"
 
+#: src/malferma_libro/app.py:2454
+msgid "Все результаты каталога"
+msgstr "Ir-riżultati kollha tal-katalgu"
+
+#: src/malferma_libro/app.py:2214
+msgid "Выберите каталог или добавьте свою сетевую библиотеку."
+msgstr "Agħżel katalgu jew żid il-librerija tiegħek fuq in-netwerk."
+
 #: src/malferma_libro/djvu.py:53
 msgid "Выберите обычный файл DjVu"
 msgstr "Agħżel fajl DjVu regolari"
@@ -216,11 +224,11 @@ msgstr "Agħżel fajl DjVu regolari"
 msgid "Выберите обычный файл PDF"
 msgstr "Agħżel fajl PDF regolari"
 
-#: src/malferma_libro/storage.py:609
+#: src/malferma_libro/storage.py:615 src/malferma_libro/storage.py:637
 msgid "Выберите файл книги."
 msgstr "Agħżel fajl ta' ktieb."
 
-#: src/malferma_libro/narration_ui.py:86
+#: src/malferma_libro/narration_ui.py:94
 msgid "Выберите язык или голос."
 msgstr "Agħżel lingwa jew leħen."
 
@@ -228,11 +236,11 @@ msgstr "Agħżel lingwa jew leħen."
 msgid "Выбрать книгу…"
 msgstr "Agħżel ktieb…"
 
-#: src/malferma_libro/app.py:1051
+#: src/malferma_libro/app.py:1074
 msgid "Выделить всё"
 msgstr "Agħżel kollox"
 
-#: src/malferma_libro/app.py:467 src/malferma_libro/app.py:522
+#: src/malferma_libro/app.py:474 src/malferma_libro/app.py:529
 msgid "Выйти из полноэкранного режима"
 msgstr "Oħroġ mill-iskrin sħiħ"
 
@@ -244,15 +252,15 @@ msgstr "Lest: {percent}%"
 msgid "Выполняемые действия"
 msgstr "Operazzjonijiet għaddejjin"
 
-#: src/malferma_libro/accessibility_ui.py:279 src/malferma_libro/app.py:1208
+#: src/malferma_libro/accessibility_ui.py:273 src/malferma_libro/app.py:1234
 msgid "Высокая контрастность"
 msgstr "Kuntrast għoli"
 
-#: src/malferma_libro/books.py:763 src/malferma_libro/outline_ui.py:121
+#: src/malferma_libro/books.py:814 src/malferma_libro/outline_ui.py:121
 msgid "Глава {number}"
 msgstr "Kapitlu {number}"
 
-#: src/malferma_libro/app.py:426 src/malferma_libro/app.py:427 src/malferma_libro/shortcuts.py:26
+#: src/malferma_libro/app.py:433 src/malferma_libro/app.py:434 src/malferma_libro/shortcuts.py:26
 msgid "Главное меню"
 msgstr "Menu prinċipali"
 
@@ -260,7 +268,7 @@ msgstr "Menu prinċipali"
 msgid "Главы"
 msgstr "Kapitli"
 
-#: src/malferma_libro/narration_ui.py:39
+#: src/malferma_libro/narration_ui.py:42
 msgid "Голос"
 msgstr "Leħen"
 
@@ -268,31 +276,31 @@ msgstr "Leħen"
 msgid "Голос Piper «{language}» не установлен. Загрузите голос в настройках."
 msgstr "Ma hemm l-ebda leħen ta' Piper installat għal-lingwa “{language}”. Niżżel il-leħen mill-konfigurazzjoni."
 
-#: src/malferma_libro/voices.py:427
+#: src/malferma_libro/voices.py:431
 msgid "Голос Piper для выбранного языка недоступен."
 msgstr "M'hemmx leħen ta' Piper disponibbli għal-lingwa magħżula."
 
-#: src/malferma_libro/narration_ui.py:145 src/malferma_libro/narration_ui.py:193
+#: src/malferma_libro/narration_ui.py:161 src/malferma_libro/narration_ui.py:209
 msgid "Голос готов: {voice}"
 msgstr "Il-leħen lest: {voice}"
 
-#: src/malferma_libro/narration_ui.py:89
+#: src/malferma_libro/narration_ui.py:97
 msgid "Голос установлен"
 msgstr "Il-leħen huwa installat"
 
-#: src/malferma_libro/accessibility_ui.py:266
+#: src/malferma_libro/accessibility_ui.py:260 src/malferma_libro/app.py:1595
 msgid "Голоса Piper"
 msgstr "Ilħna Piper"
 
-#: src/malferma_libro/app.py:423 src/malferma_libro/app.py:666 src/malferma_libro/keybindings_ui.py:39 src/malferma_libro/keybindings_ui.py:46 src/malferma_libro/shortcuts.py:44
+#: src/malferma_libro/app.py:430 src/malferma_libro/app.py:673 src/malferma_libro/keybindings_ui.py:39 src/malferma_libro/keybindings_ui.py:46 src/malferma_libro/shortcuts.py:44
 msgid "Горячие клавиши"
 msgstr "Buttuni tas-shortcut"
 
-#: src/malferma_libro/app.py:1534
+#: src/malferma_libro/app.py:1577
 msgid "Готово к озвучке"
 msgstr "Lest għall-qari b'leħen għoli"
 
-#: src/malferma_libro/app.py:2091
+#: src/malferma_libro/app.py:2194
 msgid "Далее"
 msgstr "Li jmiss"
 
@@ -312,11 +320,11 @@ msgstr "L-operazzjoni ġiet ikkanċellata: {action}. Il-bidliet li diġà saru j
 msgid "Для воспроизведения озвучки установите paplay или aplay."
 msgstr "Biex jindaqq il-qari b'leħen għoli, installa paplay jew aplay."
 
-#: src/malferma_libro/__main__.py:110
+#: src/malferma_libro/__main__.py:115
 msgid "Для запуска нужны GTK 4, libadwaita и PyGObject. На Debian 13 выполните:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nЗапускайте приложение через /usr/bin/python3.\nПодробности: {error}"
 msgstr "Biex tibda għandek bżonn GTK 4, libadwaita u PyGObject. Fuq Debian 13 ħaddem:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nIbda l-applikazzjoni permezz ta' /usr/bin/python3.\nDettalji: {error}"
 
-#: src/malferma_libro/app.py:2134
+#: src/malferma_libro/app.py:2289
 msgid "Для локального Calibre: http://адрес:8080/opds"
 msgstr "Għal Calibre lokali: http://адрес:8080/opds"
 
@@ -324,7 +332,7 @@ msgstr "Għal Calibre lokali: http://адрес:8080/opds"
 msgid "Для озвучки установите Piper по инструкции в руководстве пользователя."
 msgstr "Għall-qari b'leħen għoli, installa Piper skont l-istruzzjonijiet fil-gwida tal-utent."
 
-#: src/malferma_libro/narration_ui.py:54
+#: src/malferma_libro/narration_ui.py:57
 msgid "Для своего голоса выберите файл .onnx с соседним .onnx.json. Условия использования задаёт автор модели."
 msgstr "Għal leħen tiegħek, agħżel il-fajl .onnx bil-fajl .onnx.json korrispondenti fl-istess folder. Il-kundizzjonijiet tal-użu jiġu stabbiliti mill-awtur tal-mudell."
 
@@ -332,7 +340,7 @@ msgstr "Għal leħen tiegħek, agħżel il-fajl .onnx bil-fajl .onnx.json korris
 msgid "Для чтения DjVu установите пакет djvulibre-bin: sudo apt install djvulibre-bin."
 msgstr "Biex taqra DjVu, installa l-pakkett djvulibre-bin: sudo apt install djvulibre-bin."
 
-#: src/malferma_libro/markup.py:386
+#: src/malferma_libro/markup.py:406
 msgid "Для чтения Markdown установите пакет python3-markdown-it."
 msgstr "Biex taqra Markdown, installa l-pakkett python3-markdown-it."
 
@@ -340,11 +348,11 @@ msgstr "Biex taqra Markdown, installa l-pakkett python3-markdown-it."
 msgid "Для чтения PDF установите пакет poppler-utils: sudo apt install poppler-utils."
 msgstr "Biex taqra PDF, installa l-pakkett poppler-utils: sudo apt install poppler-utils."
 
-#: src/malferma_libro/narration_ui.py:87
+#: src/malferma_libro/narration_ui.py:95
 msgid "Для этого языка добавьте свою модель Piper."
 msgstr "Għal din il-lingwa, żid il-mudell Piper tiegħek stess."
 
-#: src/malferma_libro/app.py:1178
+#: src/malferma_libro/app.py:1203
 msgid "Дневной"
 msgstr "Jum"
 
@@ -352,75 +360,79 @@ msgstr "Jum"
 msgid "Дневной / ночной режим"
 msgstr "Modalità tal-jum / tal-lejl"
 
-#: src/malferma_libro/app.py:2124 src/malferma_libro/app.py:814 src/malferma_libro/desktop.py:252
+#: src/malferma_libro/app.py:2279 src/malferma_libro/app.py:823 src/malferma_libro/desktop.py:252
 msgid "Добавить"
 msgstr "Żid"
 
-#: src/malferma_libro/app.py:2122
+#: src/malferma_libro/app.py:2277
 msgid "Добавить OPDS-каталог"
 msgstr "Żid katalgu OPDS"
 
-#: src/malferma_libro/narration_ui.py:45
+#: src/malferma_libro/app.py:2225
+msgid "Добавить Project Gutenberg"
+msgstr "Żid Project Gutenberg"
+
+#: src/malferma_libro/narration_ui.py:48
 msgid "Добавить голос…"
 msgstr "Żid leħen…"
 
-#: src/malferma_libro/app.py:2075
+#: src/malferma_libro/app.py:2178 src/malferma_libro/app.py:2224
 msgid "Добавить каталог"
 msgstr "Żid katalgu"
 
-#: src/malferma_libro/narration_ui.py:158 src/malferma_libro/narration_ui.py:160
+#: src/malferma_libro/narration_ui.py:174 src/malferma_libro/narration_ui.py:176
 msgid "Добавить модель Piper"
 msgstr "Żid mudell Piper"
 
-#: src/malferma_libro/narration_ui.py:196
+#: src/malferma_libro/narration_ui.py:212
 msgid "Добавление голоса…"
 msgstr "Qed jiżdied il-leħen…"
 
-#: src/malferma_libro/app.py:860
+#: src/malferma_libro/app.py:869
 msgid "Добавление книг: {count}…"
 msgstr "Qed jiżdiedu l-kotba: {count}…"
 
-#: src/malferma_libro/app.py:2071 src/malferma_libro/app.py:2119
+#: src/malferma_libro/app.py:2174 src/malferma_libro/app.py:2274
 msgid "Добавьте каталог"
 msgstr "Żid katalgu"
 
-#: src/malferma_libro/app.py:389
+#: src/malferma_libro/app.py:395
 msgid "Добавьте книгу или подключите OPDS-каталог."
 msgstr "Żid ktieb jew qabbad katalgu OPDS."
 
-#: src/malferma_libro/app.py:1493
+#: src/malferma_libro/app.py:1536
 msgid "Дождитесь загрузки страницы."
 msgstr "Stenna sakemm titgħabba l-paġna."
 
-#: src/malferma_libro/opds.py:122
+#: src/malferma_libro/opds.py:135
 msgid "Допустимы только адреса HTTP и HTTPS."
 msgstr "Huma permessi biss indirizzi HTTP u HTTPS."
 
-#: src/malferma_libro/app.py:1212
+#: src/malferma_libro/app.py:1238
 msgid "Жесты мышью"
 msgstr "Ġesti tal-maws"
 
-#: src/malferma_libro/narration_ui.py:44
+#: src/malferma_libro/narration_ui.py:47
 msgid "Загрузить голос"
 msgstr "Niżżel leħen"
 
-#: src/malferma_libro/narration_ui.py:148
+#: src/malferma_libro/narration_ui.py:164
 msgid "Загрузка голоса: {voice}"
 msgstr "Qed jitniżżel il-leħen: {voice}"
 
-#: src/malferma_libro/app.py:2189
+#: src/malferma_libro/app.py:2348
 msgid "Загрузка каталога…"
 msgstr "Qed jitgħabba l-katalgu…"
 
-#: src/malferma_libro/app.py:1759
+#: src/malferma_libro/app.py:1862
 msgid "Загрузка страницы {page}"
 msgstr "Qed titgħabba l-paġna {page}"
 
-#: src/malferma_libro/app.py:1760 src/malferma_libro/app.py:1837
+#: src/malferma_libro/app.py:1863 src/malferma_libro/app.py:1940
 msgid "Загрузка страницы {page}…"
 msgstr "Qed titgħabba l-paġna {page}…"
 
-#: src/malferma_libro/app.py:965
+#: src/malferma_libro/app.py:981
 msgid "Загрузка страницы…"
 msgstr "Qed titgħabba l-paġna…"
 
@@ -436,7 +448,7 @@ msgstr "Il-marka tal-paġna m'għadhiex disponibbli."
 msgid "Закладка добавлена."
 msgstr "Il-marka tal-paġna ġiet miżjuda."
 
-#: src/malferma_libro/app.py:906 src/malferma_libro/app.py:907
+#: src/malferma_libro/app.py:915 src/malferma_libro/app.py:916
 msgid "Закладки"
 msgstr "Marki tal-paġni"
 
@@ -444,11 +456,11 @@ msgstr "Marki tal-paġni"
 msgid "Закладок пока нет."
 msgstr "Għad m'hemmx marki tal-paġni."
 
-#: src/malferma_libro/task_ui.py:202 src/malferma_libro/task_ui.py:202
+#: src/malferma_libro/app.py:1801 src/malferma_libro/task_ui.py:202 src/malferma_libro/task_ui.py:202
 msgid "Закрыть"
 msgstr "Agħlaq"
 
-#: src/malferma_libro/shortcuts.py:46
+#: src/malferma_libro/app.py:2571 src/malferma_libro/shortcuts.py:46
 msgid "Закрыть приложение"
 msgstr "Agħlaq l-applikazzjoni"
 
@@ -460,19 +472,23 @@ msgstr "Nota għall-marka tal-paġna"
 msgid "Заметка слишком длинная: максимум {limit} символов."
 msgstr "In-nota hija twila wisq: massimu ta' {limit} karattru."
 
-#: src/malferma_libro/books.py:570
+#: src/malferma_libro/books.py:618
 msgid "Зашифрованные архивы книг не поддерживаются"
 msgstr "Il-kriptaġġ fl-arkivji tal-kotba mhuwiex appoġġjat"
 
-#: src/malferma_libro/app.py:1534
+#: src/malferma_libro/app.py:1577
 msgid "Идёт озвучка текущей главы"
 msgstr "Qed jinqara b'leħen għoli l-kapitlu attwali"
+
+#: src/malferma_libro/app.py:2430
+msgid "Идёт поиск…"
+msgstr "Qed issir it-tfittxija…"
 
 #: src/malferma_libro/keybindings_ui.py:70
 msgid "Изменить сочетание"
 msgstr "Ibdel is-shortcut"
 
-#: src/malferma_libro/library_ui.py:190 src/malferma_libro/library_ui.py:191
+#: src/malferma_libro/library_ui.py:191 src/malferma_libro/library_ui.py:192
 msgid "Изменить статус чтения"
 msgstr "Ibdel l-istat tal-qari"
 
@@ -480,7 +496,7 @@ msgstr "Ibdel l-istat tal-qari"
 msgid "Изображение страницы DjVu превышает допустимый размер"
 msgstr "L-immaġni tal-paġna DjVu taqbeż id-daqs permess"
 
-#: src/malferma_libro/pdf.py:302
+#: src/malferma_libro/pdf.py:307
 msgid "Изображение страницы PDF превышает допустимый размер"
 msgstr "L-immaġni tal-paġna PDF taqbeż id-daqs permess"
 
@@ -492,7 +508,7 @@ msgstr "Illustrazzjoni"
 msgid "Иллюстрация недоступна"
 msgstr "Illustrazzjoni mhux disponibbli"
 
-#: src/malferma_libro/app.py:1150
+#: src/malferma_libro/app.py:1173
 msgid "Интерфейс"
 msgstr "Interfaċċa"
 
@@ -500,55 +516,59 @@ msgstr "Interfaċċa"
 msgid "Используйте Ctrl, Alt или функциональную клавишу."
 msgstr "Uża Ctrl, Alt jew tast tal-funzjoni."
 
-#: src/malferma_libro/app.py:1153 src/malferma_libro/app.py:1178
+#: src/malferma_libro/app.py:1176 src/malferma_libro/app.py:1203
 msgid "Как в системе"
 msgstr "Bħas-sistema"
 
-#: src/malferma_libro/opds.py:439
+#: src/malferma_libro/opds.py:513
 msgid "Каталог"
 msgstr "Katalgu"
 
-#: src/malferma_libro/app.py:2232
+#: src/malferma_libro/app.py:2364
 msgid "Каталог загружен. Записей: {count}."
 msgstr "Il-katalgu tgħabba. Entrati: {count}."
 
-#: src/malferma_libro/app.py:2087
-msgid "Каталог не открыт"
-msgstr "Ebda katalgu miftuħ"
+#: src/malferma_libro/opds.py:535
+msgid "Каталог не предоставляет поиск OPDS."
+msgstr "Il-katalgu ma joffrix tfittxija OPDS."
 
-#: src/malferma_libro/opds.py:381
+#: src/malferma_libro/opds.py:188 src/malferma_libro/opds.py:192 src/malferma_libro/opds.py:202 src/malferma_libro/opds.py:439 src/malferma_libro/opds.py:477
 msgid "Каталог слишком большой."
 msgstr "Il-katalgu huwa kbir wisq."
 
-#: src/malferma_libro/app.py:2157
+#: src/malferma_libro/opds.py:544
+msgid "Каталог требует дополнительные параметры поиска."
+msgstr "Il-katalgu jeħtieġ parametri ta’ tfittxija addizzjonali."
+
+#: src/malferma_libro/app.py:2313
 msgid "Каталог удалён из списка."
 msgstr "Il-katalgu tneħħa mil-lista."
 
-#: src/malferma_libro/opds.py:388
+#: src/malferma_libro/opds.py:453
 msgid "Каталог: {exc}."
 msgstr "Katalgu: {exc}."
 
-#: src/malferma_libro/opds.py:384
+#: src/malferma_libro/opds.py:442
 msgid "Каталоги с DTD или XML-сущностями не поддерживаются."
 msgstr "Katalgi b'DTD jew entitajiet XML mhumiex appoġġjati."
 
-#: src/malferma_libro/library_ui.py:104
+#: src/malferma_libro/library_ui.py:105
 msgid "Книг: {count}"
 msgstr "Kotba: {count}"
 
-#: src/malferma_libro/opds.py:447 src/malferma_libro/opds.py:463 src/malferma_libro/opds.py:469
+#: src/malferma_libro/opds.py:553 src/malferma_libro/opds.py:569 src/malferma_libro/opds.py:575
 msgid "Книга"
 msgstr "Ktieb"
 
-#: src/malferma_libro/library_ui.py:256
+#: src/malferma_libro/library_ui.py:257
 msgid "Книга «{title}» уже добавлена. Сохранённые закладки и место чтения будут использованы."
 msgstr "Il-ktieb «{title}» diġà żdied. Se jintużaw il-marki tal-paġni u l-pożizzjoni tal-qari ssejvjati."
 
-#: src/malferma_libro/app.py:789
+#: src/malferma_libro/app.py:798
 msgid "Книга готова к чтению в библиотеке."
 msgstr "Il-ktieb huwa lest għall-qari fil-librerija."
 
-#: src/malferma_libro/storage.py:710
+#: src/malferma_libro/storage.py:726
 msgid "Книга не найдена: {book_id}"
 msgstr "Il-ktieb ma nstabx: {book_id}"
 
@@ -556,19 +576,19 @@ msgstr "Il-ktieb ma nstabx: {book_id}"
 msgid "Книга не открыта"
 msgstr "Ebda ktieb miftuħ"
 
-#: src/malferma_libro/app.py:1667
+#: src/malferma_libro/app.py:1733
 msgid "Книга открыта. Позиция чтения сохраняется автоматически."
 msgstr "Il-ktieb infetaħ. Il-pożizzjoni tal-qari tiġi ssejvjata awtomatikament."
 
-#: src/malferma_libro/books.py:1100 src/malferma_libro/books.py:148 src/malferma_libro/markup.py:63 src/malferma_libro/markup.py:67
+#: src/malferma_libro/books.py:1235 src/malferma_libro/books.py:160 src/malferma_libro/markup.py:73 src/malferma_libro/markup.py:77
 msgid "Книга превышает допустимый размер (64 МиБ)"
 msgstr "Il-ktieb jaqbeż id-daqs permess (64 MiB)"
 
-#: src/malferma_libro/opds.py:533
+#: src/malferma_libro/opds.py:640
 msgid "Книга превышает допустимый размер."
 msgstr "Il-ktieb jaqbeż id-daqs permess."
 
-#: src/malferma_libro/library_ui.py:255
+#: src/malferma_libro/library_ui.py:256
 msgid "Книга уже в библиотеке"
 msgstr "Il-ktieb diġà jinsab fil-librerija"
 
@@ -580,7 +600,7 @@ msgstr "Kotba (EPUB, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 msgid "Код завершения {code}"
 msgstr "Kodiċi tal-ħruġ {code}"
 
-#: src/malferma_libro/books.py:995
+#: src/malferma_libro/books.py:1116
 msgid "Комментарии"
 msgstr "Kummenti"
 
@@ -596,19 +616,19 @@ msgstr "Tmiem il-ktieb"
 msgid "Копирование DjVu не завершено: размер книги изменился"
 msgstr "L-ikkupjar tad-DjVu ma tlestiex: id-daqs tal-ktieb inbidel"
 
-#: src/malferma_libro/pdf.py:185
+#: src/malferma_libro/pdf.py:190
 msgid "Копирование PDF не завершено: размер книги изменился"
 msgstr "L-ikkupjar tal-PDF ma tlestiex: id-daqs tal-ktieb inbidel"
 
-#: src/malferma_libro/app.py:1050
+#: src/malferma_libro/app.py:1073
 msgid "Копировать"
 msgstr "Ikkopja"
 
-#: src/malferma_libro/accessibility_ui.py:298
+#: src/malferma_libro/accessibility_ui.py:292
 msgid "Лупа области чтения"
 msgstr "Lenti taż-żona tal-qari"
 
-#: src/malferma_libro/app.py:1195
+#: src/malferma_libro/app.py:1221
 msgid "Максимальная ширина текста"
 msgstr "Wisa' massimu tat-test"
 
@@ -616,15 +636,15 @@ msgstr "Wisa' massimu tat-test"
 msgid "Масштаб DjVu должен быть положительным числом"
 msgstr "Il-fattur taż-żum tad-DjVu jrid ikun numru pożittiv"
 
-#: src/malferma_libro/pdf.py:255
+#: src/malferma_libro/pdf.py:260
 msgid "Масштаб PDF должен быть положительным числом"
 msgstr "Il-fattur taż-żum tal-PDF irid ikun numru pożittiv"
 
-#: src/malferma_libro/app.py:883 src/malferma_libro/app.py:887
+#: src/malferma_libro/app.py:892 src/malferma_libro/app.py:896
 msgid "Масштаб страницы, %"
 msgstr "Żum tal-paġna, %"
 
-#: src/malferma_libro/accessibility_ui.py:290 src/malferma_libro/app.py:1210
+#: src/malferma_libro/accessibility_ui.py:284 src/malferma_libro/app.py:1236
 msgid "Межстрочный интервал"
 msgstr "Spazjar bejn il-linji"
 
@@ -632,19 +652,23 @@ msgstr "Spazjar bejn il-linji"
 msgid "Многофайловый DjVu не поддерживается. Сначала объедините книгу в один файл командой djvmcvt -b."
 msgstr "DjVu magħmul minn diversi fajls mhuwiex appoġġjat. L-ewwel għaqqad il-ktieb f'fajl wieħed bil-kmand djvmcvt -b."
 
-#: src/malferma_libro/narration_ui.py:162
+#: src/malferma_libro/narration_ui.py:178
 msgid "Модель Piper (*.onnx)"
 msgstr "Mudell Piper (*.onnx)"
 
-#: src/malferma_libro/narration_ui.py:76 src/malferma_libro/narration_ui.py:84 src/malferma_libro/narration_ui.py:89
+#: src/malferma_libro/narration_ui.py:79 src/malferma_libro/narration_ui.py:92 src/malferma_libro/narration_ui.py:97
 msgid "Модель голоса не установлена"
 msgstr "Il-mudell tal-leħen mhux installat"
 
-#: src/malferma_libro/app.py:368 src/malferma_libro/app.py:416 src/malferma_libro/shortcuts.py:38
+#: src/malferma_libro/app.py:2221
+msgid "Мои OPDS-каталоги"
+msgstr "Il-katalgi OPDS tiegħi"
+
+#: src/malferma_libro/app.py:374 src/malferma_libro/app.py:423 src/malferma_libro/shortcuts.py:38
 msgid "Мои книги"
 msgstr "Il-kotba tiegħi"
 
-#: src/malferma_libro/app.py:2128
+#: src/malferma_libro/app.py:2283
 msgid "Моя библиотека"
 msgstr "Il-librerija tiegħi"
 
@@ -656,7 +680,7 @@ msgstr "Skrin wieħed ’il fuq"
 msgid "На экран вниз"
 msgstr "Skrin wieħed ’l isfel"
 
-#: src/malferma_libro/app.py:1496
+#: src/malferma_libro/app.py:1539
 msgid "На этой странице нет доступного текста для озвучки. Распознавание сканов пока не поддерживается."
 msgstr "Din il-paġna ma fihiex test aċċessibbli għall-qari b'leħen għoli. Ir-rikonoxximent tat-test f'dokumenti skenjati għadu mhux appoġġjat."
 
@@ -664,11 +688,11 @@ msgstr "Din il-paġna ma fihiex test aċċessibbli għall-qari b'leħen għoli. 
 msgid "Нажмите новое сочетание клавиш."
 msgstr "Agħfas is-shortcut il-ġdida tat-tastiera."
 
-#: src/malferma_libro/app.py:2084
+#: src/malferma_libro/app.py:2187
 msgid "Назад"
 msgstr "Lura"
 
-#: src/malferma_libro/app.py:2127
+#: src/malferma_libro/app.py:2282
 msgid "Название"
 msgstr "Isem"
 
@@ -684,11 +708,11 @@ msgstr "Misjub fit-test tal-paġna: {query}"
 msgid "Найдено: {query}"
 msgstr "Misjub: {query}"
 
-#: src/malferma_libro/app.py:2099 src/malferma_libro/app.py:376 src/malferma_libro/app.py:377 src/malferma_libro/app.py:526 src/malferma_libro/app.py:901 src/malferma_libro/shortcuts.py:32
+#: src/malferma_libro/app.py:2202 src/malferma_libro/app.py:382 src/malferma_libro/app.py:383 src/malferma_libro/app.py:533 src/malferma_libro/app.py:910 src/malferma_libro/shortcuts.py:32
 msgid "Найти"
 msgstr "Fittex"
 
-#: src/malferma_libro/app.py:1144 src/malferma_libro/app.py:1147 src/malferma_libro/app.py:421 src/malferma_libro/shortcuts.py:34
+#: src/malferma_libro/app.py:1167 src/malferma_libro/app.py:1170 src/malferma_libro/app.py:428 src/malferma_libro/shortcuts.py:34
 msgid "Настройки"
 msgstr "Konfigurazzjoni"
 
@@ -708,7 +732,7 @@ msgstr "Għadu ma nbediex"
 msgid "Не удалось воспроизвести озвучку."
 msgstr "Ma setax jindaqq il-qari b'leħen għoli."
 
-#: src/malferma_libro/app.py:627
+#: src/malferma_libro/app.py:634
 msgid "Не удалось выполнить действие"
 msgstr "Ma setgħetx titwettaq l-azzjoni"
 
@@ -716,7 +740,7 @@ msgstr "Ma setgħetx titwettaq l-azzjoni"
 msgid "Не удалось выполнить поиск."
 msgstr "It-tfittxija ma setgħetx titwettaq."
 
-#: src/malferma_libro/app.py:2144
+#: src/malferma_libro/app.py:2245 src/malferma_libro/app.py:2300
 msgid "Не удалось добавить каталог"
 msgstr "Ma setax jiżdied il-katalgu"
 
@@ -724,11 +748,11 @@ msgstr "Ma setax jiżdied il-katalgu"
 msgid "Не удалось загрузить голос Piper."
 msgstr "Ma setax jitgħabba l-leħen ta' Piper."
 
-#: src/malferma_libro/app.py:1830
+#: src/malferma_libro/app.py:1933
 msgid "Не удалось загрузить страницу {page}"
 msgstr "Ma setgħetx titgħabba l-paġna {page}"
 
-#: src/malferma_libro/app.py:1831
+#: src/malferma_libro/app.py:1934
 msgid "Не удалось загрузить страницу. Нажмите «Повторить» или выберите другую страницу."
 msgstr "Ma setgħetx titgħabba l-paġna. Agħfas «Erġa' pprova» jew agħżel paġna oħra."
 
@@ -744,7 +768,7 @@ msgstr "Ma setax jinbeda l-proċessur tal-PDF. "
 msgid "Не удалось обработать DjVu. "
 msgstr "Ma setax jiġi pproċessat id-DjVu. "
 
-#: src/malferma_libro/cbz.py:384 src/malferma_libro/cbz.py:467
+#: src/malferma_libro/cbz.py:364 src/malferma_libro/cbz.py:447
 msgid "Не удалось обработать изображение страницы CBZ."
 msgstr "Ma setgħetx tiġi pproċessata l-immaġni tal-paġna CBZ."
 
@@ -764,7 +788,7 @@ msgstr "Ma setax jiġi ddeterminat id-daqs tal-paġna DjVu"
 msgid "Не удалось определить размер страницы PDF"
 msgstr "Ma setax jiġi ddeterminat id-daqs tal-paġna PDF"
 
-#: src/malferma_libro/app.py:240
+#: src/malferma_libro/app.py:241
 msgid "Не удалось открыть библиотеку"
 msgstr "Ma setgħetx tinfetaħ il-librerija"
 
@@ -776,7 +800,7 @@ msgstr "Ma setax jinfetaħ il-fajl DjVu"
 msgid "Не удалось открыть файл PDF"
 msgstr "Ma setax jinfetaħ il-fajl PDF"
 
-#: src/malferma_libro/opds.py:486
+#: src/malferma_libro/opds.py:592
 msgid "Не удалось подобрать свободное имя файла."
 msgstr "Ma setax jinstab isem ta' fajl disponibbli."
 
@@ -784,11 +808,11 @@ msgstr "Ma setax jinstab isem ta' fajl disponibbli."
 msgid "Не удалось получить данные. Проверьте соединение и адрес каталога, затем повторите действие."
 msgstr "Ma setgħetx tinkiseb id-data. Iċċekkja l-konnessjoni u l-indirizz tal-katalgu, imbagħad erġa’ pprova."
 
-#: src/malferma_libro/opds.py:220
+#: src/malferma_libro/opds.py:274
 msgid "Не удалось получить данные: {exc}"
 msgstr "Ma setgħetx tinkiseb id-data: {exc}"
 
-#: src/malferma_libro/cbz.py:54
+#: src/malferma_libro/cbz.py:53
 msgid "Не удалось прочитать CBZ: архив повреждён, не поддерживается или превышает допустимые ограничения."
 msgstr "Ma setax jinqara s-CBZ: l-arkivju huwa bil-ħsara, mhux appoġġjat jew jaqbeż il-limiti permessi."
 
@@ -800,7 +824,7 @@ msgstr "Ma setax jinqara d-DjVu: il-fajl għandu l-ħsara jew struttura mhux app
 msgid "Не удалось прочитать PDF: файл повреждён или имеет неподдерживаемую структуру"
 msgstr "Ma setax jinqara l-PDF: il-fajl għandu l-ħsara jew struttura mhux appoġġjata"
 
-#: src/malferma_libro/books.py:1119 src/malferma_libro/markup.py:70
+#: src/malferma_libro/books.py:1254 src/malferma_libro/markup.py:80
 msgid "Не удалось прочитать книгу: {exc}"
 msgstr "Ma setax jinqara l-ktieb: {exc}"
 
@@ -808,7 +832,7 @@ msgstr "Ma setax jinqara l-ktieb: {exc}"
 msgid "Не удалось прочитать текст на страницах: {count}."
 msgstr "Għadd ta’ paġni li t-test tagħhom ma setax jinqara: {count}."
 
-#: src/malferma_libro/books.py:589
+#: src/malferma_libro/books.py:639
 msgid "Не удалось распаковать файл книги: {name}"
 msgstr "Ma setax jiġi estratt fajl mill-arkivju tal-ktieb: {name}"
 
@@ -816,15 +840,15 @@ msgstr "Ma setax jiġi estratt fajl mill-arkivju tal-ktieb: {name}"
 msgid "Не удалось синтезировать речь Piper."
 msgstr "Ma setax jiġi sintetizzat id-diskors b'Piper."
 
-#: src/malferma_libro/voices.py:416 src/malferma_libro/voices.py:418
+#: src/malferma_libro/voices.py:420 src/malferma_libro/voices.py:422
 msgid "Не удалось скачать голос Piper."
 msgstr "Ma setax jitniżżel il-leħen ta' Piper."
 
-#: src/malferma_libro/app.py:1583 src/malferma_libro/app.py:1613 src/malferma_libro/app.py:1635 src/malferma_libro/keybindings_ui.py:295 src/malferma_libro/library_ui.py:206
+#: src/malferma_libro/app.py:1648 src/malferma_libro/app.py:1679 src/malferma_libro/app.py:1701 src/malferma_libro/keybindings_ui.py:295 src/malferma_libro/library_ui.py:207
 msgid "Не удалось сохранить библиотеку"
 msgstr "Ma setgħetx tiġi ssejvjata l-librerija"
 
-#: src/malferma_libro/voices.py:448 src/malferma_libro/voices.py:516
+#: src/malferma_libro/voices.py:452 src/malferma_libro/voices.py:520
 msgid "Не удалось сохранить голос Piper."
 msgstr "Ma setax jiġi ssejvjat il-leħen ta' Piper."
 
@@ -836,7 +860,7 @@ msgstr "Ma setgħetx tiġi ssejvjata l-marka tal-paġna"
 msgid "Не удалось сохранить заметку"
 msgstr "Ma setgħetx tiġi ssejvjata n-nota"
 
-#: src/malferma_libro/cbz.py:498
+#: src/malferma_libro/cbz.py:478
 msgid "Не удалось сохранить изображение страницы CBZ."
 msgstr "Ma setgħetx tiġi ssejvjata l-immaġni tal-paġna CBZ."
 
@@ -844,15 +868,15 @@ msgstr "Ma setgħetx tiġi ssejvjata l-immaġni tal-paġna CBZ."
 msgid "Не удалось сохранить изображение страницы DjVu"
 msgstr "Ma setgħetx tiġi ssejvjata l-immaġni tal-paġna DjVu"
 
-#: src/malferma_libro/pdf.py:307
+#: src/malferma_libro/pdf.py:312
 msgid "Не удалось сохранить изображение страницы PDF"
 msgstr "Ma setgħetx tiġi ssejvjata l-immaġni tal-paġna PDF"
 
-#: src/malferma_libro/app.py:2033
+#: src/malferma_libro/app.py:2136
 msgid "Не удалось сохранить место чтения"
 msgstr "Ma setgħetx tiġi ssejvjata l-pożizzjoni tal-qari"
 
-#: src/malferma_libro/app.py:2159
+#: src/malferma_libro/app.py:2315
 msgid "Не удалось сохранить список каталогов"
 msgstr "Ma setgħetx tiġi ssejvjata l-lista tal-katalgi"
 
@@ -860,11 +884,11 @@ msgstr "Ma setgħetx tiġi ssejvjata l-lista tal-katalgi"
 msgid "Не удалось удалить закладку"
 msgstr "Ma setgħetx titħassar il-marka tal-paġna"
 
-#: src/malferma_libro/opds.py:115
+#: src/malferma_libro/opds.py:126
 msgid "Не указан адрес каталога."
 msgstr "L-indirizz tal-katalgu mhuwiex speċifikat."
 
-#: src/malferma_libro/opds.py:126 src/malferma_libro/opds.py:130 src/malferma_libro/opds.py:146
+#: src/malferma_libro/opds.py:128 src/malferma_libro/opds.py:139 src/malferma_libro/opds.py:143 src/malferma_libro/opds.py:159 src/malferma_libro/opds.py:162
 msgid "Неверный адрес сервера."
 msgstr "Indirizz tas-server mhux validu."
 
@@ -876,11 +900,11 @@ msgstr "Riċenti"
 msgid "Недопустимое количество страниц DjVu"
 msgstr "Għadd ta' paġni DjVu mhux validu"
 
-#: src/malferma_libro/pdf.py:169
+#: src/malferma_libro/pdf.py:174
 msgid "Недопустимое количество страниц PDF"
 msgstr "Għadd ta' paġni PDF mhux validu"
 
-#: src/malferma_libro/cbz.py:354 src/malferma_libro/cbz.py:453
+#: src/malferma_libro/cbz.py:334 src/malferma_libro/cbz.py:433
 msgid "Недопустимые параметры страницы CBZ."
 msgstr "Parametri tal-paġna CBZ mhux validi."
 
@@ -888,19 +912,19 @@ msgstr "Parametri tal-paġna CBZ mhux validi."
 msgid "Недопустимый масштаб DjVu"
 msgstr "Fattur taż-żum tad-DjVu mhux validu"
 
-#: src/malferma_libro/pdf.py:253
+#: src/malferma_libro/pdf.py:258
 msgid "Недопустимый масштаб PDF"
 msgstr "Fattur taż-żum tal-PDF mhux validu"
 
-#: src/malferma_libro/pdf.py:154
+#: src/malferma_libro/pdf.py:159
 msgid "Недопустимый пароль PDF"
 msgstr "Password tal-PDF mhux valida"
 
-#: src/malferma_libro/books.py:565
+#: src/malferma_libro/books.py:613
 msgid "Недопустимый путь в архиве книги"
 msgstr "Mogħdija mhux valida fl-arkivju tal-ktieb"
 
-#: src/malferma_libro/books.py:607
+#: src/malferma_libro/books.py:658
 msgid "Недопустимый путь во внутренней ссылке EPUB"
 msgstr "Mogħdija mhux valida fil-ħolqa interna tal-EPUB"
 
@@ -912,7 +936,7 @@ msgstr "Daqs tal-paġna DjVu mhux validu"
 msgid "Недопустимый размер страницы PDF"
 msgstr "Daqs tal-paġna PDF mhux validu"
 
-#: src/malferma_libro/storage.py:199
+#: src/malferma_libro/storage.py:202
 msgid "Неизвестная версия файла библиотеки."
 msgstr "Verżjoni mhux magħrufa tal-fajl tal-librerija."
 
@@ -920,11 +944,11 @@ msgstr "Verżjoni mhux magħrufa tal-fajl tal-librerija."
 msgid "Неизвестный язык озвучки: {language}."
 msgstr "Lingwa mhux magħrufa għall-qari b'leħen għoli: {language}."
 
-#: src/malferma_libro/storage.py:222 src/malferma_libro/storage.py:753 src/malferma_libro/storage.py:789
+#: src/malferma_libro/storage.py:225 src/malferma_libro/storage.py:769 src/malferma_libro/storage.py:805
 msgid "Некорректная закладка."
 msgstr "Marka tal-paġna mhux valida."
 
-#: src/malferma_libro/storage.py:206
+#: src/malferma_libro/storage.py:209
 msgid "Некорректная запись книги."
 msgstr "Entrata tal-ktieb mhux valida."
 
@@ -932,51 +956,51 @@ msgstr "Entrata tal-ktieb mhux valida."
 msgid "Некорректное сочетание клавиш."
 msgstr "Shortcut tat-tastiera mhux valida."
 
-#: src/malferma_libro/storage.py:236
+#: src/malferma_libro/storage.py:239
 msgid "Некорректные настройки библиотеки."
 msgstr "Konfigurazzjoni tal-librerija mhux valida."
 
-#: src/malferma_libro/storage.py:139 src/malferma_libro/storage.py:212 src/malferma_libro/storage.py:481 src/malferma_libro/storage.py:483 src/malferma_libro/storage.py:542
+#: src/malferma_libro/storage.py:142 src/malferma_libro/storage.py:215 src/malferma_libro/storage.py:486 src/malferma_libro/storage.py:488 src/malferma_libro/storage.py:548
 msgid "Некорректные сведения о книге."
 msgstr "Informazzjoni tal-ktieb mhux valida."
 
-#: src/malferma_libro/storage.py:209
+#: src/malferma_libro/storage.py:212
 msgid "Некорректный идентификатор книги."
 msgstr "Identifikatur tal-ktieb mhux validu."
 
-#: src/malferma_libro/storage.py:242
+#: src/malferma_libro/storage.py:245
 msgid "Некорректный каталог."
 msgstr "Katalgu mhux validu."
 
-#: src/malferma_libro/storage.py:214
+#: src/malferma_libro/storage.py:217
 msgid "Некорректный путь к книге."
 msgstr "Mogħdija tal-ktieb mhux valida."
 
-#: src/malferma_libro/storage.py:58
+#: src/malferma_libro/storage.py:61
 msgid "Некорректный размер шрифта."
 msgstr "Daqs tat-tipa mhux validu."
 
-#: src/malferma_libro/storage.py:218
+#: src/malferma_libro/storage.py:221
 msgid "Некорректный список закладок."
 msgstr "Lista ta' marki tal-paġni mhux valida."
 
-#: src/malferma_libro/storage.py:239
+#: src/malferma_libro/storage.py:242
 msgid "Некорректный список каталогов."
 msgstr "Lista ta' katalgi mhux valida."
 
-#: src/malferma_libro/storage.py:201
+#: src/malferma_libro/storage.py:204
 msgid "Некорректный список книг."
 msgstr "Lista ta' kotba mhux valida."
 
-#: src/malferma_libro/storage.py:194 src/malferma_libro/storage.py:256
+#: src/malferma_libro/storage.py:197 src/malferma_libro/storage.py:261
 msgid "Некорректный файл библиотеки."
 msgstr "Fajl tal-librerija mhux validu."
 
-#: src/malferma_libro/app.py:856
+#: src/malferma_libro/app.py:865
 msgid "Некоторые книги не удалось открыть"
 msgstr "Xi kotba ma setgħux jinfetħu"
 
-#: src/malferma_libro/cbz.py:487 src/malferma_libro/djvu.py:376 src/malferma_libro/pdf.py:279
+#: src/malferma_libro/cbz.py:467 src/malferma_libro/djvu.py:376 src/malferma_libro/pdf.py:284
 msgid "Нельзя заменить файл книги изображением страницы"
 msgstr "Ma tistax tissostitwixxi l-fajl tal-ktieb b'immaġni ta' paġna"
 
@@ -992,7 +1016,7 @@ msgstr "Struttura tad-dokument DjVu mhux appoġġjata"
 msgid "Неподдерживаемый тип документа DjVu"
 msgstr "Tip ta' dokument DjVu mhux appoġġjat"
 
-#: src/malferma_libro/books.py:785
+#: src/malferma_libro/books.py:836
 msgid "Неподдерживаемый формат главы EPUB: {media}"
 msgstr "Format ta' kapitlu EPUB mhux appoġġjat: {media}"
 
@@ -1000,11 +1024,11 @@ msgstr "Format ta' kapitlu EPUB mhux appoġġjat: {media}"
 msgid "Нет доступа. Проверьте права на файл или выберите другой каталог."
 msgstr "Aċċess miċħud. Iċċekkja l-permessi tal-fajl jew agħżel fowlder ieħor."
 
-#: src/malferma_libro/app.py:2225
+#: src/malferma_libro/app.py:2388
 msgid "Нет поддерживаемой прямой загрузки"
 msgstr "Ebda tniżżil dirett appoġġjat"
 
-#: src/malferma_libro/library_ui.py:160 src/malferma_libro/search_ui.py:218
+#: src/malferma_libro/app.py:2447 src/malferma_libro/library_ui.py:161 src/malferma_libro/search_ui.py:218
 msgid "Ничего не найдено."
 msgstr "Ma nstab xejn."
 
@@ -1012,23 +1036,23 @@ msgstr "Ma nstab xejn."
 msgid "Номер страницы DjVu вне допустимого диапазона"
 msgstr "In-numru tal-paġna DjVu huwa barra mill-medda permessa"
 
-#: src/malferma_libro/pdf.py:211
+#: src/malferma_libro/pdf.py:216
 msgid "Номер страницы PDF вне допустимого диапазона"
 msgstr "In-numru tal-paġna PDF huwa barra mill-medda permessa"
 
-#: src/malferma_libro/app.py:1178
+#: src/malferma_libro/app.py:1203
 msgid "Ночной"
 msgstr "Lejl"
 
-#: src/malferma_libro/app.py:424
+#: src/malferma_libro/app.py:431
 msgid "О приложении"
 msgstr "Dwar l-applikazzjoni"
 
-#: src/malferma_libro/cover_ui.py:112 src/malferma_libro/cover_ui.py:120
+#: src/malferma_libro/cover_ui.py:116 src/malferma_libro/cover_ui.py:124
 msgid "Обложка книги «{title}»"
 msgstr "Qoxra tal-ktieb «{title}»"
 
-#: src/malferma_libro/cover_ui.py:130
+#: src/malferma_libro/cover_ui.py:134
 msgid "Обложка недоступна"
 msgstr "Il-qoxra mhix disponibbli"
 
@@ -1044,19 +1068,19 @@ msgstr "L-ipproċessar tal-PDF dam wisq"
 msgid "Обработчик DjVu создал недопустимое изображение страницы"
 msgstr "Il-proċessur tad-DjVu ħoloq immaġni tal-paġna mhux valida"
 
-#: src/malferma_libro/pdf.py:291
+#: src/malferma_libro/pdf.py:296
 msgid "Обработчик PDF не создал изображение страницы"
 msgstr "Il-proċessur tal-PDF ma ħoloqx immaġni tal-paġna"
 
-#: src/malferma_libro/pdf.py:295
+#: src/malferma_libro/pdf.py:300
 msgid "Обработчик PDF создал недопустимое изображение"
 msgstr "Il-proċessur tal-PDF ħoloq immaġni mhux valida"
 
-#: src/malferma_libro/app.py:527 src/malferma_libro/app.py:867 src/malferma_libro/app.py:868 src/malferma_libro/outline_ui.py:36 src/malferma_libro/outline_ui.py:47 src/malferma_libro/shortcuts.py:60
+#: src/malferma_libro/app.py:534 src/malferma_libro/app.py:876 src/malferma_libro/app.py:877 src/malferma_libro/outline_ui.py:36 src/malferma_libro/outline_ui.py:47 src/malferma_libro/shortcuts.py:60
 msgid "Оглавление"
 msgstr "Werrej"
 
-#: src/malferma_libro/opds.py:392
+#: src/malferma_libro/opds.py:458
 msgid "Ожидался OPDS-каталог в формате Atom."
 msgstr "Kien mistenni katalgu OPDS fil-format Atom."
 
@@ -1064,23 +1088,23 @@ msgstr "Kien mistenni katalgu OPDS fil-format Atom."
 msgid "Ожидание данных…"
 msgstr "Qed jistenna d-data…"
 
-#: src/malferma_libro/app.py:1003 src/malferma_libro/app.py:1003 src/malferma_libro/app.py:1529 src/malferma_libro/shortcuts.py:63
+#: src/malferma_libro/app.py:1019 src/malferma_libro/app.py:1572 src/malferma_libro/shortcuts.py:63
 msgid "Озвучить"
 msgstr "Aqra b'leħen għoli"
 
-#: src/malferma_libro/accessibility_ui.py:237 src/malferma_libro/app.py:1213
+#: src/malferma_libro/accessibility_ui.py:237 src/malferma_libro/app.py:1239
 msgid "Озвучка"
 msgstr "Qari b'leħen għoli"
 
-#: src/malferma_libro/app.py:1577
+#: src/malferma_libro/app.py:1642
 msgid "Озвучка книги завершена."
 msgstr "Il-qari tal-ktieb b'leħen għoli tlesta."
 
-#: src/malferma_libro/app.py:1534
+#: src/malferma_libro/app.py:1577
 msgid "Озвучка приостановлена"
 msgstr "Il-qari b'leħen għoli twaqqaf temporanjament"
 
-#: src/malferma_libro/app.py:996
+#: src/malferma_libro/app.py:1012
 msgid "Озвучка через Piper"
 msgstr "Qari b’leħen għoli b’Piper"
 
@@ -1092,23 +1116,23 @@ msgstr "Diżattivata"
 msgid "Отключить"
 msgstr "Iddiżattiva"
 
-#: src/malferma_libro/app.py:909
+#: src/malferma_libro/app.py:918
 msgid "Откройте книгу в библиотеке."
 msgstr "Iftaħ ktieb fil-librerija."
 
-#: src/malferma_libro/library_ui.py:76
+#: src/malferma_libro/library_ui.py:77
 msgid "Откройте книгу или подключите OPDS-каталог во вкладке «Сетевые библиотеки»."
 msgstr "Iftaħ ktieb jew qabbad katalgu OPDS fit-tab «Libreriji fuq l-internet»."
 
-#: src/malferma_libro/app.py:1174
+#: src/malferma_libro/app.py:1199
 msgid "Открывать последнюю книгу при запуске"
 msgstr "Iftaħ l-aħħar ktieb meta tibda l-applikazzjoni"
 
-#: src/malferma_libro/library_ui.py:247
+#: src/malferma_libro/library_ui.py:248
 msgid "Открытие книги…"
 msgstr "Qed jinfetaħ il-ktieb…"
 
-#: src/malferma_libro/library_ui.py:258
+#: src/malferma_libro/library_ui.py:259
 msgid "Открыть"
 msgstr "Iftaħ"
 
@@ -1116,19 +1140,19 @@ msgstr "Iftaħ"
 msgid "Открыть закладку: {chapter}. {excerpt}"
 msgstr "Iftaħ il-marka tal-paġna: {chapter}. {excerpt}"
 
-#: src/malferma_libro/app.py:525 src/malferma_libro/app.py:811 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
+#: src/malferma_libro/app.py:532 src/malferma_libro/app.py:820 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
 msgid "Открыть книги"
 msgstr "Iftaħ kotba"
 
-#: src/malferma_libro/app.py:2219
+#: src/malferma_libro/app.py:2382
 msgid "Открыть раздел"
 msgstr "Iftaħ it-taqsima"
 
-#: src/malferma_libro/app.py:363 src/malferma_libro/narration_ui.py:159
+#: src/malferma_libro/app.py:2571 src/malferma_libro/app.py:369 src/malferma_libro/narration_ui.py:175
 msgid "Открыть…"
 msgstr "Iftaħ…"
 
-#: src/malferma_libro/app.py:2123 src/malferma_libro/app.py:815 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/keybindings_ui.py:230 src/malferma_libro/library_ui.py:257 src/malferma_libro/narration_ui.py:159
+#: src/malferma_libro/app.py:2278 src/malferma_libro/app.py:824 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/keybindings_ui.py:230 src/malferma_libro/library_ui.py:258 src/malferma_libro/narration_ui.py:175
 msgid "Отмена"
 msgstr "Ikkanċella"
 
@@ -1144,11 +1168,11 @@ msgstr "Ikkanċella"
 msgid "Отменить поиск"
 msgstr "Ikkanċella t-tfittxija"
 
-#: src/malferma_libro/app.py:1173
+#: src/malferma_libro/app.py:1198
 msgid "Оформление окна"
 msgstr "Dehra tat-tieqa"
 
-#: src/malferma_libro/app.py:1528
+#: src/malferma_libro/app.py:1571
 msgid "Пауза"
 msgstr "Issospendi"
 
@@ -1164,7 +1188,7 @@ msgstr "Skont it-titlu"
 msgid "По размеру окна"
 msgstr "Adatta għat-tieqa"
 
-#: src/malferma_libro/app.py:1216
+#: src/malferma_libro/app.py:1242
 msgid "По тексту главы"
 msgstr "Skont it-test tal-kapitlu"
 
@@ -1184,61 +1208,69 @@ msgstr "L-istruttura tal-fajl DjVu għandha l-ħsara"
 msgid "Повреждён каталог страниц DjVu"
 msgstr "Id-direttorju tal-paġni DjVu għandu l-ħsara"
 
-#: src/malferma_libro/books.py:605 src/malferma_libro/books.py:628
+#: src/malferma_libro/books.py:656 src/malferma_libro/books.py:679
 msgid "Повреждённая внутренняя ссылка EPUB"
 msgstr "Ħolqa interna tal-EPUB bil-ħsara"
 
-#: src/malferma_libro/books.py:551
+#: src/malferma_libro/books.py:599 src/malferma_libro/books.py:620
 msgid "Повреждённый ZIP-архив книги"
 msgstr "Arkivju ZIP tal-ktieb bil-ħsara"
 
-#: src/malferma_libro/app.py:1493
+#: src/malferma_libro/app.py:1536
 msgid "Повторите загрузку страницы."
 msgstr "Erġa' għabbi l-paġna."
 
-#: src/malferma_libro/app.py:891 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
+#: src/malferma_libro/app.py:900 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
 msgid "Повторить"
 msgstr "Erġa' pprova"
 
-#: src/malferma_libro/books.py:567
+#: src/malferma_libro/books.py:615
 msgid "Повторяющиеся имена файлов в архиве книги"
 msgstr "Ismijiet ta' fajls duplikati fl-arkivju tal-ktieb"
 
-#: src/malferma_libro/books.py:715
+#: src/malferma_libro/books.py:766
 msgid "Повторяющийся идентификатор в списке файлов EPUB"
 msgstr "Identifikatur duplikat fil-lista ta' fajls tal-EPUB"
 
-#: src/malferma_libro/books.py:1096
+#: src/malferma_libro/books.py:1225
 msgid "Поддерживаются EPUB, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown и CBZ"
 msgstr "EPUB, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown u CBZ huma appoġġjati"
 
-#: src/malferma_libro/app.py:2113
+#: src/malferma_libro/app.py:2216
 msgid "Поддерживаются прямые загрузки EPUB, FB2, TXT, PDF, DjVu, HTML, Markdown и CBZ. Каталоги с авторизацией и DRM пока не поддерживаются."
 msgstr "It-tniżżil dirett ta' EPUB, FB2, TXT, PDF, DjVu, HTML, Markdown u CBZ huwa appoġġjat. Katalgi li jeħtieġu awtentikazzjoni jew jużaw DRM għadhom mhumiex appoġġjati."
 
-#: src/malferma_libro/app.py:2067 src/malferma_libro/app.py:2111
+#: src/malferma_libro/app.py:2170
 msgid "Подключите публичный OPDS 1.x каталог или каталог Calibre в локальной сети."
 msgstr "Qabbad katalgu OPDS 1.x pubbliku jew katalgu Calibre fin-netwerk lokali."
 
-#: src/malferma_libro/app.py:2074 src/malferma_libro/app.py:2079 src/malferma_libro/app.py:2080
+#: src/malferma_libro/app.py:2177 src/malferma_libro/app.py:2182 src/malferma_libro/app.py:2183
 msgid "Подключиться"
 msgstr "Qabbad"
 
-#: src/malferma_libro/app.py:2095
-msgid "Поиск (если каталог его поддерживает)"
-msgstr "Tfittxija (jekk il-katalgu jappoġġjaha)"
-
-#: src/malferma_libro/app.py:1811 src/malferma_libro/app.py:1822
+#: src/malferma_libro/app.py:1914 src/malferma_libro/app.py:1925
 msgid "Поиск и озвучка доступны в тексте страницы."
 msgstr "It-tfittxija u l-qari b'leħen għoli huma disponibbli fit-test tal-paġna."
 
-#: src/malferma_libro/search_ui.py:118 src/malferma_libro/search_ui.py:186
+#: src/malferma_libro/app.py:2456
+msgid "Поиск книг"
+msgstr "Tfittxija ta’ kotba"
+
+#: src/malferma_libro/app.py:2198
+msgid "Поиск книг по всем каталогам"
+msgstr "Fittex kotba fil-katalgi kollha"
+
+#: src/malferma_libro/app.py:2458 src/malferma_libro/search_ui.py:118 src/malferma_libro/search_ui.py:186
 msgid "Поиск отменён."
 msgstr "It-tfittxija ġiet ikkanċellata."
 
-#: src/malferma_libro/app.py:1643 src/malferma_libro/app.py:899 src/malferma_libro/search_ui.py:42
+#: src/malferma_libro/app.py:1709 src/malferma_libro/app.py:908 src/malferma_libro/search_ui.py:42
 msgid "Поиск по всей книге"
 msgstr "Fittex fil-ktieb kollu"
+
+#: src/malferma_libro/app.py:2222
+msgid "Поиск по всем каталогам"
+msgstr "Fittex fil-katalgi kollha"
 
 #: src/malferma_libro/search_ui.py:156 src/malferma_libro/search_ui.py:189
 msgid "Поиск по книге…"
@@ -1252,15 +1284,15 @@ msgstr "Qed jintwerew l-ewwel {count} sejba. Irfina t-tfittxija."
 msgid "Показать верхнюю панель"
 msgstr "Uri l-istrixxa ta’ fuq"
 
-#: src/malferma_libro/app.py:384 src/malferma_libro/app.py:467 src/malferma_libro/app.py:523 src/malferma_libro/shortcuts.py:41
+#: src/malferma_libro/app.py:390 src/malferma_libro/app.py:474 src/malferma_libro/app.py:530 src/malferma_libro/shortcuts.py:41
 msgid "Полноэкранный режим"
 msgstr "Skrin sħiħ"
 
-#: src/malferma_libro/storage.py:126
+#: src/malferma_libro/storage.py:129
 msgid "Положение в книге должно быть целым неотрицательным числом."
 msgstr "Il-pożizzjoni fil-ktieb trid tkun numru sħiħ mhux negattiv."
 
-#: src/malferma_libro/accessibility_ui.py:280 src/malferma_libro/app.py:1209
+#: src/malferma_libro/accessibility_ui.py:274 src/malferma_libro/app.py:1235
 msgid "Полужирный текст"
 msgstr "Test grassett"
 
@@ -1268,11 +1300,11 @@ msgstr "Test grassett"
 msgid "Пользовательские"
 msgstr "Personalizzati"
 
-#: src/malferma_libro/books.py:782
+#: src/malferma_libro/books.py:833
 msgid "Порядок глав EPUB ссылается на отсутствующий файл"
 msgstr "L-ordni tal-kapitli tal-EPUB tirreferi għal fajl nieqes"
 
-#: src/malferma_libro/app.py:528 src/malferma_libro/app.py:871 src/malferma_libro/shortcuts.py:56
+#: src/malferma_libro/app.py:535 src/malferma_libro/app.py:880 src/malferma_libro/shortcuts.py:56
 msgid "Предыдущая глава"
 msgstr "Kapitlu ta' qabel"
 
@@ -1284,19 +1316,19 @@ msgstr "Paġna ta’ qabel"
 msgid "Предыдущее совпадение"
 msgstr "Sejba ta’ qabel"
 
-#: src/malferma_libro/app.py:1188
+#: src/malferma_libro/app.py:1213
 msgid "Приглушение цветов страницы; яркость монитора не меняется."
 msgstr "Ittaffi l-kuluri tal-paġna; il-luminożità tal-monitor ma tinbidilx."
 
-#: src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/app.py:1211
+#: src/malferma_libro/accessibility_ui.py:285 src/malferma_libro/app.py:1237
 msgid "Применить"
 msgstr "Applika"
 
-#: src/malferma_libro/books.py:1013
+#: src/malferma_libro/books.py:1134
 msgid "Примечание {number}"
 msgstr "Nota {number}"
 
-#: src/malferma_libro/books.py:995 src/malferma_libro/outline_ui.py:119 src/malferma_libro/outline_ui.py:66
+#: src/malferma_libro/books.py:1116 src/malferma_libro/outline_ui.py:119 src/malferma_libro/outline_ui.py:66
 msgid "Примечания"
 msgstr "Noti"
 
@@ -1304,11 +1336,11 @@ msgstr "Noti"
 msgid "Проверьте доступ к файлу или каталогу и повторите действие."
 msgstr "Iċċekkja l-aċċess għall-fajl jew għall-fowlder u erġa’ pprova."
 
-#: src/malferma_libro/app.py:1528
+#: src/malferma_libro/app.py:1571
 msgid "Продолжить"
 msgstr "Kompli"
 
-#: src/malferma_libro/library_ui.py:117 src/malferma_libro/library_ui.py:60
+#: src/malferma_libro/library_ui.py:118 src/malferma_libro/library_ui.py:61
 msgid "Продолжить чтение"
 msgstr "Kompli aqra"
 
@@ -1320,7 +1352,7 @@ msgstr "Skrollja ’l fuq"
 msgid "Прокрутить вниз"
 msgstr "Skrollja ’l isfel"
 
-#: src/malferma_libro/narration_ui.py:222 src/malferma_libro/narration_ui.py:50
+#: src/malferma_libro/narration_ui.py:238 src/malferma_libro/narration_ui.py:53
 msgid "Прослушать образец"
 msgstr "Isma’ kampjun"
 
@@ -1328,15 +1360,15 @@ msgstr "Isma’ kampjun"
 msgid "Прочитано"
 msgstr "Moqri"
 
-#: src/malferma_libro/books.py:986
+#: src/malferma_libro/books.py:1107
 msgid "Раздел {number}"
 msgstr "Taqsima {number}"
 
-#: src/malferma_libro/opds.py:191 src/malferma_libro/opds.py:209
+#: src/malferma_libro/opds.py:242 src/malferma_libro/opds.py:260
 msgid "Размер ответа превышает допустимый предел."
 msgstr "Id-daqs tat-tweġiba jaqbeż il-limitu permess."
 
-#: src/malferma_libro/accessibility_ui.py:276 src/malferma_libro/app.py:1194
+#: src/malferma_libro/accessibility_ui.py:270 src/malferma_libro/app.py:1220
 msgid "Размер текста"
 msgstr "Daqs tat-test"
 
@@ -1344,11 +1376,11 @@ msgstr "Daqs tat-test"
 msgid "Размер фрагмента должен быть положительным."
 msgstr "Id-daqs tal-framment irid ikun pożittiv."
 
-#: src/malferma_libro/app.py:878
+#: src/malferma_libro/app.py:887
 msgid "Размер шрифта"
 msgstr "Daqs tat-tipa"
 
-#: src/malferma_libro/books.py:577
+#: src/malferma_libro/books.py:627
 msgid "Распакованный размер книги превышает допустимый предел"
 msgstr "Id-daqs tal-ktieb dekompressat jaqbeż il-limitu permess"
 
@@ -1356,7 +1388,7 @@ msgstr "Id-daqs tal-ktieb dekompressat jaqbeż il-limitu permess"
 msgid "Режим"
 msgstr "Modalità"
 
-#: src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/app.py:1211
+#: src/malferma_libro/accessibility_ui.py:285 src/malferma_libro/app.py:1237
 msgid "Режим для слабовидящих"
 msgstr "Modalità għal persuni b’vista dgħajfa"
 
@@ -1364,71 +1396,75 @@ msgstr "Modalità għal persuni b’vista dgħajfa"
 msgid "Результат {number} из {count}"
 msgstr "Riżultat {number} minn {count}"
 
-#: src/malferma_libro/app.py:422 src/malferma_libro/app.py:584 src/malferma_libro/app.py:605 src/malferma_libro/shortcuts.py:43
+#: src/malferma_libro/app.py:429 src/malferma_libro/app.py:591 src/malferma_libro/app.py:612 src/malferma_libro/shortcuts.py:43
 msgid "Руководство пользователя"
 msgstr "Gwida tal-utent"
 
-#: src/malferma_libro/app.py:1153
+#: src/malferma_libro/app.py:1176
 msgid "Светлый"
 msgstr "Ċar"
 
-#: src/malferma_libro/app.py:1178
+#: src/malferma_libro/app.py:1218
+msgid "Сворачивать в трей при закрытии окна"
+msgstr "Imminimizza fiż-żona tan-notifiki meta tingħalaq it-tieqa"
+
+#: src/malferma_libro/app.py:1203
 msgid "Сепия"
 msgstr "Sepja"
 
-#: src/malferma_libro/opds.py:390
+#: src/malferma_libro/opds.py:455
 msgid "Сервер вернул некорректный XML-каталог."
 msgstr "Is-server bagħat lura katalgu XML mhux validu."
 
-#: src/malferma_libro/opds.py:219
+#: src/malferma_libro/opds.py:273
 msgid "Сервер вернул ошибку HTTP {code}."
 msgstr "Is-server bagħat lura l-iżball HTTP {code}."
 
-#: src/malferma_libro/opds.py:543
+#: src/malferma_libro/opds.py:650
 msgid "Сервер вернул пустой файл."
 msgstr "Is-server bagħat lura fajl vojt."
 
-#: src/malferma_libro/opds.py:258 src/malferma_libro/opds.py:265 src/malferma_libro/opds.py:517
+#: src/malferma_libro/opds.py:315 src/malferma_libro/opds.py:322 src/malferma_libro/opds.py:624
 msgid "Сервер вернул файл неподдерживаемого типа."
 msgstr "Is-server bagħat lura fajl ta' tip mhux appoġġjat."
 
-#: src/malferma_libro/opds.py:213 src/malferma_libro/opds.py:237 src/malferma_libro/opds.py:269 src/malferma_libro/opds.py:541 src/malferma_libro/opds.py:549
+#: src/malferma_libro/opds.py:264 src/malferma_libro/opds.py:292 src/malferma_libro/opds.py:326 src/malferma_libro/opds.py:648 src/malferma_libro/opds.py:656
 msgid "Сервер передал неполный файл."
 msgstr "Is-server bagħat fajl mhux komplut."
 
-#: src/malferma_libro/app.py:370 src/malferma_libro/app.py:418 src/malferma_libro/shortcuts.py:40
+#: src/malferma_libro/app.py:2190 src/malferma_libro/app.py:376 src/malferma_libro/app.py:425 src/malferma_libro/shortcuts.py:40
 msgid "Сетевые библиотеки"
 msgstr "Libreriji fuq l-internet"
 
-#: src/malferma_libro/app.py:2066 src/malferma_libro/app.py:2110
+#: src/malferma_libro/app.py:2169 src/malferma_libro/app.py:2213
 msgid "Сетевые библиотеки OPDS"
 msgstr "Libreriji OPDS fuq l-internet"
 
-#: src/malferma_libro/books.py:572
+#: src/malferma_libro/books.py:622
 msgid "Символические ссылки в архиве книги запрещены"
 msgstr "Il-ħoloq simboliċi fl-arkivju tal-ktieb huma pprojbiti"
 
-#: src/malferma_libro/app.py:1151
+#: src/malferma_libro/app.py:1174
 msgid "Системные шрифты, масштаб и оконные кнопки задаёт рабочая среда. Виджеты используют libadwaita."
 msgstr "L-ambjent tax-xogħol jistabbilixxi t-tipi tas-sistema, l-iskala u l-buttuni tat-twieqi. Il-kontrolli jużaw libadwaita."
 
-#: src/malferma_libro/app.py:1156 src/malferma_libro/appearance.py:22
+#: src/malferma_libro/app.py:1179 src/malferma_libro/appearance.py:22
 msgid "Системный"
 msgstr "Tas-sistema"
 
-#: src/malferma_libro/app.py:2221
+#: src/malferma_libro/app.py:2384
 msgid "Скачать {format}"
 msgstr "Niżżel {format}"
 
-#: src/malferma_libro/app.py:2271
+#: src/malferma_libro/app.py:2483
 msgid "Скачивание книги…"
 msgstr "Qed jitniżżel il-ktieb…"
 
-#: src/malferma_libro/accessibility_ui.py:265 src/malferma_libro/app.py:1221
+#: src/malferma_libro/accessibility_ui.py:259 src/malferma_libro/app.py:1247
 msgid "Скорость, %"
 msgstr "Veloċità, %"
 
-#: src/malferma_libro/app.py:529 src/malferma_libro/app.py:872 src/malferma_libro/shortcuts.py:58
+#: src/malferma_libro/app.py:536 src/malferma_libro/app.py:881 src/malferma_libro/shortcuts.py:58
 msgid "Следующая глава"
 msgstr "Kapitlu li jmiss"
 
@@ -1440,7 +1476,7 @@ msgstr "Paġna li jmiss"
 msgid "Следующее совпадение"
 msgstr "Is-sejba li jmiss"
 
-#: src/malferma_libro/books.py:556
+#: src/malferma_libro/books.py:604
 msgid "Слишком много файлов в архиве книги"
 msgstr "Wisq fajls fl-arkivju tal-ktieb"
 
@@ -1448,15 +1484,19 @@ msgstr "Wisq fajls fl-arkivju tal-ktieb"
 msgid "Слишком сложная структура документа DjVu"
 msgstr "L-istruttura tad-dokument DjVu hija kumplessa wisq"
 
-#: src/malferma_libro/app.py:1483 src/malferma_libro/bookmarks_ui.py:41
+#: src/malferma_libro/app.py:1526 src/malferma_libro/bookmarks_ui.py:41
 msgid "Сначала откройте книгу."
 msgstr "L-ewwel iftaħ ktieb."
+
+#: src/malferma_libro/app.py:1799
+msgid "Сноска"
+msgstr "Nota f’qiegħ il-paġna"
 
 #: src/malferma_libro/search_ui.py:217
 msgid "Совпадений: {count}"
 msgstr "Sejbiet: {count}"
 
-#: src/malferma_libro/storage.py:355 src/malferma_libro/storage.py:375
+#: src/malferma_libro/storage.py:360 src/malferma_libro/storage.py:380
 msgid "Создана пустая библиотека. Файлы книг сохранены в папке books; их можно импортировать снова."
 msgstr "Inħolqot librerija vojta. Il-fajls tal-kotba nżammu fid-direttorju books; tista' timportahom mill-ġdid."
 
@@ -1472,23 +1512,23 @@ msgstr "Issejvja"
 msgid "Сочетание занято: {action}"
 msgstr "Is-shortcut diġà assenjata: {action}"
 
-#: src/malferma_libro/accessibility_ui.py:270 src/malferma_libro/accessibility_ui.py:318 src/malferma_libro/accessibility_ui.py:319 src/malferma_libro/app.py:1199 src/malferma_libro/app.py:531 src/malferma_libro/shortcuts.py:36
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/accessibility_ui.py:312 src/malferma_libro/accessibility_ui.py:313 src/malferma_libro/app.py:1225 src/malferma_libro/app.py:538 src/malferma_libro/shortcuts.py:36
 msgid "Специальные возможности"
 msgstr "Aċċessibbiltà"
 
-#: src/malferma_libro/storage.py:357 src/malferma_libro/storage.py:377
+#: src/malferma_libro/storage.py:362 src/malferma_libro/storage.py:382
 msgid "Список книг и настройки восстановлены из последней резервной копии."
 msgstr "Il-lista tal-kotba u l-konfigurazzjoni ġew restawrati mill-aħħar kopja ta' riżerva."
 
-#: src/malferma_libro/app.py:1009 src/malferma_libro/app.py:533 src/malferma_libro/shortcuts.py:54
+#: src/malferma_libro/app.py:1030 src/malferma_libro/app.py:540 src/malferma_libro/shortcuts.py:54
 msgid "Стандартный размер текста"
 msgstr "Daqs tat-test predefinit"
 
-#: src/malferma_libro/accessibility_ui.py:241 src/malferma_libro/narration_ui.py:222 src/malferma_libro/shortcuts.py:64
+#: src/malferma_libro/app.py:1020 src/malferma_libro/narration_ui.py:238 src/malferma_libro/shortcuts.py:64
 msgid "Стоп"
 msgstr "Waqqaf"
 
-#: src/malferma_libro/books.py:1054 src/malferma_libro/books.py:1068 src/malferma_libro/cbz.py:528 src/malferma_libro/outline_ui.py:120 src/malferma_libro/outline_ui.py:86
+#: src/malferma_libro/books.py:1183 src/malferma_libro/books.py:1197 src/malferma_libro/cbz.py:508 src/malferma_libro/outline_ui.py:120 src/malferma_libro/outline_ui.py:86
 msgid "Страница {number}"
 msgstr "Paġna {number}"
 
@@ -1496,23 +1536,23 @@ msgstr "Paġna {number}"
 msgid "Страница {page}"
 msgstr "Paġna {page}"
 
-#: src/malferma_libro/app.py:1807 src/malferma_libro/pagination.py:152
+#: src/malferma_libro/app.py:1910 src/malferma_libro/pagination.py:152
 msgid "Страница {page} из {pages}"
 msgstr "Paġna {page} minn {pages}"
 
-#: src/malferma_libro/app.py:2049
+#: src/malferma_libro/app.py:2152
 msgid "Страница {page} из {pages}  ·  {percent}% книги"
 msgstr "Paġna {page} minn {pages}  ·  {percent}% tal-ktieb"
 
-#: src/malferma_libro/app.py:1812 src/malferma_libro/app.py:1823
+#: src/malferma_libro/app.py:1915 src/malferma_libro/app.py:1926
 msgid "Страница без текстового слоя. Скан доступен для просмотра; OCR пока не поддерживается."
 msgstr "Il-paġna ma għandhiex saff ta' test. Tista' tara l-immaġni skenjata; l-OCR għadu mhux appoġġjat."
 
-#: src/malferma_libro/app.py:960 src/malferma_libro/app.py:963
+#: src/malferma_libro/app.py:976 src/malferma_libro/app.py:979
 msgid "Страница документа"
 msgstr "Paġna tad-dokument"
 
-#: src/malferma_libro/app.py:1000 src/malferma_libro/app.py:1001 src/malferma_libro/app.py:1175 src/malferma_libro/app.py:945
+#: src/malferma_libro/app.py:1016 src/malferma_libro/app.py:1017 src/malferma_libro/app.py:1200 src/malferma_libro/app.py:954
 msgid "Страница книги"
 msgstr "Paġna tal-ktieb"
 
@@ -1524,7 +1564,7 @@ msgstr "Paġni"
 msgid "Страницы {first}–{last} из {pages}"
 msgstr "Paġni {first}–{last} minn {pages}"
 
-#: src/malferma_libro/books.py:762 src/malferma_libro/books.py:963 src/malferma_libro/markup.py:110 src/malferma_libro/markup.py:229 src/malferma_libro/markup.py:380 src/malferma_libro/markup.py:427
+#: src/malferma_libro/books.py:1077 src/malferma_libro/books.py:813 src/malferma_libro/markup.py:120 src/malferma_libro/markup.py:241 src/malferma_libro/markup.py:400 src/malferma_libro/markup.py:452
 msgid "Текст книги превышает допустимый размер"
 msgstr "It-test tal-ktieb jaqbeż id-daqs permess"
 
@@ -1532,19 +1572,19 @@ msgstr "It-test tal-ktieb jaqbeż id-daqs permess"
 msgid "Текст озвучки должен быть строкой."
 msgstr "It-test għall-qari b'leħen għoli jrid ikun sekwenza ta' karattri."
 
-#: src/malferma_libro/app.py:987 src/malferma_libro/app.py:992
+#: src/malferma_libro/app.py:1003 src/malferma_libro/app.py:1008
 msgid "Текст страницы · поиск и озвучка"
 msgstr "Test tal-paġna · tfittxija u qari b'leħen għoli"
 
-#: src/malferma_libro/books.py:1114
+#: src/malferma_libro/books.py:1249
 msgid "Текстовый файл пуст"
 msgstr "Il-fajl tat-test huwa vojt"
 
-#: src/malferma_libro/app.py:1153
+#: src/malferma_libro/app.py:1176
 msgid "Тёмный"
 msgstr "Skur"
 
-#: src/malferma_libro/accessibility_ui.py:299
+#: src/malferma_libro/accessibility_ui.py:293
 msgid "Увеличение лупы"
 msgstr "Tkabbir tal-lenti"
 
@@ -1552,7 +1592,7 @@ msgstr "Tkabbir tal-lenti"
 msgid "Увеличить"
 msgstr "Kabbar"
 
-#: src/malferma_libro/app.py:1011 src/malferma_libro/app.py:534 src/malferma_libro/shortcuts.py:50
+#: src/malferma_libro/app.py:1032 src/malferma_libro/app.py:541 src/malferma_libro/shortcuts.py:50
 msgid "Увеличить текст"
 msgstr "Kabbar it-test"
 
@@ -1560,23 +1600,23 @@ msgstr "Kabbar it-test"
 msgid "Удалить закладку"
 msgstr "Ħassar il-marka tal-paġna"
 
-#: src/malferma_libro/app.py:2076
+#: src/malferma_libro/app.py:2179
 msgid "Удалить каталог из списка"
 msgstr "Neħħi l-katalgu mil-lista"
 
-#: src/malferma_libro/app.py:1207
+#: src/malferma_libro/app.py:1233
 msgid "Удерживайте правую кнопку мыши и проведите влево или вправо для перехода между главами или страницами."
 msgstr "Żomm il-buttuna tal-lemin tal-maws magħfusa u ċaqlaq il-maws lejn ix-xellug jew il-lemin biex taqleb bejn kapitli jew paġni."
 
-#: src/malferma_libro/storage.py:825
+#: src/malferma_libro/storage.py:841
 msgid "Укажите название каталога."
 msgstr "Speċifika l-isem tal-katalgu."
 
-#: src/malferma_libro/storage.py:173
+#: src/malferma_libro/storage.py:176
 msgid "Укажите полный адрес OPDS-каталога: https://example.org/opds."
 msgstr "Speċifika l-indirizz sħiħ tal-katalgu OPDS: https://example.org/opds."
 
-#: src/malferma_libro/books.py:1040
+#: src/malferma_libro/books.py:1169 src/malferma_libro/books.py:1230
 msgid "Указанный путь не является файлом"
 msgstr "Il-mogħdija speċifikata mhijiex fajl"
 
@@ -1584,7 +1624,7 @@ msgstr "Il-mogħdija speċifikata mhijiex fajl"
 msgid "Уменьшить"
 msgstr "Ċekken"
 
-#: src/malferma_libro/app.py:1007 src/malferma_libro/app.py:532 src/malferma_libro/shortcuts.py:52
+#: src/malferma_libro/app.py:1028 src/malferma_libro/app.py:539 src/malferma_libro/shortcuts.py:52
 msgid "Уменьшить текст"
 msgstr "Naqqas it-test"
 
@@ -1592,7 +1632,7 @@ msgstr "Naqqas it-test"
 msgid "Условные страницы всей книги"
 msgstr "Paġni ta’ referenza tal-ktieb kollu"
 
-#: src/malferma_libro/narration_ui.py:52
+#: src/malferma_libro/app.py:1595 src/malferma_libro/narration_ui.py:55
 msgid "Установка Piper"
 msgstr "Installazzjoni ta’ Piper"
 
@@ -1608,11 +1648,11 @@ msgstr "Il-fajl DjVu huwa vojt jew jaqbeż id-daqs permess ta' 64 MiB"
 msgid "Файл PDF пуст или превышает допустимый размер 64 МиБ"
 msgstr "Il-fajl PDF huwa vojt jew jaqbeż id-daqs permess ta' 64 MiB"
 
-#: src/malferma_libro/storage.py:354 src/malferma_libro/storage.py:369
+#: src/malferma_libro/storage.py:359 src/malferma_libro/storage.py:374
 msgid "Файл библиотеки повреждён. Исходный файл сохранён: {preserved}"
 msgstr "Il-fajl tal-librerija għandu l-ħsara. Il-fajl oriġinali nżamm: {preserved}"
 
-#: src/malferma_libro/books.py:574 src/malferma_libro/books.py:591
+#: src/malferma_libro/books.py:624 src/malferma_libro/books.py:641
 msgid "Файл внутри книги превышает допустимый размер"
 msgstr "Fajl fil-ktieb jaqbeż id-daqs permess"
 
@@ -1620,7 +1660,7 @@ msgstr "Fajl fil-ktieb jaqbeż id-daqs permess"
 msgid "Файл не найден. Выберите книгу снова или проверьте, доступен ли диск."
 msgstr "Il-fajl ma nstabx. Erġa’ agħżel il-ktieb jew iċċekkja jekk id-diska hijiex disponibbli."
 
-#: src/malferma_libro/markup.py:354
+#: src/malferma_libro/markup.py:372
 msgid "Файл не содержит доступного текста."
 msgstr "Il-fajl ma fih l-ebda test li jista’ jinqara."
 
@@ -1628,19 +1668,19 @@ msgstr "Il-fajl ma fih l-ebda test li jista’ jinqara."
 msgid "Файл не является документом DjVu"
 msgstr "Il-fajl mhuwiex dokument DjVu"
 
-#: src/malferma_libro/books.py:909
+#: src/malferma_libro/books.py:1023
 msgid "Файл не является книгой FB2"
 msgstr "Il-fajl mhuwiex ktieb FB2"
 
-#: src/malferma_libro/books.py:422 src/malferma_libro/markup.py:39
+#: src/malferma_libro/books.py:439 src/malferma_libro/markup.py:42
 msgid "Файл разметки слишком сложный."
 msgstr "Il-fajl tal-markup huwa kumpless wisq."
 
-#: src/malferma_libro/markup.py:108
+#: src/malferma_libro/markup.py:118
 msgid "Файл разметки содержит двоичные данные."
 msgstr "Il-fajl tal-markup fih data binarja."
 
-#: src/malferma_libro/voices.py:102 src/malferma_libro/voices.py:179 src/malferma_libro/voices.py:386 src/malferma_libro/voices.py:392 src/malferma_libro/voices.py:394 src/malferma_libro/voices.py:405 src/malferma_libro/voices.py:411 src/malferma_libro/voices.py:421 src/malferma_libro/voices.py:443 src/malferma_libro/voices.py:446 src/malferma_libro/voices.py:460 src/malferma_libro/voices.py:468 src/malferma_libro/voices.py:473 src/malferma_libro/voices.py:481 src/malferma_libro/voices.py:491
+#: src/malferma_libro/voices.py:104 src/malferma_libro/voices.py:181 src/malferma_libro/voices.py:390 src/malferma_libro/voices.py:396 src/malferma_libro/voices.py:398 src/malferma_libro/voices.py:409 src/malferma_libro/voices.py:415 src/malferma_libro/voices.py:425 src/malferma_libro/voices.py:447 src/malferma_libro/voices.py:450 src/malferma_libro/voices.py:464 src/malferma_libro/voices.py:472 src/malferma_libro/voices.py:477 src/malferma_libro/voices.py:485 src/malferma_libro/voices.py:495
 msgid "Файлы голоса Piper не прошли проверку."
 msgstr "Il-fajls tal-leħen ta' Piper ma għaddewx mill-verifika."
 
@@ -1648,19 +1688,19 @@ msgstr "Il-fajls tal-leħen ta' Piper ma għaddewx mill-verifika."
 msgid "Фильтр библиотеки"
 msgstr "Filtru tal-librerija"
 
-#: src/malferma_libro/app.py:1191
+#: src/malferma_libro/app.py:1216
 msgid "Фон страницы"
 msgstr "Sfond tal-paġna"
 
-#: src/malferma_libro/opds.py:519
+#: src/malferma_libro/opds.py:626
 msgid "Формат ответа не совпадает с форматом книги."
 msgstr "Il-format tat-tweġiba ma jaqbilx mal-format tal-ktieb."
 
-#: src/malferma_libro/app.py:1176
+#: src/malferma_libro/app.py:1201
 msgid "Цвета и шрифты страницы настраиваются отдельно от интерфейса."
 msgstr "Il-kuluri u l-fonts tal-paġna jiġu ssettjati separatament mill-interfaċċa."
 
-#: src/malferma_libro/app.py:575
+#: src/malferma_libro/app.py:582
 msgid "Читалка EPUB, FB2, TXT, PDF, DjVu, HTML, Markdown и CBZ с локальной библиотекой и каталогами OPDS."
 msgstr "Qarrej ta' EPUB, FB2, TXT, PDF, DjVu, HTML, Markdown u CBZ b'librerija lokali u katalgi OPDS."
 
@@ -1668,7 +1708,7 @@ msgstr "Qarrej ta' EPUB, FB2, TXT, PDF, DjVu, HTML, Markdown u CBZ b'librerija l
 msgid "Читаю"
 msgstr "Qed naqra"
 
-#: src/malferma_libro/app.py:369 src/malferma_libro/app.py:417 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
+#: src/malferma_libro/app.py:375 src/malferma_libro/app.py:424 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
 msgid "Чтение"
 msgstr "Qari"
 
@@ -1676,11 +1716,11 @@ msgstr "Qari"
 msgid "Ширина страницы DjVu должна быть положительным целым числом"
 msgstr "Il-wisa' tal-paġna DjVu jrid ikun numru sħiħ pożittiv"
 
-#: src/malferma_libro/pdf.py:259
+#: src/malferma_libro/pdf.py:264
 msgid "Ширина страницы PDF должна быть положительным целым числом"
 msgstr "Il-wisa' tal-paġna PDF irid ikun numru sħiħ pożittiv"
 
-#: src/malferma_libro/app.py:1193
+#: src/malferma_libro/app.py:1219
 msgid "Шрифт книги"
 msgstr "Tipa tal-ktieb"
 
@@ -1688,42 +1728,48 @@ msgstr "Tipa tal-ktieb"
 msgid "Это сочетание зарезервировано системой."
 msgstr "Din is-shortcut hija riżervata mis-sistema."
 
-#: src/malferma_libro/storage.py:828
+#: src/malferma_libro/storage.py:844
 msgid "Этот каталог уже добавлен."
 msgstr "Dan il-katalgu diġà żdied."
 
-#: src/malferma_libro/opds.py:495
+#: src/malferma_libro/opds.py:601
 msgid "Этот формат книги не поддерживается."
 msgstr "Dan il-format ta' ktieb mhuwiex appoġġjat."
 
-#: src/malferma_libro/accessibility_ui.py:261 src/malferma_libro/app.py:1220 src/malferma_libro/app.py:592 src/malferma_libro/app.py:593
+#: src/malferma_libro/accessibility_ui.py:255 src/malferma_libro/app.py:1246 src/malferma_libro/app.py:599 src/malferma_libro/app.py:600
 msgid "Язык"
 msgstr "Lingwa"
 
-#: src/malferma_libro/app.py:1172 src/malferma_libro/app.py:590
+#: src/malferma_libro/app.py:1197 src/malferma_libro/app.py:597
 msgid "Язык интерфейса"
 msgstr "Lingwa tal-interfaċċa"
 
-#: src/malferma_libro/storage.py:263
+#: src/malferma_libro/storage.py:268
 msgid "Язык озвучки «{language}» больше не поддерживается. Выбрано автоматическое определение языка."
 msgstr "Il-lingwa tal-qari b’leħen għoli “{language}” m’għadhiex appoġġjata. Intgħażel ir-rikonoxximent awtomatiku tal-lingwa."
 
-#: src/malferma_libro/app.py:1197
+#: src/malferma_libro/app.py:1223
 msgid "Яркость страницы, %"
 msgstr "Luminożità tal-paġna, %"
 
-#: src/malferma_libro/books.py:785
+#: src/malferma_libro/books.py:836
 msgid "не указан"
 msgstr "mhux speċifikat"
 
-#: src/malferma_libro/xmlutil.py:28
+#: src/malferma_libro/xmlutil.py:30
 msgid "слишком большая вложенность XML"
 msgstr "wisq livelli ta' tbejjit fl-XML"
 
-#: src/malferma_libro/xmlutil.py:26
+#: src/malferma_libro/xmlutil.py:28
 msgid "слишком много элементов XML"
 msgstr "wisq elementi XML"
 
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:61
 msgid "＋ Закладка"
 msgstr "＋ Marka tal-paġna"
+
+#~ msgid "Каталог не открыт"
+#~ msgstr "Ebda katalgu miftuħ"
+
+#~ msgid "Поиск (если каталог его поддерживает)"
+#~ msgstr "Tfittxija (jekk il-katalgu jappoġġjaha)"

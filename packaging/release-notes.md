@@ -1,9 +1,23 @@
-Malferma Libro **0.1.3-2** addresses reported window-resize and text-zoom crashes and makes narration controls visible.
+# Malferma Libro 0.1.4
 
-- Use GTK's Cairo software renderer by default. The reporter confirmed that Cairo avoids the crashes on Xfce 4.20, including resizing an empty reader window. An explicit `GSK_RENDERER` value remains supported.
-- Put play/pause/resume and stop in the reading toolbar. Stop is enabled only during playback or a pause; language, speed and voice settings remain in the accessibility menu.
-- Keep missing-Piper and voice-error guidance visible with an action leading to setup.
-- Exercise repeated window resizing, rendered font-size changes, toolbar playback states and setup guidance in native GTK regression tests.
-- Update all four offline user manuals. The application version remains **0.1.3**; this is Debian revision **2**.
+## Чтение и интерфейс
 
-Install with `sudo apt install ./malferma-libro_0.1.3-2_all.deb`.
+- В FB2 и EPUB ссылки на сноски открывают текст поверх книги. Закрытие сноски возвращает к прежнему месту чтения.
+- Все кнопки чтения сохранены на панели. Связанные действия сгруппированы, кнопки управления озвучкой выровнены по ширине, исходные отступы сохранены.
+- Добавлена настройка сворачивания в системный трей при закрытии окна. В меню значка доступны открытие окна и полный выход. Обработаны контекстное меню и групповые команды панелей XFCE.
+
+## Озвучка Piper
+
+- Несколько быстрых изменений скорости применяются одним обновлением после короткой паузы.
+- При переходе к настройкам голоса всплывающая панель закрывается первой. Обновление списка отложено до завершения выбора. Модель списка заменяется при изменении его состава.
+
+## Сетевая библиотека
+
+- Пользовательские каталоги сохраняются между запусками. При открытии раздела приложение запрашивает последний успешно открытый каталог. Новый источник появляется в списке сразу после добавления.
+- Источники отображаются сеткой по два или три в ряд. Доступны переход по разделам и загрузка книг.
+- Глобальный поиск обращается к сохранённым каталогам и показывает результаты по источникам по мере ответа. Ошибки отображаются в разделе соответствующего сервера. Для каждого каталога доступны первые 30 результатов и переход к остальным, если выдача продолжается.
+- Поддержаны прямые поисковые ссылки OPDS 1.x и описания OpenSearch с выдачей Atom. Улучшена совместимость с лентами, содержащими HTML-пробел в XML.
+
+## Данные при установке
+
+Новый профиль создаётся с пустым списком OPDS. Источники добавляет сам пользователь. Кнопка Project Gutenberg в пустой библиотеке добавляет каталог по явному нажатию. При обновлении используются каталоги, книги и настройки уже существующего профиля.
