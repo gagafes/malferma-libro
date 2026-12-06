@@ -134,6 +134,11 @@
   </categories>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.5.0" date="2026-12-06">
+      <description>
+        <p>Jump to a page with the reading slider, open narration settings from the bottom bar, and remove books from the local library.</p>
+      </description>
+    </release>
     <release version="0.1.4" date="2026-12-03"/>
     <release version="0.1.3" date="2026-11-29"/>
     <release version="0.1.2" date="2026-11-17"/>

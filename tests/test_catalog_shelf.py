@@ -19,7 +19,9 @@ class CatalogShelfTests(unittest.TestCase):
             w.catalog_select_source = lambda index: app.ReaderWindow.catalog_select_source(w, index)
             with patch.object(app, "translated_strings"), patch.object(app, "button", side_effect=lambda *a, **k: Mock()) as button:
                 app.ReaderWindow.refresh_catalogs(w)
-                self.assertEqual([call.args[0] for call in button.call_args_list], ["First", "Second", "Unavailable"])
+                self.assertEqual([call.args[0] for call in button.call_args_list],
+                                 ["Project Gutenberg", "Wikisource (English)", "Unglue.it",
+                                  "First", "Second", "Unavailable"])
                 button.call_args_list[-1].args[1](None)
                 w.open_catalog.assert_called_once_with("https://unavailable.example/opds", remember=False, reset_history=True)
-            self.assertEqual(len(Library(Path(temp)).catalogs), 3)
+            self.assertEqual(len(Library(Path(temp)).catalogs), 6)

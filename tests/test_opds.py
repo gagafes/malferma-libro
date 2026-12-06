@@ -97,6 +97,19 @@ class CatalogTests(unittest.TestCase):
         xml = feed(f'<entry xml:base="authors/"><title>Поезія</title><link xml:base="../downloads/" rel="{ACQUIRE}" type="text/plain" href="poem.txt"/></entry>', attributes='xml:base="https://cdn.example.org/public/"')
         self.assertEqual(parse_catalog(xml, BASE).entries[0].downloads[0].url, "https://cdn.example.org/public/downloads/poem.txt")
 
+    def test_atom_sort_links_are_catalog_sections(self):
+        xml = feed('''
+        <entry><link rel="http://opds-spec.org/sort/popular" href="all/?order_by=popular"
+          type="application/atom+xml;profile=opds-catalog;kind=acquisition"/></entry>
+        <entry><link rel="http://opds-spec.org/sort/new" href="all/?order_by=newest"
+          type="application/atom+xml;profile=opds-catalog;kind=acquisition"/></entry>
+        <entry><link rel="http://opds-spec.org/sort/new" href="other" type="text/html"/></entry>''')
+        self.assertEqual([entry.catalog_url for entry in parse_catalog(xml, BASE).entries], [
+            "https://books.example.org/opds/all/?order_by=popular",
+            "https://books.example.org/opds/all/?order_by=newest",
+            None,
+        ])
+
     def test_supported_acquisition_families(self):
         formats = {
             "application/epub+zip": ".epub", "application/x-fictionbook+xml": ".fb2",
@@ -168,7 +181,7 @@ class CatalogTests(unittest.TestCase):
         request = transport.call_args.args[0]
         self.assertEqual(request.host, "xn--bcher-kva.example.org")
         request.selector.encode("ascii")
-        self.assertEqual(request.get_header("User-agent"), "MalfermaLibro/0.1.4 (+https://github.com/gagafes/malferma-libro)")
+        self.assertEqual(request.get_header("User-agent"), "MalfermaLibro/0.5.0 (+https://github.com/gagafes/malferma-libro)")
         self.assertEqual(page.title, "Відкрита бібліотека")
 
     def test_encoded_paths_and_local_ipv6_catalogs_are_preserved(self):

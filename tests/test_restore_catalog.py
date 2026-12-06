@@ -25,8 +25,8 @@ class CatalogRestoreTests(unittest.TestCase):
             w._catalog_serial = 0
             ReaderWindow.restore_catalog(w)
             w.open_catalog.assert_called_once_with(b, remember=False, reset_history=True)
-            w.catalog_selector.set_selected.assert_called_with(1)
-            w.library.remove_catalog(1)
+            w.catalog_selector.set_selected.assert_called_with(4)
+            w.library.remove_catalog(4)
             self.assertFalse(Library(root).settings["last_catalog_url"])
 
     def test_empty_or_already_requested(self):
@@ -38,3 +38,16 @@ class CatalogRestoreTests(unittest.TestCase):
         w._catalog_serial = 1
         ReaderWindow.restore_catalog(w)
         w.open_catalog.assert_not_called()
+
+    def test_builtins_are_available_without_an_automatic_connection(self):
+        with tempfile.TemporaryDirectory() as temp:
+            w = Mock()
+            w.library = Library(Path(temp))
+            w._catalog_serial = 0
+            for name in ("Project Gutenberg", "Wikisource (English)", "Unglue.it"):
+                self.assertEqual(w.library.catalogs[0]["name"], name)
+                w.catalog_selector.set_selected.reset_mock()
+                ReaderWindow.restore_catalog(w)
+                w.catalog_selector.set_selected.assert_called_once_with(0)
+                w.library.remove_catalog(0)
+            w.open_catalog.assert_not_called()
