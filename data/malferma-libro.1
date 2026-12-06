@@ -1,4 +1,4 @@
-.TH MALFERMA-LIBRO 1 "2026-11-29" "Malferma Libro 0.1.4" "User Commands"
+.TH MALFERMA-LIBRO 1 "2026-12-06" "Malferma Libro 0.5.0" "User Commands"
 .SH NAME
 malferma-libro \- GTK ebook reader with OPDS catalogs and offline narration
 .SH SYNOPSIS
@@ -95,9 +95,11 @@ The library header has status filters and sorting by recent opening, author,
 or title. The per-book menu can set Not started, Reading or Finished.
 Opening a book marked Not started marks it Reading; reaching the end does not mark it
 Finished automatically. Saved progress and the explicit status are separate.
+Use Delete book in the per-book menu to remove the library copy, bookmarks
+and reading position. The original source file remains on disk.
 .SH PAGE NUMBERS
-A compact counter at the bottom of the reading area shows pages for the
-whole book and updates during scrolling and navigation. If visible text
+Click or drag the bottom toolbar's slider to jump to a page. The counter
+shows the current position in the whole book. If visible text
 spans several reference pages, it shows a range, such as Pages 12–13 of 640.
 EPUB, FB2, TXT, HTML/XHTML and Markdown use continuous reference pages of
 1800 Unicode characters, including spaces and line breaks. Chapters are
@@ -261,7 +263,7 @@ preset. Appearance options are also available in preferences.
 Interface text in application windows, dialogs and menus is 15% larger than
 the system font and follows its family and desktop scale. Book text size
 is configured separately.
-Narration-language and text-size controls sit below their labels. The scrollbar
+The text-size controls sit below their label. The scrollbar
 has its own space beside the content. The menu height fits the window; scroll
 to reach the tools farther down.
 The reading-area magnifier enlarges a region by 2 to 4 times without changing
@@ -299,10 +301,11 @@ action, local model import and an offline sample preview. Selecting a voice
 sets its language; an incompatible language change restores automatic voice
 selection. Preview pauses book narration and leaves it paused.
 Models are stored under voices/ in the application data directory.
-Play/pause/resume and Stop are in the reading toolbar. Stop is enabled
+Play/pause/resume and Stop are in the bottom reader toolbar. Stop is enabled
 only during playback or a pause. Missing-engine or voice errors stay visible
 with an action leading to setup.
-The Accessibility menu contains language selection and relative speed from 44 to 250 percent,
+The Eject button in the bottom toolbar opens narration language, voice
+settings and relative speed from 44 to 250 percent,
 defaulting to 100 percent. Actual words per minute depend on the voice and text.
 This does not restrict interface or book languages.
 PDF/DjVu narration requires a text layer; OCR is not provided.

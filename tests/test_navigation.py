@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from malferma_libro.book_pagination import PageSpan, reference_page_range
+from malferma_libro.book_pagination import PageSpan, reference_page_position, reference_page_range
 from malferma_libro.books import Book, Chapter
 from malferma_libro.immersive import HeaderContext, HeaderVisibility
 from malferma_libro.keyboard_navigation import navigation_for, scroll_target
@@ -60,6 +60,14 @@ class WholeBookPaginationTests(unittest.TestCase):
         index = self.text_index(4000)
         self.assertEqual(reference_page_range(index, 0, 1700, 1800), PageSpan(1, 1, 3))
         self.assertEqual(reference_page_range(index, 0, 1700, 1801), PageSpan(1, 2, 3))
+
+    def test_reference_page_seek_skips_empty_chapters_and_clamps(self):
+        index = self.text_index(0, 1800, 0, 2200, 0)
+        self.assertEqual(reference_page_position(index, 1), (1, 0))
+        self.assertEqual(reference_page_position(index, 2), (3, 0))
+        self.assertEqual(reference_page_position(index, 3), (3, 1800))
+        self.assertEqual(reference_page_position(index, 99), (3, 2199))
+        self.assertEqual(reference_page_position(self.text_index(), 1), (0, 0))
 
     def test_eof_empty_ranges_and_invalid_offsets_are_clamped(self):
         index = self.text_index(3600)

@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 
-from .book_pagination import PageSpan, reference_page_range
+from .book_pagination import PageSpan, reference_page_position, reference_page_range
 
 
 @dataclass(frozen=True)
@@ -75,36 +75,98 @@ def document_page_number(index, count) -> PageNumber:
 
 
 class PageNumberMixin:
-    """Reserve a small page-number line inside the reading surface."""
+    """Show the whole-book position and support direct page navigation."""
 
     def init_page_numbers(self, reader_overlay):
-        from gi.repository import Gtk
+        from gi.repository import Gtk, Pango
+        from .app import accessible_label, bind
+        from .live_i18n import localized as _
 
         self.page_number_label = Gtk.Label(
             halign=Gtk.Align.CENTER,
-            can_focus=False, can_target=False, margin_top=2, margin_bottom=4,
-            visible=False,
+            can_focus=False,
+            width_chars=23, max_width_chars=23, ellipsize=Pango.EllipsizeMode.END,
         )
         self.page_number_label.add_css_class("reader-page-number")
-        # A badge over the scroll area can cover the final text line. Give the
-        # page number its own small natural-height line instead. The overlay
-        # remains available for the magnifier, whose source is reader_scroll.
+        self.page_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1, 2, 1)
+        self.page_scale.add_css_class("reader-page-scale")
+        self.page_scale.set_draw_value(False)
+        self.page_scale.set_round_digits(0)
+        self.page_scale.set_hexpand(True)
+        self.page_scale.set_valign(Gtk.Align.CENTER)
+        self.page_scale.get_adjustment().set_page_increment(10)
+        bind(self.page_scale, tooltip_text=_("Страницы"))
+        accessible_label(self.page_scale, _("Страницы"))
+        self._page_seek_source = None
+        self._page_seek_target = None
+        self._page_number_state = None
+        self._current_page_span = None
+        self._page_scale_handler = self.page_scale.connect("value-changed", self.queue_page_seek)
+        self.reader_footer = Gtk.Box(spacing=10, margin_start=12, margin_end=12,
+                                     visible=False)
+        self.reader_footer.set_size_request(-1, 36)
+        self.reader_footer.append(self.page_scale)
+        self.reader_footer.append(self.page_number_label)
+        # A bottom bar sits outside the toast overlay: notifications must not
+        # intercept clicks on the track or the narration controls.
+        self.toolbar_view.add_bottom_bar(self.reader_footer)
         reader_overlay.set_child(None)
         self.reader_surface = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,
                                       vexpand=True, hexpand=True)
         self.reader_surface.add_css_class("reader-surface")
         self.reader_scroll.set_vexpand(True)
         self.reader_surface.append(self.reader_scroll)
-        self.reader_surface.append(self.page_number_label)
         reader_overlay.set_child(self.reader_surface)
-        self._page_number_state = None
-        self._current_page_span = None
         self._page_number_adjustment = self.reader_scroll.get_vadjustment()
         self._page_number_handlers = tuple(
             self._page_number_adjustment.connect(signal, self.update_page_number)
             for signal in ("changed", "value-changed")
         )
         self.update_page_number()
+
+    def cancel_page_seek(self):
+        if self._page_seek_target is not None:
+            self._page_seek_target = None
+            self._page_number_state = None
+        if self._page_seek_source is not None:
+            from gi.repository import GLib
+
+            GLib.source_remove(self._page_seek_source)
+            self._page_seek_source = None
+            self._page_number_state = None
+
+    def queue_page_seek(self, scale):
+        from gi.repository import GLib
+
+        self.cancel_page_seek()
+        if self._current_page_span is None or self._closing:
+            return
+        page = round(scale.get_value())
+        self.bind_page_number(PageSpan(page, page, self._current_page_span.pages), self.is_paged())
+        # Live feedback while dragging, with one render for a burst of input.
+        self._page_seek_source = GLib.timeout_add(120, self.seek_page, page)
+
+    def seek_page(self, page):
+        from gi.repository import GLib
+
+        self._page_seek_source = None
+        self._page_number_state = None
+        if self.book is None or self._closing or self.stack.get_visible_child_name() != "reader":
+            return GLib.SOURCE_REMOVE
+        self.manual_scroll()
+        if self.is_paged():
+            chapter, offset = page - 1, 0
+        else:
+            chapter, offset = reference_page_position(self._reading_progress_index, page)
+        if chapter != self.chapter_index:
+            self.display_chapter(chapter, offset)
+        elif not self.is_paged() or self._document_ready:
+            self.restore_position(offset)
+        self._page_seek_target = page
+        self._page_number_state = None
+        self.update_page_number()
+        self.queue_progress_save()
+        return GLib.SOURCE_REMOVE
 
     def visible_text_offsets(self):
         """Return the visible display-line range as Unicode character offsets.
@@ -157,33 +219,45 @@ class PageNumberMixin:
     def update_page_number(self, *_args):
         if not hasattr(self, "page_number_label"):
             return
-        if self.book is None or getattr(self, "_closing", False):
-            self.page_number_label.set_visible(False)
+        if (self.book is None or self._closing
+                or self.stack.get_visible_child_name() != "reader"):
+            self.cancel_page_seek()
+            self.reader_footer.set_visible(False)
             self._page_number_state = None
             self._current_page_span = None
             return
-        from .app import accessible_label, bind
-        from .live_i18n import localized as _, localized_join
-
         paged = self.is_paged()
         result = self._current_page_span = self.current_page_span()
         state = id(self.book), paged, result
-        if state != self._page_number_state:
+        if self._page_seek_source is None and state != self._page_number_state:
             self._page_number_state = state
-            text = self.page_number_text(result)
-            bind(self.page_number_label, label=text,
-                 tooltip_text=None if paged else _("Условные страницы всей книги"))
-            accessible_label(self.page_number_label, text if paged else localized_join(
-                " · ", (text, _("Условные страницы всей книги"))))
+            self.bind_page_number(result, paged)
+            page = self._page_seek_target
+            if page is None or not result.first <= page <= result.last:
+                page = result.first
+            with self.page_scale.handler_block(self._page_scale_handler):
+                adjustment = self.page_scale.get_adjustment()
+                adjustment.configure(page, 1, result.pages, 1, 10, 0)
+            self.page_scale.set_sensitive(result.pages > 1)
             if hasattr(self, "reading_progress"):
                 self.refresh_reading_progress()
-        self.page_number_label.set_visible(True)
+        self.reader_footer.set_visible(True)
+
+    def bind_page_number(self, span, paged):
+        from .app import accessible_label, bind
+        from .live_i18n import localized as _, localized_join
+
+        text = self.page_number_text(span)
+        hint = None if paged else _("Условные страницы всей книги")
+        description = text if paged else localized_join(" · ", (text, hint))
+        bind(self.page_number_label, label=text, tooltip_text=description)
+        accessible_label(self.page_number_label, description)
 
     def close_page_numbers(self):
+        self.cancel_page_seek()
         adjustment = getattr(self, "_page_number_adjustment", None)
         if adjustment is not None:
             for handler in getattr(self, "_page_number_handlers", ()):
                 adjustment.disconnect(handler)
         self._page_number_handlers = ()
-        if hasattr(self, "page_number_label"):
-            self.page_number_label.set_visible(False)
+        self.reader_footer.set_visible(False)

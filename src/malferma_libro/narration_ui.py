@@ -34,28 +34,33 @@ class NarrationMixin:
         self._voice_selection_serial = 0
         self._voice_import_dialog = None
 
-    def build_voice_preferences(self, group, row):
+    def build_voice_preferences(self, group, row, compact):
         from .app import button, label
 
         self.speech_voice = Gtk.DropDown()
         self.speech_voice.set_enable_search(True)
         row(group, _("Голос"), self.speech_voice)
+        voice_details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin_top=12)
         self.voice_model_status = label("", "dim-label", wrap=True)
         self.voice_model_status.set_max_width_chars(48)
-        group.add(self.voice_model_status)
+        voice_details.append(self.voice_model_status)
         controls = Gtk.Box(spacing=8, homogeneous=True)
         self.voice_download_button = button(_("Загрузить голос"), self.download_selected_voice)
         self.voice_import_button = button(_("Добавить голос…"), self.choose_voice_model)
         controls.append(self.voice_download_button)
         controls.append(self.voice_import_button)
-        group.add(controls)
+        compact.add_setter(controls, "orientation", Gtk.Orientation.VERTICAL)
+        voice_details.append(controls)
         playback = Gtk.Box(spacing=8, homogeneous=True)
         self.voice_preview_button = button(_("Прослушать образец"), self.preview_voice)
         playback.append(self.voice_preview_button)
         playback.append(button(_("Установка Piper"), self.show_manual))
-        group.add(playback)
-        group.add(label(_("Для своего голоса выберите файл .onnx с соседним .onnx.json. Условия использования задаёт автор модели."),
-                        "dim-label", wrap=True))
+        compact.add_setter(playback, "orientation", Gtk.Orientation.VERTICAL)
+        voice_details.append(playback)
+        voice_details.append(label(
+            _("Для своего голоса выберите файл .onnx с соседним .onnx.json. Условия использования задаёт автор модели."),
+            "dim-label", wrap=True))
+        group.add(voice_details)
         self.refresh_voice_choices()
         self.speech_voice.connect("notify::selected", self.voice_choice_changed)
 
@@ -250,9 +255,8 @@ class NarrationMixin:
     def show_voice_settings(self, *_args):
         if self._voice_ui_closed or self._voice_settings_source:
             return
-        popover = getattr(self, "accessibility_popover", None)
-        if popover is not None and popover.get_visible():
-            popover.set_visible(False)
+        self.accessibility_popover.popdown()
+        self.speech_menu_button.popdown()
         self._voice_settings_source = GLib.idle_add(self.present_voice_settings)
 
     def present_voice_settings(self):

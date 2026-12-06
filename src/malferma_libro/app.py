@@ -19,7 +19,7 @@ from .live_i18n import LocalizedText, TranslationBindings, localized as _, local
 from .opds import download_book, fetch_catalog, search_source
 from .storage import (
     Library, FONT_SIZE_MIN, FONT_SIZE_MAX, READER_WIDTH_MIN, READER_WIDTH_MAX,
-    LINE_SPACING_MIN, LINE_SPACING_MAX,
+    LINE_SPACING_MIN, LINE_SPACING_MAX, BUILTIN_CATALOGS, GUTENBERG_CATALOG_NAME, GUTENBERG_CATALOG_URL,
 )
 from .gestures import GestureNavigation
 from .document_layout import page_layout
@@ -57,6 +57,7 @@ from .cbz import CbzError
 
 LOG = logging.getLogger(__name__)
 BRANDING_DIR = Path(__file__).resolve().parent / "assets" / "branding"
+TOOLBAR_BUTTON_SIZE = 28
 
 BUTTON_ICONS = {
     "Открыть…": "document-open-symbolic",
@@ -351,9 +352,10 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         toolbar_view.set_content(self.toast_overlay)
         self.set_content(toolbar_view)
         self.header = header = Adw.HeaderBar()
+        header.add_css_class("compact-reader-header")
         header.set_title_widget(self.header_titles)
-        self.header_start = Gtk.Box(spacing=8)
-        self.header_end = Gtk.Box(spacing=8)
+        self.header_start = Gtk.Box(spacing=6)
+        self.header_end = Gtk.Box(spacing=6)
         self.file_controls = Gtk.Box(spacing=2)
         self.section_controls = Gtk.Box(spacing=2)
         self.document_controls = Gtk.Box(spacing=2)
@@ -401,6 +403,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.sync_tray()
         self.preferences_window.connect("notify::visible", self.narration_preferences_visible)
         self.init_reading_magnifier(self.reader_overlay)
+        self.speech_menu_button.set_popover(self.build_speech_popover())
         self.accessibility_button = self.build_accessibility_menu()
         self.utility_controls.append(self.accessibility_button)
         self.init_tasks()
@@ -436,6 +439,16 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.main_menu_button = menu_button = translated(Gtk.MenuButton, icon_name="open-menu-symbolic", menu_model=menu, tooltip_text=_("Главное меню"))
         accessible_label(menu_button, _("Главное меню"))
         self.utility_controls.append(menu_button)
+        for control in (
+            self.open_button, self.library_controls, self.toc_button, self.previous_button,
+            self.next_button, self.document_retry, self.catalog_manager_button, self.catalog_back,
+            self.catalog_next, self.search_button, self.reader_tools_button, self.bookmarks_button,
+            self.day_night_button, self.fullscreen_button, self.accessibility_button,
+            self.operation_button, self.main_menu_button,
+        ):
+            control.add_css_class("compact-toolbar-button")
+            control.set_size_request(TOOLBAR_BUTTON_SIZE, TOOLBAR_BUTTON_SIZE)
+            control.set_valign(Gtk.Align.CENTER)
         self.speech = SpeechReader(GLib.idle_add, self.speech_state, self.speech_range, self.speech_finished,
                                    voices=self.voice_manager)
         self.speech_state(self.speech.state, "")
@@ -752,6 +765,8 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.search_stack.set_visible_child_name(page)
         self.reader_navigation.set_visible(page == "reader")
         self.reader_actions.set_visible(page == "reader")
+        if page != "reader":
+            self.speech_menu_button.popdown()
         self.reader_tools_button.set_visible(self.is_paged())
         self.catalog_navigation.set_visible(page == "catalogs")
         self.search_button.set_sensitive(
@@ -795,6 +810,8 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
 
     def complete_book(self, record, book, navigation):
         self.refresh_library()
+        if self.library.find(record["id"]) is not record:
+            return
         if navigation == self._navigation_serial:
             self.show_book(record, book)
         else:
@@ -879,12 +896,10 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.toc_button = translated(Gtk.ToggleButton, icon_name="view-list-symbolic", tooltip_text=_("Оглавление"))
         accessible_label(self.toc_button, _("Оглавление"))
         self.reader_navigation.append(self.toc_button)
-        self.chapter_step_controls = Gtk.Box(spacing=0)
         self.previous_button = button("‹", lambda _b: self.change_chapter(-1), _("Предыдущая глава"))
         self.next_button = button("›", lambda _b: self.change_chapter(1), _("Следующая глава"))
-        self.chapter_step_controls.append(self.previous_button)
-        self.chapter_step_controls.append(self.next_button)
-        self.reader_navigation.append(self.chapter_step_controls)
+        self.reader_navigation.append(self.previous_button)
+        self.reader_navigation.append(self.next_button)
         self.font_size = Gtk.SpinButton.new_with_range(FONT_SIZE_MIN, FONT_SIZE_MAX, 1)
         self.font_size.set_value(self.library.settings.get("font_size", 20))
         bind(self.font_size, tooltip_text=_("Размер шрифта"))
@@ -928,9 +943,9 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         heading.append(self.reading_progress)
         self.header_titles.add_named(heading, "reader")
         self.reader_split = Adw.OverlaySplitView(vexpand=True)
-        self.reader_split.set_min_sidebar_width(160)
-        self.reader_split.set_max_sidebar_width(220)
-        self.reader_split.set_sidebar_width_fraction(0.19)
+        self.reader_split.set_min_sidebar_width(148)
+        self.reader_split.set_max_sidebar_width(196)
+        self.reader_split.set_sidebar_width_fraction(0.17)
         self.reader_split.set_sidebar(self.build_sidebar())
         self.reader_split.set_show_sidebar(True)
         self.reader_split.bind_property(
@@ -1012,8 +1027,6 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.document_text_expander.set_child(text_scroll)
         self.document_text_expander.set_visible(False)
         tools.append(self.document_text_expander)
-        self.speech_status = label(_("Озвучка через Piper"), "dim-label", True)
-        self.speech_status.set_max_width_chars(36)
         self.reader_tools_popover = Gtk.Popover(child=margins(tools, 12))
         self.reader_tools_popover.set_size_request(300, -1)
         self.reader_tools_button = translated(Gtk.MenuButton, icon_name="view-more-symbolic", tooltip_text=_("Страница книги"))
@@ -1021,10 +1034,17 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.reader_tools_button.set_popover(self.reader_tools_popover)
         self.speech_play = button(_("Озвучить"), self.toggle_speech, compact=True)
         self.speech_stop = button(_("Стоп"), self.stop_speech, compact=True)
-        self.speech_controls = Gtk.Box(spacing=0, homogeneous=True)
+        self.speech_menu_button = translated(Gtk.MenuButton, icon_name="media-eject-symbolic",
+                                             direction=Gtk.ArrowType.UP, tooltip_text=_("Озвучка"))
+        accessible_label(self.speech_menu_button, _("Озвучка"))
+        self.speech_controls = margins(Gtk.Box(homogeneous=True), 1)
         self.speech_controls.add_css_class("linked")
-        self.speech_controls.append(self.speech_play)
-        self.speech_controls.append(self.speech_stop)
+        for control in (self.speech_play, self.speech_stop, self.speech_menu_button):
+            control.add_css_class("compact-toolbar-button")
+            control.set_size_request(TOOLBAR_BUTTON_SIZE, TOOLBAR_BUTTON_SIZE)
+            self.speech_controls.append(control)
+        self.speech_frame = Gtk.Frame(child=self.speech_controls, valign=Gtk.Align.CENTER)
+        self.reader_footer.append(self.speech_frame)
         self.reader_actions = Gtk.Box(spacing=2)
         self.text_size_actions = Gtk.Box()
         self.text_size_actions.add_css_class("linked")
@@ -1040,7 +1060,6 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         # Avoid separate toolbar and narrow-window copies of the same actions.
         self.reader_actions.append(self.reader_tools_button)
         self.reader_actions.append(self.bookmarks_button)
-        self.reader_actions.append(self.speech_controls)
         compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 680sp"))
         compact.add_setter(self.reader_split, "collapsed", True)
         compact.add_setter(self.reader_split, "show-sidebar", False)
@@ -1181,6 +1200,8 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         window = translated(Adw.PreferencesWindow, transient_for=self, title=_("Настройки"), hide_on_close=True)
         window.set_direction(self.get_direction())
         window.set_default_size(640, 660)
+        window.set_size_request(460, 340)
+        compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 520sp"))
         page = translated(Adw.PreferencesPage, title=_("Настройки"), icon_name="preferences-system-symbolic")
         self.general_preferences_page = page
         window.add(page)
@@ -1199,11 +1220,27 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.close_to_tray_switch.connect("notify::active", self.tray_preference_changed)
 
         def row(group, title, widget, subtitle=None):
+            widget.set_valign(Gtk.Align.CENTER)
+            accessible_label(widget, title)
+            if isinstance(widget, (Gtk.DropDown, Gtk.Scale)):
+                item = translated(Adw.PreferencesRow, title=title, activatable=False, selectable=False)
+                titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3, hexpand=True,
+                                 valign=Gtk.Align.CENTER)
+                titles.append(label(title, wrap=True))
+                if subtitle:
+                    titles.append(label(subtitle, "dim-label", wrap=True))
+                fields = margins(Gtk.Box(spacing=8), 12)
+                fields.append(titles)
+                fields.append(widget)
+                item.set_child(fields)
+                compact.add_setter(fields, "orientation", Gtk.Orientation.VERTICAL)
+                if isinstance(widget, Gtk.DropDown):
+                    self._fit_preference_dropdown(widget)
+                group.add(item)
+                return
             item = translated(Adw.ActionRow, title=title)
             if subtitle:
                 bind(item, subtitle=subtitle)
-            widget.set_valign(Gtk.Align.CENTER)
-            accessible_label(widget, title)
             item.add_suffix(widget)
             item.set_activatable_widget(widget)
             group.add(item)
@@ -1221,7 +1258,8 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.font_selector = translated_dropdown([_(FONT_FAMILIES[key][0]) for key in self.font_keys])
         self.font_selector.set_selected(self.font_keys.index(self.library.settings.get("font_family", "notoserif")))
         self.brightness = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 30, 100, 1)
-        self.brightness.set_size_request(180, -1)
+        self.brightness.set_size_request(128, -1)
+        self.brightness.set_hexpand(True)
         self.brightness.set_digits(0)
         self.brightness.set_value(self.library.settings.get("brightness", 1.0) * 100)
         bind(self.brightness, tooltip_text=_("Приглушение цветов страницы; яркость монитора не меняется."))
@@ -1259,7 +1297,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.speech_rate.set_value(self.library.settings.get("speech_rate", 180) / 1.8)
         row(speech, _("Язык"), self.speech_language)
         row(speech, _("Скорость, %"), self.speech_rate)
-        self.build_voice_preferences(speech, row)
+        self.build_voice_preferences(speech, row, compact)
         self.interface_selector.connect("notify::selected", self.interface_style_changed)
         self.interface_language_selector.connect("notify::selected", self.interface_language_changed)
         self.theme_selector.connect("notify::selected", self.style_changed)
@@ -1275,7 +1313,25 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.reopen_last_book_switch.connect("notify::active", self.reading_preferences_changed)
         self.auto_hide_header_switch.connect("notify::active", self.reading_preferences_changed)
         self.build_shortcut_preferences(window)
+        window.add_breakpoint(compact)
         return window
+
+    @staticmethod
+    def _fit_preference_dropdown(widget):
+        # A long imported voice name must not determine the width of its row.
+        widget.set_list_factory(widget.get_factory())
+        factory = Gtk.SignalListItemFactory()
+        factory.connect("setup", lambda _factory, item: item.set_child(
+            Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=24)))
+
+        def bind_item(_factory, item):
+            child, value = item.get_child(), item.get_item().get_string()
+            child.set_label(value)
+            child.set_tooltip_text(value)
+            child.set_xalign(1 if child.get_direction() == Gtk.TextDirection.RTL else 0)
+
+        factory.connect("bind", bind_item)
+        widget.set_factory(factory)
 
     def reading_preferences_changed(self, *_args):
         if not self._syncing_preferences:
@@ -1339,11 +1395,10 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             self.speech_language, self.catalog_selector,
             self.library_filter, self.library_sort,
             self.shortcut_mode_selector,
-            self.speech_voice,
+            self.speech_voice, self.speech_menu_language,
         )
         if self.manual_language_selector is not None:
             selectors += (self.manual_language_selector,)
-        selectors += (self.accessibility_speech_language,)
         selected = [(widget, widget.get_selected()) for widget in selectors]
         syncing, switching, restoring = self._syncing_preferences, self._chapter_switch, self._restoring
         self._syncing_preferences = self._chapter_switch = self._restoring = True
@@ -1440,11 +1495,19 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             # rem follows the system font without compounding in nested menus;
             # the explicit reader-text rule below keeps book size independent.
             "window, popover { font-size: 1.15rem; }\n" +
+            ".compact-reader-header { min-height: 0; }\n"
+            ".compact-reader-header > windowhandle > box { padding: 0 5px; }\n"
+            f".compact-reader-header windowcontrols > button {{ min-width: {TOOLBAR_BUTTON_SIZE}px; "
+            f"min-height: {TOOLBAR_BUTTON_SIZE}px; padding: 0; }}\n"
+            "button.compact-toolbar-button, menubutton.compact-toolbar-button > button { "
+            "min-width: 0; min-height: 0; padding: 1px; margin: 0; }\n"
+            ".header-operation-count { font-size: 0.65rem; }\n"
+            ".header-operation-activity > image, .header-operation-activity > spinner { -gtk-icon-size: 12px; }\n"
             f"textview.reader-text {{ font-family: {family}; font-size: {size}px; font-weight: {weight}; color: {foreground}; background-color: {background}; }}\n"
             f"textview.reader-text text {{ color: {foreground}; background-color: {background}; }}\n"
             f".reader-surface {{ background-color: {background}; }}\n"
-            f".reader-page-number {{ font-size: {max(13, min(size, 24))}px; font-weight: 600; "
-            f"color: {foreground}; background-color: {background}; padding: 2px 10px; }}\n"
+            "scale.reader-page-scale { padding: 9px 8px; }\n"
+            ".reader-page-number { font-size: 1rem; font-weight: 400; }\n"
             ".document-canvas { background-color: #000000; }\n"
             ".document-notice { color: #ffffff; }").encode()
         )
@@ -1524,6 +1587,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
                 self.start_speech(offset)
 
     def manual_scroll(self, *_args):
+        self.cancel_page_seek()
         self._speech_intent += 1
         if hasattr(self, "speech"):
             self.speech.pause()
@@ -1694,7 +1758,36 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             return all(self.library.settings.get(key) == value for key, value in changes.items())
         return True
 
+    def clear_open_book(self):
+        self.record = self.book = self.page_document = None
+        self.chapter_index = 0
+        self._reading_progress_index = ReadingProgressIndex()
+        self.cancel_page_seek()
+        self.cancel_restore()
+        self.stop_speech()
+        self._document_serial += 1
+        self._document_ready = self._document_render_pending = False
+        if self._document_future is not None:
+            self.cancel_task(self._document_future)
+            self._document_future = None
+        if self.reader_scroll.get_child() is not self.text_view:
+            self.reader_scroll.set_child(self.text_view)
+        self.document_picture.set_paintable(None)
+        self.document_retry.set_visible(False)
+        self.document_toolbar.set_visible(False)
+        self.document_text_expander.set_visible(False)
+        self.set_reader_text("")
+        self.reset_book_search()
+        self.rebuild_outline()
+        self.close_bookmark_dialogs()
+        self.refresh_bookmarks()
+        bind(self.reader_title, label=_("Откройте книгу в библиотеке."), tooltip_text=None)
+        bind(self.reading_progress, label="")
+        self.set_title(APP_NAME)
+        self.update_header()
+
     def show_book(self, record, book):
+        self.cancel_page_seek()
         self.cancel_mouse_gesture()
         self.reading_context_popover.popdown()
         document = book.page_document.with_path(record["path"]) if book.page_document is not None else None
@@ -1770,6 +1863,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
     def display_chapter(self, index, offset=0, save=True, autoplay=False):
         if self.book is None:
             return
+        self.cancel_page_seek()
         self.cancel_mouse_gesture()
         pending_match = self._book_search_pending
         if pending_match is not None and pending_match[1].chapter != index:
@@ -2053,6 +2147,12 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             frames += 1
             if frames < 3:
                 return GLib.SOURCE_CONTINUE
+            # GTK can discard a queued scroll while laying out a replaced
+            # buffer. Once layout is ready, ensure the requested line is visible.
+            target = widget.get_iter_location(self.buffer.get_iter_at_mark(mark))
+            viewport = widget.get_visible_rect()
+            if not viewport.y <= target.y < viewport.y + viewport.height:
+                self.reader_scroll.get_vadjustment().set_value(target.y)
             self._restoring = False
             if not mark.get_deleted():
                 self.buffer.delete_mark(mark)
@@ -2156,23 +2256,19 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.refresh_reading_progress(offset)
 
     def refresh_reading_progress(self, offset=None):
-        """Keep the header in sync with page ranges after scrolling or reflow."""
+        """Keep the header's reading progress in sync after scrolling or reflow."""
         if self.book is None or self._current_page_span is None:
             return
         if offset is None:
             offset = self.current_offset()
+        percent = int(self._reading_progress_index.percent(self.chapter_index, offset))
         if self.is_paged():
-            percent = int(self._reading_progress_index.percent(self.chapter_index, offset))
-            bind(self.reading_progress, label=_("Страница {page} из {pages}  ·  {percent}% книги").format(
+            progress = _("Страница {page} из {pages}  ·  {percent}% книги").format(
                 page=self._current_page_span.first, pages=self._current_page_span.pages, percent=percent,
-            ))
-            return
-        progress = _("{percent}% прочитано").format(
-            percent=int(self._reading_progress_index.percent(self.chapter_index, offset)),
-        )
-        bind(self.reading_progress, label=localized_join(" · ", (
-            self.page_number_text(self._current_page_span), progress,
-        )))
+            )
+        else:
+            progress = _("{percent}% прочитано").format(percent=percent)
+        bind(self.reading_progress, label=progress)
 
 
 
@@ -2256,7 +2352,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
 
     def add_gutenberg(self, _button):
         try:
-            self.library.add_catalog("Project Gutenberg", "https://www.gutenberg.org/ebooks/search.opds/")
+            self.library.add_catalog(GUTENBERG_CATALOG_NAME, GUTENBERG_CATALOG_URL)
         except (ValueError, OSError) as error:
             self.show_error(_("Не удалось добавить каталог"), error)
             return
@@ -2274,6 +2370,9 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         saved = self.library.settings.get("last_catalog_url")
         index = next((i for i, item in enumerate(catalogs) if item["url"] == saved), 0)
         self.catalog_selector.set_selected(index)
+        if not saved and any(catalogs[index]["url"].rstrip("/") == url.rstrip("/")
+                             for _marker, _name, url in BUILTIN_CATALOGS):
+            return
         self.open_catalog(catalogs[index]["url"], remember=False, reset_history=True)
 
     def refresh_catalogs(self):
@@ -2529,7 +2628,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             for popover in (self.reading_context_popover, self.search_popover, self.reader_tools_popover,
                             self.catalog_popover, self.operation_popover,
                             self.library_controls.get_popover(),
-                            self.bookmarks_button.get_popover(),
+                            self.bookmarks_button.get_popover(), self.speech_menu_button.get_popover(),
                             self.main_menu_button.get_popover(), self.accessibility_button.get_popover()):
                 if popover is not None and popover.get_visible():
                     popover.popdown()

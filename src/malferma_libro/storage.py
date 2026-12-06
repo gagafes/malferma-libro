@@ -26,6 +26,14 @@ if TYPE_CHECKING:
 
 
 SCHEMA_VERSION = 1
+GUTENBERG_CATALOG_NAME = "Project Gutenberg"
+GUTENBERG_CATALOG_URL = "https://www.gutenberg.org/ebooks/search.opds/"
+BUILTIN_CATALOGS = (
+    ("gutenberg_catalog_initialized", GUTENBERG_CATALOG_NAME, GUTENBERG_CATALOG_URL),
+    ("wikisource_catalog_initialized", "Wikisource (English)",
+     "https://ws-export.wmcloud.org/opds/en/Ready_for_export.xml"),
+    ("unglue_catalog_initialized", "Unglue.it", "https://unglue.it/api/opds/"),
+)
 FONT_SIZE_MIN, FONT_SIZE_MAX = 12, 96
 READER_WIDTH_MIN, READER_WIDTH_MAX = 480, 2400
 LINE_SPACING_MIN, LINE_SPACING_MAX = 1.0, 2.0
@@ -381,6 +389,14 @@ class Library:
                 else:
                     self._warnings.append((N_("Список книг и настройки восстановлены из последней резервной копии."), {}))
 
+        # Record each built-in separately so later additions preserve removals.
+        catalog_urls = {item["url"].rstrip("/") for item in self.catalogs}
+        for marker, name, url in BUILTIN_CATALOGS:
+            if self._data.get(marker) is not True:
+                if url.rstrip("/") not in catalog_urls:
+                    self.catalogs.append({"name": name, "url": url})
+                self._data[marker] = True
+
     @property
     def warnings(self) -> list[str]:
         # The saved interface language is applied after library recovery.
@@ -559,6 +575,45 @@ class Library:
             except Exception:
                 book["reading_status"] = previous
                 raise
+
+    def remove_book(self, book_id: str) -> None:
+        """Remove the record and, for an app-managed book, its private copy."""
+        with self._lock:
+            book = self._require_book(book_id)
+            path = Path(book["path"])
+            managed = (path.parent == self.books_dir
+                       and path.name == book_id + _managed_suffix(book, "")
+                       and not any(other is not book and Path(other["path"]) == path for other in self.books))
+            directory = None
+            if managed and not self.books_dir.is_symlink():
+                try:
+                    directory = os.open(self.books_dir, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+                except FileNotFoundError:
+                    pass
+            try:
+                position = self.books.index(book)
+                previous_last = self._data.get("last_book_id")
+                self.books.pop(position)
+                try:
+                    self.save()
+                except _CommittedSaveError:
+                    raise
+                except Exception:
+                    self.books.insert(position, book)
+                    self._data["last_book_id"] = previous_last
+                    raise
+                # Publish metadata first. A failed save must leave the book
+                # readable, and a failed unlink leaves a recoverable orphan.
+                if directory is not None:
+                    try:
+                        os.unlink(path.name, dir_fd=directory)
+                    except FileNotFoundError:
+                        pass
+                    else:
+                        os.fsync(directory)
+            finally:
+                if directory is not None:
+                    os.close(directory)
 
     def import_book(self, path: Path, book: Book | None = None) -> dict[str, Any]:
         """Import a snapshot, optionally trusting metadata supplied by a caller."""

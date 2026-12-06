@@ -47,6 +47,10 @@ _COLLISION_SUFFIX = " (9999)"
 USER_AGENT = f"MalfermaLibro/{__version__} (+https://github.com/gagafes/malferma-libro)"
 _XML_BASE = "{http://www.w3.org/XML/1998/namespace}base"
 _ATOM_TYPES = {"application/atom+xml", "application/xml", "text/xml"}
+_CATALOG_RELS = {
+    "subsection", "alternate", "http://opds-spec.org/subsection",
+    "http://opds-spec.org/sort/popular", "http://opds-spec.org/sort/new",
+}
 _ACQUISITION_RELS = {
     "http://opds-spec.org/acquisition",
     "http://opds-spec.org/acquisition/open-access",
@@ -499,7 +503,7 @@ def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
                     label = link.get("title", "").strip() or extension.lstrip(".").upper()
                     downloads.append(Acquisition(url, mime_type, label))
                     seen.add(url)
-            elif mime_type in _ATOM_TYPES and (not rels or rels & {"subsection", "alternate", "http://opds-spec.org/subsection"}):
+            elif mime_type in _ATOM_TYPES and (not rels or rels & _CATALOG_RELS):
                 catalog_url = catalog_url or url
         authors = [_child_text(author, "name") for author in _children(element, "author")]
         entries.append(CatalogEntry(

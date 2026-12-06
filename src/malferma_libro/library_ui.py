@@ -187,16 +187,26 @@ class LibraryMixin:
             _("{percent}% прочитано").format(percent=int(item.get("progress_percent", 0)))))
         text.append(label(detail, "caption", True))
         horizontal.append(text)
-        status_button = translated(Gtk.MenuButton, icon_name="view-more-symbolic",
-                                   tooltip_text=_("Изменить статус чтения"), valign=Gtk.Align.CENTER)
-        accessible_label(status_button, _("Изменить статус чтения"))
+        menu_button = translated(Gtk.MenuButton, icon_name="view-more-symbolic",
+                                 tooltip_text=_("Действия с книгой"), valign=Gtk.Align.CENTER)
+        accessible_label(menu_button, _("Действия с книгой"))
         choices = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4), 6)
+        choices.append(label(_("Изменить статус чтения"), "dim-label", True))
         for status, source in STATUS_LABELS:
             def set_status(_button, book_id=item["id"], value=status):
                 self.set_book_status(book_id, value)
             choices.append(button(_(source), set_status))
-        status_button.set_popover(Gtk.Popover(child=choices))
-        horizontal.append(status_button)
+        choices.append(Gtk.Separator())
+
+        def delete_book(control, book_id=item["id"]):
+            control.get_ancestor(Gtk.Popover).popdown()
+            self.confirm_remove_book(book_id)
+
+        remove = button(_("Удалить книгу"), delete_book, icon="user-trash-symbolic")
+        remove.add_css_class("destructive-action")
+        choices.append(remove)
+        menu_button.set_popover(Gtk.Popover(child=choices))
+        horizontal.append(menu_button)
         row.set_child(horizontal)
         return row
 
@@ -206,6 +216,38 @@ class LibraryMixin:
         except (OSError, ValueError, KeyError) as error:
             self.show_error(_("Не удалось сохранить библиотеку"), error)
         self.refresh_library()
+
+    def confirm_remove_book(self, book_id):
+        from .app import translated, translated_dialog_button
+
+        item = self.library.find(book_id)
+        if item is None:
+            return
+        dialog = translated(Gtk.MessageDialog, transient_for=self, modal=True, destroy_with_parent=True,
+                            message_type=Gtk.MessageType.QUESTION, text=_("Удалить книгу"),
+                            secondary_text=_("Удалить библиотечную копию «{title}», её закладки и место чтения?").format(
+                                title=item["title"]))
+        translated_dialog_button(dialog, _("Отмена"), Gtk.ResponseType.CANCEL)
+        remove = translated_dialog_button(dialog, _("Удалить книгу"), Gtk.ResponseType.ACCEPT)
+        remove.add_css_class("destructive-action")
+        dialog.set_default_response(Gtk.ResponseType.CANCEL)
+
+        def respond(widget, response):
+            widget.destroy()
+            if (response != Gtk.ResponseType.ACCEPT or self._closing
+                    or self.library.find(book_id) is not item):
+                return
+            try:
+                self.library.remove_book(book_id)
+            except (OSError, ValueError, KeyError) as error:
+                self.show_error(_("Не удалось удалить книгу"), error)
+            finally:
+                if self.record is item and self.library.find(book_id) is not item:
+                    self.clear_open_book()
+                self.refresh_library()
+
+        dialog.connect("response", respond)
+        dialog.present()
 
     def continue_reading(self, *_args):
         item = self.library.last_opened_book()
@@ -245,7 +287,8 @@ class LibraryMixin:
             return book
 
         self.run_task(load, lambda book: self.complete_book(item, book, navigation),
-                      _("Открытие книги…"), relevant=lambda: serial == self._book_serial,
+                      _("Открытие книги…"),
+                      relevant=lambda: serial == self._book_serial and self.library.find(book_id) is item,
                       token=token, retry=lambda: self.open_library_book(book_id))
 
     def confirm_duplicate(self, record, book, navigation):

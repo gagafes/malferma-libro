@@ -6,6 +6,7 @@ text. An unavailable GTK runtime/display is reported as a skip.
 
 import os
 from pathlib import Path
+import shutil
 import tempfile
 import time
 import unittest
@@ -132,6 +133,39 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertLess(bounds.get_x(), 48)
         self.assertLessEqual(bounds.get_width(), 80)
 
+    def test_library_book_can_be_removed_from_its_menu(self):
+        from malferma_libro.live_i18n import localized as _
+
+        self.open_text_book()
+        window = self.window
+        book_id, managed = window.record["id"], Path(window.record["path"])
+        window.stack.set_visible_child_name("library")
+        self.pump()
+        row = window.library_list.get_first_child()
+        menu_button = next(widget for widget in descendants(row) if isinstance(widget, self.Gtk.MenuButton))
+
+        def respond(response):
+            menu_button.popup()
+            popover = menu_button.get_popover()
+            remove = next(widget for widget in descendants(popover) if widget.has_css_class("destructive-action"))
+            remove.emit("clicked")
+            windows = self.Gtk.Window.get_toplevels()
+            dialog = next(item for item in windows if isinstance(item, self.Gtk.MessageDialog)
+                          and item.get_visible() and item.get_property("text") == str(_("Удалить книгу")))
+            dialog.response(response)
+            self.pump()
+
+        respond(self.Gtk.ResponseType.CANCEL)
+        self.assertTrue(managed.is_file())
+        self.assertIsNotNone(self.library.find(book_id))
+        respond(self.Gtk.ResponseType.ACCEPT)
+        self.assertIsNone(self.library.find(book_id))
+        self.assertFalse(managed.exists())
+        self.assertTrue((self.root / "fixture.txt").is_file())
+        self.assertIsNone(window.book)
+        self.assertFalse(window.continue_button.get_visible())
+        self.assertEqual(window.library_content.get_visible_child_name(), "empty")
+
     def test_text_size_has_one_group_in_accessibility_menu(self):
         window = self.window
         buttons = (window.text_size_decrease, window.text_size_reset, window.text_size_increase)
@@ -185,7 +219,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertAlmostEqual(actual / original, 1.15, delta=0.04, msg=font_details)
         self.window.accessibility_popover.popup()
         self.pump()
-        menu_font = self.window.speech_status.get_pango_context().get_font_description()
+        menu_font = self.window.accessibility_content.get_first_child().get_pango_context().get_font_description()
         menu_size = menu_font.get_size()
         self.assertAlmostEqual(menu_size / actual, 1.0, delta=0.04,
                                msg={**font_details, "menu": menu_font.to_string()})
@@ -241,20 +275,161 @@ class ReaderInterfaceTests(unittest.TestCase):
 
     def test_toolbar_stays_within_a_narrow_window(self):
         self.open_text_book()
+        self.assertLess(self.window.header.get_height(), 45)
         self.window.set_default_size(560, 420)
+        self.window.operation_count.set_label("12")
+        self.window.operation_button.set_visible(True)
         self.pump()
         self.assertLessEqual(self.window.get_width(), 560)
         header_width = self.window.header.get_width()
         for control in (self.window.open_button, self.window.toc_button,
                         self.window.previous_button, self.window.next_button,
                         self.window.search_button, self.window.bookmarks_button,
-                        self.window.speech_play, self.window.speech_stop,
                         self.window.day_night_button, self.window.fullscreen_button,
-                        self.window.accessibility_button, self.window.main_menu_button):
+                        self.window.accessibility_button, self.window.operation_button,
+                        self.window.main_menu_button):
             mapped, bounds = control.compute_bounds(self.window.header)
             self.assertTrue(mapped)
+            self.assertAlmostEqual(bounds.get_width(), 28, delta=0.5)
+            self.assertAlmostEqual(bounds.get_height(), 28, delta=0.5)
             self.assertGreaterEqual(bounds.get_x(), -1)
             self.assertLessEqual(bounds.get_x() + bounds.get_width(), header_width + 1)
+        previous = self.window.previous_button.compute_bounds(self.window.header)[1]
+        following = self.window.next_button.compute_bounds(self.window.header)[1]
+        left, right = sorted((previous, following), key=lambda bounds: bounds.get_x())
+        self.assertGreater(right.get_x(), left.get_x() + left.get_width())
+        footer = self.window.reader_footer
+        self.assertAlmostEqual(footer.get_height(), 36, delta=2)
+        for control in (self.window.page_scale, self.window.speech_frame, self.window.speech_menu_button):
+            mapped, bounds = control.compute_bounds(footer)
+            self.assertTrue(mapped)
+            self.assertGreaterEqual(bounds.get_height(), 28)
+            self.assertGreaterEqual(bounds.get_x(), -1)
+            self.assertLessEqual(bounds.get_x() + bounds.get_width(), footer.get_width() + 1)
+        for control in (self.window.speech_play, self.window.speech_stop, self.window.speech_menu_button):
+            mapped, bounds = control.compute_bounds(footer)
+            self.assertTrue(mapped)
+            self.assertAlmostEqual(bounds.get_width(), 28, delta=0.5)
+            self.assertAlmostEqual(bounds.get_height(), 28, delta=0.5)
+
+    def test_sidebar_uses_less_width_in_a_wide_reader(self):
+        self.open_text_book()
+        window = self.window
+        window.set_default_size(1120, 700)
+        self.pump()
+        window.reader_split.set_show_sidebar(True)
+        self.pump()
+        width = window.reader_split.get_sidebar().get_width()
+        self.assertGreaterEqual(width, 148)
+        self.assertLessEqual(width, 196)
+
+    def test_wide_preferences_controls_stack_in_narrow_windows(self):
+        window = self.window
+        prefs = window.preferences_window
+        prefs.set_default_size(480, 640)
+        prefs.present()
+        self.pump()
+        for language in ("de", "he"):
+            with self.subTest(language=language):
+                window.apply_interface_language(language)
+                self.pump()
+                for control in (window.interface_language_selector, window.interface_selector,
+                                window.font_selector, window.brightness, window.speech_voice):
+                    layout = control.get_parent()
+                    title = layout.get_first_child()
+                    self.assertEqual(layout.get_orientation(), self.Gtk.Orientation.VERTICAL)
+                    mapped, bounds = control.compute_bounds(layout)
+                    self.assertTrue(mapped)
+                    self.assertGreaterEqual(bounds.get_y(), title.get_height())
+                    self.assertGreaterEqual(bounds.get_x(), -1)
+                    self.assertLessEqual(bounds.get_x() + bounds.get_width(), layout.get_width() + 1)
+                self.assertEqual(window.voice_preview_button.get_parent().get_orientation(),
+                                 self.Gtk.Orientation.VERTICAL)
+        with patch.object(window, "_voice_ui_syncing", True):
+            window.speech_voice.set_model(self.Gtk.StringList.new(["W" * 160]))
+        prefs.set_default_size(640, 660)
+        self.pump()
+        layout = window.speech_voice.get_parent()
+        self.assertEqual(layout.get_orientation(), self.Gtk.Orientation.HORIZONTAL)
+        self.assertLess(window.speech_voice.get_width(), layout.get_width() - 40)
+        prefs.set_visible(False)
+
+    def test_voice_preferences_leave_space_between_button_rows(self):
+        window = self.window
+        prefs = window.preferences_window
+        prefs.present()
+        for width, orientation in ((640, self.Gtk.Orientation.HORIZONTAL),
+                                   (480, self.Gtk.Orientation.VERTICAL)):
+            with self.subTest(width=width):
+                prefs.set_default_size(width, 660)
+                self.pump()
+                actions = window.voice_download_button.get_parent()
+                playback = window.voice_preview_button.get_parent()
+                details = actions.get_parent()
+                self.assertEqual(actions.get_orientation(), orientation)
+                self.assertEqual(playback.get_orientation(), orientation)
+                voice_row = window.speech_voice.get_ancestor(self.Gtk.ListBoxRow)
+                self.assertIsNotNone(voice_row)
+                rows = (voice_row, window.voice_model_status, actions, playback, details.get_last_child())
+                previous = None
+                for row in rows:
+                    mapped, bounds = row.compute_bounds(prefs)
+                    self.assertTrue(mapped)
+                    if previous is not None:
+                        self.assertGreaterEqual(bounds.get_y() - previous, 8)
+                    previous = bounds.get_y() + bounds.get_height()
+        prefs.set_visible(False)
+
+    def test_page_slider_jumps_between_chapters_and_tracks_navigation(self):
+        from malferma_libro.books import Book, Chapter
+
+        text = "Reading across pages.\n" * 250
+        book = Book("Page slider fixture", "", [Chapter("One", text), Chapter("Two", text)], "EPUB")
+        path = self.root / "slider.epub"
+        path.write_text(text)
+        record = self.library.import_book(path, book)
+        window = self.window
+        window.show_book(record, book)
+        self.pump()
+        scale = window.page_scale
+        self.assertEqual(scale.get_value(), 1)
+        self.assertEqual(scale.get_adjustment().get_upper(), 7)
+        scale.set_value(3)
+        scale.set_value(5)
+        self.pump(0.55)
+        self.assertEqual(window.chapter_index, 1)
+        self.assertEqual(scale.get_value(), 5, msg=(
+            window._current_page_span, window.visible_offset(),
+            window._pending_offset, window._restoring, window._page_seek_target,
+        ))
+        self.assertLessEqual(window._current_page_span.first, 5)
+        self.assertGreaterEqual(window._current_page_span.last, 5)
+        window.display_chapter(0)
+        self.pump()
+        self.assertEqual(scale.get_value(), 1)
+        scale.set_value(5)
+        window.display_chapter(0)
+        self.pump(0.3)
+        self.assertEqual(window.chapter_index, 0)
+        self.assertEqual(scale.get_value(), 1)
+
+    @unittest.skipUnless(shutil.which("pdfinfo") and shutil.which("pdftoppm"), "Poppler is unavailable")
+    def test_page_slider_jumps_to_physical_pdf_page(self):
+        from malferma_libro.books import load_book
+        from test_formats import write_pdf
+
+        path = write_pdf(self.root / "slider.pdf")
+        book = load_book(path)
+        record = self.library.import_book(path, book)
+        window = self.window
+        window.show_book(record, book)
+        self.pump()
+        self.assertEqual(window.page_scale.get_adjustment().get_upper(), 2)
+        window.page_scale.set_value(2)
+        self.pump(0.55)
+        self.assertEqual(window.chapter_index, 1)
+        self.assertEqual(window._current_page_span.first, 2)
+        self.assertEqual(window.page_scale.get_value(), 2)
 
     def test_accessibility_menu_fits_resized_window_and_observes_only_while_mapped(self):
         window = self.window
@@ -376,10 +551,23 @@ class ReaderInterfaceTests(unittest.TestCase):
         window = self.window
         self.assertIs(window.speech_play.get_parent(), window.speech_controls)
         self.assertIs(window.speech_stop.get_parent(), window.speech_controls)
-        self.assertTrue(window.speech_controls.is_ancestor(window.reader_actions))
-        for control in (window.speech_play, window.speech_stop):
+        self.assertIs(window.speech_menu_button.get_parent(), window.speech_controls)
+        self.assertIs(window.speech_controls.get_parent(), window.speech_frame)
+        self.assertTrue(window.speech_frame.is_ancestor(window.reader_footer))
+        for control in (window.speech_play, window.speech_stop, window.speech_menu_button):
             self.assertFalse(control.is_ancestor(window.accessibility_content))
             self.assertTrue(control.get_mapped())
+        self.assertEqual(window.speech_menu_button.get_icon_name(), "media-eject-symbolic")
+        window.speech_menu_button.popup()
+        self.pump()
+        menu = window.speech_menu_button.get_popover()
+        self.assertTrue(menu.get_mapped())
+        self.assertEqual(menu.get_position(), self.Gtk.PositionType.TOP)
+        self.assertLess(menu.get_offset()[0], 0)
+        self.assertTrue(window.speech_menu_language.get_mapped())
+        self.assertTrue(window.speech_menu_rate.get_mapped())
+        self.assertTrue(window.on_key(None, self.Gdk.KEY_Escape, 0, self.Gdk.ModifierType(0)))
+        self.assertFalse(window.speech_menu_button.get_popover().get_visible())
 
         with patch.object(window.speech, "state", "idle"):
             window._speech_offset = None

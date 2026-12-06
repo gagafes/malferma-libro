@@ -2,7 +2,7 @@
 # Generated from the current Python source.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.1.4\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
+msgstr "Project-Id-Version: Malferma Libro 0.5.0\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\n"
 
 #: src/malferma_libro/library_ui.py:106
 msgid " · Найдено: {count}"
@@ -1766,4 +1766,20 @@ msgstr ""
 
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:61
 msgid "＋ Закладка"
+msgstr ""
+
+#: src/malferma_libro/library_ui.py:192 src/malferma_libro/library_ui.py:191
+msgid "Действия с книгой"
+msgstr ""
+
+#: src/malferma_libro/library_ui.py:205 src/malferma_libro/library_ui.py:231 src/malferma_libro/library_ui.py:227
+msgid "Удалить книгу"
+msgstr ""
+
+#: src/malferma_libro/library_ui.py:228
+msgid "Удалить библиотечную копию «{title}», её закладки и место чтения?"
+msgstr ""
+
+#: src/malferma_libro/library_ui.py:243
+msgid "Не удалось удалить книгу"
 msgstr ""

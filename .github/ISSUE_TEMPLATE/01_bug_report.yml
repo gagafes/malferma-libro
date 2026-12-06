@@ -14,7 +14,7 @@ body:
     attributes:
       label: Application and package version
       description: Include the full DEB package version, or the commit if running from source.
-      placeholder: "App 0.1.4; DEB 0.1.4-1"
+      placeholder: "App 0.5.0; DEB 0.5.0-3"
     validations:
       required: true
   - type: dropdown
