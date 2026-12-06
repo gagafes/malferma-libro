@@ -85,9 +85,18 @@ class PageNumberMixin:
         self.page_number_label = Gtk.Label(
             halign=Gtk.Align.CENTER,
             can_focus=False,
-            width_chars=23, max_width_chars=23, ellipsize=Pango.EllipsizeMode.END,
+            xalign=1.0,
+            width_chars=16, max_width_chars=24, ellipsize=Pango.EllipsizeMode.END,
         )
         self.page_number_label.add_css_class("reader-page-number")
+        self.reading_progress = Gtk.Label(width_chars=4)
+        self.reading_progress.add_css_class("reader-progress-percent")
+        separator = Gtk.Label(label="·")
+        separator.add_css_class("dim-label")
+        separator.update_state([Gtk.AccessibleState.HIDDEN], [True])
+        position = Gtk.Box(spacing=6)
+        for item in (self.page_number_label, separator, self.reading_progress):
+            position.append(item)
         self.page_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1, 2, 1)
         self.page_scale.add_css_class("reader-page-scale")
         self.page_scale.set_draw_value(False)
@@ -106,7 +115,7 @@ class PageNumberMixin:
                                      visible=False)
         self.reader_footer.set_size_request(-1, 36)
         self.reader_footer.append(self.page_scale)
-        self.reader_footer.append(self.page_number_label)
+        self.reader_footer.append(position)
         # A bottom bar sits outside the toast overlay: notifications must not
         # intercept clicks on the track or the narration controls.
         self.toolbar_view.add_bottom_bar(self.reader_footer)

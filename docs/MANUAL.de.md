@@ -108,9 +108,9 @@ Fenster und im Vollbildmodus wird der äußere Rand ausgeblendet. Die Fenstergr�
 lässt sich weiterhin durch Ziehen an den Rändern ändern; im Kontrastmodus bleibt
 die Kontur deutlich sichtbar.
 
-In der Mitte der Titelleiste stehen Buchtitel und Lesefortschritt.
-Statusmeldungen erscheinen kurz über dem Fensterinhalt. Die untere Leiste
-enthält den Seitenschieber, die Seitenanzeige und die Vorlesesteuerung.
+In der Mitte der Titelleiste stehen Buchtitel und Autor. Die untere Leiste
+enthält den Seitenschieber, die Seitenanzeige, den prozentualen Lesefortschritt
+und die Vorlesesteuerung. Statusmeldungen erscheinen kurz über dem Fensterinhalt.
 
 ## Weiterlesen und Ordnung in der Bibliothek
 

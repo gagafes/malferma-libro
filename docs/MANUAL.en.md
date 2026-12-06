@@ -86,8 +86,9 @@ The default shortcuts are Ctrl+1, Ctrl+2 and Ctrl+3 respectively.
 Interface text is 15% larger than the system font and follows its family
 and desktop scale. Book text size is configured separately.
 
-The center of the header shows the book title and progress. Completion
-messages appear briefly over the window. The bottom toolbar contains the page slider, page counter and narration controls.
+The header centers the book title and author. The bottom toolbar contains
+the page slider, page counter, reading percentage and narration controls.
+Completion messages appear briefly over the window.
 
 The window uses a thin border and a light shadow. The outer border is hidden
 when maximized or fullscreen. You can still resize the window by dragging

@@ -99,9 +99,9 @@ class ReaderInterfaceTests(unittest.TestCase):
                 context.iteration(False)
             time.sleep(0.005)
 
-    def open_text_book(self):
+    def open_text_book(self, author=""):
         from malferma_libro.books import Book, Chapter
-        book = Book("Interface fixture", "", [Chapter("One", "Reading text. " * 100)], "TXT")
+        book = Book("Interface fixture", author, [Chapter("One", "Reading text. " * 100)], "TXT")
         path = self.root / "fixture.txt"
         path.write_text(book.chapters[0].text)
         record = self.library.import_book(path, book)
@@ -210,7 +210,11 @@ class ReaderInterfaceTests(unittest.TestCase):
         # Compare visible plain labels; Adwaita gives headings a separate size.
         baseline = self.Gtk.Label(label="System font")
         baseline_font = baseline.get_pango_context().get_font_description()
-        interface_font = self.window.reading_progress.get_pango_context().get_font_description()
+        interface_label = self.Gtk.Label(label="Interface font")
+        self.window.reader_navigation.append(interface_label)
+        self.pump()
+        interface_font = interface_label.get_pango_context().get_font_description()
+        self.window.reader_navigation.remove(interface_label)
         original, actual = baseline_font.get_size(), interface_font.get_size()
         font_details = {
             "baseline": baseline_font.to_string(), "interface": interface_font.to_string(),
@@ -316,6 +320,27 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.assertTrue(mapped)
             self.assertAlmostEqual(bounds.get_width(), 28, delta=0.5)
             self.assertAlmostEqual(bounds.get_height(), 28, delta=0.5)
+
+    def test_title_and_reading_progress_are_on_separate_bars(self):
+        window = self.window
+        window.set_default_size(1100, 700)
+        self.open_text_book(author="Franz Kafka")
+        self.assertIs(window.header_titles.get_visible_child(), window.reader_title)
+        self.assertEqual(window.reader_title.get_text(), "Interface fixture · Franz Kafka")
+        self.assertTrue(window.reader_title.get_single_line_mode())
+        self.assertTrue(window.reading_progress.is_ancestor(window.reader_footer))
+        self.assertIs(window.reading_progress.get_parent(), window.page_number_label.get_parent())
+        offset = len(window.book.chapters[0].text) // 2
+        window.refresh_reading_progress(offset)
+        self.assertEqual(window.reading_progress.get_text(), "50%")
+        self.assertIn("50%", window.reading_progress.get_tooltip_text())
+        window.set_default_size(560, 420)
+        self.pump()
+        mapped, bounds = window.reading_progress.compute_bounds(window.reader_footer)
+        self.assertTrue(window.reading_progress.get_mapped())
+        self.assertTrue(mapped)
+        self.assertGreater(bounds.get_width(), 0)
+        self.assertLessEqual(bounds.get_x() + bounds.get_width(), window.reader_footer.get_width() + 1)
 
     def test_sidebar_uses_less_width_in_a_wide_reader(self):
         self.open_text_book()

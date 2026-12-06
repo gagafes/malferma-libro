@@ -932,16 +932,11 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.search_stack.add_named(searchbox, "reader")
         self.bookmarks_button = translated(Gtk.MenuButton, icon_name="user-bookmarks-symbolic", tooltip_text=_("Закладки"))
         accessible_label(self.bookmarks_button, _("Закладки"))
-        heading = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.reader_title = label(_("Откройте книгу в библиотеке."), "heading")
-        self.reader_title.set_max_width_chars(30)
+        self.reader_title.set_max_width_chars(48)
         self.reader_title.set_ellipsize(Pango.EllipsizeMode.END)
-        heading.append(self.reader_title)
-        self.reading_progress = label("", "dim-label")
-        self.reading_progress.set_max_width_chars(34)
-        self.reading_progress.set_ellipsize(Pango.EllipsizeMode.END)
-        heading.append(self.reading_progress)
-        self.header_titles.add_named(heading, "reader")
+        self.reader_title.set_single_line_mode(True)
+        self.header_titles.add_named(self.reader_title, "reader")
         self.reader_split = Adw.OverlaySplitView(vexpand=True)
         self.reader_split.set_min_sidebar_width(148)
         self.reader_split.set_max_sidebar_width(196)
@@ -1063,8 +1058,6 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 680sp"))
         compact.add_setter(self.reader_split, "collapsed", True)
         compact.add_setter(self.reader_split, "show-sidebar", False)
-        compact.add_setter(self.reader_title, "max-width-chars", 12)
-        compact.add_setter(self.reading_progress, "max-width-chars", 16)
         compact.add_setter(self.header_titles, "visible", False)
         compact.connect("apply", self.arrange_document_controls, True)
         compact.connect("unapply", self.arrange_document_controls, False)
@@ -1507,7 +1500,8 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             f"textview.reader-text text {{ color: {foreground}; background-color: {background}; }}\n"
             f".reader-surface {{ background-color: {background}; }}\n"
             "scale.reader-page-scale { padding: 9px 8px; }\n"
-            ".reader-page-number { font-size: 1rem; font-weight: 400; }\n"
+            ".reader-page-number, .reader-progress-percent { font-size: 1rem; }\n"
+            ".reader-progress-percent { font-weight: 600; }\n"
             ".document-canvas { background-color: #000000; }\n"
             ".document-notice { color: #ffffff; }").encode()
         )
@@ -1781,8 +1775,10 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.rebuild_outline()
         self.close_bookmark_dialogs()
         self.refresh_bookmarks()
+        self.reader_title.set_attributes(None)
         bind(self.reader_title, label=_("Откройте книгу в библиотеке."), tooltip_text=None)
-        bind(self.reading_progress, label="")
+        bind(self.reading_progress, label="", tooltip_text=None)
+        accessible_label(self.reading_progress, "")
         self.set_title(APP_NAME)
         self.update_header()
 
@@ -1823,8 +1819,16 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         author = record["author"]
         if len(book.chapters) == 1 and book.chapters[0].title == Path(record["path"]).stem:
             book.chapters[0].title = title
-        bind(self.reader_title, label=title + (f" — {author}" if author else ""))
-        bind(self.reader_title, tooltip_text=title + (f" — {author}" if author else ""))
+        caption = f"{title} · {author}" if author else title
+        attributes = Pango.AttrList()
+        if author:
+            title_bytes = len(title.encode("utf-8"))
+            for attribute in (Pango.attr_weight_new(Pango.Weight.NORMAL),
+                              Pango.attr_foreground_alpha_new(0xC000)):
+                attribute.start_index = title_bytes
+                attributes.insert(attribute)
+        self.reader_title.set_attributes(attributes)
+        bind(self.reader_title, label=caption, tooltip_text=caption)
         self.set_title(f"{title} — {APP_NAME}")
         self._chapter_switch = True
         self.rebuild_outline()
@@ -2256,7 +2260,7 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
         self.refresh_reading_progress(offset)
 
     def refresh_reading_progress(self, offset=None):
-        """Keep the header's reading progress in sync after scrolling or reflow."""
+        """Keep the footer's reading progress in sync after scrolling or reflow."""
         if self.book is None or self._current_page_span is None:
             return
         if offset is None:
@@ -2268,7 +2272,9 @@ class ReaderWindow(LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, Bookmar
             )
         else:
             progress = _("{percent}% прочитано").format(percent=percent)
-        bind(self.reading_progress, label=progress)
+        self.reading_progress.set_label(f"{percent}%")
+        bind(self.reading_progress, tooltip_text=progress)
+        accessible_label(self.reading_progress, progress)
 
 
 
