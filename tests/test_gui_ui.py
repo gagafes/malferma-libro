@@ -217,9 +217,14 @@ class ReaderInterfaceTests(unittest.TestCase):
             "gtk-font-name": self.Gtk.Settings.get_default().get_property("gtk-font-name"),
         }
         self.assertAlmostEqual(actual / original, 1.15, delta=0.04, msg=font_details)
+        # Compare inherited sizes on plain labels. Adwaita styles the
+        # accessibility section's heading independently on some GTK versions.
+        menu_label = self.Gtk.Label(label="Menu font")
+        self.window.accessibility_content.append(menu_label)
         self.window.accessibility_popover.popup()
         self.pump()
-        menu_font = self.window.accessibility_content.get_first_child().get_pango_context().get_font_description()
+        menu_font = menu_label.get_pango_context().get_font_description()
+        self.window.accessibility_content.remove(menu_label)
         menu_size = menu_font.get_size()
         self.assertAlmostEqual(menu_size / actual, 1.0, delta=0.04,
                                msg={**font_details, "menu": menu_font.to_string()})
