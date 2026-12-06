@@ -1,6 +1,9 @@
 # Screenshots
 
-[`reading-dark.png`](reading-dark.png) shows Malferma Libro 0.5.0 on Debian 13. It is a native GTK window captured under X11 at 100% scale with a demo book. See [capture metadata](capture-manifest.json).
+- [Reading in dark mode](reading-dark.webp) shows Franz Kafka’s *Die Verwandlung* from Project Gutenberg.
+- [OPDS browsing](opds-catalogs.webp) shows configured sources and results from Unglue.it.
+
+Both screenshots were supplied by the project maintainer. See [image sizes and checksums](capture-manifest.json).
 
 Run **Capture screenshots** in [GitHub Actions](https://github.com/gagafes/malferma-libro/actions/workflows/screenshots.yml) to generate the full set. To capture locally, install the reader's dependencies and `python3-cairo xvfb xauth dbus-x11 imagemagick adwaita-icon-theme fonts-noto-core`, then run:
 
