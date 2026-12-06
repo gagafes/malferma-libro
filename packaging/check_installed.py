@@ -114,22 +114,23 @@ def seed(profile: Path) -> None:
 
 
 def verify(profile: Path) -> None:
+    from malferma_libro import storage
     from malferma_libro.books import load_book
-    from malferma_libro.storage import BUILTIN_CATALOGS, DEFAULT_SETTINGS, Library
 
     require(not profile.is_symlink(), "The test profile must not be a symlink")
     expected = json.loads((profile / "expected.json").read_text(encoding="utf-8"))
     root = profile / "library"
     require(file_hashes(root) == expected["files"],
             "Package installation changed or removed files in the test library")
-    library = Library(root)
+    library = storage.Library(root)
     require(not library.warnings, f"Loading the test library produced warnings: {library.warnings}")
     require(library.books == expected["books"], "Books, positions or bookmarks changed")
-    expected_settings = DEFAULT_SETTINGS | expected["settings"]
+    expected_settings = storage.DEFAULT_SETTINGS | expected["settings"]
     require(library.settings == expected_settings, "Reader settings changed")
     expected_catalogs = expected["catalogs"]
     previous_library = json.loads((root / "library.json").read_text(encoding="utf-8"))
-    for marker, name, url in BUILTIN_CATALOGS:
+    # The same smoke check runs against the published package before the upgrade.
+    for marker, name, url in getattr(storage, "BUILTIN_CATALOGS", ()):
         if previous_library.get(marker) is not True and not any(
                 catalog["url"].rstrip("/") == url.rstrip("/") for catalog in expected_catalogs):
             expected_catalogs.append({"name": name, "url": url})
