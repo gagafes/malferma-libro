@@ -20,8 +20,6 @@ malferma-libro
 
 The guides cover library backups, accessibility, and optional [Piper narration](docs/MANUAL.en.md#narration). For command-line help, use `malferma-libro --help` or `man malferma-libro`.
 
-![Malferma Libro in dark mode with the table of contents and reading controls visible](docs/screenshots/reading-dark.png)
-
 ## Run from source
 
 ```sh
