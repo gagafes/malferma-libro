@@ -1,16 +1,36 @@
-# Malferma Libro 0.6.0
+Malferma Libro 0.6.0 adds support for DRM-free MOBI books, facing pages, and automatic scrolling. You can also import your own fonts and search across nine built-in OPDS catalogs.
 
-**После обновления** последняя книга откроется автоматически, даже если раньше эта опция была выключена. Чтобы начинать с библиотеки, отключите «Открывать последнюю книгу при запуске» в настройках. Выбор сохранится.
+**Upgrading from 0.5.0-4?** The reader will reopen your last book at its saved position, even if you previously turned this option off. To start in the library instead, turn off **Open the last book at startup** in Settings. Your choice will be saved.
 
-- Открывайте книги MOBI без DRM и возвращайтесь к последней книге при запуске.
-- Выбирайте одну страницу, разворот или автоматическую компоновку. В непрерывном режиме доступна автопрокрутка с настройкой скорости.
-- Переходите по внутренним ссылкам и возвращайтесь к месту чтения. Для PDF, DjVu и CBZ доступны поворот и подгонка страницы.
-- Настраивайте поля, переносы, цвета и размеры панелей. Ищите системные шрифты или добавляйте свои TTF и OTF.
-- В «Моих книгах» появилась карточка «Продолжить чтение». На широком экране книги располагаются в две колонки.
-- Теперь доступны девять встроенных каталогов OPDS. Ищите книги в одном каталоге или сразу во всех доступных для поиска источниках.
-- Кнопка ⏏ открывает настройки озвучки Piper.
-- В интерфейсе доступен 31 язык, включая японский, упрощённый китайский и корейский. Все 527 сообщений переведены на каждый из 30 языков помимо английского.
+## Reading
 
-## Установка
+- Choose a single page, two facing pages, or an automatic layout that adapts to the window width.
+- Press **F8** to start or pause auto-scroll in continuous text mode. Adjust the speed from the bottom bar.
+- Follow internal links and use Back and Forward to retrace your steps.
+- Rotate PDF, DjVu, and CBZ pages or fit them to the window. The reader remembers the rotation for each document.
+- Preview installed fonts, import TTF or OTF files, and adjust margins, hyphenation, page colors, and toolbar sizes.
 
-Для Debian и Ubuntu скачайте DEB и выполните `sudo apt install ./malferma-libro_0.6.0-1_all.deb`. Для переносного запуска выберите AppImage под свою архитектуру или файл .run, если FUSE недоступен. Перед запуском сверьте скачанный файл с SHA256SUMS и дайте ему право на выполнение. Модели Piper устанавливаются отдельно.
+## Library and interface
+
+- Resume a book from the **Continue reading** card. The library switches to two columns in wider windows.
+- Search a single OPDS catalog or all catalogs that support search. Removing a catalog keeps your downloaded books.
+- Open Piper narration settings from the **⏏** button. Voice models are installed separately.
+- Choose from 31 interface languages, including Japanese, Simplified Chinese, and Korean.
+
+## Download and install
+
+**Debian 13 and Ubuntu 24.04** — Download `malferma-libro_0.6.0-1_all.deb` and `SHA256SUMS`. Run these commands in the download directory.
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+sudo apt install ./malferma-libro_0.6.0-1_all.deb
+```
+
+**Portable Linux builds** — Run `uname -m` to choose `x86_64` or `aarch64` (ARM64). Download the matching AppImage, or choose the self-extracting `.run` file if FUSE is unavailable. Verify the file with the checksum command above, make it executable, and launch it. This example launches the x86_64 AppImage.
+
+```sh
+chmod +x malferma-libro_0.6.0-1_x86_64.AppImage
+./malferma-libro_0.6.0-1_x86_64.AppImage
+```
+
+[User guide](https://github.com/gagafes/malferma-libro/blob/v0.6.0-1/docs/MANUAL.en.md) · [Changes since 0.5.0-4](https://github.com/gagafes/malferma-libro/compare/v0.5.0-4...v0.6.0-1)
