@@ -2,7 +2,7 @@
 # Translation source recovered from the installed GNU gettext catalog.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.1.4\nLanguage: ca\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr "Project-Id-Version: Malferma Libro 0.5.0\nLanguage: ca\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: src/malferma_libro/library_ui.py:106
 msgid " · Найдено: {count}"
@@ -1773,3 +1773,19 @@ msgstr "＋ Punt de llibre"
 
 #~ msgid "Поиск (если каталог его поддерживает)"
 #~ msgstr "Cerca (si el catàleg l'admet)"
+
+#: src/malferma_libro/library_ui.py:192 src/malferma_libro/library_ui.py:191
+msgid "Действия с книгой"
+msgstr "Accions del llibre"
+
+#: src/malferma_libro/library_ui.py:205 src/malferma_libro/library_ui.py:231 src/malferma_libro/library_ui.py:227
+msgid "Удалить книгу"
+msgstr "Suprimeix el llibre"
+
+#: src/malferma_libro/library_ui.py:228
+msgid "Удалить библиотечную копию «{title}», её закладки и место чтения?"
+msgstr "Voleu suprimir la còpia de «{title}» de la biblioteca, els marcadors i el punt de lectura?"
+
+#: src/malferma_libro/library_ui.py:243
+msgid "Не удалось удалить книгу"
+msgstr "No s’ha pogut suprimir el llibre"

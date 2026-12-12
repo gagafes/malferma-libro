@@ -1,6 +1,6 @@
 # Malferma Libro — user guide
 
-Version 0.1.4. An application for Debian 13 and Ubuntu 24.04 built with GTK 4
+Version 0.5.0. An application for Debian 13 and Ubuntu 24.04 built with GTK 4
 and libadwaita.
 This English guide is bundled with the application and is available without
 an internet connection. Open it from the main menu, with F1 by default, or with
@@ -64,8 +64,7 @@ for example, does not trigger version output. The only launch command is
 The top bar contains book-opening controls, search,
 fullscreen mode and the main menu. In the reader it also contains the table
 of contents, previous and next navigation, bookmarks, the “Accessibility”
-menu and additional page tools. The accessibility menu brings together
-narration and reading aids. Hold the pointer over a button to read its tooltip.
+menu and additional page tools. The accessibility menu contains reading aids. Hold the pointer over a button to read its tooltip.
 A command that is unavailable in the current section is disabled or hidden.
 
 Related commands are grouped: opening and navigation are on the left,
@@ -87,10 +86,9 @@ The default shortcuts are Ctrl+1, Ctrl+2 and Ctrl+3 respectively.
 Interface text is 15% larger than the system font and follows its family
 and desktop scale. Book text size is configured separately.
 
-The center of the header shows the book title and progress. Completion
-messages appear briefly over the window. A compact page number appears
-at the bottom of the reading area. There is no permanent bottom row of
-buttons: most of the space is devoted to the book.
+The header centers the book title and author. The bottom toolbar contains
+the page slider, page counter, reading percentage and narration controls.
+Completion messages appear briefly over the window.
 
 The window uses a thin border and a light shadow. The outer border is hidden
 when maximized or fullscreen. You can still resize the window by dragging
@@ -112,7 +110,9 @@ author or title. With “Recent” sorting, previously opened books appear befor
 imports that have not yet been opened. Library search checks the title,
 author and format.
 
-The menu beside an individual book lets you change its status manually.
+Use the menu beside a book to change its status or choose “Delete book”.
+Confirm to remove the library copy, bookmarks and reading position.
+The original file remains on disk.
 Opening a book for the first time changes “Not started” to “Reading”. The
 percentage shows the saved position, while “Finished” is set manually:
 reaching the end of the book does not change this status automatically.
@@ -125,7 +125,8 @@ navigate and close the window. EPUB, FB2, TXT, HTML/XHTML and Markdown use
 chapter navigation; PDF, DjVu and CBZ use pages. The arrow buttons and Alt+← / Alt+→ move
 to the adjacent chapter or page. Navigation stops at the book's boundaries.
 
-The bottom of the reading area shows pages for the whole book. The counter
+Click or drag the bottom toolbar's slider to jump to a page.
+The counter shows the current position in the whole book. The counter
 updates when you scroll with the mouse or keyboard, or navigate using the
 table of contents, search or bookmarks. If the visible text spans several
 reference pages, it shows a range, such as “Pages 12–13 of 640”.
@@ -270,10 +271,10 @@ buttons and Alt+← / Alt+→ work whether gestures are enabled or not.
 
 The “Accessibility” button in the reader's top bar opens a compact menu
 with text size, high contrast, bold text, line spacing from 1.0 to 2.0,
-a low-vision preset and narration settings. Appearance options can also
+and a low-vision preset. Appearance options can also
 be changed in Settings. Ctrl+Shift+A opens the menu even when the top bar
 is hidden in fullscreen; Ctrl+Shift+Ф also works with the Russian layout.
-The narration-language and text-size controls sit below their labels.
+The text-size controls sit below their label.
 The scrollbar has its own space beside the content. The menu height fits
 the window; scroll to reach the tools farther down.
 The preset applies text
@@ -317,6 +318,7 @@ PulseAudio or PipeWire is:
 sudo apt install python3-venv pulseaudio-utils
 piper_env="${XDG_DATA_HOME:-$HOME/.local/share}/malferma-libro/piper"
 python3 -m venv "$piper_env"
+"$piper_env/bin/python" -m pip install --upgrade "pip>=26.2"
 "$piper_env/bin/python" -m pip install "piper-tts==1.8.0"
 ```
 
@@ -333,8 +335,8 @@ Ukrainian, German, French, Spanish and Italian. Russian and Portuguese
 currently require adding a local model; the application does not certify
 the license of a file you select yourself.
 
-Open “Settings” → “Read aloud”, or use “Piper voices” in the accessibility
-menu, and choose a language and voice. The voice
+Open “Settings” → “Read aloud” or use ⏏ in the bottom toolbar and choose
+“Piper voices”. Select a language and voice. The voice
 list is filtered by language. Selecting a specific voice sets its language;
 changing to an incompatible language restores automatic voice selection.
 For a catalog model, use the download button: no model is downloaded
@@ -349,8 +351,7 @@ offline. It pauses any current book narration and leaves it paused.
 The Piper installation-instructions button opens this guide. Downloaded
 models are saved in `voices/` under the application data directory.
 
-Choose a language and speed from 44–250% in the
-“Accessibility” menu in the reader's top bar.
+Use ⏏ in the bottom toolbar to choose a language and a speed from 44–250%.
 “Detect from chapter text” tries to identify one of these eight languages;
 for short or ambiguous text, it is better to select the language manually.
 Narration in other languages is not claimed; this does not restrict interface
@@ -358,11 +359,10 @@ translations or the display of books.
 100% is the model's normal speed. Percentages control relative synthesis
 speed; the actual words per minute depend on the model and text.
 
-Open a book and press ▶ in the top bar to read aloud from the current
+Open a book and press ▶ in the bottom toolbar to read aloud from the current
 position. During playback it changes to ⏸; press it to pause, then press ▶
 to resume. The adjacent ■ button stops narration and is enabled only during
-playback or a pause. Hover over a button to see its action. Language, speed
-and voice selection remain in the “Accessibility” menu.
+playback or a pause. Hover over a button to see its action. Use ⏏ to open language, speed and Piper voice settings.
 
 If Piper or the required voice is missing, a message stays visible until
 dismissed and offers a button leading to installation instructions or voice
@@ -404,6 +404,9 @@ original book file after import does not remove the library's copy or
 its bookmarks.
 
 ## Online OPDS libraries
+
+Project Gutenberg, English Wikisource, and Unglue.it are included by default.
+Click a catalog name in Online libraries to open it.
 
 Open “Online libraries”, then the connection button in the top bar.
 Press “+”, enter a name and the complete URL of a public OPDS 1.x catalog,

@@ -11,7 +11,7 @@ from malferma_libro import narration_ui
 class VoiceMenuTests(unittest.TestCase):
     def test_piper_settings_hides_existing_popover_before_presenting(self):
         mixin = narration_ui.NarrationMixin
-        window = SimpleNamespace(accessibility_popover=Mock(), preferences_window=Mock(),
+        window = SimpleNamespace(accessibility_popover=Mock(), speech_menu_button=Mock(), preferences_window=Mock(),
                                  general_preferences_page=object(), speech_voice=Mock(),
                                  _voice_ui_closed=False, _voice_settings_source=0)
         window.present_voice_settings = lambda: mixin.present_voice_settings(window)
@@ -19,7 +19,8 @@ class VoiceMenuTests(unittest.TestCase):
             mixin.show_voice_settings(window)
             mixin.show_voice_settings(window)
             idle.assert_called_once()
-            window.accessibility_popover.set_visible.assert_called_once_with(False)
+            window.accessibility_popover.popdown.assert_called_once_with()
+            window.speech_menu_button.popdown.assert_called_once_with()
             window.preferences_window.present.assert_not_called()
             self.assertFalse(idle.call_args.args[0]())
         window.preferences_window.present.assert_called_once_with()

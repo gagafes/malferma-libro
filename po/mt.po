@@ -2,7 +2,7 @@
 # Translation source recovered from the installed GNU gettext catalog.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.1.4\nLanguage: mt\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=4; plural=(n == 1 ? 0 : (n == 0 || (n % 100 > 1 && n % 100 < 11)) ? 1 : (n % 100 > 10 && n % 100 < 20) ? 2 : 3);\n"
+msgstr "Project-Id-Version: Malferma Libro 0.5.0\nLanguage: mt\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=4; plural=(n == 1 ? 0 : (n == 0 || (n % 100 > 1 && n % 100 < 11)) ? 1 : (n % 100 > 10 && n % 100 < 20) ? 2 : 3);\n"
 
 #: src/malferma_libro/library_ui.py:106
 msgid " · Найдено: {count}"
@@ -1773,3 +1773,19 @@ msgstr "＋ Marka tal-paġna"
 
 #~ msgid "Поиск (если каталог его поддерживает)"
 #~ msgstr "Tfittxija (jekk il-katalgu jappoġġjaha)"
+
+#: src/malferma_libro/library_ui.py:192 src/malferma_libro/library_ui.py:191
+msgid "Действия с книгой"
+msgstr "Azzjonijiet tal-ktieb"
+
+#: src/malferma_libro/library_ui.py:205 src/malferma_libro/library_ui.py:231 src/malferma_libro/library_ui.py:227
+msgid "Удалить книгу"
+msgstr "Ħassar il-ktieb"
+
+#: src/malferma_libro/library_ui.py:228
+msgid "Удалить библиотечную копию «{title}», её закладки и место чтения?"
+msgstr "Tħassar il-kopja ta’ «{title}» mil-librerija, il-bookmarks u l-pożizzjoni tal-qari?"
+
+#: src/malferma_libro/library_ui.py:243
+msgid "Не удалось удалить книгу"
+msgstr "Ma setax jitħassar il-ktieb"

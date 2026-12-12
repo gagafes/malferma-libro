@@ -29,7 +29,7 @@ class KeyboardNavigationMixin:
             popup = getattr(self, name, None)
             if popup is not None and popup.get_visible():
                 return False
-        for name in ("bookmarks_button", "main_menu_button", "accessibility_button"):
+        for name in ("bookmarks_button", "main_menu_button", "accessibility_button", "speech_menu_button"):
             button = getattr(self, name, None)
             popup = button.get_popover() if button is not None else None
             if popup is not None and popup.get_visible():

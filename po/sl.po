@@ -2,7 +2,7 @@
 # Translation source recovered from the installed GNU gettext catalog.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.1.4\nLanguage: sl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);\n"
+msgstr "Project-Id-Version: Malferma Libro 0.5.0\nLanguage: sl\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);\n"
 
 #: src/malferma_libro/library_ui.py:106
 msgid " · Найдено: {count}"
@@ -1773,3 +1773,19 @@ msgstr "＋ Zaznamek"
 
 #~ msgid "Поиск (если каталог его поддерживает)"
 #~ msgstr "Iskanje (če ga katalog podpira)"
+
+#: src/malferma_libro/library_ui.py:192 src/malferma_libro/library_ui.py:191
+msgid "Действия с книгой"
+msgstr "Dejanja s knjigo"
+
+#: src/malferma_libro/library_ui.py:205 src/malferma_libro/library_ui.py:231 src/malferma_libro/library_ui.py:227
+msgid "Удалить книгу"
+msgstr "Izbriši knjigo"
+
+#: src/malferma_libro/library_ui.py:228
+msgid "Удалить библиотечную копию «{title}», её закладки и место чтения?"
+msgstr "Želite izbrisati knjižnično kopijo knjige »{title}«, zaznamke in mesto branja?"
+
+#: src/malferma_libro/library_ui.py:243
+msgid "Не удалось удалить книгу"
+msgstr "Knjige ni bilo mogoče izbrisati"

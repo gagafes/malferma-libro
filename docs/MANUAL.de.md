@@ -1,6 +1,6 @@
 # Malferma Libro — Benutzerhandbuch
 
-Version 0.1.4. Eine Anwendung für Debian 13 und Ubuntu 24.04 mit GTK 4
+Version 0.5.0. Eine Anwendung für Debian 13 und Ubuntu 24.04 mit GTK 4
 und libadwaita.
 Dieses vollständige deutsche Handbuch wird mit der Anwendung geliefert und
 ist ohne Internetverbindung verfügbar. Öffnen Sie es im Hauptmenü, standardmäßig mit F1
@@ -80,8 +80,7 @@ Die obere Leiste enthält das Öffnen von Büchern, die
 Suche, den Vollbildmodus und das Hauptmenü. Im Lesebereich kommen
 Inhaltsverzeichnis, Vor- und Zurücknavigation, Lesezeichen und
 weitere Seitenwerkzeuge hinzu. Das kompakte Menü „Barrierefreiheit“ in der
-oberen Leiste bündelt Vorlesen, dessen Sprache und Tempo sowie wichtige
-Lesehilfen. Wenn Sie den Mauszeiger auf
+oberen Leiste bietet wichtige Lesehilfen. Wenn Sie den Mauszeiger auf
 einer Schaltfläche ruhen lassen, erscheint ein Hinweis. Befehle, die im
 aktuellen Bereich nicht verfügbar sind, werden deaktiviert oder ausgeblendet.
 
@@ -109,10 +108,9 @@ Fenster und im Vollbildmodus wird der äußere Rand ausgeblendet. Die Fenstergr�
 lässt sich weiterhin durch Ziehen an den Rändern ändern; im Kontrastmodus bleibt
 die Kontur deutlich sichtbar.
 
-In der Mitte der Titelleiste stehen Buchtitel und Lesefortschritt.
-Statusmeldungen erscheinen kurz über dem Fensterinhalt. Eine dauerhafte
-untere Schaltflächenleiste gibt es nicht: Den größten Platz nimmt die
-Buchseite ein.
+In der Mitte der Titelleiste stehen Buchtitel und Autor. Die untere Leiste
+enthält den Seitenschieber, die Seitenanzeige, den prozentualen Lesefortschritt
+und die Vorlesesteuerung. Statusmeldungen erscheinen kurz über dem Fensterinhalt.
 
 ## Weiterlesen und Ordnung in der Bibliothek
 
@@ -133,7 +131,9 @@ nach Autor oder nach Titel. Bei „Zuletzt verwendet“ stehen bereits geöffnet
 Bücher vor importierten Büchern, die noch nie geöffnet wurden. Die
 Bibliothekssuche berücksichtigt Titel, Autor und Format.
 
-Im Menü neben einem Buch können Sie seinen Lesestatus von Hand ändern.
+Im Menü neben einem Buch können Sie seinen Lesestatus ändern oder
+„Buch löschen“ wählen. Nach der Bestätigung werden die Bibliothekskopie,
+Lesezeichen und Leseposition gelöscht. Die Originaldatei bleibt erhalten.
 Beim ersten Öffnen wird aus „Nicht begonnen“ der Status „Wird gelesen“.
 Die Prozentangabe gibt die gespeicherte Position wieder. „Gelesen“ wird
 manuell gesetzt: Das Erreichen des Buchendes ändert diesen Status nicht
@@ -150,8 +150,9 @@ Die Pfeilschaltflächen und Alt+← / Alt+→ wechseln zum vorherigen oder
 nächsten Kapitel beziehungsweise zur vorherigen oder nächsten Seite.
 Über den Anfang oder das Ende des Buches hinaus wird nicht gewechselt.
 
-Am unteren Rand des Lesebereichs steht eine Seitenanzeige für das gesamte
-Buch. Sie wird beim Scrollen mit Maus oder Tastatur und beim Wechseln über
+Klicken Sie auf den Seitenschieber in der unteren Leiste oder ziehen Sie
+ihn, um zu einer Seite zu springen. Daneben zeigt die Seitenanzeige die
+Position im gesamten Buch. Sie wird beim Scrollen mit Maus oder Tastatur und beim Wechseln über
 Inhaltsverzeichnis, Suche oder Lesezeichen aktualisiert. Umfasst der sichtbare
 Text mehrere Referenzseiten, erscheint ein Bereich wie „Seiten 12–13 von 640“.
 
@@ -322,12 +323,11 @@ der oberen Leiste oder mit Ctrl+Shift+A. Bei kyrillischer Tastaturbelegung
 funktioniert auch Ctrl+Shift+Ф. Das Tastenkürzel öffnet das Menü auch bei
 ausgeblendeter oberer Leiste.
 
-Das Menü enthält Einstellungen für Vorlesesprache und „Sprechtempo (%)“. Es bietet außerdem Textgröße verkleinern,
-zurücksetzen und vergrößern, hohen Kontrast, Fettdruck, Zeilenabstand und
+Das Menü bietet Textgrößenänderung, hohen Kontrast, Fettdruck,
+Zeilenabstand und
 die Voreinstellung für Menschen mit Sehschwäche. Die entsprechenden
 Darstellungseinstellungen bleiben auch im Einstellungsfenster verfügbar.
-Die Auswahl der Vorlesesprache und die Textgrößenbefehle stehen unter ihren
-Beschriftungen. Die Bildlaufleiste hat neben dem Inhalt einen eigenen Platz.
+Die Textgrößenbefehle stehen unter ihrer Beschriftung. Die Bildlaufleiste hat neben dem Inhalt einen eigenen Platz.
 Die Menühöhe passt sich dem Fenster an; weiter unten liegende Werkzeuge
 erreichen Sie durch Scrollen.
 
@@ -382,6 +382,7 @@ Für die Audioausgabe benötigen Sie `paplay` aus `pulseaudio-utils` oder
 sudo apt install python3-venv pulseaudio-utils
 piper_env="${XDG_DATA_HOME:-$HOME/.local/share}/malferma-libro/piper"
 python3 -m venv "$piper_env"
+"$piper_env/bin/python" -m pip install --upgrade "pip>=26.2"
 "$piper_env/bin/python" -m pip install "piper-tts==1.8.0"
 ```
 
@@ -400,8 +401,8 @@ und Italienisch. Für Russisch und Portugiesisch muss derzeit ein lokales
 Modell hinzugefügt werden. Die Anwendung bestätigt nicht die Lizenz einer
 selbst ausgewählten Datei.
 
-Öffnen Sie „Einstellungen“ → „Vorlesen“ oder „Piper-Stimmen“ im Menü
-„Barrierefreiheit“ und wählen Sie Sprache und Stimme.
+Öffnen Sie „Einstellungen“ → „Vorlesen“ oder wählen Sie über ⏏ in der
+unteren Leiste „Piper-Stimmen“. Wählen Sie Sprache und Stimme.
 Die Stimmenliste wird nach Sprache gefiltert. Die Auswahl einer bestimmten
 Stimme stellt deren Sprache ein; ein Wechsel zu einer unvereinbaren Sprache
 setzt die Stimmenwahl auf automatisch zurück. Ein Katalogmodell wird erst
@@ -417,8 +418,8 @@ Stimme vorgelesen. Laufendes Vorlesen eines Buchs wird pausiert und bleibt
 pausiert. Die Schaltfläche zur Piper-Installationsanleitung öffnet dieses
 Handbuch. Heruntergeladene Modelle liegen unter `voices/` im Datenverzeichnis.
 
-Wählen Sie im Menü „Barrierefreiheit“ die Sprache und unter „Sprechtempo (%)“
-einen Wert von 44–250 %. Dieselben Einstellungen finden Sie auch im
+Öffnen Sie mit ⏏ in der unteren Leiste das Vorlesemenü. Wählen Sie dort
+die Sprache und ein Sprechtempo von 44–250 %. Dieselben Einstellungen finden Sie auch im
 Einstellungsfenster. Die Auswahl
 „Anhand des Kapiteltexts erkennen“ versucht, eine dieser acht Sprachen zu
 erkennen. Bei kurzem oder mehrdeutigem Text sollten Sie die Sprache
@@ -429,13 +430,12 @@ von Büchern ein.
 die relative Synthesegeschwindigkeit; die tatsächliche Wortzahl pro Minute
 hängt vom Modell und vom Text ab.
 
-Öffnen Sie ein Buch und drücken Sie ▶ in der oberen Leiste, um an der
+Öffnen Sie ein Buch und drücken Sie ▶ in der unteren Leiste, um an der
 aktuellen Lesestelle mit dem Vorlesen zu beginnen. Während der Wiedergabe
 wechselt die Schaltfläche zu ⏸: Drücken Sie sie zum Pausieren und anschließend
 ▶ zum Fortsetzen. Die benachbarte Schaltfläche ■ beendet das Vorlesen; sie
 ist nur während der Wiedergabe oder einer Pause aktiv. Beim Darüberfahren
-zeigt ein Hinweis die Aktion. Sprache, Tempo und Stimmenwahl bleiben im
-Menü „Barrierefreiheit“.
+zeigt ein Hinweis die Aktion. Mit ⏏ öffnen Sie das Menü für Sprache, Tempo und Piper-Stimmen.
 
 Fehlt Piper oder die benötigte Stimme, bleibt eine Meldung bis zum Schließen
 sichtbar. Ihre Schaltfläche führt zur Installationsanleitung oder Stimmenwahl.
@@ -481,6 +481,10 @@ Wenn Sie die Originaldatei nach dem Import löschen, bleiben die
 Bibliothekskopie und ihre Lesezeichen erhalten.
 
 ## OPDS-Online-Bibliotheken
+
+Project Gutenberg, das englischsprachige Wikisource und Unglue.it sind
+bereits in der Liste enthalten. Klicken Sie in den Online-Bibliotheken auf
+den Namen, um den jeweiligen Katalog zu öffnen.
 
 Öffnen Sie „Online-Bibliotheken“ und anschließend die Verbindungsschaltfläche
 in der oberen Leiste. Klicken Sie auf „+“ und geben Sie einen Namen sowie

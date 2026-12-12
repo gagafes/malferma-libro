@@ -209,6 +209,65 @@ class AccessibilityMixin:
         if not self._accessibility_closed:
             self.reading_magnifier.center_pointer()
 
+    @staticmethod
+    def _menu_control_row(content, title, widget, stacked=False):
+        from .app import accessible_label, label
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL if stacked else Gtk.Orientation.HORIZONTAL,
+                      spacing=6 if stacked else 12)
+        title_label = label(title, wrap=True)
+        # A long word must not force the row past the viewport and under
+        # its reserved scrollbar when the menu is constrained by a screen.
+        title_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        title_label.set_max_width_chars(24)
+        title_label.set_hexpand(True)
+        widget.set_hexpand(stacked)
+        widget.set_valign(Gtk.Align.CENTER)
+        accessible_label(widget, title)
+        box.append(title_label)
+        box.append(widget)
+        content.append(box)
+        return widget
+
+    def build_speech_popover(self):
+        from .app import button, label, margins
+
+        content = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10), 12)
+        content.append(label(_("Озвучка"), "heading", wrap=True))
+        self.speech_status = label(_("Озвучка через Piper"), "dim-label", True)
+        self.speech_status.set_max_width_chars(28)
+        content.append(self.speech_status)
+
+        self.speech_menu_language = Gtk.DropDown(model=self.speech_language.get_model())
+        self._mirror_accessibility_value(self.speech_language, self.speech_menu_language,
+                                         "notify::selected", "get_selected", "set_selected", sensitive=False)
+
+        def language_model_changed(*_args):
+            self._accessibility_model_syncing = True
+            try:
+                self.speech_menu_language.set_model(self.speech_language.get_model())
+                self.speech_menu_language.set_selected(self.speech_language.get_selected())
+            finally:
+                self._accessibility_model_syncing = False
+
+        self._accessibility_connect(self.speech_language, "notify::model", language_model_changed)
+        self._menu_control_row(content, _("Язык"), self.speech_menu_language, stacked=True)
+        self.speech_menu_rate = Gtk.SpinButton.new_with_range(44, 250, 10)
+        self._mirror_accessibility_value(self.speech_rate, self.speech_menu_rate,
+                                         "value-changed", "get_value", "set_value", sensitive=False)
+        self._menu_control_row(content, _("Скорость, %"), self.speech_menu_rate)
+        content.append(button(_("Голоса Piper"), self.show_voice_settings))
+        popover = Gtk.Popover(child=content)
+
+        def align_to_footer_edge(menu):
+            _, width, _, _ = menu.measure(Gtk.Orientation.HORIZONTAL, -1)
+            inset = max(0, (width - self.speech_menu_button.get_width()) // 2)
+            rtl = menu.get_direction() == Gtk.TextDirection.RTL
+            menu.set_offset(inset if rtl else -inset, 0)
+
+        popover.connect("show", align_to_footer_edge)
+        return popover
+
     def build_accessibility_menu(self):
         # Import the application's shared binding helpers only at construction
         # time, after app.py has defined them, to avoid an import cycle.
@@ -218,49 +277,8 @@ class AccessibilityMixin:
         self.accessibility_content = content
 
         def row(title, widget, stacked=False):
-            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL if stacked else Gtk.Orientation.HORIZONTAL,
-                          spacing=6 if stacked else 12)
-            title_label = label(title, wrap=True)
-            # A long word must not force the row past the viewport and under
-            # its reserved scrollbar when the menu is constrained by a screen.
-            title_label.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
-            title_label.set_max_width_chars(24)
-            title_label.set_hexpand(True)
-            widget.set_hexpand(stacked)
-            widget.set_valign(Gtk.Align.CENTER)
-            accessible_label(widget, title)
-            box.append(title_label)
-            box.append(widget)
-            content.append(box)
-            return widget
+            return self._menu_control_row(content, title, widget, stacked)
 
-        content.append(label(_("Озвучка"), "heading", wrap=True))
-        self.speech_status.set_wrap(True)
-        self.speech_status.set_max_width_chars(28)
-        content.append(self.speech_status)
-
-        self.accessibility_speech_language = Gtk.DropDown(model=self.speech_language.get_model())
-        self._mirror_accessibility_value(self.speech_language, self.accessibility_speech_language,
-                                         "notify::selected", "get_selected", "set_selected", sensitive=False)
-
-        def language_model_changed(*_args):
-            self._accessibility_model_syncing = True
-            try:
-                self.accessibility_speech_language.set_model(self.speech_language.get_model())
-                self.accessibility_speech_language.set_selected(self.speech_language.get_selected())
-            finally:
-                self._accessibility_model_syncing = False
-
-        self._accessibility_connect(self.speech_language, "notify::model", language_model_changed)
-        row(_("Язык"), self.accessibility_speech_language, stacked=True)
-        self.accessibility_speech_rate = Gtk.SpinButton.new_with_range(44, 250, 10)
-        self._mirror_accessibility_value(self.speech_rate, self.accessibility_speech_rate,
-                                         "value-changed", "get_value", "set_value", sensitive=False)
-        row(_("Скорость, %"), self.accessibility_speech_rate)
-        self.accessibility_voices_button = button(_("Голоса Piper"), self.show_voice_settings)
-        content.append(self.accessibility_voices_button)
-
-        content.append(Gtk.Separator())
         content.append(label(_("Специальные возможности"), "heading", wrap=True))
         # Reuse the canonical controls, with one widget and one handler per
         # action. Header and compact-menu copies are unnecessary here.
@@ -363,11 +381,11 @@ class AccessibilityMixin:
             self._accessibility_resize_tick = None
 
     def update_accessibility_state(self):
-        if getattr(self, "_accessibility_closed", True) or not hasattr(self, "accessibility_speech_language"):
+        if getattr(self, "_accessibility_closed", True) or not hasattr(self, "speech_menu_language"):
             return
         ready = self.book is not None and (not self.is_paged() or self._document_ready)
-        for control in (self.speech_play, self.accessibility_speech_language,
-                        self.accessibility_speech_rate):
+        for control in (self.speech_play, self.speech_menu_language,
+                        self.speech_menu_rate):
             control.set_sensitive(ready)
         state = getattr(getattr(self, "speech", None), "state", "idle")
         self.speech_stop.set_sensitive(ready and state in {"speaking", "paused"})
@@ -377,6 +395,7 @@ class AccessibilityMixin:
             return
         self._accessibility_closed = True
         self.accessibility_popover.popdown()
+        self.speech_menu_button.popdown()
         self._accessibility_unmapped()
         for widget, handler in self._accessibility_handlers:
             try:

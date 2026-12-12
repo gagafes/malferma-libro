@@ -1,4 +1,4 @@
-.TH MALFERMA-LIBRO 1 "2026-11-29" "Malferma Libro 0.1.4" "Benutzerbefehle"
+.TH MALFERMA-LIBRO 1 "2026-12-06" "Malferma Libro 0.5.0" "Benutzerbefehle"
 .SH BEZEICHNUNG
 malferma-libro \- GTK-Buchleseprogramm mit OPDS-Katalogen und Offline-Vorlesen
 .SH ÜBERSICHT
@@ -97,6 +97,8 @@ Die obere Bibliotheksleiste bietet Statusfilter und Sortierung nach letzter
 und „Gelesen“ zur Verfügung. Das Öffnen eines nicht begonnenen Buches setzt
 „Wird gelesen“; das Erreichen des Endes setzt nicht automatisch „Gelesen“.
 Gespeicherter Fortschritt und ausdrücklich gewählter Status sind getrennt.
+„Buch löschen“ entfernt die Bibliothekskopie samt Lesezeichen und Leseposition.
+Die Originaldatei bleibt erhalten.
 .SH SUCHE IM GESAMTEN BUCH
 Die Suche prüft alle Kapitel oder extrahiert PDF-/DjVu-Seitentext nach Bedarf,
 ohne das Buch zu rastern. Ergebnisse enthalten Kapitel-/Seitentitel und Auszüge.
@@ -287,8 +289,8 @@ das Menü auch bei ausgeblendeter Leiste; kyrillisch gilt auch Ctrl+Shift+Ф.
 Die entsprechenden Darstellungseinstellungen bleiben im Einstellungsfenster verfügbar.
 Die Schrift der Oberfläche in Fenstern, Dialogen und Menüs ist 15 % größer
 als die Systemschrift und folgt ihrer Schriftfamilie und der Desktopskalierung.
-Die Buchschriftgröße wird getrennt eingestellt. Vorlesesprache und Textgrößenbefehle stehen unter
-ihren Beschriftungen. Die Bildlaufleiste hat neben dem Inhalt einen eigenen Platz.
+Die Buchschriftgröße wird getrennt eingestellt. Die Textgrößenbefehle stehen
+unter ihrer Beschriftung. Die Bildlaufleiste hat neben dem Inhalt einen eigenen Platz.
 Die Menühöhe passt sich dem Fenster an; weitere Werkzeuge sind durch Scrollen erreichbar.
 .PP
 Die Lesebereichslupe wird in diesem Menü eingeschaltet und vergrößert einen
@@ -332,10 +334,11 @@ Import lokaler Modelle und eine Offline-Hörprobe. Eine Stimmenwahl setzt deren
 Sprache; bei einem unvereinbaren Sprachwechsel wird die Stimme automatisch
 gewählt. Die Hörprobe pausiert das Vorlesen eines Buchs und lässt es pausiert.
 Modelle werden unter voices/ im Datenverzeichnis gespeichert.
-Wählen Sie Sprache und Geschwindigkeit von 44–250% im Menü
-„Barrierefreiheit“; beide Einstellungen sind auch im Einstellungsfenster verfügbar.
+Die Auswurftaste in der unteren Leiste öffnet das Menü für Vorlesesprache,
+Piper-Stimmen und Tempo von 44–250 %.
 Standard ist 100%. Die tatsächliche Wortzahl pro Minute hängt von Stimme und Text ab.
-Vorlesen/Pause/Fortsetzen und Stopp befinden sich direkt in der oberen Leseleiste.
+Vorlesen, Pause, Fortsetzen und Stopp befinden sich in der unteren Leseleiste.
+Mit dem Seitenschieber in derselben Leiste springen Sie zu einer Seite.
 Stopp ist nur während der Wiedergabe oder einer Pause aktiv.
 Bei fehlendem Piper oder einer fehlenden Stimme bleibt eine Meldung mit
 einer Schaltfläche zur Einrichtung sichtbar.

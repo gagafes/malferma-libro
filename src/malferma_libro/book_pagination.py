@@ -6,6 +6,7 @@ do not renumber the book. The visible range uses an exclusive end offset, as
 GTK text iterators do. Fixed-layout documents retain their real page numbers.
 """
 
+from bisect import bisect_right
 from dataclasses import dataclass
 
 from .reading_state import ReadingProgressIndex
@@ -19,6 +20,13 @@ class PageSpan:
     first: int
     last: int
     pages: int
+
+
+def reference_page_position(index: ReadingProgressIndex, page: int) -> tuple[int, int]:
+    """Translate a whole-book page to a chapter and a canonical text offset."""
+    offset = min(max(0, page - 1) * REFERENCE_PAGE_CHARS, max(0, index.total_chars - 1))
+    chapter = max(0, min(bisect_right(index.cumulative, offset) - 1, len(index.cumulative) - 2))
+    return chapter, offset - index.cumulative[chapter]
 
 
 def reference_page_range(

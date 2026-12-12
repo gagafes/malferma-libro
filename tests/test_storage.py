@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 from malferma_libro.books import BookError, load_book
 from malferma_libro.importing import import_books
-from malferma_libro.storage import DEFAULT_SETTINGS, Library, LibraryError, _PublishedWriteError
+from malferma_libro.storage import DEFAULT_SETTINGS, GUTENBERG_CATALOG_URL, Library, LibraryError, _PublishedWriteError
 from malferma_libro.tasks import OperationToken, TaskCancelled
 
 
@@ -50,6 +50,40 @@ class LibraryTests(unittest.TestCase):
         self.assertIs(first, duplicate)
         self.assertEqual(len(self.library.books), 1)
         self.assertEqual(len(list(self.library.books_dir.iterdir())), 1)
+
+    def test_remove_book_deletes_only_managed_copy_and_updates_last_book(self):
+        first = self.import_book()
+        second_source = self.root / "second.txt"
+        second_source.write_text("Another book", encoding="utf-8")
+        second = self.library.import_book(second_source)
+        self.library.mark_opened(first["id"])
+        self.library.mark_opened(second["id"])
+        self.library.add_bookmark(second["id"], 0, 3, "Bookmark")
+        self.library.remove_book(second["id"])
+
+        reopened = Library(self.library.root)
+        self.assertIsNone(reopened.find(second["id"]))
+        self.assertEqual(reopened.last_opened_book()["id"], first["id"])
+        self.assertFalse(Path(second["path"]).exists())
+        self.assertEqual(second_source.read_text(encoding="utf-8"), "Another book")
+        self.assertTrue(Path(first["path"]).is_file())
+
+    def test_remove_book_does_not_unlink_external_or_unsaved_records(self):
+        record = self.import_book()
+        managed = Path(record["path"])
+        self.library.mark_opened(record["id"])
+        with patch.object(self.library, "save", side_effect=OSError("read-only")):
+            with self.assertRaises(OSError):
+                self.library.remove_book(record["id"])
+        self.assertIs(self.library.last_opened_book(), record)
+        self.assertTrue(managed.is_file())
+
+        record["path"] = str(self.source)
+        self.library.save()
+        self.library.remove_book(record["id"])
+        self.assertTrue(self.source.is_file())
+        self.assertTrue(managed.is_file())
+        self.assertEqual(Library(self.library.root).books, [])
 
     def test_concurrent_duplicate_imports_commit_exactly_one_record(self):
         ready = Barrier(2)
@@ -366,15 +400,57 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(self.library.backup_path.read_bytes(), backup)
 
     def test_catalog_validation_duplicate_protection_and_deletion(self):
+        builtins = self.library.catalogs.copy()
         self.library.add_catalog(" Calibre ", "http://127.0.0.1:8080/opds")
         with self.assertRaises(ValueError):
             self.library.add_catalog("Duplicate", "http://127.0.0.1:8080/opds")
         for address in ("file:///etc/passwd", "https://user:password@example.org/opds", "https://example.org:99999/opds"):
             with self.subTest(address=address), self.assertRaises(ValueError):
                 self.library.add_catalog("Unsafe", address)
-        self.assertEqual(Library(self.library.root).catalogs[0]["name"], "Calibre")
-        self.library.remove_catalog(0)
-        self.assertEqual(Library(self.library.root).catalogs, [])
+        self.assertEqual(Library(self.library.root).catalogs[-1]["name"], "Calibre")
+        self.library.remove_catalog(len(builtins))
+        self.assertEqual(Library(self.library.root).catalogs, builtins)
+
+    def test_default_catalogs_and_existing_profile(self):
+        builtins = self.library.catalogs.copy()
+        self.assertEqual([entry["name"] for entry in builtins],
+                         ["Project Gutenberg", "Wikisource (English)", "Unglue.it"])
+        custom = {"name": "Calibre", "url": "http://127.0.0.1:8080/opds"}
+        self.library.save()
+        document = json.loads(self.library.path.read_text(encoding="utf-8"))
+        for marker in ("gutenberg_catalog_initialized", "wikisource_catalog_initialized", "unglue_catalog_initialized"):
+            document.pop(marker)
+        document["catalogs"] = [custom]
+        document["settings"]["last_catalog_url"] = custom["url"]
+        self.library.path.write_text(json.dumps(document), encoding="utf-8")
+        updated = Library(self.library.root)
+        self.assertEqual(updated.catalogs, [custom, *builtins])
+        self.assertEqual(updated.settings["last_catalog_url"], custom["url"])
+        updated.remove_catalog(1)
+        self.assertEqual(Library(self.library.root).catalogs, [custom, *builtins[1:]])
+
+    def test_new_defaults_preserve_gutenberg_removal_and_existing_wikisource(self):
+        _gutenberg, wikisource, unglue = self.library.catalogs
+        self.library.save()
+        document = json.loads(self.library.path.read_text(encoding="utf-8"))
+        document.pop("wikisource_catalog_initialized")
+        document.pop("unglue_catalog_initialized")
+        renamed = wikisource | {"name": "My Wikisource"}
+        document["catalogs"] = [renamed]
+        self.library.path.write_text(json.dumps(document), encoding="utf-8")
+        updated = Library(self.library.root)
+        self.assertEqual(updated.catalogs, [renamed, unglue])
+        updated.remove_catalog(1)
+        self.assertEqual(Library(self.library.root).catalogs, [renamed])
+
+    def test_existing_gutenberg_entry_keeps_its_name_and_address(self):
+        self.library.save()
+        document = json.loads(self.library.path.read_text(encoding="utf-8"))
+        document.pop("gutenberg_catalog_initialized")
+        custom = {"name": "Classics", "url": GUTENBERG_CATALOG_URL.rstrip("/")}
+        document["catalogs"] = [custom]
+        self.library.path.write_text(json.dumps(document), encoding="utf-8")
+        self.assertEqual(Library(self.library.root).catalogs, [custom])
 
 
 if __name__ == "__main__":

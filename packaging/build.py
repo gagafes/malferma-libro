@@ -206,7 +206,9 @@ def build_deb(root: Path, output: Path, epoch: int) -> Path:
             language = path.parent.relative_to(root / "data")
             manual = stage / "usr/share/man" / language / "man1/malferma-libro.1.gz"
             manual.parent.mkdir(parents=True, exist_ok=True)
-            manual.write_bytes(gzip.compress(path.read_bytes(), mtime=0))
+            # GzipFile writes the same OS header across supported Python versions.
+            with manual.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as compressed:
+                compressed.write(path.read_bytes())
             manual.chmod(0o644)
         payload = sorted(path for path in stage.rglob("*") if path.is_file())
         installed_size = (sum(path.stat().st_size for path in payload) + 1023) // 1024

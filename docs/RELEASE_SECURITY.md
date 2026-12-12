@@ -2,85 +2,16 @@
 
 # Release publication controls
 
-These controls apply to release publication from the current `main` branch.
+## Workflow gates
 
-## Source controls
+[Check and build](../.github/workflows/check.yml) publishes only after a manual request on protected `main`. The build, Debian job and both Ubuntu jobs must pass. The DEB must match the SHA-256 supplied for the desktop-tested package. The publication job uses the `github-release` environment and serializes attempts.
 
-- `publish` runs only for an explicitly requested manual run on protected
-  `refs/heads/main`, after Linux, Debian and both Ubuntu fresh/upgrade jobs succeed.
-- Ubuntu jobs validate the candidate DEB and SHA256SUMS from the same workflow
-  run, including data preservation across the checksum-pinned upgrade baseline
-  listed in the [release checklist](RELEASE_CHECKLIST.md).
-  Their job dependency blocks publication on failure or a skipped required job.
-- The publication job compares the candidate DEB with the SHA-256 supplied
-  for the desktop-tested DEB. An absent, invalid or mismatched value stops
-  publication.
-- The job references the `github-release` environment and serializes publication
-  attempts. This YAML reference alone does **not** configure environment rules.
-- Immediately before publication, `packaging/release_guard.py` checks the local
-  checkout against `GITHUB_SHA`, reads current main protection and its head SHA
-  from GitHub, and refuses a stale run or an existing release tag. A failed or
-  malformed API read stops publication. The guard performs only read operations.
-- The existing `gh release create` command does not update an existing release.
-  Use an unpublished full package version for each release.
+The [release guard](../packaging/release_guard.py) checks the exact checkout, current protected branch head and tag availability. An unavailable or malformed API response stops publication.
 
-These checks are defense in depth for the checked workflow. They are not an
-authorization boundary against a repository writer who can replace workflows
-or publish releases directly. Old tags retain their original workflow files;
-changing a file on main does not retroactively secure historical refs or cancel
-already running jobs. Never rewrite release history to update old workflows.
+## GitHub settings
 
-## Repository administrator setup
+- [Protect `main`](https://github.com/gagafes/malferma-libro/settings/branches). Require an up-to-date pull request and successful `linux` and `Install and upgrade on Debian 13` checks. Disable force pushes and branch deletion.
+- [Restrict `github-release`](https://github.com/gagafes/malferma-libro/settings/environments) to the `main` branch with zero tag rules. Review administrator bypass and release access before publishing.
+- Review workflow changes and obsolete release-capable refs. The YAML gates apply to the workflow that runs. Repository permissions govern who can change workflows or publish directly.
 
-Configure the following settings in the GitHub repository.
-
-1. In [branch settings](https://github.com/gagafes/malferma-libro/settings/branches),
-   protect `main`: require successful `linux` and `Install and upgrade on Debian 13`
-   status checks, require the branch to be up to date, and disallow force pushes
-   and branch deletion. Configure pull-request/review requirements for the actual
-   maintainer team; this document does not assume an independent reviewer exists.
-2. In [environment settings](https://github.com/gagafes/malferma-libro/settings/environments),
-   create/configure `github-release`. Set deployment branches and tags to
-   **Selected branches and tags**, add exactly the **branch** `main`, and add no
-   tag rules. Do not use **Protected branches only** as a substitute: GitHub
-   allows all branches through that option when no branch protection exists.
-3. Retire publication in obsolete active branches. Review outstanding manual
-   runs and cancel any obsolete publication attempt before enabling releases.
-   Do not merge an obsolete documentation branch merely to remove its publisher.
-4. Keep release-capable repository access limited to trusted maintainers and
-   protect changes to workflows. If publication must resist repository writers,
-   it needs an independently enforced credential/authorization policy; an `if`
-   condition, environment reference, or read-only default token setting alone
-   does not provide that guarantee.
-
-Until main is protected, the updated workflow skips `publish` even when the
-manual publish input is selected. Ordinary source/build/installation checks
-continue to run. An environment is not considered configured just because its
-name appears in YAML or in a successful CI run where `publish` was skipped.
-
-## Repository controls verified on 26 October 2026
-
-Main requires a pull request, an up-to-date branch, and the GitHub Actions
-checks `linux` and `Install and upgrade on Debian 13`. Administrator bypass,
-force pushes and deletion are disabled. No independent review approval is
-required. The `github-release` environment permits exactly the main branch
-and zero tags, with administrator bypass disabled. These settings were
-verified separately from the source workflow. The Ubuntu publication gate is
-an additional source-workflow dependency; the branch-protection snapshot above
-records the checks configured on 26 October.
-
-## Verification before the next release
-
-Confirm the exact main commit's required checks are green, GitHub reports main
-as protected, and `github-release` has only the main branch deployment rule.
-Confirm a manual run from an ordinary branch or a tag cannot enter `publish`.
-The read-only release guard must refuse an old main SHA, an existing tag, or
-unavailable GitHub metadata. Do not test these cases by publishing a dummy release.
-
-Local regression commands:
-
-```sh
-PYTHONPATH=src:tests python3 -W error::ResourceWarning -B -m unittest test_network test_jpeg_security test_release_guard
-make check
-make release
-```
+Use the [release checklist](RELEASE_CHECKLIST.md) for publication and `PYTHONPATH=src:tests python3 -B -m unittest test_release_guard` for local verification.

@@ -1,78 +1,18 @@
-# Результаты проверок Malferma Libro
+# Release validation
 
-Порядок автоматических проверок и публикации описан в
-[чек-листе выпуска](docs/RELEASE_CHECKLIST.md). Для ручной проверки
-настольного приложения используется [отдельный чек-лист](docs/TESTING.md).
+## Malferma Libro 0.5.0-3 · 6 December 2026
 
-## Кандидат 0.1.3-1 — 29 ноября 2026
+**DEB SHA-256** `ebca5beb82fc48c82cdcc6af1b03d06ad1f62e9be3cac825f5ada403e0d2a2c8`
 
-Версия приложения **0.1.3**, версия DEB **0.1.3-1**. Проверен файл
-`malferma-libro_0.1.3-1_all.deb` из [запуска на main](https://github.com/gagafes/malferma-libro/actions/runs/46293912473)
-для коммита `7660628`. Для пакета подтверждена сумма SHA-256
-`55dbd7f1deacfc01564b1ecdf0b3f7a5787369c64b22b7f8170a2c823c69946a`
-из файла `SHA256SUMS` того же запуска.
+| Check | Result |
+| --- | --- |
+| [GitHub Actions #184](https://github.com/gagafes/malferma-libro/actions/runs/47619215684) | Passed for [`25aaec0`](https://github.com/gagafes/malferma-libro/commit/25aaec08610fe3362cda9ac221cf26271c3da71a). The DEB checksum matched the manually tested candidate. |
+| Clean install and upgrade | Debian 13 and Ubuntu 24.04 passed. Upgrade from `0.1.2-1` preserved the seeded library, progress, bookmarks, notes, settings and OPDS catalog. |
+| Tests | 323 offline tests and 48 translation catalogs passed. The separate display jobs passed 29 GTK scenarios and 8 illustration checks at 200%. |
+| Manual desktop | The owner confirmed local testing in XFCE and GNOME. |
+| OPDS | Project Gutenberg, English Wikisource and Unglue.it opened. Sample EPUBs downloaded and opened. |
+| Static analysis | Ruff passed. Semgrep reported zero findings. Bandit reported no medium or high findings. |
 
-- В CI прошли чистая установка и обновление с закреплённого по SHA-256
-  `0.1.2-1` на Debian 13 и Ubuntu 24.04. После обновления проверены файлы книг,
-  позиции чтения, закладки, заметки, настройки и конфигурация OPDS.
-- На MX Linux 25.3 приложение из распакованного DEB запустилось в живом сеансе
-  Xfce 4.20.2 / X11 при 1280 × 800, масштабе 100% и английском интерфейсе.
-  Для проверки использовалась отдельная тестовая библиотека.
-- Из публичного каталога [Unglue.it](https://unglue.it/api/help) в интерфейсе
-  скачан и открыт PDF *A Christmas Carol* Чарльза Диккенса. После закрытия
-  окна и запуска нового процесса **Continue reading** вернула к тому же
-  отрывку на странице 8 из 57. Сохранённое смещение прокрутки и SHA-256 PDF
-  совпали до и после перезапуска.
-- Владелец обновил системный пакет с `0.1.2-1` до `0.1.3-1` через APT.
-  Все 154 установленных файла из DEB совпали с кандидатом по SHA-256.
-  После запуска системного `/usr/bin/malferma-libro` кнопка **Continue reading**
-  снова вернула к той же странице и позиции прокрутки PDF.
-- Локальный Calibre и озвучка Piper не проверялись.
+Earlier checks for this release series include [Piper, AT-SPI and the Debian dependency audit](https://github.com/gagafes/malferma-libro/blob/25aaec08610fe3362cda9ac221cf26271c3da71a/VALIDATION.md#кандидат-050-1--6-декабря-2026). The Debian tracker reported 33 distinct CVEs for installed Python and Poppler packages in that audit. Applicability to the reader was not determined.
 
-## 0.1.2-1 — 17 ноября 2026
-
-Версия приложения **0.1.2**, версия DEB **0.1.2-1**.
-[Выпуск](https://github.com/gagafes/malferma-libro/releases/tag/v0.1.2-1)
-содержит DEB, два архива исходников и `SHA256SUMS`. SHA-256 файла DEB:
-`45193747e43d10bd9e6a9dd90b6f991572aef312f70b2f9c5db3048cc0830975`.
-
-Проверки выпуска охватывают чистую установку и обновление с закреплённого
-по SHA-256 пакета 0.1.1-4 на Debian 13 и Ubuntu 24.04. При обновлении
-проверяются файлы книг, позиции чтения, закладки, заметки, настройки
-и конфигурация OPDS. Автоматические GTK-проверки используют виртуальный
-дисплей.
-
-17 ноября владелец подтвердил ручную установку и проверку кандидата 0.1.2.
-Контрольная сумма проверенной сборки, ОС, сеанс, масштаб, язык интерфейса
-и результаты отдельных пунктов не зафиксированы.
-
-## 0.1.1-4 — 26–27 октября 2026
-
-- [Публикация 0.1.1-4](https://github.com/gagafes/malferma-libro/actions/runs/40375941759)
-  прошла после успешных проверок исходников, сборки и установки на Debian 13.
-- [Проверка опубликованного DEB на Ubuntu 24.04](https://github.com/gagafes/malferma-libro/actions/runs/40481338889)
-  подтвердила установку и обновление с 0.1.1-3 с сохранением тестовой библиотеки.
-  В обоих сценариях прошли все 18 нативных GTK-проверок и восемь проверок
-  иллюстраций при масштабе 200%. SHA-256 проверенного DEB 0.1.1-4:
-  `51fdda0cf7f41e3dff4ac536436035e60be05ee94732596eb23acb98d46bb7b4`.
-- Владелец отдельно подтвердил ручную проверку новой сборки и успешную
-  установку на Ubuntu 24.04. Контрольная сумма его сборки и результаты
-  отдельных пунктов не зафиксированы.
-
-## 0.1.1-3 и более ранние сборки
-
-- [CI кандидата 0.1.1-3](https://github.com/gagafes/malferma-libro/actions/runs/39455884597)
-  проверил исходники, переводы, нативный GTK на Debian 13 и Ubuntu 24.04,
-  установку и обновление с 0.1.1-2 на Debian 13. Владелец сообщил об успешной
-  проверке в XFCE 4.20.
-  [CI выпуска 0.1.1-3](https://github.com/gagafes/malferma-libro/actions/runs/39457172853)
-  повторно проверил финальный комплект файлов.
-- [Проверка GTK и скриншотов для 0.1.1-2](https://github.com/gagafes/malferma-libro/actions/runs/39259007086)
-  выполнила 10 нативных сценариев на Debian 13.
-- Сводка исходных проверок, ограничения, точные коммиты и ссылки на ранние
-  запуски сохранены в [полном историческом отчёте](https://github.com/gagafes/malferma-libro/blob/97476eb2fa44f75a6b2e0ae29899464d1cb734a2/VALIDATION.md).
-  Исторические исправления перечислены в [журнале изменений](CHANGELOG.md).
-
-Виртуальный дисплей проверяет сценарии GTK. Проверки живого OPDS, аудио,
-экранного диктора и конкретного рабочего стола учитываются по отдельным
-ручным результатам.
+[Historical validation](https://github.com/gagafes/malferma-libro/blob/25aaec08610fe3362cda9ac221cf26271c3da71a/VALIDATION.md) · [Changelog](CHANGELOG.md) · [Desktop checklist](docs/TESTING.md)
