@@ -191,8 +191,9 @@ class ReaderPreferencesMixin:
         settings = self.library.settings
         # In a narrow window reserve space for all buttons, including
         # window controls. The selected height still sets the bar height.
-        limit = 30 if self._compact_header else 40
-        return min(limit, settings["reader_header_height"] - 4), min(46, settings["reader_footer_height"] - 10)
+        limit = 28 if self._compact_header else 40
+        bottom_limit = 34 if self._compact_header else 46
+        return min(limit, settings["reader_header_height"] - 4), min(bottom_limit, settings["reader_footer_height"] - 10)
 
     def apply_reader_panel_sizes(self):
         settings = self.library.settings

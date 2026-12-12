@@ -32,4 +32,4 @@ Use the [test report form](https://github.com/gagafes/malferma-libro/issues/new?
 - Upgrade a disposable profile from 0.5.0-4. Verify the last book opens once, then disable automatic reopening and restart twice. Check bookmarks, notes, position and custom OPDS sources.
 - Load a DRM-free MOBI, follow an internal link and return. Change the text size and alternate between one page, facing pages and continuous reading. Toggle auto-scroll with F8 and interrupt it by hand.
 - Check rotation and page seeking with PDF, DjVu and CBZ. Import and remove a test font, restart, and check that system fonts remain available.
-- Switch between English, Cyrillic, Japanese, Chinese and Korean. Check the fallback strings in a partially translated catalog.
+- Switch between English, Cyrillic, Japanese, Chinese and Korean. Check the translated auto-scroll, page layout and font controls. Test English fallback with a missing catalog in a disposable profile.

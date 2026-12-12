@@ -36,7 +36,7 @@ msgstr "关于"
 msgid "Access denied. Check file permissions or choose another folder."
 msgstr "访问被拒绝。请检查文件权限或选择其他文件夹。"
 
-#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1415 src/malferma_libro/app.py:613 src/malferma_libro/shortcuts.py:36
+#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1417 src/malferma_libro/app.py:613 src/malferma_libro/shortcuts.py:36
 msgid "Accessibility"
 msgstr "无障碍"
 
@@ -44,7 +44,7 @@ msgstr "无障碍"
 msgid "Action cancelled: {action}. Changes already made are preserved."
 msgstr "已取消操作：{action}。已完成的更改将保留。"
 
-#: src/malferma_libro/app.py:2903 src/malferma_libro/app.py:910 src/malferma_libro/desktop.py:252
+#: src/malferma_libro/app.py:2910 src/malferma_libro/app.py:910 src/malferma_libro/desktop.py:252
 msgid "Add"
 msgstr "添加"
 
@@ -52,7 +52,7 @@ msgstr "添加"
 msgid "Add Piper model"
 msgstr "添加 Piper 模型"
 
-#: src/malferma_libro/app.py:2809
+#: src/malferma_libro/app.py:2816
 msgid "Add Project Gutenberg"
 msgstr "添加 Project Gutenberg"
 
@@ -60,19 +60,19 @@ msgstr "添加 Project Gutenberg"
 msgid "Add a book or connect to an OPDS catalog."
 msgstr "添加书籍或连接 OPDS 目录。"
 
-#: src/malferma_libro/app.py:2749 src/malferma_libro/app.py:2882
+#: src/malferma_libro/app.py:2756 src/malferma_libro/app.py:2889
 msgid "Add a catalog"
 msgstr "添加目录"
 
-#: src/malferma_libro/app.py:2901
+#: src/malferma_libro/app.py:2908
 msgid "Add an OPDS catalog"
 msgstr "添加 OPDS 目录"
 
-#: src/malferma_libro/app.py:2805
+#: src/malferma_libro/app.py:2812
 msgid "Add catalog"
 msgstr "添加目录"
 
-#: src/malferma_libro/app.py:1380 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
+#: src/malferma_libro/app.py:1382 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
 msgid "Add font…"
 msgstr "添加字体…"
 
@@ -100,11 +100,11 @@ msgstr "不支持包含用户名或密码的地址。"
 msgid "All books"
 msgstr "全部书籍"
 
-#: src/malferma_libro/app.py:3167
+#: src/malferma_libro/app.py:3174
 msgid "All catalogue results"
 msgstr "全部目录搜索结果"
 
-#: src/malferma_libro/app.py:2772 src/malferma_libro/app.py:2888
+#: src/malferma_libro/app.py:2779 src/malferma_libro/app.py:2895
 msgid "All catalogues"
 msgstr "全部目录"
 
@@ -132,15 +132,15 @@ msgstr "EPUB 内部链接指向压缩包之外"
 msgid "An internal EPUB link points outside the book"
 msgstr "EPUB 内部链接指向书籍之外"
 
-#: src/malferma_libro/app.py:1413 src/malferma_libro/app.py:2495
+#: src/malferma_libro/app.py:1415 src/malferma_libro/app.py:2502
 msgid "Applies to PDF, DjVu, and CBZ. The angle is saved for each document."
 msgstr "适用于 PDF、DjVu 和 CBZ。每份文档的角度分别保存。"
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1427
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1429
 msgid "Apply"
 msgstr "应用"
 
-#: src/malferma_libro/app.py:1373
+#: src/malferma_libro/app.py:1375
 msgid "Auto-hide bars in windowed mode"
 msgstr "在窗口模式下自动隐藏工具栏"
 
@@ -168,7 +168,7 @@ msgstr "自动页面布局"
 msgid "Automatic page margins"
 msgstr "自动页边距"
 
-#: src/malferma_libro/app.py:2751 src/malferma_libro/app.py:972
+#: src/malferma_libro/app.py:2758 src/malferma_libro/app.py:972
 msgid "Back"
 msgstr "返回"
 
@@ -180,7 +180,7 @@ msgstr "页面周围的背景"
 msgid "Background operations"
 msgstr "后台操作"
 
-#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1425
+#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1427
 msgid "Bold text"
 msgstr "粗体文本"
 
@@ -192,7 +192,7 @@ msgstr "书籍"
 msgid "Book actions"
 msgstr "书籍操作"
 
-#: src/malferma_libro/app.py:1377
+#: src/malferma_libro/app.py:1379
 msgid "Book font"
 msgstr "书籍字体"
 
@@ -200,15 +200,15 @@ msgstr "书籍字体"
 msgid "Book not found: {book_id}"
 msgstr "找不到书籍：{book_id}"
 
-#: src/malferma_libro/app.py:2108
+#: src/malferma_libro/app.py:2115
 msgid "Book opened. Your reading position is saved automatically."
 msgstr "已打开书籍。阅读位置会自动保存。"
 
-#: src/malferma_libro/app.py:1056 src/malferma_libro/app.py:1125 src/malferma_libro/app.py:1126 src/malferma_libro/app.py:1353 src/malferma_libro/reader_preferences.py:296
+#: src/malferma_libro/app.py:1056 src/malferma_libro/app.py:1125 src/malferma_libro/app.py:1126 src/malferma_libro/app.py:1355 src/malferma_libro/reader_preferences.py:300
 msgid "Book page"
 msgstr "书籍页面"
 
-#: src/malferma_libro/app.py:3169
+#: src/malferma_libro/app.py:3176
 msgid "Book search"
 msgstr "书籍搜索"
 
@@ -252,7 +252,7 @@ msgstr "按作者"
 msgid "By title"
 msgstr "按书名"
 
-#: src/malferma_libro/app.py:2902 src/malferma_libro/app.py:2938 src/malferma_libro/app.py:911 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:247 src/malferma_libro/library_ui.py:344 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:2909 src/malferma_libro/app.py:2945 src/malferma_libro/app.py:911 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:247 src/malferma_libro/library_ui.py:344 src/malferma_libro/narration_ui.py:199
 msgid "Cancel"
 msgstr "取消"
 
@@ -272,11 +272,11 @@ msgstr "已请求取消"
 msgid "Catalog"
 msgstr "目录"
 
-#: src/malferma_libro/app.py:3031
+#: src/malferma_libro/app.py:3038
 msgid "Catalog loaded. Entries: {count}."
 msgstr "目录已加载。条目：{count}。"
 
-#: src/malferma_libro/app.py:2983
+#: src/malferma_libro/app.py:2990
 msgid "Catalog removed from the list."
 msgstr "已从列表移除目录。"
 
@@ -288,11 +288,11 @@ msgstr "目录：{exc}。"
 msgid "Catalogs with DTDs or XML entities are not supported."
 msgstr "不支持包含 DTD 或 XML 实体的目录。"
 
-#: src/malferma_libro/app.py:2943
+#: src/malferma_libro/app.py:2950
 msgid "Catalogue to remove"
 msgstr "要移除的目录"
 
-#: src/malferma_libro/app.py:2774
+#: src/malferma_libro/app.py:2781
 msgid "Catalogue to search"
 msgstr "要搜索的目录"
 
@@ -320,7 +320,7 @@ msgstr "请检查文件或文件夹的访问权限，然后重试。"
 msgid "Choose a book…"
 msgstr "选择书籍…"
 
-#: src/malferma_libro/app.py:2787
+#: src/malferma_libro/app.py:2794
 msgid "Choose a catalogue or add your own network library."
 msgstr "选择目录或添加自己的网络书库。"
 
@@ -328,11 +328,11 @@ msgstr "选择目录或添加自己的网络书库。"
 msgid "Choose a local TTF or OTF file."
 msgstr "请选择本地 TTF 或 OTF 文件。"
 
-#: src/malferma_libro/app.py:1405
+#: src/malferma_libro/app.py:1407
 msgid "Clockwise"
 msgstr "顺时针"
 
-#: src/malferma_libro/app.py:2255 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
+#: src/malferma_libro/app.py:2262 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
 msgid "Close"
 msgstr "关闭"
 
@@ -372,7 +372,7 @@ msgstr "目录侧栏"
 msgid "Continue reading"
 msgstr "继续阅读"
 
-#: src/malferma_libro/app.py:1201
+#: src/malferma_libro/app.py:1203
 msgid "Copy"
 msgstr "复制"
 
@@ -380,7 +380,7 @@ msgstr "复制"
 msgid "Could not add font"
 msgstr "无法添加字体"
 
-#: src/malferma_libro/app.py:2844 src/malferma_libro/app.py:2926
+#: src/malferma_libro/app.py:2851 src/malferma_libro/app.py:2933
 msgid "Could not add the catalog"
 msgstr "无法添加目录"
 
@@ -416,7 +416,7 @@ msgstr "无法从书籍中提取文件：{name}"
 msgid "Could not find an available filename."
 msgstr "找不到可用的文件名。"
 
-#: src/malferma_libro/app.py:2439
+#: src/malferma_libro/app.py:2446
 msgid "Could not load page {page}"
 msgstr "无法加载第 {page} 页"
 
@@ -428,7 +428,7 @@ msgstr "无法加载阅读器字体。"
 msgid "Could not load the Piper voice."
 msgstr "无法加载 Piper 语音。"
 
-#: src/malferma_libro/app.py:2440
+#: src/malferma_libro/app.py:2447
 msgid "Could not load the page. Select “Retry” or choose another page."
 msgstr "无法加载页面。请选择“重试”或选择其他页面。"
 
@@ -504,7 +504,7 @@ msgstr "无法获取数据。请检查连接和目录地址，然后重试。"
 msgid "Could not retrieve data: {exc}"
 msgstr "无法获取数据：{exc}"
 
-#: src/malferma_libro/app.py:2376
+#: src/malferma_libro/app.py:2383
 msgid "Could not rotate the page"
 msgstr "无法旋转页面"
 
@@ -528,11 +528,11 @@ msgstr "无法保存 Piper 语音。"
 msgid "Could not save the bookmark"
 msgstr "无法保存书签"
 
-#: src/malferma_libro/app.py:2964
+#: src/malferma_libro/app.py:2971
 msgid "Could not save the catalog list"
 msgstr "无法保存目录列表"
 
-#: src/malferma_libro/app.py:1965 src/malferma_libro/app.py:2002 src/malferma_libro/app.py:2060 src/malferma_libro/app.py:2509 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:234
+#: src/malferma_libro/app.py:1972 src/malferma_libro/app.py:2009 src/malferma_libro/app.py:2067 src/malferma_libro/app.py:2516 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:234
 msgid "Could not save the library"
 msgstr "无法保存书库"
 
@@ -540,7 +540,7 @@ msgstr "无法保存书库"
 msgid "Could not save the note"
 msgstr "无法保存备注"
 
-#: src/malferma_libro/app.py:2719
+#: src/malferma_libro/app.py:2726
 msgid "Could not save the reading position"
 msgstr "无法保存阅读位置"
 
@@ -556,7 +556,7 @@ msgstr "无法启动 PDF 处理程序。 "
 msgid "Could not synthesize speech with Piper."
 msgstr "无法使用 Piper 合成语音。"
 
-#: src/malferma_libro/app.py:1405
+#: src/malferma_libro/app.py:1407
 msgid "Counterclockwise"
 msgstr "逆时针"
 
@@ -568,7 +568,7 @@ msgstr "“{title}”的封面"
 msgid "Cover unavailable"
 msgstr "封面不可用"
 
-#: src/malferma_libro/app.py:1412
+#: src/malferma_libro/app.py:1414
 msgid "Current document angle"
 msgstr "当前文档角度"
 
@@ -576,7 +576,7 @@ msgstr "当前文档角度"
 msgid "Custom"
 msgstr "自定义"
 
-#: src/malferma_libro/app.py:1383
+#: src/malferma_libro/app.py:1385
 msgid "Custom fonts"
 msgstr "自定义字体"
 
@@ -588,11 +588,11 @@ msgstr "自定义页面颜色"
 msgid "Damaged ZIP book archive"
 msgstr "书籍 ZIP 压缩包已损坏"
 
-#: src/malferma_libro/app.py:1311
+#: src/malferma_libro/app.py:1313
 msgid "Dark"
 msgstr "深色"
 
-#: src/malferma_libro/app.py:1356
+#: src/malferma_libro/app.py:1358
 msgid "Day"
 msgstr "日间"
 
@@ -624,11 +624,11 @@ msgstr "删除书籍"
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "删除书库中的“{title}”副本及其书签和阅读位置？"
 
-#: src/malferma_libro/app.py:1435
+#: src/malferma_libro/app.py:1437
 msgid "Detect from chapter text"
 msgstr "根据章节文本识别"
 
-#: src/malferma_libro/app.py:1368
+#: src/malferma_libro/app.py:1370
 msgid "Dims the page colors; does not change monitor brightness."
 msgstr "调暗页面颜色，不改变显示器亮度。"
 
@@ -668,11 +668,11 @@ msgstr "文档页面"
 msgid "Download voice"
 msgstr "下载语音"
 
-#: src/malferma_libro/app.py:3081
+#: src/malferma_libro/app.py:3088
 msgid "Download {format}"
 msgstr "下载 {format}"
 
-#: src/malferma_libro/app.py:3197
+#: src/malferma_libro/app.py:3204
 msgid "Downloading book…"
 msgstr "正在下载书籍…"
 
@@ -740,7 +740,7 @@ msgstr "找不到文件。请重新选择书籍或检查存储设备是否可用
 msgid "Finished"
 msgstr "已读完"
 
-#: src/malferma_libro/app.py:1959
+#: src/malferma_libro/app.py:1966
 msgid "Finished reading the book aloud."
 msgstr "书籍朗读已完成。"
 
@@ -756,11 +756,11 @@ msgstr "适合窗口"
 msgid "Fit whole page"
 msgstr "适合整页"
 
-#: src/malferma_libro/app.py:1311 src/malferma_libro/app.py:1356
+#: src/malferma_libro/app.py:1313 src/malferma_libro/app.py:1358
 msgid "Follow system"
 msgstr "跟随系统"
 
-#: src/malferma_libro/app.py:1387
+#: src/malferma_libro/app.py:1389
 msgid "Font preview"
 msgstr "字体预览"
 
@@ -768,7 +768,7 @@ msgstr "字体预览"
 msgid "Font size"
 msgstr "字号"
 
-#: src/malferma_libro/app.py:2233 src/malferma_libro/app.py:2253
+#: src/malferma_libro/app.py:2240 src/malferma_libro/app.py:2260
 msgid "Footnote"
 msgstr "脚注"
 
@@ -776,7 +776,7 @@ msgstr "脚注"
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "添加自定义语音时，请选择 .onnx 文件，并将匹配的 .onnx.json 文件放在同一文件夹。使用条款由模型作者规定。"
 
-#: src/malferma_libro/app.py:2916
+#: src/malferma_libro/app.py:2923
 msgid "For a local Calibre server: http://hostname:8080/opds"
 msgstr "本地 Calibre 服务器：http://hostname:8080/opds"
 
@@ -800,11 +800,11 @@ msgstr "全屏模式"
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "运行此应用需要 GTK 4、libadwaita 和 PyGObject。在 Debian 13 上执行：\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\n请使用 /usr/bin/python3 启动应用。\n详细信息：{error}"
 
-#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1424
+#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1426
 msgid "High contrast"
 msgstr "高对比度"
 
-#: src/malferma_libro/app.py:1423
+#: src/malferma_libro/app.py:1425
 msgid "Hold the right mouse button and move the mouse left or right to switch between chapters or pages."
 msgstr "按住鼠标右键并向左或向右移动，即可切换章节或页面。"
 
@@ -820,7 +820,7 @@ msgstr "插图"
 msgid "Illustration unavailable"
 msgstr "插图不可用"
 
-#: src/malferma_libro/app.py:1392
+#: src/malferma_libro/app.py:1394
 msgid "In pixels; text is centered in wide windows."
 msgstr "以像素为单位；窗口较宽时文本居中显示。"
 
@@ -836,11 +836,11 @@ msgstr "增大字号"
 msgid "Increase text size or page zoom"
 msgstr "增大字号或页面缩放比例"
 
-#: src/malferma_libro/app.py:1308
+#: src/malferma_libro/app.py:1310
 msgid "Interface"
 msgstr "界面"
 
-#: src/malferma_libro/app.py:1350 src/malferma_libro/app.py:669
+#: src/malferma_libro/app.py:1352 src/malferma_libro/app.py:669
 msgid "Interface language"
 msgstr "界面语言"
 
@@ -940,11 +940,11 @@ msgstr "书籍压缩包中的路径无效"
 msgid "Invalid server address."
 msgstr "服务器地址无效。"
 
-#: src/malferma_libro/app.py:1375
+#: src/malferma_libro/app.py:1377
 msgid "Keep bottom bar visible in fullscreen"
 msgstr "全屏时保持底部栏可见"
 
-#: src/malferma_libro/app.py:1374
+#: src/malferma_libro/app.py:1376
 msgid "Keep top bar visible in fullscreen"
 msgstr "全屏时保持顶部栏可见"
 
@@ -952,7 +952,7 @@ msgstr "全屏时保持顶部栏可见"
 msgid "Keyboard shortcuts"
 msgstr "键盘快捷键"
 
-#: src/malferma_libro/app.py:1439 src/malferma_libro/app.py:671 src/malferma_libro/app.py:672
+#: src/malferma_libro/app.py:1441 src/malferma_libro/app.py:671 src/malferma_libro/app.py:672
 msgid "Language"
 msgstr "语言"
 
@@ -964,11 +964,11 @@ msgstr "书库筛选"
 msgid "Library sort order"
 msgstr "书库排序"
 
-#: src/malferma_libro/app.py:1311
+#: src/malferma_libro/app.py:1313
 msgid "Light"
 msgstr "浅色"
 
-#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1426
+#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1428
 msgid "Line spacing"
 msgstr "行距"
 
@@ -976,15 +976,15 @@ msgstr "行距"
 msgid "Listen to sample"
 msgstr "试听"
 
-#: src/malferma_libro/app.py:3015
+#: src/malferma_libro/app.py:3022
 msgid "Loading catalog…"
 msgstr "正在加载目录…"
 
-#: src/malferma_libro/app.py:2338
+#: src/malferma_libro/app.py:2345
 msgid "Loading page {page}"
 msgstr "正在加载第 {page} 页"
 
-#: src/malferma_libro/app.py:2339 src/malferma_libro/app.py:2446
+#: src/malferma_libro/app.py:2346 src/malferma_libro/app.py:2453
 msgid "Loading page {page}…"
 msgstr "正在加载第 {page} 页…"
 
@@ -992,7 +992,7 @@ msgstr "正在加载第 {page} 页…"
 msgid "Loading page…"
 msgstr "正在加载页面…"
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1427
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1429
 msgid "Low vision mode"
 msgstr "低视力模式"
 
@@ -1016,11 +1016,11 @@ msgstr "EPUB 内部链接格式错误"
 msgid "Matches: {count}"
 msgstr "匹配：{count}"
 
-#: src/malferma_libro/app.py:1391
+#: src/malferma_libro/app.py:1393
 msgid "Maximum text width"
 msgstr "文本最大宽度"
 
-#: src/malferma_libro/app.py:1376
+#: src/malferma_libro/app.py:1378
 msgid "Minimize to tray when closing the window"
 msgstr "关闭窗口时最小化到托盘"
 
@@ -1028,7 +1028,7 @@ msgstr "关闭窗口时最小化到托盘"
 msgid "Mode"
 msgstr "模式"
 
-#: src/malferma_libro/app.py:1428
+#: src/malferma_libro/app.py:1430
 msgid "Mouse gestures"
 msgstr "鼠标手势"
 
@@ -1036,7 +1036,7 @@ msgstr "鼠标手势"
 msgid "Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b."
 msgstr "不支持多文件 DjVu 文档。请先使用 djvmcvt -b 将书籍合并为一个文件。"
 
-#: src/malferma_libro/app.py:2791 src/malferma_libro/app.py:2792 src/malferma_libro/app.py:2794
+#: src/malferma_libro/app.py:2798 src/malferma_libro/app.py:2799 src/malferma_libro/app.py:2801
 msgid "My OPDS catalogues"
 msgstr "我的 OPDS 目录"
 
@@ -1044,19 +1044,19 @@ msgstr "我的 OPDS 目录"
 msgid "My books"
 msgstr "我的书籍"
 
-#: src/malferma_libro/app.py:2908
+#: src/malferma_libro/app.py:2915
 msgid "My library"
 msgstr "我的书库"
 
-#: src/malferma_libro/app.py:2907
+#: src/malferma_libro/app.py:2914
 msgid "Name"
 msgstr "名称"
 
-#: src/malferma_libro/app.py:1130 src/malferma_libro/app.py:1429 src/malferma_libro/app.py:1430 src/malferma_libro/reader_preferences.py:110
+#: src/malferma_libro/app.py:1130 src/malferma_libro/app.py:1431 src/malferma_libro/app.py:1432 src/malferma_libro/reader_preferences.py:110
 msgid "Narration"
 msgstr "朗读"
 
-#: src/malferma_libro/app.py:2760 src/malferma_libro/app.py:974
+#: src/malferma_libro/app.py:2767 src/malferma_libro/app.py:974
 msgid "Next"
 msgstr "下一项"
 
@@ -1072,7 +1072,7 @@ msgstr "下一章、下一页或下一跨页"
 msgid "Next match"
 msgstr "下一个匹配项"
 
-#: src/malferma_libro/reader_preferences.py:316
+#: src/malferma_libro/reader_preferences.py:320
 msgid "Next page"
 msgstr "下一页"
 
@@ -1084,11 +1084,11 @@ msgstr "下一页或下一跨页"
 msgid "Next search result"
 msgstr "下一个搜索结果"
 
-#: src/malferma_libro/reader_preferences.py:315
+#: src/malferma_libro/reader_preferences.py:319
 msgid "Next spread"
 msgstr "下一跨页"
 
-#: src/malferma_libro/app.py:1356
+#: src/malferma_libro/app.py:1358
 msgid "Night"
 msgstr "夜间"
 
@@ -1108,11 +1108,11 @@ msgstr "未提供目录地址。"
 msgid "No chapters with text were found in the EPUB file"
 msgstr "EPUB 文件中未找到包含文本的章节"
 
-#: src/malferma_libro/app.py:3155 src/malferma_libro/library_ui.py:95 src/malferma_libro/search_ui.py:218
+#: src/malferma_libro/app.py:3162 src/malferma_libro/library_ui.py:95 src/malferma_libro/search_ui.py:218
 msgid "No results found."
 msgstr "未找到结果。"
 
-#: src/malferma_libro/app.py:3085
+#: src/malferma_libro/app.py:3092
 msgid "No supported direct download"
 msgstr "没有受支持的直接下载链接"
 
@@ -1132,11 +1132,11 @@ msgstr "注释 {number}"
 msgid "Notes"
 msgstr "备注"
 
-#: src/malferma_libro/app.py:3020 src/malferma_libro/app.py:3021
+#: src/malferma_libro/app.py:3027 src/malferma_libro/app.py:3028
 msgid "OPDS catalog"
 msgstr "OPDS 目录"
 
-#: src/malferma_libro/app.py:2910
+#: src/malferma_libro/app.py:2917
 msgid "OPDS catalog address"
 msgstr "OPDS 目录地址"
 
@@ -1144,11 +1144,11 @@ msgstr "OPDS 目录地址"
 msgid "One page"
 msgstr "单页"
 
-#: src/malferma_libro/app.py:2786
+#: src/malferma_libro/app.py:2793
 msgid "Online OPDS libraries"
 msgstr "在线 OPDS 书库"
 
-#: src/malferma_libro/app.py:2754 src/malferma_libro/app.py:2978 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
+#: src/malferma_libro/app.py:2761 src/malferma_libro/app.py:2985 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
 msgid "Online libraries"
 msgstr "在线书库"
 
@@ -1160,11 +1160,11 @@ msgstr "仅允许 HTTP 和 HTTPS 地址。"
 msgid "Open"
 msgstr "打开"
 
-#: src/malferma_libro/app.py:1847 src/malferma_libro/bookmarks_ui.py:41
+#: src/malferma_libro/app.py:1854 src/malferma_libro/bookmarks_ui.py:41
 msgid "Open a book first."
 msgstr "请先打开一本书。"
 
-#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:2033 src/malferma_libro/library_ui.py:296
+#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:2040 src/malferma_libro/library_ui.py:296
 msgid "Open a book from the library."
 msgstr "请从书库中打开一本书。"
 
@@ -1184,11 +1184,11 @@ msgstr "打开书籍"
 msgid "Open file button"
 msgstr "打开文件按钮"
 
-#: src/malferma_libro/app.py:3079
+#: src/malferma_libro/app.py:3086
 msgid "Open section"
 msgstr "打开小节"
 
-#: src/malferma_libro/app.py:1352
+#: src/malferma_libro/app.py:1354
 msgid "Open the last book at startup"
 msgstr "启动时打开上次阅读的书籍"
 
@@ -1196,7 +1196,7 @@ msgstr "启动时打开上次阅读的书籍"
 msgid "Opening book…"
 msgstr "正在打开书籍…"
 
-#: src/malferma_libro/app.py:3291 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3298 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
 msgid "Open…"
 msgstr "打开…"
 
@@ -1216,19 +1216,19 @@ msgstr "PDF 处理超时"
 msgid "PDF zoom must be a positive number"
 msgstr "PDF 缩放比例必须为正数"
 
-#: src/malferma_libro/app.py:1394
+#: src/malferma_libro/app.py:1396
 msgid "PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."
 msgstr "PDF、DjVu 和 CBZ 保留原始字体和颜色；请通过缩放调整大小。"
 
-#: src/malferma_libro/app.py:1371
+#: src/malferma_libro/app.py:1373
 msgid "Page background"
 msgstr "页面背景"
 
-#: src/malferma_libro/app.py:1393
+#: src/malferma_libro/app.py:1395
 msgid "Page brightness, %"
 msgstr "页面亮度（%）"
 
-#: src/malferma_libro/app.py:1354
+#: src/malferma_libro/app.py:1356
 msgid "Page colors and fonts are configured separately from the interface."
 msgstr "页面颜色和字体与界面分开设置。"
 
@@ -1248,7 +1248,7 @@ msgstr "页面适配"
 msgid "Page margins, px"
 msgstr "页边距（像素）"
 
-#: src/malferma_libro/app.py:1403
+#: src/malferma_libro/app.py:1405
 msgid "Page rotation"
 msgstr "页面旋转"
 
@@ -1284,15 +1284,15 @@ msgstr "第 {number} 页"
 msgid "Page {page}"
 msgstr "第 {page} 页"
 
-#: src/malferma_libro/app.py:2415 src/malferma_libro/pagination.py:528
+#: src/malferma_libro/app.py:2422 src/malferma_libro/pagination.py:529
 msgid "Page {page} of {pages}"
 msgstr "第 {page} 页，共 {pages} 页"
 
-#: src/malferma_libro/app.py:2735
+#: src/malferma_libro/app.py:2742
 msgid "Page {page} of {pages}  ·  {percent}% of the book"
 msgstr "第 {page} 页，共 {pages} 页  ·  全书 {percent}%"
 
-#: src/malferma_libro/outline_ui.py:72 src/malferma_libro/pagination.py:120 src/malferma_libro/pagination.py:121
+#: src/malferma_libro/outline_ui.py:72 src/malferma_libro/pagination.py:121 src/malferma_libro/pagination.py:122
 msgid "Pages"
 msgstr "页面"
 
@@ -1300,11 +1300,11 @@ msgstr "页面"
 msgid "Pages side by side"
 msgstr "并排页面"
 
-#: src/malferma_libro/pagination.py:529
+#: src/malferma_libro/pagination.py:530
 msgid "Pages {first}–{last} of {pages}"
 msgstr "第 {first}–{last} 页，共 {pages} 页"
 
-#: src/malferma_libro/app.py:1892
+#: src/malferma_libro/app.py:1899
 msgid "Pause"
 msgstr "暂停"
 
@@ -1312,7 +1312,7 @@ msgstr "暂停"
 msgid "Pause auto-scroll"
 msgstr "暂停自动滚动"
 
-#: src/malferma_libro/app.py:1912 src/malferma_libro/narration_ui.py:62
+#: src/malferma_libro/app.py:1919 src/malferma_libro/narration_ui.py:62
 msgid "Piper installation"
 msgstr "Piper 安装"
 
@@ -1320,7 +1320,7 @@ msgstr "Piper 安装"
 msgid "Piper model (*.onnx)"
 msgstr "Piper 模型（*.onnx）"
 
-#: src/malferma_libro/app.py:1912
+#: src/malferma_libro/app.py:1919
 msgid "Piper voices"
 msgstr "Piper 语音"
 
@@ -1344,7 +1344,7 @@ msgstr "上一章、上一页或上一跨页"
 msgid "Previous match"
 msgstr "上一个匹配项"
 
-#: src/malferma_libro/reader_preferences.py:316
+#: src/malferma_libro/reader_preferences.py:320
 msgid "Previous page"
 msgstr "上一页"
 
@@ -1356,15 +1356,15 @@ msgstr "上一页或上一跨页"
 msgid "Previous search result"
 msgstr "上一个搜索结果"
 
-#: src/malferma_libro/reader_preferences.py:315
+#: src/malferma_libro/reader_preferences.py:319
 msgid "Previous spread"
 msgstr "上一跨页"
 
-#: src/malferma_libro/app.py:3291
+#: src/malferma_libro/app.py:3298
 msgid "Quit application"
 msgstr "退出应用"
 
-#: src/malferma_libro/app.py:1128 src/malferma_libro/app.py:1893
+#: src/malferma_libro/app.py:1128 src/malferma_libro/app.py:1900
 msgid "Read aloud"
 msgstr "朗读"
 
@@ -1400,11 +1400,11 @@ msgstr "阅读工具栏"
 msgid "Recent"
 msgstr "最近阅读"
 
-#: src/malferma_libro/pagination.py:511 src/malferma_libro/pagination.py:577
+#: src/malferma_libro/pagination.py:512 src/malferma_libro/pagination.py:578
 msgid "Reference pages for the whole book"
 msgstr "全书参考页码"
 
-#: src/malferma_libro/app.py:1381
+#: src/malferma_libro/app.py:1383
 msgid "Remove added font"
 msgstr "移除已添加的字体"
 
@@ -1412,11 +1412,11 @@ msgstr "移除已添加的字体"
 msgid "Remove bookmark"
 msgstr "移除书签"
 
-#: src/malferma_libro/app.py:2939
+#: src/malferma_libro/app.py:2946
 msgid "Remove catalogue"
 msgstr "移除目录"
 
-#: src/malferma_libro/app.py:2806 src/malferma_libro/app.py:2937
+#: src/malferma_libro/app.py:2813 src/malferma_libro/app.py:2944
 msgid "Remove catalogue…"
 msgstr "移除目录…"
 
@@ -1432,7 +1432,7 @@ msgstr "重置字号或页面缩放"
 msgid "Result {number} of {count}"
 msgstr "第 {number} 项结果，共 {count} 项"
 
-#: src/malferma_libro/app.py:1892
+#: src/malferma_libro/app.py:1899
 msgid "Resume"
 msgstr "继续"
 
@@ -1444,7 +1444,7 @@ msgstr "重试"
 msgid "Return to the position before searching"
 msgstr "返回搜索前的位置"
 
-#: src/malferma_libro/app.py:1001 src/malferma_libro/app.py:2492
+#: src/malferma_libro/app.py:1001 src/malferma_libro/app.py:2499
 msgid "Rotate left"
 msgstr "向左旋转"
 
@@ -1452,7 +1452,7 @@ msgstr "向左旋转"
 msgid "Rotate page"
 msgstr "旋转页面"
 
-#: src/malferma_libro/app.py:1002 src/malferma_libro/app.py:2492
+#: src/malferma_libro/app.py:1002 src/malferma_libro/app.py:2499
 msgid "Rotate right"
 msgstr "向右旋转"
 
@@ -1460,19 +1460,19 @@ msgstr "向右旋转"
 msgid "Save"
 msgstr "保存"
 
-#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2768 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
+#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2775 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
 msgid "Search"
 msgstr "搜索"
 
-#: src/malferma_libro/app.py:2798 src/malferma_libro/app.py:2799
+#: src/malferma_libro/app.py:2805 src/malferma_libro/app.py:2806
 msgid "Search all catalogues"
 msgstr "搜索全部目录"
 
-#: src/malferma_libro/app.py:2420 src/malferma_libro/app.py:2431
+#: src/malferma_libro/app.py:2427 src/malferma_libro/app.py:2438
 msgid "Search and read aloud are available for the page's text."
 msgstr "可对页面文本进行搜索和朗读。"
 
-#: src/malferma_libro/app.py:2764
+#: src/malferma_libro/app.py:2771
 msgid "Search books"
 msgstr "搜索书籍"
 
@@ -1480,15 +1480,15 @@ msgstr "搜索书籍"
 msgid "Search button"
 msgstr "搜索按钮"
 
-#: src/malferma_libro/app.py:3172 src/malferma_libro/search_ui.py:118 src/malferma_libro/search_ui.py:186
+#: src/malferma_libro/app.py:3179 src/malferma_libro/search_ui.py:118 src/malferma_libro/search_ui.py:186
 msgid "Search cancelled."
 msgstr "已取消搜索。"
 
-#: src/malferma_libro/app.py:2800 src/malferma_libro/app.py:2801
+#: src/malferma_libro/app.py:2807 src/malferma_libro/app.py:2808
 msgid "Search one catalogue"
 msgstr "搜索单个目录"
 
-#: src/malferma_libro/app.py:1015 src/malferma_libro/app.py:2071 src/malferma_libro/search_ui.py:42
+#: src/malferma_libro/app.py:1015 src/malferma_libro/app.py:2078 src/malferma_libro/search_ui.py:42
 msgid "Search the whole book"
 msgstr "搜索全书"
 
@@ -1500,7 +1500,7 @@ msgstr "在书内搜索"
 msgid "Searching the book…"
 msgstr "正在搜索书籍…"
 
-#: src/malferma_libro/app.py:3137
+#: src/malferma_libro/app.py:3144
 msgid "Searching…"
 msgstr "正在搜索…"
 
@@ -1528,15 +1528,15 @@ msgstr "请选择常规 DjVu 文件"
 msgid "Select a regular PDF file"
 msgstr "请选择常规 PDF 文件"
 
-#: src/malferma_libro/app.py:1202
+#: src/malferma_libro/app.py:1204
 msgid "Select all"
 msgstr "全选"
 
-#: src/malferma_libro/app.py:1356
+#: src/malferma_libro/app.py:1358
 msgid "Sepia"
 msgstr "棕褐色"
 
-#: src/malferma_libro/app.py:1299 src/malferma_libro/app.py:1305 src/malferma_libro/app.py:485 src/malferma_libro/shortcuts.py:34
+#: src/malferma_libro/app.py:1301 src/malferma_libro/app.py:1307 src/malferma_libro/app.py:485 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "设置"
 
@@ -1568,7 +1568,7 @@ msgstr "流畅"
 msgid "Some books could not be opened"
 msgstr "部分书籍无法打开"
 
-#: src/malferma_libro/app.py:1440
+#: src/malferma_libro/app.py:1442
 msgid "Speed, %"
 msgstr "速度（%）"
 
@@ -1608,11 +1608,11 @@ msgstr "支持的格式：EPUB、MOBI、FB2、FB2.ZIP、TXT、PDF、DjVu、HTML�
 msgid "Symbolic links are not allowed in book archives"
 msgstr "书籍压缩包中不允许使用符号链接"
 
-#: src/malferma_libro/app.py:1314 src/malferma_libro/appearance.py:21
+#: src/malferma_libro/app.py:1316 src/malferma_libro/appearance.py:21
 msgid "System"
 msgstr "系统"
 
-#: src/malferma_libro/app.py:1384
+#: src/malferma_libro/app.py:1386
 msgid "TTF and OTF fonts are saved for this reader only."
 msgstr "TTF 和 OTF 字体仅保存在此阅读器中。"
 
@@ -1620,11 +1620,11 @@ msgstr "TTF 和 OTF 字体仅保存在此阅读器中。"
 msgid "TXT files must use UTF-8 or Windows-1251 encoding"
 msgstr "TXT 文件必须使用 UTF-8 或 Windows-1251 编码"
 
-#: src/malferma_libro/app.py:1401
+#: src/malferma_libro/app.py:1403
 msgid "Text contrast, %"
 msgstr "文本对比度（%）"
 
-#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1390
+#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1392
 msgid "Text size"
 msgstr "字号"
 
@@ -1840,7 +1840,7 @@ msgstr "备注过长：最多 {limit} 个字符。"
 msgid "The position in the book must be a nonnegative integer."
 msgstr "书内位置必须为非负整数。"
 
-#: src/malferma_libro/app.py:1385
+#: src/malferma_libro/app.py:1387
 msgid "The quick brown fox jumps over the lazy dog."
 msgstr "中文字体预览：春风又绿江南岸，明月何时照我还。"
 
@@ -1888,7 +1888,7 @@ msgstr "文本文件为空"
 msgid "The uncompressed book exceeds the size limit"
 msgstr "解压后的书籍超出大小限制"
 
-#: src/malferma_libro/app.py:3030
+#: src/malferma_libro/app.py:3037
 msgid "There are no books in this section."
 msgstr "此分类中没有书籍。"
 
@@ -1912,11 +1912,11 @@ msgstr "此目录不提供 OPDS 搜索。"
 msgid "This file is not a MOBI book."
 msgstr "此文件不是 MOBI 书籍。"
 
-#: src/malferma_libro/app.py:1860
+#: src/malferma_libro/app.py:1867
 msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
 msgstr "此页没有可朗读的文本。尚不支持扫描件文字识别。"
 
-#: src/malferma_libro/app.py:2421 src/malferma_libro/app.py:2432
+#: src/malferma_libro/app.py:2428 src/malferma_libro/app.py:2439
 msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 msgstr "此页没有文本层。可查看扫描图像，但尚不支持 OCR。"
 
@@ -1952,7 +1952,7 @@ msgstr "要使用朗读，请按照用户指南安装 Piper。"
 msgid "Too many files in the book archive"
 msgstr "书籍压缩包中的文件过多"
 
-#: src/malferma_libro/app.py:1407
+#: src/malferma_libro/app.py:1409
 msgid "Toolbar rotation direction"
 msgstr "工具栏旋转方向"
 
@@ -1960,7 +1960,7 @@ msgstr "工具栏旋转方向"
 msgid "Top bar height, px"
 msgstr "顶部栏高度（像素）"
 
-#: src/malferma_libro/app.py:1857
+#: src/malferma_libro/app.py:1864
 msgid "Try loading the page again."
 msgstr "请尝试重新加载页面。"
 
@@ -2028,7 +2028,7 @@ msgstr "未安装语音模型"
 msgid "Voice ready: {voice}"
 msgstr "语音已就绪：{voice}"
 
-#: src/malferma_libro/app.py:1857
+#: src/malferma_libro/app.py:1864
 msgid "Wait for the page to load."
 msgstr "请等待页面加载。"
 
@@ -2036,7 +2036,7 @@ msgstr "请等待页面加载。"
 msgid "Waiting for data…"
 msgstr "正在等待数据…"
 
-#: src/malferma_libro/app.py:1351
+#: src/malferma_libro/app.py:1353
 msgid "Window appearance"
 msgstr "窗口外观"
 
@@ -2044,7 +2044,7 @@ msgstr "窗口外观"
 msgid "XML nesting is too deep"
 msgstr "XML 嵌套过深"
 
-#: src/malferma_libro/app.py:1309
+#: src/malferma_libro/app.py:1311
 msgid "Your desktop environment controls system fonts, scaling, and window buttons. Widgets use libadwaita."
 msgstr "系统字体、缩放和窗口按钮由桌面环境控制。界面组件使用 libadwaita。"
 
@@ -2104,7 +2104,7 @@ msgstr "{label}：XML 格式错误"
 msgid "{label}: the XML exceeds the size limit"
 msgstr "{label}：XML 超出大小限制"
 
-#: src/malferma_libro/app.py:2739 src/malferma_libro/library_ui.py:130 src/malferma_libro/library_ui.py:201
+#: src/malferma_libro/app.py:2746 src/malferma_libro/library_ui.py:130 src/malferma_libro/library_ui.py:201
 msgid "{percent}% read"
 msgstr "已读 {percent}%"
 

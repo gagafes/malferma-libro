@@ -36,7 +36,7 @@ msgstr "Про застосунок"
 msgid "Access denied. Check file permissions or choose another folder."
 msgstr "Немає доступу. Перевірте права на файл або виберіть інший каталог."
 
-#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1415 src/malferma_libro/app.py:613 src/malferma_libro/shortcuts.py:36
+#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1417 src/malferma_libro/app.py:613 src/malferma_libro/shortcuts.py:36
 msgid "Accessibility"
 msgstr "Спеціальні можливості"
 
@@ -44,7 +44,7 @@ msgstr "Спеціальні можливості"
 msgid "Action cancelled: {action}. Changes already made are preserved."
 msgstr "Дію скасовано: {action}. Уже внесені зміни зберігаються."
 
-#: src/malferma_libro/app.py:2903 src/malferma_libro/app.py:910 src/malferma_libro/desktop.py:252
+#: src/malferma_libro/app.py:2910 src/malferma_libro/app.py:910 src/malferma_libro/desktop.py:252
 msgid "Add"
 msgstr "Додати"
 
@@ -52,7 +52,7 @@ msgstr "Додати"
 msgid "Add Piper model"
 msgstr "Додати модель Piper"
 
-#: src/malferma_libro/app.py:2809
+#: src/malferma_libro/app.py:2816
 msgid "Add Project Gutenberg"
 msgstr "Додати Project Gutenberg"
 
@@ -60,19 +60,19 @@ msgstr "Додати Project Gutenberg"
 msgid "Add a book or connect to an OPDS catalog."
 msgstr "Додайте книгу або під'єднайте OPDS-каталог."
 
-#: src/malferma_libro/app.py:2749 src/malferma_libro/app.py:2882
+#: src/malferma_libro/app.py:2756 src/malferma_libro/app.py:2889
 msgid "Add a catalog"
 msgstr "Додайте каталог"
 
-#: src/malferma_libro/app.py:2901
+#: src/malferma_libro/app.py:2908
 msgid "Add an OPDS catalog"
 msgstr "Додати OPDS-каталог"
 
-#: src/malferma_libro/app.py:2805
+#: src/malferma_libro/app.py:2812
 msgid "Add catalog"
 msgstr "Додати каталог"
 
-#: src/malferma_libro/app.py:1380 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
+#: src/malferma_libro/app.py:1382 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
 msgid "Add font…"
 msgstr "Додати шрифт…"
 
@@ -100,11 +100,11 @@ msgstr "Адреси з іменем користувача або пароле�
 msgid "All books"
 msgstr "Усі книги"
 
-#: src/malferma_libro/app.py:3167
+#: src/malferma_libro/app.py:3174
 msgid "All catalogue results"
 msgstr "Усі результати каталогу"
 
-#: src/malferma_libro/app.py:2772 src/malferma_libro/app.py:2888
+#: src/malferma_libro/app.py:2779 src/malferma_libro/app.py:2895
 msgid "All catalogues"
 msgstr "Усі каталоги"
 
@@ -132,15 +132,15 @@ msgstr "Внутрішнє посилання EPUB виходить за меж�
 msgid "An internal EPUB link points outside the book"
 msgstr "Внутрішнє посилання EPUB вказує за межі книги"
 
-#: src/malferma_libro/app.py:1413 src/malferma_libro/app.py:2495
+#: src/malferma_libro/app.py:1415 src/malferma_libro/app.py:2502
 msgid "Applies to PDF, DjVu, and CBZ. The angle is saved for each document."
 msgstr "Для PDF, DjVu та CBZ. Кут зберігається окремо для кожного документа."
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1427
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1429
 msgid "Apply"
 msgstr "Застосувати"
 
-#: src/malferma_libro/app.py:1373
+#: src/malferma_libro/app.py:1375
 msgid "Auto-hide bars in windowed mode"
 msgstr "Автоматично приховувати панелі у віконному режимі"
 
@@ -168,7 +168,7 @@ msgstr "Автоматичне компонування"
 msgid "Automatic page margins"
 msgstr "Автоматичні поля сторінки"
 
-#: src/malferma_libro/app.py:2751 src/malferma_libro/app.py:972
+#: src/malferma_libro/app.py:2758 src/malferma_libro/app.py:972
 msgid "Back"
 msgstr "Назад"
 
@@ -180,7 +180,7 @@ msgstr "Тло навколо сторінки"
 msgid "Background operations"
 msgstr "Поточні дії"
 
-#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1425
+#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1427
 msgid "Bold text"
 msgstr "Напівжирний текст"
 
@@ -192,7 +192,7 @@ msgstr "Книга"
 msgid "Book actions"
 msgstr "Дії з книжкою"
 
-#: src/malferma_libro/app.py:1377
+#: src/malferma_libro/app.py:1379
 msgid "Book font"
 msgstr "Шрифт книги"
 
@@ -200,15 +200,15 @@ msgstr "Шрифт книги"
 msgid "Book not found: {book_id}"
 msgstr "Книгу не знайдено: {book_id}"
 
-#: src/malferma_libro/app.py:2108
+#: src/malferma_libro/app.py:2115
 msgid "Book opened. Your reading position is saved automatically."
 msgstr "Книгу відкрито. Місце читання зберігається автоматично."
 
-#: src/malferma_libro/app.py:1056 src/malferma_libro/app.py:1125 src/malferma_libro/app.py:1126 src/malferma_libro/app.py:1353 src/malferma_libro/reader_preferences.py:296
+#: src/malferma_libro/app.py:1056 src/malferma_libro/app.py:1125 src/malferma_libro/app.py:1126 src/malferma_libro/app.py:1355 src/malferma_libro/reader_preferences.py:300
 msgid "Book page"
 msgstr "Сторінка книги"
 
-#: src/malferma_libro/app.py:3169
+#: src/malferma_libro/app.py:3176
 msgid "Book search"
 msgstr "Пошук книг"
 
@@ -252,7 +252,7 @@ msgstr "За автором"
 msgid "By title"
 msgstr "За назвою"
 
-#: src/malferma_libro/app.py:2902 src/malferma_libro/app.py:2938 src/malferma_libro/app.py:911 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:247 src/malferma_libro/library_ui.py:344 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:2909 src/malferma_libro/app.py:2945 src/malferma_libro/app.py:911 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:247 src/malferma_libro/library_ui.py:344 src/malferma_libro/narration_ui.py:199
 msgid "Cancel"
 msgstr "Скасувати"
 
@@ -272,11 +272,11 @@ msgstr "Надіслано запит на скасування"
 msgid "Catalog"
 msgstr "Каталог"
 
-#: src/malferma_libro/app.py:3031
+#: src/malferma_libro/app.py:3038
 msgid "Catalog loaded. Entries: {count}."
 msgstr "Каталог завантажено. Записів: {count}."
 
-#: src/malferma_libro/app.py:2983
+#: src/malferma_libro/app.py:2990
 msgid "Catalog removed from the list."
 msgstr "Каталог видалено зі списку."
 
@@ -288,11 +288,11 @@ msgstr "Каталог: {exc}."
 msgid "Catalogs with DTDs or XML entities are not supported."
 msgstr "Каталоги з DTD або сутностями XML не підтримуються."
 
-#: src/malferma_libro/app.py:2943
+#: src/malferma_libro/app.py:2950
 msgid "Catalogue to remove"
 msgstr "Каталог для вилучення"
 
-#: src/malferma_libro/app.py:2774
+#: src/malferma_libro/app.py:2781
 msgid "Catalogue to search"
 msgstr "Каталог для пошуку"
 
@@ -320,7 +320,7 @@ msgstr "Перевірте доступ до файлу або каталогу 
 msgid "Choose a book…"
 msgstr "Вибрати книгу…"
 
-#: src/malferma_libro/app.py:2787
+#: src/malferma_libro/app.py:2794
 msgid "Choose a catalogue or add your own network library."
 msgstr "Виберіть каталог або додайте власну мережеву бібліотеку."
 
@@ -328,11 +328,11 @@ msgstr "Виберіть каталог або додайте власну ме�
 msgid "Choose a local TTF or OTF file."
 msgstr "Виберіть локальний файл TTF або OTF."
 
-#: src/malferma_libro/app.py:1405
+#: src/malferma_libro/app.py:1407
 msgid "Clockwise"
 msgstr "За годинниковою стрілкою"
 
-#: src/malferma_libro/app.py:2255 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
+#: src/malferma_libro/app.py:2262 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
 msgid "Close"
 msgstr "Закрити"
 
@@ -372,7 +372,7 @@ msgstr "Бічна панель змісту"
 msgid "Continue reading"
 msgstr "Продовжити читання"
 
-#: src/malferma_libro/app.py:1201
+#: src/malferma_libro/app.py:1203
 msgid "Copy"
 msgstr "Копіювати"
 
@@ -380,7 +380,7 @@ msgstr "Копіювати"
 msgid "Could not add font"
 msgstr "Не вдалося додати шрифт"
 
-#: src/malferma_libro/app.py:2844 src/malferma_libro/app.py:2926
+#: src/malferma_libro/app.py:2851 src/malferma_libro/app.py:2933
 msgid "Could not add the catalog"
 msgstr "Не вдалося додати каталог"
 
@@ -416,7 +416,7 @@ msgstr "Не вдалося розпакувати файл книги: {name}"
 msgid "Could not find an available filename."
 msgstr "Не вдалося підібрати вільне ім'я файлу."
 
-#: src/malferma_libro/app.py:2439
+#: src/malferma_libro/app.py:2446
 msgid "Could not load page {page}"
 msgstr "Не вдалося завантажити сторінку {page}"
 
@@ -428,7 +428,7 @@ msgstr "Не вдалося підключити шрифти."
 msgid "Could not load the Piper voice."
 msgstr "Не вдалося завантажити голос Piper у пам’ять."
 
-#: src/malferma_libro/app.py:2440
+#: src/malferma_libro/app.py:2447
 msgid "Could not load the page. Select “Retry” or choose another page."
 msgstr "Не вдалося завантажити сторінку. Натисніть «Повторити» або виберіть іншу сторінку."
 
@@ -504,7 +504,7 @@ msgstr "Не вдалося отримати дані. Перевірте з’�
 msgid "Could not retrieve data: {exc}"
 msgstr "Не вдалося отримати дані: {exc}"
 
-#: src/malferma_libro/app.py:2376
+#: src/malferma_libro/app.py:2383
 msgid "Could not rotate the page"
 msgstr "Не вдалося повернути сторінку"
 
@@ -528,11 +528,11 @@ msgstr "Не вдалося зберегти голос Piper."
 msgid "Could not save the bookmark"
 msgstr "Не вдалося зберегти закладку"
 
-#: src/malferma_libro/app.py:2964
+#: src/malferma_libro/app.py:2971
 msgid "Could not save the catalog list"
 msgstr "Не вдалося зберегти список каталогів"
 
-#: src/malferma_libro/app.py:1965 src/malferma_libro/app.py:2002 src/malferma_libro/app.py:2060 src/malferma_libro/app.py:2509 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:234
+#: src/malferma_libro/app.py:1972 src/malferma_libro/app.py:2009 src/malferma_libro/app.py:2067 src/malferma_libro/app.py:2516 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:234
 msgid "Could not save the library"
 msgstr "Не вдалося зберегти бібліотеку"
 
@@ -540,7 +540,7 @@ msgstr "Не вдалося зберегти бібліотеку"
 msgid "Could not save the note"
 msgstr "Не вдалося зберегти нотатку"
 
-#: src/malferma_libro/app.py:2719
+#: src/malferma_libro/app.py:2726
 msgid "Could not save the reading position"
 msgstr "Не вдалося зберегти місце читання"
 
@@ -556,7 +556,7 @@ msgstr "Не вдалося запустити обробник PDF. "
 msgid "Could not synthesize speech with Piper."
 msgstr "Не вдалося синтезувати мовлення за допомогою Piper."
 
-#: src/malferma_libro/app.py:1405
+#: src/malferma_libro/app.py:1407
 msgid "Counterclockwise"
 msgstr "Проти годинникової стрілки"
 
@@ -568,7 +568,7 @@ msgstr "Обкладинка книги «{title}»"
 msgid "Cover unavailable"
 msgstr "Обкладинка недоступна"
 
-#: src/malferma_libro/app.py:1412
+#: src/malferma_libro/app.py:1414
 msgid "Current document angle"
 msgstr "Кут повороту відкритого документа"
 
@@ -576,7 +576,7 @@ msgstr "Кут повороту відкритого документа"
 msgid "Custom"
 msgstr "Власні"
 
-#: src/malferma_libro/app.py:1383
+#: src/malferma_libro/app.py:1385
 msgid "Custom fonts"
 msgstr "Власні шрифти"
 
@@ -588,11 +588,11 @@ msgstr "Власний колір сторінки"
 msgid "Damaged ZIP book archive"
 msgstr "Пошкоджений ZIP-архів книги"
 
-#: src/malferma_libro/app.py:1311
+#: src/malferma_libro/app.py:1313
 msgid "Dark"
 msgstr "Темний"
 
-#: src/malferma_libro/app.py:1356
+#: src/malferma_libro/app.py:1358
 msgid "Day"
 msgstr "Денний"
 
@@ -624,11 +624,11 @@ msgstr "Видалити книжку"
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "Видалити бібліотечну копію «{title}», її закладки й місце читання?"
 
-#: src/malferma_libro/app.py:1435
+#: src/malferma_libro/app.py:1437
 msgid "Detect from chapter text"
 msgstr "Визначати за текстом розділу"
 
-#: src/malferma_libro/app.py:1368
+#: src/malferma_libro/app.py:1370
 msgid "Dims the page colors; does not change monitor brightness."
 msgstr "Приглушення кольорів сторінки; яскравість монітора не змінюється."
 
@@ -668,11 +668,11 @@ msgstr "Сторінка документа"
 msgid "Download voice"
 msgstr "Завантажити голос"
 
-#: src/malferma_libro/app.py:3081
+#: src/malferma_libro/app.py:3088
 msgid "Download {format}"
 msgstr "Завантажити {format}"
 
-#: src/malferma_libro/app.py:3197
+#: src/malferma_libro/app.py:3204
 msgid "Downloading book…"
 msgstr "Завантаження книги…"
 
@@ -740,7 +740,7 @@ msgstr "Файл не знайдено. Виберіть книгу знову �
 msgid "Finished"
 msgstr "Прочитано"
 
-#: src/malferma_libro/app.py:1959
+#: src/malferma_libro/app.py:1966
 msgid "Finished reading the book aloud."
 msgstr "Озвучування книги завершено."
 
@@ -756,11 +756,11 @@ msgstr "За розміром вікна"
 msgid "Fit whole page"
 msgstr "Вписати всю сторінку"
 
-#: src/malferma_libro/app.py:1311 src/malferma_libro/app.py:1356
+#: src/malferma_libro/app.py:1313 src/malferma_libro/app.py:1358
 msgid "Follow system"
 msgstr "Як у системі"
 
-#: src/malferma_libro/app.py:1387
+#: src/malferma_libro/app.py:1389
 msgid "Font preview"
 msgstr "Попередній перегляд шрифту"
 
@@ -768,7 +768,7 @@ msgstr "Попередній перегляд шрифту"
 msgid "Font size"
 msgstr "Розмір шрифту"
 
-#: src/malferma_libro/app.py:2233 src/malferma_libro/app.py:2253
+#: src/malferma_libro/app.py:2240 src/malferma_libro/app.py:2260
 msgid "Footnote"
 msgstr "Виноска"
 
@@ -776,7 +776,7 @@ msgstr "Виноска"
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "Для власного голосу виберіть файл .onnx із відповідним файлом .onnx.json у тій самій теці. Умови використання визначає автор моделі."
 
-#: src/malferma_libro/app.py:2916
+#: src/malferma_libro/app.py:2923
 msgid "For a local Calibre server: http://hostname:8080/opds"
 msgstr "Для локального Calibre: http://адреса:8080/opds"
 
@@ -800,11 +800,11 @@ msgstr "Повноекранний режим"
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "Для запуску потрібні GTK 4, libadwaita та PyGObject. На Debian 13 виконайте:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nЗапускайте застосунок через /usr/bin/python3.\nПодробиці: {error}"
 
-#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1424
+#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1426
 msgid "High contrast"
 msgstr "Висока контрастність"
 
-#: src/malferma_libro/app.py:1423
+#: src/malferma_libro/app.py:1425
 msgid "Hold the right mouse button and move the mouse left or right to switch between chapters or pages."
 msgstr "Утримуйте праву кнопку миші та перемістіть мишу ліворуч або праворуч для переходу між розділами або сторінками."
 
@@ -820,7 +820,7 @@ msgstr "Ілюстрація"
 msgid "Illustration unavailable"
 msgstr "Ілюстрація недоступна"
 
-#: src/malferma_libro/app.py:1392
+#: src/malferma_libro/app.py:1394
 msgid "In pixels; text is centered in wide windows."
 msgstr "У пікселях; у широкому вікні текст розташовується по центру."
 
@@ -836,11 +836,11 @@ msgstr "Збільшити текст"
 msgid "Increase text size or page zoom"
 msgstr "Збільшити текст або масштаб сторінки"
 
-#: src/malferma_libro/app.py:1308
+#: src/malferma_libro/app.py:1310
 msgid "Interface"
 msgstr "Інтерфейс"
 
-#: src/malferma_libro/app.py:1350 src/malferma_libro/app.py:669
+#: src/malferma_libro/app.py:1352 src/malferma_libro/app.py:669
 msgid "Interface language"
 msgstr "Мова інтерфейсу"
 
@@ -940,11 +940,11 @@ msgstr "Недопустимий шлях в архіві книги"
 msgid "Invalid server address."
 msgstr "Неправильна адреса сервера."
 
-#: src/malferma_libro/app.py:1375
+#: src/malferma_libro/app.py:1377
 msgid "Keep bottom bar visible in fullscreen"
 msgstr "Закріпити нижню панель у повноекранному режимі"
 
-#: src/malferma_libro/app.py:1374
+#: src/malferma_libro/app.py:1376
 msgid "Keep top bar visible in fullscreen"
 msgstr "Закріпити верхню панель у повноекранному режимі"
 
@@ -952,7 +952,7 @@ msgstr "Закріпити верхню панель у повноекранно
 msgid "Keyboard shortcuts"
 msgstr "Комбінації клавіш"
 
-#: src/malferma_libro/app.py:1439 src/malferma_libro/app.py:671 src/malferma_libro/app.py:672
+#: src/malferma_libro/app.py:1441 src/malferma_libro/app.py:671 src/malferma_libro/app.py:672
 msgid "Language"
 msgstr "Мова"
 
@@ -964,11 +964,11 @@ msgstr "Фільтр бібліотеки"
 msgid "Library sort order"
 msgstr "Сортування бібліотеки"
 
-#: src/malferma_libro/app.py:1311
+#: src/malferma_libro/app.py:1313
 msgid "Light"
 msgstr "Світлий"
 
-#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1426
+#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1428
 msgid "Line spacing"
 msgstr "Міжрядковий інтервал"
 
@@ -976,15 +976,15 @@ msgstr "Міжрядковий інтервал"
 msgid "Listen to sample"
 msgstr "Прослухати зразок"
 
-#: src/malferma_libro/app.py:3015
+#: src/malferma_libro/app.py:3022
 msgid "Loading catalog…"
 msgstr "Завантаження каталогу…"
 
-#: src/malferma_libro/app.py:2338
+#: src/malferma_libro/app.py:2345
 msgid "Loading page {page}"
 msgstr "Завантаження сторінки {page}"
 
-#: src/malferma_libro/app.py:2339 src/malferma_libro/app.py:2446
+#: src/malferma_libro/app.py:2346 src/malferma_libro/app.py:2453
 msgid "Loading page {page}…"
 msgstr "Завантаження сторінки {page}…"
 
@@ -992,7 +992,7 @@ msgstr "Завантаження сторінки {page}…"
 msgid "Loading page…"
 msgstr "Завантаження сторінки…"
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1427
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1429
 msgid "Low vision mode"
 msgstr "Режим для людей зі слабким зором"
 
@@ -1016,11 +1016,11 @@ msgstr "Пошкоджене внутрішнє посилання EPUB"
 msgid "Matches: {count}"
 msgstr "Збігів: {count}"
 
-#: src/malferma_libro/app.py:1391
+#: src/malferma_libro/app.py:1393
 msgid "Maximum text width"
 msgstr "Максимальна ширина тексту"
 
-#: src/malferma_libro/app.py:1376
+#: src/malferma_libro/app.py:1378
 msgid "Minimize to tray when closing the window"
 msgstr "Згортати в системний лоток при закритті вікна"
 
@@ -1028,7 +1028,7 @@ msgstr "Згортати в системний лоток при закритт�
 msgid "Mode"
 msgstr "Режим"
 
-#: src/malferma_libro/app.py:1428
+#: src/malferma_libro/app.py:1430
 msgid "Mouse gestures"
 msgstr "Жести мишею"
 
@@ -1036,7 +1036,7 @@ msgstr "Жести мишею"
 msgid "Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b."
 msgstr "Багатофайловий DjVu не підтримується. Спочатку об'єднайте книгу в один файл командою djvmcvt -b."
 
-#: src/malferma_libro/app.py:2791 src/malferma_libro/app.py:2792 src/malferma_libro/app.py:2794
+#: src/malferma_libro/app.py:2798 src/malferma_libro/app.py:2799 src/malferma_libro/app.py:2801
 msgid "My OPDS catalogues"
 msgstr "Мої каталоги OPDS"
 
@@ -1044,19 +1044,19 @@ msgstr "Мої каталоги OPDS"
 msgid "My books"
 msgstr "Мої книги"
 
-#: src/malferma_libro/app.py:2908
+#: src/malferma_libro/app.py:2915
 msgid "My library"
 msgstr "Моя бібліотека"
 
-#: src/malferma_libro/app.py:2907
+#: src/malferma_libro/app.py:2914
 msgid "Name"
 msgstr "Назва"
 
-#: src/malferma_libro/app.py:1130 src/malferma_libro/app.py:1429 src/malferma_libro/app.py:1430 src/malferma_libro/reader_preferences.py:110
+#: src/malferma_libro/app.py:1130 src/malferma_libro/app.py:1431 src/malferma_libro/app.py:1432 src/malferma_libro/reader_preferences.py:110
 msgid "Narration"
 msgstr "Озвучування"
 
-#: src/malferma_libro/app.py:2760 src/malferma_libro/app.py:974
+#: src/malferma_libro/app.py:2767 src/malferma_libro/app.py:974
 msgid "Next"
 msgstr "Далі"
 
@@ -1072,7 +1072,7 @@ msgstr "Наступний розділ, сторінка або розворо�
 msgid "Next match"
 msgstr "Наступний збіг"
 
-#: src/malferma_libro/reader_preferences.py:316
+#: src/malferma_libro/reader_preferences.py:320
 msgid "Next page"
 msgstr "Наступна сторінка"
 
@@ -1084,11 +1084,11 @@ msgstr "Наступна сторінка або розворот"
 msgid "Next search result"
 msgstr "Наступний результат пошуку"
 
-#: src/malferma_libro/reader_preferences.py:315
+#: src/malferma_libro/reader_preferences.py:319
 msgid "Next spread"
 msgstr "Наступний розворот"
 
-#: src/malferma_libro/app.py:1356
+#: src/malferma_libro/app.py:1358
 msgid "Night"
 msgstr "Нічний"
 
@@ -1108,11 +1108,11 @@ msgstr "Не вказано адресу каталогу."
 msgid "No chapters with text were found in the EPUB file"
 msgstr "EPUB не містить доступних текстових розділів"
 
-#: src/malferma_libro/app.py:3155 src/malferma_libro/library_ui.py:95 src/malferma_libro/search_ui.py:218
+#: src/malferma_libro/app.py:3162 src/malferma_libro/library_ui.py:95 src/malferma_libro/search_ui.py:218
 msgid "No results found."
 msgstr "Нічого не знайдено."
 
-#: src/malferma_libro/app.py:3085
+#: src/malferma_libro/app.py:3092
 msgid "No supported direct download"
 msgstr "Немає підтримуваного прямого завантаження"
 
@@ -1132,11 +1132,11 @@ msgstr "Примітка {number}"
 msgid "Notes"
 msgstr "Примітки"
 
-#: src/malferma_libro/app.py:3020 src/malferma_libro/app.py:3021
+#: src/malferma_libro/app.py:3027 src/malferma_libro/app.py:3028
 msgid "OPDS catalog"
 msgstr "OPDS-каталог"
 
-#: src/malferma_libro/app.py:2910
+#: src/malferma_libro/app.py:2917
 msgid "OPDS catalog address"
 msgstr "Адреса OPDS-каталогу"
 
@@ -1144,11 +1144,11 @@ msgstr "Адреса OPDS-каталогу"
 msgid "One page"
 msgstr "Одна сторінка"
 
-#: src/malferma_libro/app.py:2786
+#: src/malferma_libro/app.py:2793
 msgid "Online OPDS libraries"
 msgstr "Мережеві бібліотеки OPDS"
 
-#: src/malferma_libro/app.py:2754 src/malferma_libro/app.py:2978 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
+#: src/malferma_libro/app.py:2761 src/malferma_libro/app.py:2985 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
 msgid "Online libraries"
 msgstr "Мережеві бібліотеки"
 
@@ -1160,11 +1160,11 @@ msgstr "Допустимі лише адреси HTTP та HTTPS."
 msgid "Open"
 msgstr "Відкрити"
 
-#: src/malferma_libro/app.py:1847 src/malferma_libro/bookmarks_ui.py:41
+#: src/malferma_libro/app.py:1854 src/malferma_libro/bookmarks_ui.py:41
 msgid "Open a book first."
 msgstr "Спочатку відкрийте книгу."
 
-#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:2033 src/malferma_libro/library_ui.py:296
+#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:2040 src/malferma_libro/library_ui.py:296
 msgid "Open a book from the library."
 msgstr "Відкрийте книгу в бібліотеці."
 
@@ -1184,11 +1184,11 @@ msgstr "Відкрити книги"
 msgid "Open file button"
 msgstr "Кнопка відкриття файлу"
 
-#: src/malferma_libro/app.py:3079
+#: src/malferma_libro/app.py:3086
 msgid "Open section"
 msgstr "Відкрити розділ"
 
-#: src/malferma_libro/app.py:1352
+#: src/malferma_libro/app.py:1354
 msgid "Open the last book at startup"
 msgstr "Відкривати останню книгу під час запуску"
 
@@ -1196,7 +1196,7 @@ msgstr "Відкривати останню книгу під час запус�
 msgid "Opening book…"
 msgstr "Відкриття книги…"
 
-#: src/malferma_libro/app.py:3291 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3298 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
 msgid "Open…"
 msgstr "Відкрити…"
 
@@ -1216,19 +1216,19 @@ msgstr "Обробка PDF тривала надто довго"
 msgid "PDF zoom must be a positive number"
 msgstr "Масштаб PDF має бути додатним числом"
 
-#: src/malferma_libro/app.py:1394
+#: src/malferma_libro/app.py:1396
 msgid "PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."
 msgstr "PDF, DjVu і CBZ зберігають оригінальні шрифти й кольори; розмір змінюється масштабуванням."
 
-#: src/malferma_libro/app.py:1371
+#: src/malferma_libro/app.py:1373
 msgid "Page background"
 msgstr "Тло сторінки"
 
-#: src/malferma_libro/app.py:1393
+#: src/malferma_libro/app.py:1395
 msgid "Page brightness, %"
 msgstr "Яскравість сторінки, %"
 
-#: src/malferma_libro/app.py:1354
+#: src/malferma_libro/app.py:1356
 msgid "Page colors and fonts are configured separately from the interface."
 msgstr "Кольори й шрифти сторінки налаштовуються окремо від інтерфейсу."
 
@@ -1248,7 +1248,7 @@ msgstr "Вписування сторінки"
 msgid "Page margins, px"
 msgstr "Поля сторінки, пікс."
 
-#: src/malferma_libro/app.py:1403
+#: src/malferma_libro/app.py:1405
 msgid "Page rotation"
 msgstr "Поворот сторінок"
 
@@ -1284,15 +1284,15 @@ msgstr "Сторінка {number}"
 msgid "Page {page}"
 msgstr "Сторінка {page}"
 
-#: src/malferma_libro/app.py:2415 src/malferma_libro/pagination.py:528
+#: src/malferma_libro/app.py:2422 src/malferma_libro/pagination.py:529
 msgid "Page {page} of {pages}"
 msgstr "Сторінка {page} із {pages}"
 
-#: src/malferma_libro/app.py:2735
+#: src/malferma_libro/app.py:2742
 msgid "Page {page} of {pages}  ·  {percent}% of the book"
 msgstr "Сторінка {page} із {pages}  ·  {percent}% книги"
 
-#: src/malferma_libro/outline_ui.py:72 src/malferma_libro/pagination.py:120 src/malferma_libro/pagination.py:121
+#: src/malferma_libro/outline_ui.py:72 src/malferma_libro/pagination.py:121 src/malferma_libro/pagination.py:122
 msgid "Pages"
 msgstr "Сторінки"
 
@@ -1300,11 +1300,11 @@ msgstr "Сторінки"
 msgid "Pages side by side"
 msgstr "Сторінки поруч"
 
-#: src/malferma_libro/pagination.py:529
+#: src/malferma_libro/pagination.py:530
 msgid "Pages {first}–{last} of {pages}"
 msgstr "Сторінки {first}–{last} із {pages}"
 
-#: src/malferma_libro/app.py:1892
+#: src/malferma_libro/app.py:1899
 msgid "Pause"
 msgstr "Пауза"
 
@@ -1312,7 +1312,7 @@ msgstr "Пауза"
 msgid "Pause auto-scroll"
 msgstr "Призупинити автопрокручування"
 
-#: src/malferma_libro/app.py:1912 src/malferma_libro/narration_ui.py:62
+#: src/malferma_libro/app.py:1919 src/malferma_libro/narration_ui.py:62
 msgid "Piper installation"
 msgstr "Установлення Piper"
 
@@ -1320,7 +1320,7 @@ msgstr "Установлення Piper"
 msgid "Piper model (*.onnx)"
 msgstr "Модель Piper (*.onnx)"
 
-#: src/malferma_libro/app.py:1912
+#: src/malferma_libro/app.py:1919
 msgid "Piper voices"
 msgstr "Голоси Piper"
 
@@ -1344,7 +1344,7 @@ msgstr "Попередній розділ, сторінка або розвор�
 msgid "Previous match"
 msgstr "Попередній збіг"
 
-#: src/malferma_libro/reader_preferences.py:316
+#: src/malferma_libro/reader_preferences.py:320
 msgid "Previous page"
 msgstr "Попередня сторінка"
 
@@ -1356,15 +1356,15 @@ msgstr "Попередня сторінка або розворот"
 msgid "Previous search result"
 msgstr "Попередній результат пошуку"
 
-#: src/malferma_libro/reader_preferences.py:315
+#: src/malferma_libro/reader_preferences.py:319
 msgid "Previous spread"
 msgstr "Попередній розворот"
 
-#: src/malferma_libro/app.py:3291
+#: src/malferma_libro/app.py:3298
 msgid "Quit application"
 msgstr "Закрити програму"
 
-#: src/malferma_libro/app.py:1128 src/malferma_libro/app.py:1893
+#: src/malferma_libro/app.py:1128 src/malferma_libro/app.py:1900
 msgid "Read aloud"
 msgstr "Озвучити"
 
@@ -1400,11 +1400,11 @@ msgstr "Верхня панель читання"
 msgid "Recent"
 msgstr "Нещодавні"
 
-#: src/malferma_libro/pagination.py:511 src/malferma_libro/pagination.py:577
+#: src/malferma_libro/pagination.py:512 src/malferma_libro/pagination.py:578
 msgid "Reference pages for the whole book"
 msgstr "Умовні сторінки всієї книги"
 
-#: src/malferma_libro/app.py:1381
+#: src/malferma_libro/app.py:1383
 msgid "Remove added font"
 msgstr "Видалити доданий шрифт"
 
@@ -1412,11 +1412,11 @@ msgstr "Видалити доданий шрифт"
 msgid "Remove bookmark"
 msgstr "Видалити закладку"
 
-#: src/malferma_libro/app.py:2939
+#: src/malferma_libro/app.py:2946
 msgid "Remove catalogue"
 msgstr "Вилучити каталог"
 
-#: src/malferma_libro/app.py:2806 src/malferma_libro/app.py:2937
+#: src/malferma_libro/app.py:2813 src/malferma_libro/app.py:2944
 msgid "Remove catalogue…"
 msgstr "Вилучити каталог…"
 
@@ -1432,7 +1432,7 @@ msgstr "Скинути розмір тексту або масштаб стор�
 msgid "Result {number} of {count}"
 msgstr "Результат {number} із {count}"
 
-#: src/malferma_libro/app.py:1892
+#: src/malferma_libro/app.py:1899
 msgid "Resume"
 msgstr "Продовжити"
 
@@ -1444,7 +1444,7 @@ msgstr "Повторити"
 msgid "Return to the position before searching"
 msgstr "Повернутися до місця перед пошуком"
 
-#: src/malferma_libro/app.py:1001 src/malferma_libro/app.py:2492
+#: src/malferma_libro/app.py:1001 src/malferma_libro/app.py:2499
 msgid "Rotate left"
 msgstr "Повернути ліворуч"
 
@@ -1452,7 +1452,7 @@ msgstr "Повернути ліворуч"
 msgid "Rotate page"
 msgstr "Повернути сторінку"
 
-#: src/malferma_libro/app.py:1002 src/malferma_libro/app.py:2492
+#: src/malferma_libro/app.py:1002 src/malferma_libro/app.py:2499
 msgid "Rotate right"
 msgstr "Повернути праворуч"
 
@@ -1460,19 +1460,19 @@ msgstr "Повернути праворуч"
 msgid "Save"
 msgstr "Зберегти"
 
-#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2768 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
+#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2775 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
 msgid "Search"
 msgstr "Знайти"
 
-#: src/malferma_libro/app.py:2798 src/malferma_libro/app.py:2799
+#: src/malferma_libro/app.py:2805 src/malferma_libro/app.py:2806
 msgid "Search all catalogues"
 msgstr "Шукати в усіх каталогах"
 
-#: src/malferma_libro/app.py:2420 src/malferma_libro/app.py:2431
+#: src/malferma_libro/app.py:2427 src/malferma_libro/app.py:2438
 msgid "Search and read aloud are available for the page's text."
 msgstr "Пошук та озвучування доступні в тексті сторінки."
 
-#: src/malferma_libro/app.py:2764
+#: src/malferma_libro/app.py:2771
 msgid "Search books"
 msgstr "Пошук книг"
 
@@ -1480,15 +1480,15 @@ msgstr "Пошук книг"
 msgid "Search button"
 msgstr "Кнопка пошуку"
 
-#: src/malferma_libro/app.py:3172 src/malferma_libro/search_ui.py:118 src/malferma_libro/search_ui.py:186
+#: src/malferma_libro/app.py:3179 src/malferma_libro/search_ui.py:118 src/malferma_libro/search_ui.py:186
 msgid "Search cancelled."
 msgstr "Пошук скасовано."
 
-#: src/malferma_libro/app.py:2800 src/malferma_libro/app.py:2801
+#: src/malferma_libro/app.py:2807 src/malferma_libro/app.py:2808
 msgid "Search one catalogue"
 msgstr "Пошук в одному каталозі"
 
-#: src/malferma_libro/app.py:1015 src/malferma_libro/app.py:2071 src/malferma_libro/search_ui.py:42
+#: src/malferma_libro/app.py:1015 src/malferma_libro/app.py:2078 src/malferma_libro/search_ui.py:42
 msgid "Search the whole book"
 msgstr "Пошук по всій книзі"
 
@@ -1500,7 +1500,7 @@ msgstr "Пошук у книзі"
 msgid "Searching the book…"
 msgstr "Пошук у книзі…"
 
-#: src/malferma_libro/app.py:3137
+#: src/malferma_libro/app.py:3144
 msgid "Searching…"
 msgstr "Триває пошук…"
 
@@ -1528,15 +1528,15 @@ msgstr "Виберіть звичайний файл DjVu"
 msgid "Select a regular PDF file"
 msgstr "Виберіть звичайний файл PDF"
 
-#: src/malferma_libro/app.py:1202
+#: src/malferma_libro/app.py:1204
 msgid "Select all"
 msgstr "Виділити все"
 
-#: src/malferma_libro/app.py:1356
+#: src/malferma_libro/app.py:1358
 msgid "Sepia"
 msgstr "Сепія"
 
-#: src/malferma_libro/app.py:1299 src/malferma_libro/app.py:1305 src/malferma_libro/app.py:485 src/malferma_libro/shortcuts.py:34
+#: src/malferma_libro/app.py:1301 src/malferma_libro/app.py:1307 src/malferma_libro/app.py:485 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "Налаштування"
 
@@ -1568,7 +1568,7 @@ msgstr "Плавна"
 msgid "Some books could not be opened"
 msgstr "Деякі книги не вдалося відкрити"
 
-#: src/malferma_libro/app.py:1440
+#: src/malferma_libro/app.py:1442
 msgid "Speed, %"
 msgstr "Швидкість, %"
 
@@ -1608,11 +1608,11 @@ msgstr "Підтримуються EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTM
 msgid "Symbolic links are not allowed in book archives"
 msgstr "Символічні посилання в архіві книги заборонені"
 
-#: src/malferma_libro/app.py:1314 src/malferma_libro/appearance.py:21
+#: src/malferma_libro/app.py:1316 src/malferma_libro/appearance.py:21
 msgid "System"
 msgstr "Як у системі"
 
-#: src/malferma_libro/app.py:1384
+#: src/malferma_libro/app.py:1386
 msgid "TTF and OTF fonts are saved for this reader only."
 msgstr "Шрифти TTF і OTF зберігаються лише для цієї читалки."
 
@@ -1620,11 +1620,11 @@ msgstr "Шрифти TTF і OTF зберігаються лише для ціє�
 msgid "TXT files must use UTF-8 or Windows-1251 encoding"
 msgstr "TXT має бути в кодуванні UTF-8 або Windows-1251"
 
-#: src/malferma_libro/app.py:1401
+#: src/malferma_libro/app.py:1403
 msgid "Text contrast, %"
 msgstr "Контраст тексту, %"
 
-#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1390
+#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1392
 msgid "Text size"
 msgstr "Розмір тексту"
 
@@ -1840,7 +1840,7 @@ msgstr "Нотатка задовга: щонайбільше {limit} симво
 msgid "The position in the book must be a nonnegative integer."
 msgstr "Позиція в книзі має бути цілим невід'ємним числом."
 
-#: src/malferma_libro/app.py:1385
+#: src/malferma_libro/app.py:1387
 msgid "The quick brown fox jumps over the lazy dog."
 msgstr "Ще трохи цих м’яких французьких булок, та випий чаю."
 
@@ -1888,7 +1888,7 @@ msgstr "Текстовий файл порожній"
 msgid "The uncompressed book exceeds the size limit"
 msgstr "Розпакований розмір книги перевищує допустиму межу"
 
-#: src/malferma_libro/app.py:3030
+#: src/malferma_libro/app.py:3037
 msgid "There are no books in this section."
 msgstr "У цьому розділі немає книг."
 
@@ -1912,11 +1912,11 @@ msgstr "Каталог не підтримує пошук OPDS."
 msgid "This file is not a MOBI book."
 msgstr "Цей файл не є книгою MOBI."
 
-#: src/malferma_libro/app.py:1860
+#: src/malferma_libro/app.py:1867
 msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
 msgstr "На цій сторінці немає доступного тексту для озвучування. Розпізнавання сканів поки не підтримується."
 
-#: src/malferma_libro/app.py:2421 src/malferma_libro/app.py:2432
+#: src/malferma_libro/app.py:2428 src/malferma_libro/app.py:2439
 msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 msgstr "Сторінка без текстового шару. Скан можна переглядати; OCR поки не підтримується."
 
@@ -1952,7 +1952,7 @@ msgstr "Для озвучування встановіть Piper за інстр
 msgid "Too many files in the book archive"
 msgstr "Забагато файлів в архіві книги"
 
-#: src/malferma_libro/app.py:1407
+#: src/malferma_libro/app.py:1409
 msgid "Toolbar rotation direction"
 msgstr "Напрямок повороту кнопкою"
 
@@ -1960,7 +1960,7 @@ msgstr "Напрямок повороту кнопкою"
 msgid "Top bar height, px"
 msgstr "Висота верхньої панелі, пікс."
 
-#: src/malferma_libro/app.py:1857
+#: src/malferma_libro/app.py:1864
 msgid "Try loading the page again."
 msgstr "Повторіть завантаження сторінки."
 
@@ -2028,7 +2028,7 @@ msgstr "Модель голосу не встановлено"
 msgid "Voice ready: {voice}"
 msgstr "Голос готовий: {voice}"
 
-#: src/malferma_libro/app.py:1857
+#: src/malferma_libro/app.py:1864
 msgid "Wait for the page to load."
 msgstr "Дочекайтеся завантаження сторінки."
 
@@ -2036,7 +2036,7 @@ msgstr "Дочекайтеся завантаження сторінки."
 msgid "Waiting for data…"
 msgstr "Очікування даних…"
 
-#: src/malferma_libro/app.py:1351
+#: src/malferma_libro/app.py:1353
 msgid "Window appearance"
 msgstr "Оформлення вікна"
 
@@ -2044,7 +2044,7 @@ msgstr "Оформлення вікна"
 msgid "XML nesting is too deep"
 msgstr "надто велика вкладеність XML"
 
-#: src/malferma_libro/app.py:1309
+#: src/malferma_libro/app.py:1311
 msgid "Your desktop environment controls system fonts, scaling, and window buttons. Widgets use libadwaita."
 msgstr "Системні шрифти, масштаб і кнопки вікна задає робоче середовище. Віджети використовують libadwaita."
 
@@ -2104,7 +2104,7 @@ msgstr "{label}: пошкоджений XML"
 msgid "{label}: the XML exceeds the size limit"
 msgstr "{label}: XML перевищує допустимий розмір"
 
-#: src/malferma_libro/app.py:2739 src/malferma_libro/library_ui.py:130 src/malferma_libro/library_ui.py:201
+#: src/malferma_libro/app.py:2746 src/malferma_libro/library_ui.py:130 src/malferma_libro/library_ui.py:201
 msgid "{percent}% read"
 msgstr "{percent}% прочитано"
 
