@@ -52,6 +52,9 @@ class CatalogTests(unittest.TestCase):
                     self.assertEqual(i18n._("Online libraries"), "Online libraries")
                     continue
                 entries = translations.read_po(ROOT / "po" / f"{language}.po")
+                missing = [entry.key for entry in entries if entry.msgid and not entry.obsolete
+                           and not all(value.strip() for value in entry.translations.values())]
+                self.assertEqual(missing, [], f"Empty translations in {language}: {missing}")
                 compiled = translations.validate(entries, language, expected)
                 mo = i18n.LOCALE_DIR / language / "LC_MESSAGES" / "malferma-libro.mo"
                 self.assertEqual(mo.read_bytes(), compiled)

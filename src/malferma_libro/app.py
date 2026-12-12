@@ -1652,6 +1652,10 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         # Prefer even sizes and keep symbolic icons within the button allocation.
         top_icon, bottom_icon = (max(8, min(value - 2, 2 * round(value * 0.30)))
                                  for value in (top_button, bottom_button))
+        # A tall compact header keeps its 28 px buttons and enlarges only
+        # their icons, leaving room for every action and window control.
+        if self._compact_header and header_height > 32:
+            top_icon = min(top_button - 4, 2 * round(header_height * 0.26))
         footer_padding = max(1, min(9, (footer_height - 18) // 2))
         slider_thumb = max(10, min(24, round(footer_height * 0.45)))
         slider_track = max(2, min(6, round(footer_height / 9)))
@@ -1660,7 +1664,7 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         header_title_size = max(9, round(header_height * 0.46))
         style_key = (background, foreground, surrounding, notice_text, size, family, weight,
                      self.library.settings["line_spacing"], high_contrast,
-                     self.library.settings.get("brightness", 1.0), native_contrast, interface_dark, header_height, footer_height, top_button)
+                     self.library.settings.get("brightness", 1.0), native_contrast, interface_dark, header_height, footer_height, top_button, bottom_button)
         if style_key == self._reader_style_key:
             self.sync_day_night()
             return

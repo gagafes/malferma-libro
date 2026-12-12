@@ -2,20 +2,20 @@
 
 ## Malferma Libro 0.6.0-1 · 12 December 2026
 
-Local candidate on Debian 13 x86_64, Python 3.13, GTK 4 under Xvfb. The reference package was 0.5.0-4 from the published release. Candidate application code comes from local41.
+The release series started from local41. The upgrade baseline is the published DEB 0.5.0-4.
 
-**DEB SHA-256** `c694bbaeb2392e450ffd82e3f4f92c586f159b44394251a6c756cd01ad2eac3b`
+**Current candidate DEB SHA-256** `33adaf2b09c42612c152f1067c9265ca1056e98f64b53e93e1c97097ca4c04d7`
 
-| Check | Local result |
+| Check | Result and scope |
 | --- | --- |
-| Source and translations | 348 unittest cases passed. Two GUI classes were skipped by design and exercised separately. All 30 PO/MO catalogs matched 527 English messages. Six have all strings, 24 have 436 each. |
-| Native GUI | All 53 cases passed across the original run and targeted reruns. Eight additional illustration cases passed at 200% scale. GTK and Adwaita logged width warnings during resize and shortcut tests. The reading view was inspected at 560 and 1180 pixels. |
-| Static and dependency checks | Ruff E9/F, actionlint and desktop-file-validate passed. Bandit found no medium or high severity issues at the CI threshold. Semgrep reported zero findings with 65 rules on 69 files after the portable helper fix. pip-audit found no known vulnerabilities in the resolved Markdown and XML requirements. This check excludes distribution libraries and optional Piper. |
-| Library upgrade | Package contents were extracted into isolated directories. The test profile from 0.5.0-4 retained the book, reading position, bookmark, note and custom OPDS source. Resuming the last book is enabled once on upgrade. Explicit opt-out was verified after reopening. |
-| Delivery | APT simulated the upgrade from local41. Verified package payload checksums, CLI version and four guides. AppImage in extraction mode and the self-extracting .run file opened a test book under Xvfb. |
-| Performance sample | Five runs per version with a 2,205,009-byte UTF-8 TXT file and a match at the end. Median load and search times were 438 ms and 62 ms in 0.5.0-4, 415 ms and 52 ms in this candidate. This is a local sample under varying load. |
+| Translations | All 30 catalogs cover 527 messages. The 2,184 new entries were checked for omissions, technical names and correspondence with the compiled catalogs. Native-speaker review is separate. |
+| Desktop | The maintainer confirmed successful desktop checks including Piper and FUSE for the preceding candidate. Two local Russian voices also produced 22,050 Hz WAV audio in a separate synthesis test. The digest above identifies the subsequent translation and layout update. |
+| GTK | The first [build and upgrade run](https://github.com/gagafes/malferma-libro/actions/runs/49007112179) passed 53 native cases plus eight at 200% scale. A width warning remained with 64 px bars at 560 px window width. The compact layout now limits both button rows. Inspect the latest run for the final commit. |
+| CI | The initial run covered clean installation and upgrades on Debian 13 and Ubuntu 24.04, and opening a book in .run and AppImage builds for x86_64 and aarch64, including native FUSE. [Quality and security](https://github.com/gagafes/malferma-libro/actions/runs/49007112089) passed on the same initial commit. |
+| Profile upgrade | Books, positions, bookmarks, notes and custom OPDS sources survived the isolated migration. Automatic reopening is enabled once on upgrade. Explicit opt-out was verified after reopening. |
+| Performance sample | Five runs per version with a 2,205,009-byte UTF-8 TXT file and a match at the end. Median load and search times were 438 ms and 62 ms in 0.5.0-4, 415 ms and 52 ms in the initial candidate. This is a local sample under varying load. |
 
-Publication still requires the remote workflows on the candidate commit, including clean APT installs and upgrades on Debian 13 and Ubuntu 24.04, and the portable build matrix for x86_64 and aarch64. The local portable builds use Debian 13 libraries. Native FUSE mounting, audio playback and assistive technology need desktop verification.
+For publication, use the [workflow results for the exact release commit](https://github.com/gagafes/malferma-libro/actions) and match the tested DEB against the build checksum.
 
 ## Malferma Libro 0.5.0-3 · 6 December 2026
 
