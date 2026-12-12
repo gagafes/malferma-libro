@@ -9,7 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 from bisect import bisect_left, bisect_right
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import weakref
 
 from .illustrations import TextImageOffsets, decode_illustration
@@ -50,6 +50,7 @@ class _InlineWidget:
     placeholder: object
     target: tuple = (0, 0)
     failed: bool = False
+    copies: list = field(default_factory=list)
 
 
 class IllustrationUIMixin:
@@ -81,8 +82,9 @@ class IllustrationUIMixin:
         self._illustration_generation += 1
         self._close_illustration_viewer()
         for item in self._illustration_items:
-            if item.button.get_parent() is self.text_view:
-                self.text_view.remove(item.button)
+            for control in (item.button, *(control for control, _picture, _placeholder in item.copies)):
+                if (view := control.get_parent()) is not None:
+                    view.remove(control)
         self._illustration_items.clear()
         self._illustration_anchor_offsets.clear()
         self._illustration_resident.clear()
@@ -91,10 +93,59 @@ class IllustrationUIMixin:
         # unbounded number of stale image decodes behind the two workers.
         self._reader_image_offsets = TextImageOffsets(0, ())
 
-    def set_chapter_illustrations(self, images):
+    def illustration_widgets(self, reference):
         from gi.repository import Gtk
         from .app import accessible_label, bind
 
+        picture = _sized_picture(can_shrink=True, content_fit=Gtk.ContentFit.CONTAIN)
+        picture.set_can_target(False)
+        placeholder = Gtk.Image.new_from_icon_name("image-x-generic-symbolic")
+        placeholder.set_pixel_size(32)
+        placeholder.add_css_class("dim-label")
+        stack = Gtk.Stack()
+        stack.add_named(placeholder, "placeholder")
+        stack.add_named(picture, "picture")
+        stack.set_visible_child_name("placeholder")
+        control = Gtk.Button(child=stack, has_frame=False)
+        control.add_css_class("flat")
+        caption = reference.alt or _("Illustration")
+        accessible_label(control, caption)
+        bind(control, tooltip_text=caption)
+        bind(picture, alternative_text=caption)
+        control.connect("clicked", lambda _button: self.open_illustration(reference))
+        return control, picture, placeholder
+
+    def sync_illustration_columns(self):
+        views = [view for scroll, view in self.extra_text_columns if scroll.get_child() is view and scroll.get_visible()]
+        for item in self._illustration_items:
+            while len(item.copies) > len(views):
+                control, _picture, _placeholder = item.copies.pop()
+                control.get_parent().remove(control)
+            for view in views[len(item.copies):]:
+                control, picture, placeholder = self.illustration_widgets(item.reference)
+                view.add_child_at_anchor(control, item.anchor)
+                item.copies.append((control, picture, placeholder))
+                width, height = getattr(item.picture, "display_size", (1, 1))
+                picture.set_display_size(width, height)
+                control.get_child().set_size_request(width, height)
+                self.paint_inline_picture(item, control, picture, placeholder, item.picture.get_paintable())
+
+    @staticmethod
+    def paint_inline_picture(item, control, picture, placeholder, texture):
+        from .app import accessible_label, bind
+
+        if item.failed:
+            placeholder.set_from_icon_name("image-missing-symbolic")
+            accessible_label(control, _("Illustration unavailable"))
+            bind(control, tooltip_text=_("Illustration unavailable"))
+        picture.set_paintable(texture)
+        control.get_child().set_visible_child_name("placeholder" if texture is None else "picture")
+
+    def paint_inline_illustration(self, item, texture):
+        for control, picture, placeholder in ((item.button, item.picture, item.placeholder), *item.copies):
+            self.paint_inline_picture(item, control, picture, placeholder, texture)
+
+    def set_chapter_illustrations(self, images):
         text_length = len(self.buffer.get_text(self.buffer.get_start_iter(),
                                               self.buffer.get_end_iter(), True))
         references = sorted((image for image in images
@@ -105,27 +156,12 @@ class IllustrationUIMixin:
         for index, reference in enumerate(references):
             offset = reference.offset + index
             anchor = self.buffer.create_child_anchor(self.buffer.get_iter_at_offset(offset))
-            picture = _sized_picture(can_shrink=True, content_fit=Gtk.ContentFit.CONTAIN)
-            picture.set_can_target(False)
-            placeholder = Gtk.Image.new_from_icon_name("image-x-generic-symbolic")
-            placeholder.set_pixel_size(32)
-            placeholder.add_css_class("dim-label")
-            stack = Gtk.Stack()
-            stack.add_named(placeholder, "placeholder")
-            stack.add_named(picture, "picture")
-            stack.set_visible_child_name("placeholder")
-            control = Gtk.Button(child=stack, has_frame=False)
-            control.add_css_class("flat")
-            caption = reference.alt or _("Иллюстрация")
-            accessible_label(control, caption)
-            bind(control, tooltip_text=caption)
-            bind(picture, alternative_text=caption)
+            control, picture, placeholder = self.illustration_widgets(reference)
             item = _InlineWidget(reference, anchor, control, picture, placeholder)
-            control.connect("clicked", lambda _button, current=reference:
-                            self.open_illustration(current))
             self.text_view.add_child_at_anchor(control, anchor)
             self._illustration_items.append(item)
             self._illustration_anchor_offsets.append(offset)
+        self.sync_illustration_columns()
         self.update_illustration_layout()
         self.schedule_illustration_scan()
 
@@ -145,14 +181,14 @@ class IllustrationUIMixin:
             factor = min(1.0, width / max(1, image.width), 900 / max(1, image.height))
             logical_width = max(1, round(image.width * factor))
             logical_height = max(1, round(image.height * factor))
-            item.picture.set_display_size(logical_width, logical_height)
-            item.button.get_child().set_size_request(logical_width, logical_height)
+            for control, picture, _placeholder in ((item.button, item.picture, item.placeholder), *item.copies):
+                picture.set_display_size(logical_width, logical_height)
+                control.get_child().set_size_request(logical_width, logical_height)
             # Each thumbnail is at most 4 MP; the cache also has a total budget.
             pixel_factor = min(scale, 2048 / logical_width, 2048 / logical_height)
             item.target = (max(1, round(logical_width * pixel_factor)),
                            max(1, round(logical_height * pixel_factor)))
-            item.picture.set_paintable(None)
-            item.button.get_child().set_visible_child_name("placeholder")
+            self.paint_inline_illustration(item, None)
         self.schedule_illustration_scan()
 
     def schedule_illustration_scan(self, *_args):
@@ -166,9 +202,10 @@ class IllustrationUIMixin:
         if not self._illustration_items or not self.text_view.get_mapped():
             return []
         rectangle = self.text_view.get_visible_rect()
+        columns = 1 + sum(scroll.get_visible() for scroll, _view in self.extra_text_columns)
         positions = []
         for y in (max(0, rectangle.y - rectangle.height),
-                  rectangle.y + rectangle.height * 2):
+                  rectangle.y + rectangle.height * (columns + 1)):
             _found, iterator, _trailing = self.text_view.get_iter_at_position(rectangle.x, y)
             positions.append(iterator.get_offset())
         first = max(0, bisect_left(self._illustration_anchor_offsets, positions[0]) - 1)
@@ -176,7 +213,7 @@ class IllustrationUIMixin:
                    bisect_right(self._illustration_anchor_offsets, positions[1]) + 1)
         # Prefer the viewport's middle when tiny inline icons outnumber slots.
         _found, middle, _trailing = self.text_view.get_iter_at_position(
-            rectangle.x, rectangle.y + rectangle.height // 2)
+            rectangle.x, rectangle.y + rectangle.height * columns // 2)
         candidates = sorted(range(first, last), key=lambda index:
                             abs(self._illustration_anchor_offsets[index] - middle.get_offset()))
         result, pixels = [], 0
@@ -232,7 +269,7 @@ class IllustrationUIMixin:
 
     def _finish_illustration(self, future):
         from gi.repository import Gdk
-        from .app import accessible_label, bind
+        from .app import bind
 
         request = self._illustration_running.pop(future, None)
         if request is None or self._illustrations_closed:
@@ -248,24 +285,21 @@ class IllustrationUIMixin:
                     if pixbuf is not None:
                         state["picture"].set_paintable(Gdk.Texture.new_for_pixbuf(pixbuf))
                     else:
-                        bind(self._illustration_viewer, title=_("Иллюстрация недоступна"))
+                        bind(self._illustration_viewer, title=_("Illustration unavailable"))
         elif request[1] == self._illustration_generation:
             index, target = request[2:]
             item = self._illustration_items[index]
             if item.target == target:
                 if pixbuf is None:
                     item.failed = True
-                    item.placeholder.set_from_icon_name("image-missing-symbolic")
-                    accessible_label(item.button, _("Иллюстрация недоступна"))
-                    bind(item.button, tooltip_text=_("Иллюстрация недоступна"))
+                    self.paint_inline_illustration(item, None)
                 elif index in self._nearby_illustrations():
                     pixels = pixbuf.get_width() * pixbuf.get_height()
                     while self._illustration_resident and (
                             sum(self._illustration_resident.values()) + pixels
                             > self._ILLUSTRATION_MEMORY_PIXELS):
                         self._evict_illustration(next(iter(self._illustration_resident)))
-                    item.picture.set_paintable(Gdk.Texture.new_for_pixbuf(pixbuf))
-                    item.button.get_child().set_visible_child_name("picture")
+                    self.paint_inline_illustration(item, Gdk.Texture.new_for_pixbuf(pixbuf))
                     self._illustration_resident[index] = pixels
         self.schedule_illustration_scan()
         return False
@@ -273,8 +307,7 @@ class IllustrationUIMixin:
     def _evict_illustration(self, index):
         self._illustration_resident.pop(index, None)
         item = self._illustration_items[index]
-        item.picture.set_paintable(None)
-        item.button.get_child().set_visible_child_name("placeholder")
+        self.paint_inline_illustration(item, None)
 
     def open_illustration(self, reference):
         from gi.repository import Adw, Gdk, Gtk
@@ -284,13 +317,13 @@ class IllustrationUIMixin:
             return
         self._close_illustration_viewer()
         window = Adw.Window(transient_for=self, modal=True, default_width=960, default_height=720)
-        bind(window, title=_("Иллюстрация"))
+        bind(window, title=_("Illustration"))
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
         toolbar.add_top_bar(header)
         picture = _sized_picture(can_shrink=True, content_fit=Gtk.ContentFit.CONTAIN,
                                  halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
-        bind(picture, alternative_text=reference.alt or _("Иллюстрация"))
+        bind(picture, alternative_text=reference.alt or _("Illustration"))
         scroller = Gtk.ScrolledWindow(has_frame=False)
         scroller.set_child(picture)
         toolbar.set_content(scroller)
@@ -303,9 +336,9 @@ class IllustrationUIMixin:
         self._illustration_viewer = window
         self._illustration_viewer_state = state
         for icon, caption, callback in (
-                ("zoom-out-symbolic", _("Уменьшить"), lambda *_: self._zoom_illustration(1 / 1.25)),
-                ("zoom-in-symbolic", _("Увеличить"), lambda *_: self._zoom_illustration(1.25)),
-                ("zoom-fit-best-symbolic", _("По размеру окна"), self._fit_illustration)):
+                ("zoom-out-symbolic", _("Zoom out"), lambda *_: self._zoom_illustration(1 / 1.25)),
+                ("zoom-in-symbolic", _("Zoom in"), lambda *_: self._zoom_illustration(1.25)),
+                ("zoom-fit-best-symbolic", _("Fit to window"), self._fit_illustration)):
             control = Gtk.Button(icon_name=icon)
             bind(control, tooltip_text=caption)
             accessible_label(control, caption)

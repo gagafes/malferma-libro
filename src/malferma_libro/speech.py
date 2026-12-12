@@ -125,7 +125,7 @@ def split_chunks(text: str, offset: int = 0, limit: int = MAX_CHUNK_CHARS) -> It
     Whitespace is preserved so resuming cannot drift relative to the book.
     """
     if limit < 1:
-        raise ValueError(_("Размер фрагмента должен быть положительным."))
+        raise ValueError(_("The chunk size must be positive."))
     start = min(max(0, offset), len(text))
     while start < len(text):
         end = min(start + limit, len(text))
@@ -232,9 +232,9 @@ class SpeechReader:
 
     def start(self, text: str, offset: int = 0, language: str = "auto", rate: int = 180, voice_id: str = "auto") -> None:
         if not isinstance(text, str):
-            raise TypeError(_("Текст озвучки должен быть строкой."))
+            raise TypeError(_("Text to read aloud must be a string."))
         if language not in SPEECH_LANGUAGE_CODES:
-            raise ValueError(_("Неизвестный язык озвучки: {language}.").format(language=language))
+            raise ValueError(_("Unknown narration language: {language}.").format(language=language))
         rate = max(80, min(450, int(rate)))
         offset = max(0, min(len(text), int(offset)))
         with self._condition:
@@ -248,14 +248,14 @@ class SpeechReader:
                 self._set_state(
                     generation,
                     "unavailable",
-                    _("Для озвучки установите Piper по инструкции в руководстве пользователя.") if self._engine is None else _("Для воспроизведения озвучки установите paplay или aplay."),
+                    _("To read aloud, install Piper by following the instructions in the user guide.") if self._engine is None else _("To play the read-aloud audio, install paplay or aplay."),
                 )
                 return
             voice = detect_language(text[offset : offset + 4000]) if language == "auto" else language
             if voice is None:
                 self._set_state(
                     generation, "error",
-                    _("Не удалось определить поддерживаемый язык озвучки. Выберите русский, украинский, английский, немецкий, французский, испанский, итальянский или португальский в настройках."),
+                    _("Could not determine a supported read-aloud language. Select Russian, Ukrainian, English, German, French, Spanish, Italian or Portuguese in settings."),
                 )
                 return
             session = _Session(generation, text, offset, voice, rate, voice_id or "auto")
@@ -384,7 +384,7 @@ class SpeechReader:
                     return
                 if model is None:
                     name = dict(SPEECH_LANGUAGE_CHOICES).get(session.language, session.language)
-                    raise RuntimeError(_("Голос Piper «{language}» не установлен. Загрузите голос в настройках.").format(language=name))
+                    raise RuntimeError(_("A Piper voice for “{language}” is not installed. Download the voice in settings.").format(language=name))
             model = Path(model)
             config = Path(str(model) + ".json")
             # The parent owns this directory too, so SIGKILL of a stuck worker
@@ -450,15 +450,15 @@ class SpeechReader:
             with self._condition:
                 if session.generation == self._generation and not was_cancelled:
                     self._session = None
-                    self._set_state(session.generation, "error", _("Не удалось озвучить текст: {error}").format(error=error))
+                    self._set_state(session.generation, "error", _("Could not read the text aloud: {error}").format(error=error))
 
     @staticmethod
     def _worker_error(error: bytes, returncode: int) -> str:
         messages = {
-            "runtime": _("Не удалось запустить Piper."),
-            "model": _("Не удалось загрузить голос Piper."),
-            "synthesis": _("Не удалось синтезировать речь Piper."),
-            "playback": _("Не удалось воспроизвести озвучку."),
+            "runtime": _("Could not start Piper."),
+            "model": _("Could not load the Piper voice."),
+            "synthesis": _("Could not synthesize speech with Piper."),
+            "playback": _("Could not play the read-aloud audio."),
         }
         for line in reversed(error.decode("utf-8", errors="replace").splitlines()):
             if line.startswith("PIPER_ERROR "):
@@ -468,4 +468,4 @@ class SpeechReader:
                 except (ValueError, KeyError, TypeError):
                     break
         detail = error.decode("utf-8", errors="replace").strip()[:400]
-        return detail or _("Код завершения {code}").format(code=returncode)
+        return detail or _("Exit code {code}").format(code=returncode)

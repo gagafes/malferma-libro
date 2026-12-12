@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from itertools import accumulate
 
+REFERENCE_PAGE_CHARS = 1800
+
 
 @dataclass(frozen=True)
 class ReadingProgressIndex:
@@ -14,14 +16,16 @@ class ReadingProgressIndex:
 
     cumulative: tuple[int, ...] = (0,)
     paged: bool = False
+    reference_pages: tuple[int, ...] = (0,)
 
     @classmethod
     def from_book(cls, book):
         if not book or not book.chapters:
             return cls()
         paged = book.page_document is not None
-        sizes = (1 if paged else len(item.text) for item in book.chapters)
-        return cls(tuple(accumulate(sizes, initial=0)), paged)
+        sizes = tuple(1 if paged else len(item.text) for item in book.chapters)
+        pages = (max(1, (size + REFERENCE_PAGE_CHARS - 1) // REFERENCE_PAGE_CHARS) for size in sizes)
+        return cls(tuple(accumulate(sizes, initial=0)), paged, tuple(accumulate(pages, initial=0)))
 
     @property
     def total_chars(self):

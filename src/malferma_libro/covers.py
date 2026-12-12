@@ -280,6 +280,8 @@ def _walk_bases(node, base):
 
 
 def _archive_read(archive, name, limit):
+    from .books import _Archive
+
     if name.endswith("/"):
         return None
     try:
@@ -288,8 +290,11 @@ def _archive_read(archive, name, limit):
             entry = native.getinfo(name)
             if not 0 < entry.file_size <= limit or entry.flag_bits & 1:
                 return None
-            with native.open(entry) as stream:
-                data = stream.read(limit + 1)
+            if isinstance(archive, _Archive):
+                data = archive.read(name, limit=limit)
+            else:
+                with native.open(entry) as stream:
+                    data = stream.read(limit + 1)
         else:
             data = archive.read(name)
         return data if 0 < len(data) <= limit else None
@@ -439,6 +444,9 @@ def extract_cover(path: Path | str) -> CoverData | None:
         if suffix == ".cbz":
             from .cbz import extract_cover as cbz_cover
             return cbz_cover(path)
+        if suffix == ".mobi":
+            from .mobi import load_mobi
+            return load_mobi(path).cover
         if suffix == ".epub":
             archive = _Archive(path)
             container_data = _archive_read(archive, "META-INF/container.xml", MAX_COVER_XML_BYTES)

@@ -102,6 +102,14 @@ class LocalMarkupTests(unittest.TestCase):
         self.assertIn("Гетьте, думи!", book.chapters[0].text)
         self.assertIn("  line one\n    line two", book.chapters[0].text)
 
+    def test_markdown_tables_keep_cells_and_compact_rows(self):
+        book = self.load("table.md", "# Table\n\n| Name | Notes |\n| --- | :---: |\n"
+                         "| **Ada** | A \\| B |\n| Lin | `x` |\n\n## Next\n")
+        content = book.chapters[0].text
+        self.assertIn("Name | Notes\n| Ada | A | B\n| Lin | x", content)
+        self.assertNotIn(":---:", content)
+        self.assertEqual(content[book.outline[1].offset:][:4], "Next")
+
     def test_markdown_html_is_literal_text_and_never_executed(self):
         book = self.load("literal.markdown", "# Example\n\n<script>alert('inert')</script>\n\n![Picture](https://example.org/a.png)\n")
         self.assertIn("<script>alert('inert')</script>", book.chapters[0].text)

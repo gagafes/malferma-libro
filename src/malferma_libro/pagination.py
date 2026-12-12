@@ -10,6 +10,19 @@ from dataclasses import dataclass
 import math
 
 from .book_pagination import PageSpan, reference_page_position, reference_page_range
+from .storage import PAGE_TURN_DURATIONS_US
+
+
+def turn_progress(t):
+    """Integrate a smooth velocity ramp with a steady middle half."""
+    t = min(1.0, max(0.0, t))
+    if t > 0.75:
+        return 1.0 - turn_progress(1.0 - t)
+    if t >= 0.25:
+        return (t - 0.125) / 0.75
+    x = 4 * t
+    # Integral of smootherstep: zero acceleration and jerk at each join.
+    return x ** 4 * (2.5 - 3 * x + x * x) / 3
 
 
 @dataclass(frozen=True)
@@ -86,15 +99,16 @@ class PageNumberMixin:
             halign=Gtk.Align.CENTER,
             can_focus=False,
             xalign=1.0,
-            width_chars=16, max_width_chars=24, ellipsize=Pango.EllipsizeMode.END,
+            width_chars=22, max_width_chars=22, ellipsize=Pango.EllipsizeMode.END,
         )
         self.page_number_label.add_css_class("reader-page-number")
-        self.reading_progress = Gtk.Label(width_chars=4)
+        self.reading_progress = Gtk.Label(width_chars=4, max_width_chars=4, ellipsize=Pango.EllipsizeMode.END)
         self.reading_progress.add_css_class("reader-progress-percent")
-        separator = Gtk.Label(label="·")
+        separator = self.page_number_separator = Gtk.Label(label="·")
         separator.add_css_class("dim-label")
         separator.update_state([Gtk.AccessibleState.HIDDEN], [True])
-        position = Gtk.Box(spacing=6)
+        position = self.page_position = Gtk.Box(spacing=6)
+        position.add_css_class("page-position")
         for item in (self.page_number_label, separator, self.reading_progress):
             position.append(item)
         self.page_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1, 2, 1)
@@ -104,34 +118,81 @@ class PageNumberMixin:
         self.page_scale.set_hexpand(True)
         self.page_scale.set_valign(Gtk.Align.CENTER)
         self.page_scale.get_adjustment().set_page_increment(10)
-        bind(self.page_scale, tooltip_text=_("Страницы"))
-        accessible_label(self.page_scale, _("Страницы"))
+        bind(self.page_scale, tooltip_text=_("Pages"))
+        accessible_label(self.page_scale, _("Pages"))
         self._page_seek_source = None
+        self._spread_turns = []
         self._page_seek_target = None
         self._page_number_state = None
         self._current_page_span = None
         self._page_scale_handler = self.page_scale.connect("value-changed", self.queue_page_seek)
         self.reader_footer = Gtk.Box(spacing=10, margin_start=12, margin_end=12,
                                      visible=False)
-        self.reader_footer.set_size_request(-1, 36)
+        self.reader_footer.add_css_class("reader-footer")
         self.reader_footer.append(self.page_scale)
         self.reader_footer.append(position)
         # A bottom bar sits outside the toast overlay: notifications must not
         # intercept clicks on the track or the narration controls.
-        self.toolbar_view.add_bottom_bar(self.reader_footer)
+        self.bottom_bars = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.bottom_bars.append(self.reader_footer)
+        self.toolbar_view.add_bottom_bar(self.bottom_bars)
         reader_overlay.set_child(None)
-        self.reader_surface = Gtk.Box(orientation=Gtk.Orientation.VERTICAL,
-                                      vexpand=True, hexpand=True)
+        self.reader_surface = Gtk.Box(vexpand=True, hexpand=True)
+        self.reader_surface.set_direction(Gtk.TextDirection.LTR)
         self.reader_surface.add_css_class("reader-surface")
         self.reader_scroll.set_vexpand(True)
-        self.reader_surface.append(self.reader_scroll)
+        swipe = Gtk.GestureSwipe(touch_only=True)
+        swipe.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        swipe.connect("swipe", self.turn_by_swipe)
+        self.reader_surface.add_controller(swipe)
+        self._touchpad_axis = None
+        touchpad = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.BOTH_AXES)
+        touchpad.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        touchpad.connect("scroll-begin", self.begin_touchpad_turn)
+        touchpad.connect("scroll", self.track_touchpad_turn)
+        touchpad.connect("scroll-end", self.end_touchpad_turn)
+        self.reader_surface.add_controller(touchpad)
+        self.init_text_spread()
+        self.reader_surface.append(self.text_columns)
         reader_overlay.set_child(self.reader_surface)
+        self._turn_scale = None
+        self._turn_tick = None
+        self._page_paintable = Gtk.WidgetPaintable.new(self.reader_surface)
+        from .page_text_view import PageTurn
+        self._turn_picture = PageTurn(self.text_columns.get_margin_top())
+        reader_overlay.add_overlay(self._turn_picture)
         self._page_number_adjustment = self.reader_scroll.get_vadjustment()
         self._page_number_handlers = tuple(
             self._page_number_adjustment.connect(signal, self.update_page_number)
             for signal in ("changed", "value-changed")
         )
         self.update_page_number()
+
+    def advance_turn_scale(self, progress):
+        if self._turn_scale is None:
+            return
+        start, target = self._turn_scale
+        with self.page_scale.handler_block(self._page_scale_handler):
+            self.page_scale.get_adjustment().set_value(start + (target - start) * progress)
+        if progress >= 1:
+            self._turn_scale = None
+
+    def set_scale_position(self, target, spreads):
+        self._turn_scale = None
+        scale = self.page_scale
+        adjustment = scale.get_adjustment()
+        start = adjustment.get_value()
+        with scale.handler_block(self._page_scale_handler):
+            if adjustment.get_upper() != spreads:
+                adjustment.configure(target, 1, spreads, 1, 10, 0)
+                return
+            if start == target:
+                return
+            if self._turn_tick is None or not scale.get_mapped():
+                adjustment.set_value(target)
+                return
+        # The thumb and the paper use the same frame and easing function.
+        self._turn_scale = (start, target)
 
     def cancel_page_seek(self):
         if self._page_seek_target is not None:
@@ -144,14 +205,150 @@ class PageNumberMixin:
             self._page_seek_source = None
             self._page_number_state = None
 
+    def reading_spread_size(self):
+        return self._reading_spread_size
+
+    def begin_touchpad_turn(self, controller):
+        self._touchpad_axis = "pending"
+        self._touchpad_distance = 0.0
+
+    def track_touchpad_turn(self, controller, dx, dy):
+        if self._touchpad_axis is None or not self.book:
+            return False
+        if self._touchpad_axis == "pending":
+            if not dx and not dy:
+                return False
+            if self.is_paged():
+                horizontal = self.reader_scroll.get_hadjustment()
+                if horizontal.get_upper() > horizontal.get_page_size() + 1 or abs(dy) >= abs(dx):
+                    self._touchpad_axis = None
+                    return False
+            self._touchpad_axis = "x" if abs(dx) > abs(dy) else "y"
+        self._touchpad_distance += dx if self._touchpad_axis == "x" else dy
+        return True
+
+    def end_touchpad_turn(self, controller):
+        from gi.repository import Gdk
+
+        axis, self._touchpad_axis = self._touchpad_axis, None
+        if axis not in ("x", "y"):
+            return
+        pixels = hasattr(controller, "get_unit") and controller.get_unit() == Gdk.ScrollUnit.SURFACE
+        if abs(self._touchpad_distance) >= (45 if pixels else 1):
+            self.move_reading_spread(1 if self._touchpad_distance > 0 else -1)
+
+    def turn_by_swipe(self, gesture, vx, vy):
+        if not self.book or abs(vx) < 150 or abs(vx) < 1.5 * abs(vy):
+            return
+        if self.is_paged():
+            horizontal = self.reader_scroll.get_hadjustment()
+            if horizontal.get_upper() > horizontal.get_page_size() + 1:
+                return
+        self.move_reading_spread(1 if vx < 0 else -1)
+
+    def finish_page_transition(self):
+        if self._turn_tick is not None:
+            self.reader_surface.remove_tick_callback(self._turn_tick)
+            self._turn_tick = None
+        self.advance_turn_scale(1.0)
+        self._turn_picture.clear()
+
+    def start_page_transition(self, direction):
+        self.finish_page_transition()
+        surface = self.reader_surface
+        duration = PAGE_TURN_DURATIONS_US[self.library.settings["page_turn_animation"]]
+        if not duration or not surface.get_mapped() or not surface.get_settings().get_property("gtk-enable-animations"):
+            return
+        size = surface.get_width(), surface.get_height()
+        image = self._page_paintable.get_current_image()
+        if image.get_intrinsic_width() <= 0 or image.get_intrinsic_height() <= 0:
+            return
+        picture = self._turn_picture
+        picture.begin(image, direction, self._turn_paper)
+        book = self.book
+        started = surface.get_frame_clock().get_frame_time()
+        ready = None
+
+        def turn(widget, clock):
+            nonlocal ready
+            now = clock.get_frame_time()
+            if self.book is book and size == (widget.get_width(), widget.get_height()):
+                # Keep the last complete frame through the short layout pass.
+                # Slow document renders must still show their loading indicator.
+                if (self._restoring or (self.is_paged() and not self._document_ready)) and now - started < 150_000:
+                    return True
+                if ready is None:
+                    ready = now
+                progress = turn_progress((now - ready) / duration)
+                if progress < 1:
+                    picture.advance(progress)
+                    self.advance_turn_scale(progress)
+                    return True
+            self._turn_tick = None
+            self.finish_page_transition()
+            return False
+
+        self._turn_tick = surface.add_tick_callback(turn)
+
+    def move_reading_spread(self, direction):
+        if self._restoring or not self.book or (self.is_paged() and not self._document_ready):
+            return
+        size = self.reading_spread_size()
+        if self.is_paged():
+            target = (self.chapter_index // size + direction) * size
+            if direction < 0 and self.chapter_index % size:
+                target = self.chapter_index // size * size
+            if 0 <= target < len(self.book.chapters):
+                self.start_page_transition(direction)
+                self.display_chapter(target, 0)
+            return
+
+        start, end = self.visible_text_offsets()
+        chapter = self.book.chapters[self.chapter_index]
+        layout = (id(self.book), self.chapter_index, size, self._reader_layout_key)
+        adjustment = self.reader_scroll.get_vadjustment()
+        bottom = adjustment.get_upper() - adjustment.get_page_size()
+        if direction > 0 and start < end < len(chapter.text) and adjustment.get_value() < bottom - 0.01:
+            self._spread_turns.append((layout, end, start))
+            del self._spread_turns[:-128]
+            self.start_page_transition(direction)
+            self.manual_scroll()
+            self.restore_position(end)
+        elif direction < 0 and start > 0:
+            if self._spread_turns and self._spread_turns[-1][:2] == (layout, start):
+                _layout, _current, offset = self._spread_turns.pop()
+            else:
+                view = self.text_view
+                rectangle = view.get_visible_rect()
+                _found, iterator, _trailing = view.get_iter_at_position(
+                    rectangle.x, max(0, rectangle.y - size * rectangle.height),
+                )
+                if not view.starts_display_line(iterator):
+                    view.backward_display_line_start(iterator)
+                offset = self.reader_text_offset(iterator)
+            self.start_page_transition(direction)
+            self.manual_scroll()
+            self.restore_position(offset)
+        else:
+            target = self.chapter_index + direction
+            if 0 <= target < len(self.book.chapters):
+                offset = 0 if direction > 0 else len(self.book.chapters[target].text)
+                self.start_page_transition(direction)
+                self.display_chapter(target, offset)
+        self.queue_progress_save()
+
     def queue_page_seek(self, scale):
         from gi.repository import GLib
 
+        self._turn_scale = None
         self.cancel_page_seek()
         if self._current_page_span is None or self._closing:
             return
-        page = round(scale.get_value())
-        self.bind_page_number(PageSpan(page, page, self._current_page_span.pages), self.is_paged())
+        paged = self.is_paged()
+        size = self.reading_spread_size() if paged else 1
+        page = (round(scale.get_value()) - 1) * size + 1
+        total = self._current_page_span.pages
+        self.bind_page_number(PageSpan(page, min(page + size - 1, total), total), paged)
         # Live feedback while dragging, with one render for a burst of input.
         self._page_seek_source = GLib.timeout_add(120, self.seek_page, page)
 
@@ -167,6 +364,10 @@ class PageNumberMixin:
             chapter, offset = page - 1, 0
         else:
             chapter, offset = reference_page_position(self._reading_progress_index, page)
+        destination = (chapter, offset)
+        origin = (self.chapter_index, self.visible_offset())
+        if destination != origin:
+            self.start_page_transition(1 if destination > origin else -1)
         if chapter != self.chapter_index:
             self.display_chapter(chapter, offset)
         elif not self.is_paged() or self._document_ready:
@@ -177,41 +378,146 @@ class PageNumberMixin:
         self.queue_progress_save()
         return GLib.SOURCE_REMOVE
 
-    def visible_text_offsets(self):
-        """Return the visible display-line range as Unicode character offsets.
+    @staticmethod
+    def numbered_spread_page(view):
+        from gi.repository import Gtk
 
-        A right-to-left line's physical left edge can hit its logical end.
-        Normalize both boundaries to display-line starts before advancing the
-        bottom iterator. Only visible lines need GTK layout, never other chapters.
-        """
-        # Reparenting the viewport can emit adjustment changes before
-        # show_book has replaced the preceding book's chapter index.
+        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        column.add_css_class("spread-page")
+        number = Gtk.Label(xalign=0.5, visible=False)
+        number.add_css_class("spread-page-number")
+        column.append(view)
+        column.append(number)
+        return column, number
+
+    def watch_text_layout(self, view):
+        self.unwatch_text_layout(view)
+        self._layout_clock = view.get_frame_clock()
+        self._text_geometry = None
+        if self._layout_clock is not None:
+            self._layout_handler = self._layout_clock.connect_after("layout", self.align_resized_text)
+
+    def unwatch_text_layout(self, _view):
+        if self._layout_clock is not None:
+            self._layout_clock.disconnect(self._layout_handler)
+            self._layout_clock = None
+
+    def text_geometry(self):
+        return (self.text_view.get_width(), self.text_view.get_height(),
+                tuple(view.get_width() for scroll, view in self.extra_text_columns if scroll.get_visible()))
+
+    def remember_text_top(self):
+        # A rewrapped first line can start before the original character.
+        # Only actual navigation should replace that character.
+        top = self.visible_offset()
+        if self._reader_visible_anchor is None or top != self._reader_last_top:
+            self._reader_visible_anchor = top
+            self._reader_last_top = top
+
+    def align_resized_text(self, _clock):
+        """Align both columns after allocation, before GTK paints this frame."""
+        if self._closing or not self.book or self.is_paged() or self._restoring:
+            return
+        geometry = self.text_geometry()
+        if geometry == self._text_geometry or min(geometry[:2]) <= 0:
+            return
+        if self._reader_visible_anchor is None:
+            self.remember_text_top()
+        anchor = self._reader_visible_anchor
+        self._restoring = True
+        self._pending_offset = anchor
+        try:
+            view = self.text_view
+            adjustment = self.reader_scroll.get_vadjustment()
+            target = view.get_iter_location(self.reader_iter_at_offset(anchor)).y
+            delta = target - view.get_visible_rect().y
+            if anchor == 0:
+                adjustment.set_value(adjustment.get_lower())
+            elif delta:
+                adjustment.set_value(adjustment.get_value() + delta)
+            self.sync_text_spread()
+            self._reader_last_top = self.visible_offset()
+            self._text_geometry = geometry
+        finally:
+            self._restoring = False
+        self.update_progress_label(anchor)
+
+    def text_view_start_offset(self, view):
+        if view.whole_lines:
+            first, _end, _top, _bottom = view.page_lines()
+            return self.reader_text_offset(first)
+        rectangle = view.get_visible_rect()
+        # A physical left edge can hit the logical end of an RTL line.
+        _found, iterator, _trailing = view.get_iter_at_position(rectangle.x, rectangle.y)
+        if not view.starts_display_line(iterator):
+            view.backward_display_line_start(iterator)
+        return self.reader_text_offset(iterator)
+
+    def visible_text_offsets(self, view=None):
+        """Return the visible text of one column or the full spread as character offsets."""
+        # Reparenting can emit adjustment changes before replacing the old chapter index.
         chapter = max(0, min(self.chapter_index, len(self.book.chapters) - 1))
         length = len(self.book.chapters[chapter].text)
         if self._restoring or not self.text_view.get_mapped():
             offset = max(0, min(length, self._pending_offset))
             return offset, offset
-        start = max(0, min(length, self.visible_offset()))
-        rectangle = self.text_view.get_visible_rect()
+        start = max(0, min(length, self.text_view_start_offset(view or self.text_view)))
+        if view is None:
+            view = next((view for scroller, view in reversed(self.extra_text_columns)
+                         if scroller.get_visible() and scroller.get_opacity() > 0), self.text_view)
+        if view.whole_lines:
+            _first, end, _top, _bottom = view.page_lines()
+            return start, max(start, min(length, self.reader_text_offset(end)))
+        rectangle = view.get_visible_rect()
         if rectangle.height <= 0:
             return start, start
-        _found, end, _trailing = self.text_view.get_iter_at_position(
+        _found, end, _trailing = view.get_iter_at_position(
             rectangle.x, rectangle.y + rectangle.height - 1,
         )
-        if not self.text_view.starts_display_line(end):
-            self.text_view.backward_display_line_start(end)
-        if self.text_view.forward_display_line(end):
-            if not self.text_view.starts_display_line(end):
-                self.text_view.backward_display_line_start(end)
+        if not view.starts_display_line(end):
+            view.backward_display_line_start(end)
+        if view.forward_display_line(end):
+            if not view.starts_display_line(end):
+                view.backward_display_line_start(end)
             stop = self.reader_text_offset(end)
         else:
             stop = length
         return start, max(start, min(length, stop))
 
+    def update_spread_page_numbers(self, paged):
+        from .app import bind
+        from .live_i18n import localized as _, localized_join
+
+        chapter = self.chapter_index
+        for index, (picture, number) in enumerate(zip(self.document_pictures, self.document_page_numbers)):
+            visible = paged and index < self.reading_spread_size() and picture.get_paintable() is not None
+            number.set_visible(visible)
+            if visible:
+                page = chapter + index + 1
+                number.set_label(str(page))
+                bind(number, tooltip_text=self.page_number_text(PageSpan(page, page, self.page_document.page_count)))
+
+        columns = [(self.reader_scroll, self.text_view), *self.extra_text_columns]
+        for (scroller, view), number in zip(columns, self.text_page_numbers):
+            visible = not paged and scroller.get_visible()
+            number.set_visible(visible)
+            if visible:
+                ready = not self._restoring and scroller.get_opacity() > 0 and view.get_mapped()
+                number.set_opacity(1 if ready else 0)
+                if ready:
+                    start, end = self.visible_text_offsets(view)
+                    span = reference_page_range(self._reading_progress_index, chapter, start, end)
+                    number.set_label(str(span.first) if span.first == span.last else f"{span.first}–{span.last}")
+                    bind(number, tooltip_text=localized_join(
+                        " · ", (self.page_number_text(span), _("Reference pages for the whole book")),
+                    ))
+
     def current_page_span(self):
         if self.is_paged():
             result = document_page_number(self.chapter_index, self.page_document.page_count)
-            return PageSpan(result.page, result.page, result.pages)
+            visible = sum(picture.get_paintable() is not None for picture in self.document_pictures)
+            count = visible or self.reading_spread_size()
+            return PageSpan(result.page, min(result.pages, result.page + count - 1), result.pages)
         start, end = self.visible_text_offsets()
         return reference_page_range(self._reading_progress_index, self.chapter_index, start, end)
 
@@ -220,49 +526,64 @@ class PageNumberMixin:
         from .live_i18n import localized as _
 
         if span.first == span.last:
-            return _("Страница {page} из {pages}").format(page=span.first, pages=span.pages)
-        return _("Страницы {first}–{last} из {pages}").format(
+            return _("Page {page} of {pages}").format(page=span.first, pages=span.pages)
+        return _("Pages {first}–{last} of {pages}").format(
             first=span.first, last=span.last, pages=span.pages,
         )
 
     def update_page_number(self, *_args):
-        if not hasattr(self, "page_number_label"):
+        if not hasattr(self, "text_page_numbers"):
             return
         if (self.book is None or self._closing
                 or self.stack.get_visible_child_name() != "reader"):
             self.cancel_page_seek()
+            self._turn_scale = None
             self.reader_footer.set_visible(False)
             self._page_number_state = None
             self._current_page_span = None
             return
+        if self._restoring or (not self.is_paged() and self._text_geometry != self.text_geometry()):
+            return
         paged = self.is_paged()
+        self.update_spread_page_numbers(paged)
         result = self._current_page_span = self.current_page_span()
-        state = id(self.book), paged, result
+        state = id(self.book), paged, result, self.reading_spread_size()
         if self._page_seek_source is None and state != self._page_number_state:
             self._page_number_state = state
             self.bind_page_number(result, paged)
             page = self._page_seek_target
             if page is None or not result.first <= page <= result.last:
                 page = result.first
-            with self.page_scale.handler_block(self._page_scale_handler):
-                adjustment = self.page_scale.get_adjustment()
-                adjustment.configure(page, 1, result.pages, 1, 10, 0)
-            self.page_scale.set_sensitive(result.pages > 1)
+            size = self.reading_spread_size() if paged else 1
+            spreads = (result.pages + size - 1) // size
+            self.set_scale_position((page - 1) // size + 1, spreads)
+            self.page_scale.set_sensitive(spreads > 1)
             if hasattr(self, "reading_progress"):
                 self.refresh_reading_progress()
-        self.reader_footer.set_visible(True)
+        hidden = self.library.settings["hidden_reader_elements"]
+        slider, counter, percent, speech = (key not in hidden for key in ("slider", "page_count", "percentage", "narration"))
+        self.page_scale.set_visible(slider)
+        self.page_number_label.set_visible(counter)
+        self.page_number_separator.set_visible(counter and percent)
+        self.reading_progress.set_visible(percent)
+        self.page_position.set_visible(counter or percent)
+        self.speech_frame.set_visible(speech)
+        self.reader_footer.set_visible(slider or counter or percent or speech or self.auto_scroll_toggle.get_sensitive())
 
     def bind_page_number(self, span, paged):
         from .app import accessible_label, bind
         from .live_i18n import localized as _, localized_join
 
         text = self.page_number_text(span)
-        hint = None if paged else _("Условные страницы всей книги")
+        hint = None if paged else _("Reference pages for the whole book")
         description = text if paged else localized_join(" · ", (text, hint))
         bind(self.page_number_label, label=text, tooltip_text=description)
         accessible_label(self.page_number_label, description)
 
     def close_page_numbers(self):
+        self._turn_scale = None
+        self.finish_page_transition()
+        self._page_paintable.set_widget(None)
         self.cancel_page_seek()
         adjustment = getattr(self, "_page_number_adjustment", None)
         if adjustment is not None:

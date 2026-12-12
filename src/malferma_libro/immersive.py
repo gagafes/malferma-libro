@@ -12,6 +12,7 @@ import time
 @dataclass(frozen=True)
 class HeaderContext:
     fullscreen: bool = False
+    windowed: bool = False
     reading: bool = False
     has_book: bool = False
     enabled: bool = True
@@ -19,12 +20,10 @@ class HeaderContext:
     popup: bool = False
     dialog: bool = False
     gesture: bool = False
-    accessibility: bool = False
 
     @property
     def active(self):
-        return (self.fullscreen and self.reading and self.has_book
-                and self.enabled and not self.accessibility)
+        return (self.fullscreen or self.windowed) and self.reading and self.has_book and self.enabled
 
     @property
     def protected(self):
@@ -32,43 +31,17 @@ class HeaderContext:
 
 
 class HeaderVisibility:
-    """Hide idle reading chrome while preserving ways to reach its controls.
+    """Reveal bars at the edge or during an interaction, without an idle delay."""
 
-    Repeated pointer movement outside the header postpones hiding, but never
-    reveals an already hidden header. Entering the top edge and keyboard
-    navigation reveal it. A protected interaction cancels the old deadline,
-    leaving a complete delay after that interaction finishes.
-    """
-
-    def __init__(self, delay=2.0, top_edge=24.0):
-        if not math.isfinite(delay) or delay <= 0:
-            raise ValueError("The header idle delay must be finite and positive")
-        if not math.isfinite(top_edge) or top_edge <= 0:
-            raise ValueError("The header edge must be finite and positive")
-        self.delay = delay
+    def __init__(self, top_edge=8.0):
         self.top_edge = top_edge
         self.revealed = True
-        self.deadline = None
         self.pointer_at_edge = False
         self.pointer_in_header = False
-        self._active = False
 
     def sync(self, context, now):
-        active = context.active
-        if (not active or context.protected or self.pointer_at_edge
-                or self.pointer_in_header):
-            self.revealed = True
-            self.deadline = None
-        elif not self._active:
-            self.revealed = True
-            self.deadline = now + self.delay
-        elif self.revealed:
-            if self.deadline is None:
-                self.deadline = now + self.delay
-            elif now >= self.deadline:
-                self.revealed = False
-                self.deadline = None
-        self._active = active
+        self.revealed = (not context.active or context.protected or self.pointer_at_edge
+                         or self.pointer_in_header)
         return self.revealed
 
     def motion(self, y, header_height, context, now):
@@ -76,8 +49,6 @@ class HeaderVisibility:
             return self.sync(context, now)
         self.pointer_at_edge = 0 <= y <= self.top_edge
         self.pointer_in_header = self.revealed and 0 <= y <= max(0, header_height)
-        if self.revealed and not self.pointer_at_edge and not self.pointer_in_header:
-            self.deadline = now + self.delay
         return self.sync(context, now)
 
     def leave(self, context, now):
@@ -87,12 +58,11 @@ class HeaderVisibility:
 
     def keyboard(self, context, now):
         self.revealed = True
-        self.deadline = now + self.delay
-        return self.sync(context, now)
+        return True
 
 
 class ImmersiveMixin:
-    """Add optional header hiding to a ReaderWindow without owning its UI.
+    """Automatically hide each unpinned reading bar in fullscreen.
 
     The host provides ``toolbar_view``, ``header``, ``stack``, ``book``,
     ``library.settings``, and its ordinary GTK Window methods. Call
@@ -104,12 +74,14 @@ class ImmersiveMixin:
 
         self._immersive_gtk = (Gdk, GLib, Gtk)
         self._immersive_policy = HeaderVisibility()
+        self._immersive_footer_policy = HeaderVisibility()
         self._immersive_source = None
         self._immersive_focus_source = None
         self._immersive_focus_attempts = 0
         self._immersive_closed = False
         self._immersive_motion = Gtk.EventControllerMotion()
         self._immersive_motion.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        self._immersive_motion.connect("enter", self._immersive_pointer_motion)
         self._immersive_motion.connect("motion", self._immersive_pointer_motion)
         self._immersive_motion.connect("leave", self._immersive_pointer_leave)
         self.add_controller(self._immersive_motion)
@@ -120,9 +92,6 @@ class ImmersiveMixin:
         self._immersive_focus_handler = self.connect("notify::focus-widget", self.sync_immersive)
         self._immersive_focus_visible_handler = self.connect("notify::focus-visible", self.sync_immersive)
         self._immersive_active_handler = self.connect("notify::is-active", self.sync_immersive)
-        manager = getattr(self, "style_manager", None)
-        self._immersive_contrast_handler = (manager.connect("notify::high-contrast", self.sync_immersive)
-                                            if manager is not None else None)
         self.sync_immersive()
 
     @staticmethod
@@ -131,10 +100,12 @@ class ImmersiveMixin:
 
     def _immersive_visible_popup(self):
         _gdk, _glib, Gtk = self._immersive_gtk
-        pending = [self]
+        pending = [self.header, self.reader_footer, self.reading_context_popover]
         while pending:
             widget = pending.pop()
-            if isinstance(widget, Gtk.Popover) and widget.get_visible():
+            if not widget.get_visible():
+                continue
+            if isinstance(widget, Gtk.Popover):
                 return True
             child = widget.get_first_child()
             while child is not None:
@@ -158,60 +129,66 @@ class ImmersiveMixin:
                 parent = parent.get_transient_for()
         return False
 
-    def _immersive_context(self):
+    def _immersive_contexts(self):
         settings = self.library.settings
-        manager = getattr(self, "style_manager", None)
         focus = self.get_focus()
-        high_contrast = bool(settings.get("high_contrast", False))
-        if manager is not None:
-            high_contrast = high_contrast or manager.get_high_contrast()
+        fullscreen = self.is_fullscreen()
+        windowed = settings.get("auto_hide_windowed", False)
         context = HeaderContext(
-            fullscreen=self.is_fullscreen(),
+            fullscreen=fullscreen,
+            windowed=windowed,
             reading=self.stack.get_visible_child_name() == "reader",
             has_book=self.book is not None,
-            enabled=settings.get("auto_hide_header", True),
+            enabled=settings.get("auto_hide_header", True) if fullscreen else windowed,
             # Clicking the fullscreen button leaves ordinary input focus on
             # it after the pointer moves into the book. Only visible keyboard
             # focus should pin the header open for navigation.
-            toolbar_focus=((self._immersive_descendant(focus, self.header)
+            toolbar_focus=((self._immersive_descendant(focus, self.top_bars)
                             and focus.has_visible_focus())
                            or self._immersive_focus_source is not None),
             gesture=bool(getattr(self, "_mouse_active", False)),
-            accessibility=high_contrast,
         )
-        # Pointer motion also reaches this method in ordinary windows and in
-        # large libraries. Their header cannot hide, so walking every widget
-        # for popovers and every toplevel for dialogs serves no purpose there.
-        if not context.active:
-            return context
-        return replace(
+        _gdk, _glib, Gtk = self._immersive_gtk
+        footer = replace(
             context,
-            popup=self._immersive_visible_popup(),
-            dialog=(self._immersive_visible_dialog()
-                    or getattr(self, "_native_chooser", None) is not None
-                    or bool(getattr(getattr(self, "_portal_chooser", None), "active", False))),
+            enabled=(settings.get("auto_hide_footer", True) if fullscreen else windowed)
+                    and self.reader_footer.get_visible(),
+            toolbar_focus=((self._immersive_descendant(focus, self.reader_footer) and focus.has_visible_focus())
+                           or bool(self.page_scale.get_state_flags() & Gtk.StateFlags.ACTIVE)),
         )
+        if not (context.active or footer.active):
+            return context, footer
+        interaction = {
+            "popup": self._immersive_visible_popup(),
+            "dialog": (self._immersive_visible_dialog()
+                       or getattr(self, "_native_chooser", None) is not None
+                       or bool(getattr(getattr(self, "_portal_chooser", None), "active", False))),
+        }
+        return replace(context, **interaction), replace(footer, **interaction)
 
-    def _immersive_render(self, context):
-        # Keep the reading surface's allocation fixed while the toolbar slides
-        # over it. Normal windows continue to reserve ordinary header space.
-        self.toolbar_view.set_extend_content_to_top_edge(context.active)
-        self.toolbar_view.set_reveal_top_bars(self._immersive_policy.revealed)
+    def _immersive_render(self):
+        # Collapse each bar in one allocation. No overlay or intermediate
+        # heights while GTK is reflowing text or fitting a document page.
+        self.top_bars.set_visible(self._immersive_policy.revealed)
+        self.bottom_bars.set_visible(self._immersive_footer_policy.revealed)
 
     def sync_immersive(self, *_args):
         if not hasattr(self, "_immersive_policy") or self._immersive_closed:
             return
-        context = self._immersive_context()
-        self._immersive_policy.sync(context, time.monotonic())
-        self._immersive_render(context)
-        self._immersive_schedule(context)
+        contexts = self._immersive_contexts()
+        now = time.monotonic()
+        self._immersive_policy.sync(contexts[0], now)
+        self._immersive_footer_policy.sync(contexts[1], now)
+        self._immersive_render()
+        self._immersive_schedule(contexts)
 
-    def _immersive_schedule(self, context):
+    def _immersive_schedule(self, contexts):
         _gdk, GLib, _gtk = self._immersive_gtk
         if self._immersive_source is not None:
             GLib.source_remove(self._immersive_source)
             self._immersive_source = None
-        if context.active and self._immersive_policy.revealed:
+        if any(context.active and policy.revealed for context, policy in
+               zip(contexts, (self._immersive_policy, self._immersive_footer_policy))):
             # A short check while visible also notices a dialog/popover closing
             # without a focus-widget change. Hidden and normal windows do not
             # poll, and no callback accesses a closed window.
@@ -226,26 +203,40 @@ class ImmersiveMixin:
     def _immersive_pointer_motion(self, _controller, _x, y):
         if self._immersive_closed:
             return
-        context = self._immersive_context()
-        self._immersive_policy.motion(y, self.header.get_height(), context, time.monotonic())
-        self._immersive_render(context)
-        self._immersive_schedule(context)
+        if not (self.is_fullscreen() or self.library.settings.get("auto_hide_windowed")):
+            return
+        if (not self._immersive_policy.revealed and not self._immersive_footer_policy.revealed
+                and self._immersive_policy.top_edge < y < self.get_height() - self._immersive_footer_policy.top_edge):
+            return
+        contexts = self._immersive_contexts()
+        now = time.monotonic()
+        # Before the first allocation after reveal, use the configured size.
+        top = self.top_bars.get_height() or self.library.settings["reader_header_height"]
+        bottom = self.bottom_bars.get_height() or self.library.settings["reader_footer_height"]
+        self._immersive_policy.motion(y, top, contexts[0], now)
+        self._immersive_footer_policy.motion(self.get_height() - y, bottom, contexts[1], now)
+        self._immersive_render()
+        self._immersive_schedule(contexts)
 
     def _immersive_pointer_leave(self, _controller):
         if self._immersive_closed:
             return
-        context = self._immersive_context()
-        self._immersive_policy.leave(context, time.monotonic())
-        self._immersive_render(context)
-        self._immersive_schedule(context)
+        contexts = self._immersive_contexts()
+        now = time.monotonic()
+        self._immersive_policy.leave(contexts[0], now)
+        self._immersive_footer_policy.leave(contexts[1], now)
+        self._immersive_render()
+        self._immersive_schedule(contexts)
 
     def _immersive_key_pressed(self, _controller, key, _code, state):
         Gdk, _glib, _gtk = self._immersive_gtk
         if key in (Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab):
-            context = self._immersive_context()
-            self._immersive_policy.keyboard(context, time.monotonic())
-            self._immersive_render(context)
-            self._immersive_schedule(context)
+            contexts = self._immersive_contexts()
+            now = time.monotonic()
+            self._immersive_policy.keyboard(contexts[0], now)
+            self._immersive_footer_policy.keyboard(contexts[1], now)
+            self._immersive_render()
+            self._immersive_schedule(contexts)
         return False
 
     def reveal_header_for_keyboard(self):
@@ -255,9 +246,9 @@ class ImmersiveMixin:
         # F10 is handled before GTK's own keyboard bindings. Mark this explicit
         # keyboard navigation so it receives the usual visible focus rectangle.
         self.set_focus_visible(True)
-        context = self._immersive_context()
-        self._immersive_policy.keyboard(context, time.monotonic())
-        self._immersive_render(context)
+        contexts = self._immersive_contexts()
+        self._immersive_policy.keyboard(contexts[0], time.monotonic())
+        self._immersive_render()
         # child_focus follows GTK's normal direction and skips hidden or
         # insensitive controls; F10 does not depend on a particular layout.
         if not self.header.child_focus(Gtk.DirectionType.TAB_FORWARD):
@@ -266,7 +257,7 @@ class ImmersiveMixin:
             if self._immersive_focus_source is None:
                 self._immersive_focus_attempts = 0
                 self._immersive_focus_source = GLib.timeout_add(40, self._immersive_focus_header)
-        self._immersive_schedule(self._immersive_context())
+        self._immersive_schedule(self._immersive_contexts())
         return True
 
     def _immersive_focus_header(self):
@@ -295,7 +286,5 @@ class ImmersiveMixin:
         self.disconnect(self._immersive_focus_handler)
         self.disconnect(self._immersive_focus_visible_handler)
         self.disconnect(self._immersive_active_handler)
-        if self._immersive_contrast_handler is not None:
-            self.style_manager.disconnect(self._immersive_contrast_handler)
         self.remove_controller(self._immersive_motion)
         self.remove_controller(self._immersive_keys)

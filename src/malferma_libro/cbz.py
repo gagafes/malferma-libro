@@ -50,7 +50,7 @@ class CbzError(ValueError):
 
 
 def _archive_error():
-    return _("Не удалось прочитать CBZ: архив повреждён, не поддерживается или превышает допустимые ограничения.")
+    return _("Could not read CBZ: the archive is damaged, unsupported, or exceeds the permitted limits.")
 
 
 def _local_file(path):
@@ -331,7 +331,7 @@ def _render_size(width, height, scale, fit_width, maximum=MAX_RENDER_DIMENSION,
         if isinstance(error, OverflowError):
             desired = math.inf
         else:
-            raise CbzError(_("Недопустимые параметры страницы CBZ.")) from error
+            raise CbzError(_("Invalid CBZ page parameters.")) from error
     ratio = min(width, height) / max(width, height)
     cap = min(maximum, int(math.sqrt(pixels / ratio)))
     longest = max(1, min(cap, math.ceil(desired) if desired < cap else cap))
@@ -361,7 +361,7 @@ def _decode(data, kind, dimensions, target):
             raise ValueError("Comic decoder changed image geometry")
         return image
     except Exception as error:
-        raise CbzError(_("Не удалось обработать изображение страницы CBZ.")) from error
+        raise CbzError(_("Could not process the CBZ page image.")) from error
     finally:
         if loader is not None and not closed:
             try:
@@ -402,7 +402,7 @@ class CbzDocument:
                 elif name.name.casefold() == "comicinfo.xml" and 0 < info.file_size <= MAX_METADATA_BYTES:
                     metadata.append(info)
             if not self._members:
-                raise CbzError(_("В архиве CBZ нет поддерживаемых изображений."))
+                raise CbzError(_("The CBZ archive contains no supported images."))
             if len(self._members) > MAX_PAGES:
                 raise CbzError(_archive_error())
             self._members.sort(key=lambda name: (_natural_key(name), name))
@@ -430,7 +430,7 @@ class CbzDocument:
 
     def _check_index(self, index):
         if type(index) is not int or not 0 <= index < self.page_count:
-            raise CbzError(_("Недопустимые параметры страницы CBZ."))
+            raise CbzError(_("Invalid CBZ page parameters."))
 
     def _page_image(self, index):
         self._check_index(index)
@@ -444,7 +444,7 @@ class CbzDocument:
         except CbzError:
             raise
         except (ValueError, KeyError, OSError, struct.error, zlib.error) as error:
-            raise CbzError(_("Не удалось обработать изображение страницы CBZ.")) from error
+            raise CbzError(_("Could not process the CBZ page image.")) from error
 
     def page_size(self, index):
         self._check_index(index)
@@ -464,7 +464,7 @@ class CbzDocument:
         try:
             target = Path(output).expanduser().resolve()
             if target == self.path:
-                raise CbzError(_("Нельзя заменить файл книги изображением страницы"))
+                raise CbzError(_("A page image cannot replace the book file"))
             with tempfile.TemporaryDirectory(prefix=".cbz-render-", dir=target.parent) as directory:
                 rendered = Path(directory) / "page.png"
                 image.savev(str(rendered), "png", [], [])
@@ -475,7 +475,7 @@ class CbzDocument:
         except CbzError:
             raise
         except Exception as error:
-            raise CbzError(_("Не удалось сохранить изображение страницы CBZ.")) from error
+            raise CbzError(_("Could not save the CBZ page image.")) from error
 
 
 def extract_cover(source):
@@ -505,7 +505,7 @@ def load_cbz(path):
     from .books import Book, Chapter, NavigationEntry
 
     document = CbzDocument(path)
-    chapters = [Chapter(_("Страница {number}").format(number=index + 1), "", kind="page")
+    chapters = [Chapter(_("Page {number}").format(number=index + 1), "", kind="page")
                 for index in range(document.page_count)]
     outline = [NavigationEntry(chapter.title, index, kind="page") for index, chapter in enumerate(chapters)]
     return Book(document.title, document.author, chapters, "CBZ", outline=outline,

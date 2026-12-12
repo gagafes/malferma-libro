@@ -1,6 +1,6 @@
 # Malferma Libro — Benutzerhandbuch
 
-Version 0.5.0. Eine Anwendung für Debian 13 und Ubuntu 24.04 mit GTK 4
+Version 0.6.0. Eine Anwendung für Debian 13 und Ubuntu 24.04 mit GTK 4
 und libadwaita.
 Dieses vollständige deutsche Handbuch wird mit der Anwendung geliefert und
 ist ohne Internetverbindung verfügbar. Öffnen Sie es im Hauptmenü, standardmäßig mit F1
@@ -24,7 +24,7 @@ im Hauptmenü die aktuell wirksamen Kürzel.
 Starten Sie Malferma Libro über das Anwendungsmenü oder mit `malferma-libro`.
 Klicken Sie in der oberen Leiste auf die Schaltfläche zum Öffnen von Büchern
 oder drücken Sie Ctrl+O. Sie können mehrere Dateien gleichzeitig auswählen.
-Unterstützt werden EPUB, FB2, FB2.ZIP, TXT, HTML/XHTML, Markdown, PDF, DjVu
+Unterstützt werden EPUB, MOBI, FB2, FB2.ZIP, TXT, HTML/XHTML, Markdown, PDF, DjVu
 und CBZ. HTML-Dateien dürfen auf .html, .htm oder .xhtml enden,
 Markdown-Dateien auf .md oder .markdown und DjVu-Dateien auch auf .djv.
 Die Dateiauswahl verwendet das Systemportal. Falls dieses
@@ -114,15 +114,16 @@ und die Vorlesesteuerung. Statusmeldungen erscheinen kurz über dem Fensterinhal
 
 ## Weiterlesen und Ordnung in der Bibliothek
 
-Die Karte „Weiterlesen“ im Bereich „Meine Bücher“ führt zum zuletzt
-erfolgreich geöffneten Buch und seiner gespeicherten Position zurück. Das
-bloße Hinzufügen einer Datei zur Bibliothek ersetzt dieses Buch nicht.
-Solange noch kein Buch geöffnet wurde, wird die Karte nicht angezeigt.
+„Meine Bücher“ zeigt in einem breiten Fenster zwei Spalten und in einem
+schmalen Fenster eine. Öffnen Sie ein Buch, um an der gespeicherten Stelle
+weiterzulesen. Die Karte „Weiterlesen“ erscheint in der ungefilterten
+Bibliothek, wenn das zuletzt geöffnete Buch weiter unten in der Liste steht.
 
-Standardmäßig startet die Anwendung mit der Bibliothek. In den Einstellungen
-können Sie „Beim Start das letzte Buch öffnen“ aktivieren. Eine ausdrücklich
-übergebene Datei oder die Auswahl eines anderen Buches hat Vorrang vor
-diesem automatischen Öffnen.
+Beim Start öffnet sich das letzte Buch an der gespeicherten Stelle. Um mit
+der Bibliothek zu beginnen, deaktivieren Sie „Beim Start das letzte Buch öffnen“
+in den Einstellungen. Über „Lesen“ gelangen Sie weiterhin zum letzten Buch.
+Wurde noch kein Buch geöffnet, erscheint die Bibliothek. Ein ausdrücklich
+ausgewähltes Buch hat Vorrang.
 
 Filter und Sortierung befinden sich im aufklappbaren Menü der oberen
 Bibliotheksleiste. Sie können alle Bücher oder die Status „Nicht begonnen“,
@@ -143,7 +144,7 @@ automatisch.
 
 Wählen Sie ein Buch in der Bibliothek. Die Anwendung stellt Kapitel und
 Leseposition wieder her. Die Position wird beim Lesen, beim Wechseln und
-beim Schließen des Fensters automatisch gespeichert. EPUB, FB2, TXT,
+beim Schließen des Fensters automatisch gespeichert. EPUB, MOBI, FB2, TXT,
 HTML/XHTML und Markdown werden als Text gelesen; PDF, DjVu und CBZ werden
 nach Dokumentseiten durchblättert.
 Die Pfeilschaltflächen und Alt+← / Alt+→ wechseln zum vorherigen oder
@@ -156,7 +157,7 @@ Position im gesamten Buch. Sie wird beim Scrollen mit Maus oder Tastatur und bei
 Inhaltsverzeichnis, Suche oder Lesezeichen aktualisiert. Umfasst der sichtbare
 Text mehrere Referenzseiten, erscheint ein Bereich wie „Seiten 12–13 von 640“.
 
-EPUB, FB2, TXT, HTML/XHTML und Markdown verwenden durchgehende Referenzseiten:
+EPUB, MOBI, FB2, TXT, HTML/XHTML und Markdown verwenden durchgehende Referenzseiten:
 Eine Seite umfasst 1800 Unicode-Zeichen einschließlich Leerzeichen und
 Zeilenumbrüchen. Die Kapiteltexte werden unmittelbar hintereinander gezählt,
 ohne leere Seiten oder Auffüllen am Kapitelende. Ein neues Kapitel kann auf
@@ -261,7 +262,7 @@ Fensterdarstellung und Buchseite lassen sich getrennt anpassen:
 
 Die Oberflächensprache wechselt unmittelbar nach der Auswahl in den
 Einstellungen. Das geöffnete Buch und seine Leseposition bleiben erhalten.
-Es stehen 49 Sprachen und Schriftvarianten zur Verfügung. Bei Sprachen,
+Es stehen 31 Sprachen und Schriftvarianten zur Verfügung, darunter Japanisch, vereinfachtes Chinesisch und Koreanisch. Bei Sprachen,
 die von rechts nach links geschrieben werden, wechselt die Richtung der
 Bedienelemente. Die Absatzrichtung des Buches richtet sich unabhängig von
 der Menüsprache nach seinem Text.
@@ -273,15 +274,7 @@ Sie F11. Eine erneute Betätigung stellt das normale Fenster wieder her.
 Escape schließt zuerst ein aufklappbares Menü oder bricht eine Mausgeste ab.
 Ist beides nicht nötig, beendet die Taste den Vollbildmodus.
 
-Beim Lesen im Vollbild wird die obere Leiste nach etwa zwei Sekunden ohne
-Aktivität automatisch ausgeblendet. Um sie wieder einzublenden, bewegen
-Sie den Mauszeiger in die oberen 24 logischen Pixel des Fensters, drücken
-F10 oder wechseln mit Tab zur Leiste. Während Sie ihre Schaltflächen
-mit sichtbarem Tastaturfokus bedienen oder ein Menü, Dialog beziehungsweise eine Geste aktiv ist, wird
-die Leiste nicht ausgeblendet. Bei hohem Kontrast bleibt sie ebenfalls
-sichtbar. Das automatische Ausblenden lässt sich in den Einstellungen
-abschalten. Im normalen Fenster und in anderen Bereichen bleibt die Leiste
-an ihrem Platz.
+In den Buchseiteneinstellungen lässt sich das automatische Ausblenden im Fenstermodus aktivieren. Die Leisten verschwinden beim Verlassen mit dem Mauszeiger sofort. Zeigen Sie auf den oberen oder unteren Fensterrand, um die jeweilige Leiste einzublenden. Tab zeigt beide Leisten an. F10 setzt den Fokus auf die obere Leiste. In den Einstellungen für Buchseiten kann jede Leiste einzeln angeheftet werden.
 
 GTK berücksichtigt die Monitorskalierung. Beim Verschieben zwischen
 Bildschirmen mit unterschiedlicher Skalierung bleibt Text in logischen
@@ -418,7 +411,7 @@ Stimme vorgelesen. Laufendes Vorlesen eines Buchs wird pausiert und bleibt
 pausiert. Die Schaltfläche zur Piper-Installationsanleitung öffnet dieses
 Handbuch. Heruntergeladene Modelle liegen unter `voices/` im Datenverzeichnis.
 
-Öffnen Sie mit ⏏ in der unteren Leiste das Vorlesemenü. Wählen Sie dort
+Öffnen Sie mit ⏏ in der unteren Leiste die Vorleseeinstellungen. Wählen Sie dort
 die Sprache und ein Sprechtempo von 44–250 %. Dieselben Einstellungen finden Sie auch im
 Einstellungsfenster. Die Auswahl
 „Anhand des Kapiteltexts erkennen“ versucht, eine dieser acht Sprachen zu
@@ -435,7 +428,7 @@ aktuellen Lesestelle mit dem Vorlesen zu beginnen. Während der Wiedergabe
 wechselt die Schaltfläche zu ⏸: Drücken Sie sie zum Pausieren und anschließend
 ▶ zum Fortsetzen. Die benachbarte Schaltfläche ■ beendet das Vorlesen; sie
 ist nur während der Wiedergabe oder einer Pause aktiv. Beim Darüberfahren
-zeigt ein Hinweis die Aktion. Mit ⏏ öffnen Sie das Menü für Sprache, Tempo und Piper-Stimmen.
+zeigt ein Hinweis die Aktion. Mit ⏏ öffnen Sie die Vorleseeinstellungen.
 
 Fehlt Piper oder die benötigte Stimme, bleibt eine Meldung bis zum Schließen
 sichtbar. Ihre Schaltfläche führt zur Installationsanleitung oder Stimmenwahl.
@@ -480,24 +473,34 @@ Lesezeichen und letzte Leseposition bleiben lokal gespeichert.
 Wenn Sie die Originaldatei nach dem Import löschen, bleiben die
 Bibliothekskopie und ihre Lesezeichen erhalten.
 
+## Leselayout
+
+Wählen Sie eine Seite, zwei Seiten oder das automatische Layout. Die Automatik berücksichtigt die verfügbare Breite und Schriftgröße. Der untere Schieberegler springt innerhalb des Buches.
+
+Bei Textbüchern lassen sich Seitenränder, maximale Textbreite und Silbentrennung getrennt einstellen. Die Pfeiltasten und Navigationsschaltflächen blättern die sichtbare Ansicht um. Der gemeinsame Schieberegler springt zur gewählten Referenzseite. DRM-freie MOBI-Bücher werden mit libmobi-tools geöffnet.
+
+Bei PDF, DjVu und CBZ wählt der gemeinsame Schieberegler eine Seitenansicht. Im Menü **Buchseite** können Sie die Ansicht an die Breite anpassen, die ganze Seite einpassen und um 90° drehen. Die Schaltfläche in der oberen Leiste dreht das Dokument um 90°. In den Einstellungen für Seitendrehung lassen sich die Drehrichtung der Schaltfläche und der aktuelle Winkel einstellen. Die Seitenanpassung und Drehung werden pro Buch gespeichert. Einzelne Bedienelemente lassen sich in den Einstellungen ausblenden.
+
+In den Buchseiteneinstellungen lassen sich die Seite und ihr Umfeld getrennt einfärben. Die Schaltfläche zum Zurücksetzen stellt die Designfarbe wieder her.
+
+Die Höhe der oberen und unteren Leiste und die Breite der Inhaltsleiste lassen sich in den jeweiligen Einstellungsgruppen festlegen.
+
 ## OPDS-Online-Bibliotheken
 
-Project Gutenberg, das englischsprachige Wikisource und Unglue.it sind
-bereits in der Liste enthalten. Klicken Sie in den Online-Bibliotheken auf
-den Namen, um den jeweiligen Katalog zu öffnen.
+Mit **Einen Katalog durchsuchen** lässt sich eine Quelle auswählen. Die Suche über alle Kataloge bleibt verfügbar. Die Quelle muss OPDS-Suche anbieten. Mit **Katalog entfernen…** lässt sich ein Katalog auswählen und nach Bestätigung entfernen. Bereits importierte Bücher bleiben in der Bibliothek.
 
-Öffnen Sie „Online-Bibliotheken“ und anschließend die Verbindungsschaltfläche
-in der oberen Leiste. Klicken Sie auf „+“ und geben Sie einen Namen sowie
-die vollständige URL eines öffentlichen OPDS-1.x-Katalogs an, zum Beispiel
-eines Calibre-Katalogs im Heimnetz. Wählen Sie den Katalog und klicken Sie
-auf „Verbinden“.
+Öffnen Sie **Online-Bibliotheken** über die Schaltfläche links in der oberen Leiste. Die Liste enthält Project Gutenberg, das englischsprachige Wikisource, Unglue.it, ManyBooks, Fireside Folio, Ebooks libres et gratuits, textos.info, Wolne Lektury und Bokselskap. Wählen Sie links einen Katalog aus. Seine
+Rubriken und Bücher erscheinen daneben. In einem schmalen Fenster öffnet
+die Schaltfläche **Meine OPDS-Kataloge** die Seitenleiste.
+
+Um einen Katalog hinzuzufügen, klicken Sie in den Online-Bibliotheken auf „+“ und geben Sie den Namen und die vollständige OPDS-1.x-URL ein.
 
 Öffnen Sie Katalogbereiche, nutzen Sie eine angebotene Suche und wechseln
 Sie mit den Navigationsschaltflächen zwischen Katalogseiten. Wählen Sie
 eine passende Downloadvariante des Buches. Nach dem Herunterladen wird
 es in Ihre persönliche Bibliothek importiert und ist ohne Verbindung zum
 Katalog verfügbar.
-Direkte Downloads werden für EPUB, FB2, TXT, PDF, DjVu, HTML/XHTML,
+Direkte Downloads werden für EPUB, MOBI, FB2, TXT, PDF, DjVu, HTML/XHTML,
 Markdown und CBZ unterstützt.
 
 Mit „−“ entfernen Sie einen Katalog aus der Verbindungsliste.
@@ -577,7 +580,7 @@ Strg-Taste, Shift der Umschalttaste.
 | Ctrl+B | Lesezeichen im geöffneten Buch hinzufügen |
 | Ctrl+− / Ctrl++ | Textgröße oder PDF-/DjVu-/CBZ-Zoom verkleinern / vergrößern |
 | Ctrl+0 | Standardtextgröße oder Zoom von 100 % |
-| Alt+← / Alt+→ | Vorheriges / nächstes Kapitel oder vorherige / nächste Seite |
+| Alt+← / Alt+→ | Vorheriges / nächstes Kapitel oder vorherige / nächste Seitenansicht |
 | F9 | Inhaltsverzeichnis ein- oder ausblenden |
 | F11 | Vollbildmodus ein- oder ausschalten |
 | F10 | Ausgeblendete obere Leiste zeigen und ihre Schaltflächen fokussieren |
@@ -588,32 +591,20 @@ Strg-Taste, Shift der Umschalttaste.
 | Ctrl+? (Ctrl+Shift+/) | Tastaturbefehle anzeigen |
 | Ctrl+Q | Hauptfenster schließen |
 
-Beim Öffnen eines Buches erhält der Lesebereich den Fokus; Sie können sofort
-mit der Tastatur scrollen. Klicken Sie nach dem Bedienen anderer Elemente auf
-den Text oder das Seitenbild, um zum Lesen zurückzukehren. Schaltflächen der
-Leiste, Inhaltsverzeichnis, Suchfeld, Textebene des Dokuments, andere
-Eingabefelder sowie offene Menüs und Dialoge behalten ihre gewohnte
-Tastenbedienung.
+In der Leseansicht blättern die Pfeiltasten auch nach einem Klick auf eine
+Schaltfläche, einen Eintrag im Inhaltsverzeichnis oder den Seitenregler.
+In Eingabefeldern, offenen Menüs und Dialogen funktionieren sie wie gewohnt.
+Für die übrigen Navigationstasten wählen Sie den Lesebereich aus.
 
 | Lesetasten | Aktion |
 | --- | --- |
-| ↑ / ↓ | Ein kleines Stück nach oben / unten scrollen |
-| ← / → | Vorherige / nächste Seite: in Textbüchern um 90 % der sichtbaren Höhe; in PDF/DjVu/CBZ zur benachbarten Dokumentseite |
-| Page Up / Page Down (Bild ↑ / Bild ↓) | Um 90 % der sichtbaren Höhe scrollen; am bereits erreichten Rand zum vorherigen / nächsten Kapitel oder zur vorherigen / nächsten Dokumentseite wechseln |
+| ← / ↑ / Page Up | Zurück |
+| → / ↓ / Page Down | Weiter |
 | Home / End (Pos1 / Ende) | Anfang / Ende des aktuellen Kapitels oder der aktuellen Dokumentseite |
 | Ctrl+Home / Ctrl+End (Strg+Pos1 / Strg+Ende) | Anfang / Ende des gesamten Buches |
 
-← / → lassen in Textbüchern 10 % Überlappung; am bereits erreichten Rand
-öffnen sie das Ende des vorherigen oder den Anfang des nächsten Kapitels.
-In PDF, DjVu und CBZ öffnen sie sofort die benachbarte Seite an deren Anfang,
-auch wenn die aktuelle Seite vergrößert und gescrollt ist. Die Richtung bleibt
-bei LTR- und RTL-Büchern gleich: ← zurück, → vorwärts. Die Seitennummern
-laufen weiterhin durch das gesamte Buch.
-↑ / ↓ wechseln kein Kapitel. Alt+← / Alt+→ wechseln direkt zum benachbarten
-Kapitel oder zur benachbarten Seite. Page Up öffnet das Ende des vorherigen
-Kapitels oder der vorherigen Seite, Page Down den Anfang des nächsten
-Kapitels oder der nächsten Seite. Am Anfang und Ende des Buches endet
-die Navigation. Eine eigene Belegung einer Ctrl-Kombination hat Vorrang
+Wischen Sie nach links zum Vorblättern oder nach rechts zum Zurückblättern.
+Eine eigene Belegung einer Ctrl-Kombination hat Vorrang
 vor dem Bildlauf. Varianten mit Shift behalten die normale Textauswahl
 von GTK bei; Ctrl+C kopiert ausgewählten Text, soweit das jeweilige Widget
 dies unterstützt. Im Buchsuchfeld wechselt Enter zum nächsten Treffer,
@@ -806,3 +797,12 @@ Systembibliotheken Dritter behalten ihre eigenen Lizenzen. Das Programm
 wird im Rahmen der GPL ohne Gewährleistung bereitgestellt.
 
 Dieses Handbuch wird unter GPL-3.0-or-later verbreitet.
+
+
+## Systemschriften und eigene Schriften
+
+Die Einstellung „Buchschrift“ zeigt installierte Schriftfamilien mit Suchfunktion. „Schrift hinzufügen…“ importiert lokale TTF- oder OTF-Dateien (bis 32 MiB) in den privaten Benutzerordner des Readers. Die Originaldatei kann danach verschoben werden. Die Schrift ist sofort und nach einem Neustart verfügbar. „Hinzugefügte Schrift entfernen“ löscht nur die Kopien der gewählten Familie im Reader und stellt Noto Serif wieder her. Systemschriften bleiben erhalten. Die Vorschau zeigt die gewählte Schrift. PDF, DjVu und CBZ behalten ihre ursprünglichen Schriften.
+
+## Automatischer Bildlauf
+
+Im fortlaufenden Textmodus lässt sich der automatische Bildlauf starten, anhalten und in Pixeln pro Sekunde einstellen. Für MOBI ohne DRM ist libmobi-tools erforderlich.

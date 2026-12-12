@@ -38,7 +38,7 @@ DEB_DOCS = (
     "FONT_LICENSES.md", "LOGO_LICENSE.md", "PIPER_LICENSES.md",
 )
 IGNORED_DIRECTORIES = {"__pycache__", ".git", ".venv", "venv", "build", "dist", ".pytest_cache"}
-IGNORED_SUFFIXES = {".pyc", ".pyo", ".deb"}
+IGNORED_SUFFIXES = {".pyc", ".pyo", ".deb", ".run", ".AppImage"}
 
 
 def ignored_input(relative: Path) -> bool:
@@ -235,13 +235,18 @@ def build_deb(root: Path, output: Path, epoch: int) -> Path:
 
 
 def write_checksums(output: Path, release_version: str):
+    suffixes = ("all.deb", "source.tar.gz", "source.zip", "x86_64.run",
+                "x86_64.AppImage", "aarch64.run", "aarch64.AppImage")
     paths = [output / f"malferma-libro_{release_version}_{suffix}"
-             for suffix in ("all.deb", "source.tar.gz", "source.zip")]
+             for suffix in suffixes]
     if any(path.is_symlink() for path in paths):
         raise ValueError("Release artifacts must not be symlinks")
     paths = [path for path in paths if path.is_file()]
-    (output / "SHA256SUMS").write_text("".join(
-        f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n" for path in paths), encoding="utf-8")
+    checksums = []
+    for path in paths:
+        with path.open("rb") as stream:
+            checksums.append(f"{hashlib.file_digest(stream, 'sha256').hexdigest()}  {path.name}\n")
+    (output / "SHA256SUMS").write_text("".join(checksums), encoding="utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:

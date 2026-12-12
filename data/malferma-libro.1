@@ -1,4 +1,4 @@
-.TH MALFERMA-LIBRO 1 "2026-12-06" "Malferma Libro 0.5.0" "User Commands"
+.TH MALFERMA-LIBRO 1 "2026-12-12" "Malferma Libro 0.6.0" "User Commands"
 .SH NAME
 malferma-libro \- GTK ebook reader with OPDS catalogs and offline narration
 .SH SYNOPSIS
@@ -8,11 +8,13 @@ malferma-libro \- GTK ebook reader with OPDS catalogs and offline narration
 .RI [ FILE ...]
 .SH DESCRIPTION
 Malferma Libro is a GTK 4 and libadwaita reader for Debian 13 and Ubuntu 24.04.
-It imports EPUB, FB2, FB2.ZIP, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ
+It imports EPUB, DRM-free MOBI, FB2, FB2.ZIP, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ
 into a local library.
+MOBI support uses
+.BR libmobi-tools .
 Reading positions, bookmarks and settings are stored locally.
 PDF and DjVu retain their page layout; CBZ uses image pages.
-EPUB, FB2, TXT, HTML/XHTML and Markdown are presented as text.
+EPUB, MOBI, FB2, TXT, HTML/XHTML and Markdown are presented as text.
 Public OPDS 1.x catalogs can be browsed to download books.
 .PP
 The first group in the main menu opens My books, Reading and Online libraries;
@@ -101,7 +103,7 @@ and reading position. The original source file remains on disk.
 Click or drag the bottom toolbar's slider to jump to a page. The counter
 shows the current position in the whole book. If visible text
 spans several reference pages, it shows a range, such as Pages 12–13 of 640.
-EPUB, FB2, TXT, HTML/XHTML and Markdown use continuous reference pages of
+EPUB, MOBI, FB2, TXT, HTML/XHTML and Markdown use continuous reference pages of
 1800 Unicode characters, including spaces and line breaks. Chapters are
 counted consecutively, without empty pages or padding at chapter boundaries.
 Font, line spacing and window size do not change page numbers or the total

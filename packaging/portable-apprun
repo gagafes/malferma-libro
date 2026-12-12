@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+usr="$root/usr"
+libraries="$usr/lib/@MULTIARCH@"
+data="$usr/share/malferma-libro"
+export PATH="$usr/bin:$PATH"
+export LD_LIBRARY_PATH="$libraries:$usr/lib"
+export GI_TYPELIB_PATH="$libraries/girepository-1.0"
+export GSETTINGS_SCHEMA_DIR="$usr/share/glib-2.0/schemas"
+export GIO_MODULE_DIR="$libraries/gio/modules"
+export GDK_PIXBUF_MODULEDIR="$libraries/gdk-pixbuf-2.0/2.10.0/loaders"
+export XKB_CONFIG_ROOT="$usr/share/X11/xkb"
+export XDG_DATA_DIRS="$usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+export SSL_CERT_FILE="${SSL_CERT_FILE:-$data/ca-certificates.crt}"
+export GSK_RENDERER="${GSK_RENDERER:-cairo}"
+export PYTHONHOME="$usr"
+export PYTHONPATH="$data"
+export PYTHONNOUSERSITE=1
+
+exec "$usr/bin/python3" -B "$data/portable_entry.py" "$@"

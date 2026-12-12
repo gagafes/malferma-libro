@@ -25,9 +25,9 @@ class _BoundedTreeBuilder(ET.TreeBuilder):
         self.nodes += 1
         self.depth += 1
         if self.nodes > self.max_nodes:
-            raise XMLLimitError(_("слишком много элементов XML"))
+            raise XMLLimitError(_("too many XML elements"))
         if self.depth > self.max_depth:
-            raise XMLLimitError(_("слишком большая вложенность XML"))
+            raise XMLLimitError(_("XML nesting is too deep"))
         return super().start(tag, attrs)
 
     def end(self, tag: str) -> ET.Element:

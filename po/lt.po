@@ -1,1791 +1,2113 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Translation source recovered from the installed GNU gettext catalog.
+# Translations of the English source messages.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.5.0\nLanguage: lt\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+msgstr "Project-Id-Version: Malferma Libro 0.6.0\nLanguage: lt\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/malferma_libro/library_ui.py:106
-msgid " · Найдено: {count}"
+#: src/malferma_libro/library_ui.py:121
+msgid " · Found: {count}"
 msgstr " · Rasta: {count}"
 
-#: src/malferma_libro/app.py:895
-msgid "100% — по ширине окна; вёрстка PDF, DjVu и CBZ сохраняется"
-msgstr "100% — pagal lango plotį; PDF, DjVu ir CBZ maketas išsaugomas"
-
-#: src/malferma_libro/djvu.py:127
-msgid "DjVu с внешними файлами не поддерживается"
-msgstr "DjVu su išoriniais failais nepalaikomas"
-
-#: src/malferma_libro/library_ui.py:78
-msgid "EPUB · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Книги копируются в локальную библиотеку."
-msgstr "EPUB · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Knygos kopijuojamos į vietinę biblioteką."
-
-#: src/malferma_libro/books.py:859
-msgid "EPUB не содержит доступных текстовых глав"
-msgstr "EPUB nėra skaitomų teksto skyrių"
-
-#: src/malferma_libro/books.py:751
-msgid "EPUB не содержит описания книги"
-msgstr "EPUB nėra knygos aprašo"
-
-#: src/malferma_libro/books.py:1147
-msgid "FB2 не содержит доступного текста"
-msgstr "FB2 nėra skaitomo teksto"
-
-#: src/malferma_libro/app.py:2353 src/malferma_libro/app.py:2354
-msgid "OPDS-каталог"
-msgstr "OPDS katalogas"
-
-#: src/malferma_libro/pdf.py:114
-msgid "PDF защищён паролем. Откройте незашифрованную копию книги."
-msgstr "PDF apsaugotas slaptažodžiu. Atverkite nešifruotą knygos kopiją."
-
-#: src/malferma_libro/app.py:1224
-msgid "PDF, DjVu и CBZ сохраняют исходные шрифты и цвета; размер меняется масштабом."
-msgstr "PDF, DjVu ir CBZ išlaiko pradinius šriftus ir spalvas; dydis keičiamas keičiant mastelį."
-
-#: src/malferma_libro/app.py:1578
-msgid "Piper не установлен. Инструкция доступна в руководстве."
-msgstr "Piper neįdiegtas. Instrukcijos pateiktos naudotojo vadove."
-
-#: src/malferma_libro/books.py:1244
-msgid "TXT должен быть в кодировке UTF-8 или Windows-1251"
-msgstr "TXT turi būti UTF-8 arba Windows-1251 koduotės"
-
-#: src/malferma_libro/books.py:1246
-msgid "TXT содержит двоичные данные"
-msgstr "TXT yra dvejetainių duomenų"
-
-#: src/malferma_libro/bookmarks_ui.py:195
-msgid "{count} из {limit} символов"
-msgstr "{count} iš {limit} simbolių"
-
-#: src/malferma_libro/books.py:206
-msgid "{label}: XML превышает допустимый размер"
-msgstr "{label}: XML viršija leistiną dydį"
-
-#: src/malferma_libro/books.py:559
-msgid "{label}: не удалось прочитать текст EPUB"
-msgstr "{label}: nepavyko perskaityti EPUB teksto"
-
-#: src/malferma_libro/markup.py:116 src/malferma_libro/markup.py:370 src/malferma_libro/markup.py:450
-msgid "{label}: не удалось прочитать текст."
-msgstr "{label}: nepavyko perskaityti teksto."
-
-#: src/malferma_libro/books.py:548
-msgid "{label}: объявления DTD запрещены"
-msgstr "{label}: DTD deklaracijos draudžiamos"
-
-#: src/malferma_libro/books.py:212 src/malferma_libro/books.py:218 src/malferma_libro/markup.py:137
-msgid "{label}: объявления DTD и сущностей XML запрещены"
-msgstr "{label}: DTD ir XML esybių deklaracijos draudžiamos"
-
-#: src/malferma_libro/books.py:545
-msgid "{label}: объявления сущностей запрещены"
-msgstr "{label}: esybių deklaracijos draudžiamos"
-
-#: src/malferma_libro/books.py:224
-msgid "{label}: повреждённый XML"
-msgstr "{label}: sugadintas XML"
-
-#: src/malferma_libro/app.py:2156 src/malferma_libro/library_ui.py:116 src/malferma_libro/library_ui.py:187
-msgid "{percent}% прочитано"
-msgstr "Perskaityta {percent}%"
-
-#: src/malferma_libro/narration_ui.py:83
-msgid "Автоматически"
-msgstr "Automatiškai"
-
-#: src/malferma_libro/app.py:1217
-msgid "Автоматически скрывать панель в полном экране"
-msgstr "Automatiškai slėpti įrankių juostą viso ekrano veiksenoje"
-
-#: src/malferma_libro/pdf.py:117
-msgid "Автор PDF запретил извлечение текста из этого документа"
-msgstr "PDF autorius uždraudė išgauti tekstą iš šio dokumento"
-
-#: src/malferma_libro/library_ui.py:184
-msgid "Автор не указан"
-msgstr "Autorius nenurodytas"
-
-#: src/malferma_libro/app.py:2285
-msgid "Адрес OPDS-каталога"
-msgstr "OPDS katalogo adresas"
-
-#: src/malferma_libro/storage.py:191
-msgid "Адрес каталога должен начинаться с http:// или https:// и не содержать пароль."
-msgstr "Katalogo adresas turi prasidėti http:// arba https:// ir jame negali būti slaptažodžio."
-
-#: src/malferma_libro/opds.py:131
-msgid "Адрес содержит недопустимые символы."
-msgstr "Adrese yra neleistinų simbolių."
-
-#: src/malferma_libro/opds.py:137
-msgid "Адреса с логином или паролем не поддерживаются."
-msgstr "Adresai su prisijungimo vardu ar slaptažodžiu nepalaikomi."
-
-#: src/malferma_libro/books.py:159
-msgid "Архив CBZ превышает допустимый размер (512 МиБ)"
-msgstr "CBZ archyvas viršija leistiną dydį (512 MiB)"
-
-#: src/malferma_libro/books.py:1220
-msgid "Архив FB2 должен содержать ровно один файл .fb2"
-msgstr "FB2 archyve turi būti lygiai vienas .fb2 failas"
-
-#: src/malferma_libro/opds.py:506
-msgid "Без названия"
-msgstr "Be pavadinimo"
-
-#: src/malferma_libro/storage.py:200
-msgid "Библиотека создана более новой версией программы. Обновите приложение."
-msgstr "Biblioteka sukurta naujesne programos versija. Atnaujinkite programą."
-
-#: src/malferma_libro/djvu.py:285
-msgid "В DjVu должно быть от 1 до {max_pages} страниц"
-msgstr "DjVu turi būti nuo 1 iki {max_pages} puslapių"
-
-#: src/malferma_libro/djvu.py:82
-msgid "В DjVu допускается не более {max_pages} страниц"
-msgstr "DjVu leidžiama ne daugiau kaip {max_pages} puslapių"
-
-#: src/malferma_libro/djvu.py:134
-msgid "В DjVu не найден корректный каталог страниц"
-msgstr "DjVu nerastas tinkamas puslapių katalogas"
-
-#: src/malferma_libro/books.py:756
-msgid "В EPUB отсутствуют метаданные, список файлов или порядок глав"
-msgstr "EPUB trūksta metaduomenų, failų sąrašo arba skyrių eilės"
-
-#: src/malferma_libro/pdf.py:176
-msgid "В PDF должно быть от 1 до {max_pages} страниц"
-msgstr "PDF turi būti nuo 1 iki {max_pages} puslapių"
-
-#: src/malferma_libro/cbz.py:405
-msgid "В архиве CBZ нет поддерживаемых изображений."
-msgstr "CBZ archyve nėra palaikomų paveikslų."
-
-#: src/malferma_libro/books.py:634
-msgid "В книге отсутствует файл: {name}"
-msgstr "Knygoje trūksta failo: {name}"
-
-#: src/malferma_libro/app.py:1222
-msgid "В пикселях; на широком окне текст располагается по центру."
-msgstr "Pikseliais; plačiame lange tekstas centruojamas."
-
-#: src/malferma_libro/app.py:2363
-msgid "В этом разделе книг нет."
-msgstr "Šiame skyriuje knygų nėra."
-
-#: src/malferma_libro/library_ui.py:29
-msgid "Ваша библиотека"
-msgstr "Jūsų biblioteka"
-
-#: src/malferma_libro/search_ui.py:23
-msgid "Вернуться к месту до поиска"
-msgstr "Grįžti į vietą prieš paiešką"
-
-#: src/malferma_libro/app.py:489
-msgid "Включить дневной режим"
-msgstr "Įjungti dieninę veikseną"
-
-#: src/malferma_libro/app.py:489
-msgid "Включить ночной режим"
-msgstr "Įjungti naktinę veikseną"
-
-#: src/malferma_libro/books.py:661
-msgid "Внутренняя ссылка EPUB выходит за пределы архива"
-msgstr "Vidinė EPUB nuoroda veda už archyvo ribų"
-
-#: src/malferma_libro/books.py:653
-msgid "Внутренняя ссылка EPUB указывает за пределы книги"
-msgstr "Vidinė EPUB nuoroda veda už knygos ribų"
-
-#: src/malferma_libro/keybindings_ui.py:55
-msgid "Восстановить все сочетания"
-msgstr "Atkurti visus klavišų derinius"
-
-#: src/malferma_libro/library_ui.py:38
-msgid "Все книги"
-msgstr "Visos knygos"
-
-#: src/malferma_libro/app.py:2454
-msgid "Все результаты каталога"
-msgstr "Visi katalogo rezultatai"
-
-#: src/malferma_libro/app.py:2214
-msgid "Выберите каталог или добавьте свою сетевую библиотеку."
-msgstr "Pasirinkite katalogą arba pridėkite savo tinklo biblioteką."
-
-#: src/malferma_libro/djvu.py:53
-msgid "Выберите обычный файл DjVu"
-msgstr "Pasirinkite įprastą DjVu failą"
-
-#: src/malferma_libro/pdf.py:70
-msgid "Выберите обычный файл PDF"
-msgstr "Pasirinkite įprastą PDF failą"
-
-#: src/malferma_libro/storage.py:615 src/malferma_libro/storage.py:637
-msgid "Выберите файл книги."
-msgstr "Pasirinkite knygos failą."
-
-#: src/malferma_libro/narration_ui.py:94
-msgid "Выберите язык или голос."
-msgstr "Pasirinkite kalbą arba balsą."
-
-#: src/malferma_libro/task_ui.py:207 src/malferma_libro/task_ui.py:207
-msgid "Выбрать книгу…"
-msgstr "Pasirinkti knygą…"
-
-#: src/malferma_libro/app.py:1074
-msgid "Выделить всё"
-msgstr "Pažymėti viską"
-
-#: src/malferma_libro/app.py:474 src/malferma_libro/app.py:529
-msgid "Выйти из полноэкранного режима"
-msgstr "Išeiti iš viso ekrano veiksenos"
-
-#: src/malferma_libro/task_ui.py:144
-msgid "Выполнено: {percent}%"
-msgstr "Atlikta: {percent}%"
-
-#: src/malferma_libro/task_ui.py:52 src/malferma_libro/task_ui.py:70 src/malferma_libro/task_ui.py:71
-msgid "Выполняемые действия"
-msgstr "Vykdomi veiksmai"
-
-#: src/malferma_libro/accessibility_ui.py:273 src/malferma_libro/app.py:1234
-msgid "Высокая контрастность"
-msgstr "Didelis kontrastas"
-
-#: src/malferma_libro/books.py:814 src/malferma_libro/outline_ui.py:121
-msgid "Глава {number}"
-msgstr "Skyrius {number}"
-
-#: src/malferma_libro/app.py:433 src/malferma_libro/app.py:434 src/malferma_libro/shortcuts.py:26
-msgid "Главное меню"
-msgstr "Pagrindinis meniu"
-
-#: src/malferma_libro/outline_ui.py:70
-msgid "Главы"
-msgstr "Skyriai"
-
-#: src/malferma_libro/narration_ui.py:42
-msgid "Голос"
-msgstr "Balsas"
-
-#: src/malferma_libro/speech.py:387
-msgid "Голос Piper «{language}» не установлен. Загрузите голос в настройках."
-msgstr "Kalbai „{language}“ skirtas Piper balsas neįdiegtas. Atsisiųskite balsą nuostatose."
+#: src/malferma_libro/app.py:990
+msgid "100% uses the selected page fit"
+msgstr "100 % atitinka pasirinktą puslapio pritaikymo būdą"
 
 #: src/malferma_libro/voices.py:431
-msgid "Голос Piper для выбранного языка недоступен."
+msgid "A Piper voice for the selected language is unavailable."
 msgstr "Pasirinktai kalbai skirtas Piper balsas nepasiekiamas."
 
-#: src/malferma_libro/narration_ui.py:161 src/malferma_libro/narration_ui.py:209
-msgid "Голос готов: {voice}"
-msgstr "Balsas paruoštas: {voice}"
-
-#: src/malferma_libro/narration_ui.py:97
-msgid "Голос установлен"
-msgstr "Balsas įdiegtas"
-
-#: src/malferma_libro/accessibility_ui.py:260 src/malferma_libro/app.py:1595
-msgid "Голоса Piper"
-msgstr "Piper balsai"
-
-#: src/malferma_libro/app.py:430 src/malferma_libro/app.py:673 src/malferma_libro/keybindings_ui.py:39 src/malferma_libro/keybindings_ui.py:46 src/malferma_libro/shortcuts.py:44
-msgid "Горячие клавиши"
-msgstr "Spartieji klavišai"
-
-#: src/malferma_libro/app.py:1577
-msgid "Готово к озвучке"
-msgstr "Paruošta skaityti balsu"
-
-#: src/malferma_libro/app.py:2194
-msgid "Далее"
-msgstr "Pirmyn"
-
-#: src/malferma_libro/djvu.py:185
-msgid "Данные страницы DjVu превышают допустимый размер"
-msgstr "DjVu puslapio duomenys viršija leistiną dydį"
-
-#: src/malferma_libro/pdf.py:120
-msgid "Данные страницы PDF превышают допустимый размер"
-msgstr "PDF puslapio duomenys viršija leistiną dydį"
-
-#: src/malferma_libro/task_ui.py:130
-msgid "Действие отменено: {action}. Уже выполненные изменения сохраняются."
-msgstr "Veiksmas atšauktas: {action}. Jau atlikti pakeitimai išsaugomi."
-
-#: src/malferma_libro/speech.py:251
-msgid "Для воспроизведения озвучки установите paplay или aplay."
-msgstr "Norėdami atkurti skaitymo balsu garsą, įdiekite paplay arba aplay."
-
-#: src/malferma_libro/__main__.py:115
-msgid "Для запуска нужны GTK 4, libadwaita и PyGObject. На Debian 13 выполните:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nЗапускайте приложение через /usr/bin/python3.\nПодробности: {error}"
-msgstr "Programai paleisti reikia GTK 4, libadwaita ir PyGObject. Debian 13 sistemoje vykdykite:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nPaleiskite programą per /usr/bin/python3.\nIšsamiau: {error}"
-
-#: src/malferma_libro/app.py:2289
-msgid "Для локального Calibre: http://адрес:8080/opds"
-msgstr "Vietinei Calibre: http://адрес:8080/opds"
-
-#: src/malferma_libro/speech.py:251
-msgid "Для озвучки установите Piper по инструкции в руководстве пользователя."
-msgstr "Norėdami skaityti balsu, įdiekite Piper pagal naudotojo vadove pateiktas instrukcijas."
-
-#: src/malferma_libro/narration_ui.py:57
-msgid "Для своего голоса выберите файл .onnx с соседним .onnx.json. Условия использования задаёт автор модели."
-msgstr "Savo balsui pasirinkite .onnx failą, šalia kurio tame pačiame aplanke yra atitinkamas .onnx.json failas. Naudojimo sąlygas nustato modelio autorius."
-
-#: src/malferma_libro/djvu.py:39
-msgid "Для чтения DjVu установите пакет djvulibre-bin: sudo apt install djvulibre-bin."
-msgstr "DjVu skaitymui įdiekite paketą djvulibre-bin: sudo apt install djvulibre-bin."
-
-#: src/malferma_libro/markup.py:406
-msgid "Для чтения Markdown установите пакет python3-markdown-it."
-msgstr "Norėdami skaityti Markdown, įdiekite paketą python3-markdown-it."
-
-#: src/malferma_libro/pdf.py:45
-msgid "Для чтения PDF установите пакет poppler-utils: sudo apt install poppler-utils."
-msgstr "PDF skaitymui įdiekite paketą poppler-utils: sudo apt install poppler-utils."
-
-#: src/malferma_libro/narration_ui.py:95
-msgid "Для этого языка добавьте свою модель Piper."
-msgstr "Šiai kalbai pridėkite savo Piper modelį."
-
-#: src/malferma_libro/app.py:1203
-msgid "Дневной"
-msgstr "Dieninė"
-
-#: src/malferma_libro/shortcuts.py:48
-msgid "Дневной / ночной режим"
-msgstr "Dieninė / naktinė veiksena"
-
-#: src/malferma_libro/app.py:2279 src/malferma_libro/app.py:823 src/malferma_libro/desktop.py:252
-msgid "Добавить"
-msgstr "Pridėti"
-
-#: src/malferma_libro/app.py:2277
-msgid "Добавить OPDS-каталог"
-msgstr "Pridėti OPDS katalogą"
-
-#: src/malferma_libro/app.py:2225
-msgid "Добавить Project Gutenberg"
-msgstr "Pridėti Project Gutenberg"
-
-#: src/malferma_libro/narration_ui.py:48
-msgid "Добавить голос…"
-msgstr "Pridėti balsą…"
-
-#: src/malferma_libro/app.py:2178 src/malferma_libro/app.py:2224
-msgid "Добавить каталог"
-msgstr "Pridėti katalogą"
-
-#: src/malferma_libro/narration_ui.py:174 src/malferma_libro/narration_ui.py:176
-msgid "Добавить модель Piper"
-msgstr "Pridėti Piper modelį"
-
-#: src/malferma_libro/narration_ui.py:212
-msgid "Добавление голоса…"
-msgstr "Pridedamas balsas…"
-
-#: src/malferma_libro/app.py:869
-msgid "Добавление книг: {count}…"
-msgstr "Pridedamos knygos: {count}…"
-
-#: src/malferma_libro/app.py:2174 src/malferma_libro/app.py:2274
-msgid "Добавьте каталог"
-msgstr "Pridėkite katalogą"
-
-#: src/malferma_libro/app.py:395
-msgid "Добавьте книгу или подключите OPDS-каталог."
-msgstr "Pridėkite knygą arba prisijunkite prie OPDS katalogo."
-
-#: src/malferma_libro/app.py:1536
-msgid "Дождитесь загрузки страницы."
-msgstr "Palaukite, kol puslapis bus įkeltas."
-
-#: src/malferma_libro/opds.py:135
-msgid "Допустимы только адреса HTTP и HTTPS."
-msgstr "Leidžiami tik HTTP ir HTTPS adresai."
-
-#: src/malferma_libro/app.py:1238
-msgid "Жесты мышью"
-msgstr "Pelės gestai"
-
-#: src/malferma_libro/narration_ui.py:47
-msgid "Загрузить голос"
-msgstr "Atsisiųsti balsą"
-
-#: src/malferma_libro/narration_ui.py:164
-msgid "Загрузка голоса: {voice}"
-msgstr "Atsisiunčiamas balsas: {voice}"
-
-#: src/malferma_libro/app.py:2348
-msgid "Загрузка каталога…"
-msgstr "Įkeliamas katalogas…"
-
-#: src/malferma_libro/app.py:1862
-msgid "Загрузка страницы {page}"
-msgstr "Įkeliamas puslapis {page}"
-
-#: src/malferma_libro/app.py:1863 src/malferma_libro/app.py:1940
-msgid "Загрузка страницы {page}…"
-msgstr "Įkeliamas puslapis {page}…"
-
-#: src/malferma_libro/app.py:981
-msgid "Загрузка страницы…"
-msgstr "Įkeliamas puslapis…"
-
-#: src/malferma_libro/bookmarks_ui.py:37
-msgid "Закладка"
-msgstr "Žymelė"
-
-#: src/malferma_libro/bookmarks_ui.py:64
-msgid "Закладка больше недоступна."
-msgstr "Žymelė nebepasiekiama."
-
-#: src/malferma_libro/bookmarks_ui.py:60
-msgid "Закладка добавлена."
-msgstr "Žymelė pridėta."
-
-#: src/malferma_libro/app.py:915 src/malferma_libro/app.py:916
-msgid "Закладки"
-msgstr "Žymelės"
-
-#: src/malferma_libro/bookmarks_ui.py:105
-msgid "Закладок пока нет."
-msgstr "Žymelių dar nėra."
-
-#: src/malferma_libro/app.py:1801 src/malferma_libro/task_ui.py:202 src/malferma_libro/task_ui.py:202
-msgid "Закрыть"
-msgstr "Užverti"
-
-#: src/malferma_libro/app.py:2571 src/malferma_libro/shortcuts.py:46
-msgid "Закрыть приложение"
-msgstr "Užverti programą"
-
-#: src/malferma_libro/bookmarks_ui.py:132 src/malferma_libro/bookmarks_ui.py:173 src/malferma_libro/bookmarks_ui.py:187
-msgid "Заметка к закладке"
-msgstr "Žymelės pastaba"
-
-#: src/malferma_libro/bookmarks_ui.py:222
-msgid "Заметка слишком длинная: максимум {limit} символов."
-msgstr "Pastaba per ilga: daugiausia {limit} simbolių."
-
-#: src/malferma_libro/books.py:618
-msgid "Зашифрованные архивы книг не поддерживаются"
-msgstr "Šifruoti knygų archyvai nepalaikomi"
-
-#: src/malferma_libro/app.py:1577
-msgid "Идёт озвучка текущей главы"
-msgstr "Dabartinis skyrius skaitomas balsu"
-
-#: src/malferma_libro/app.py:2430
-msgid "Идёт поиск…"
-msgstr "Ieškoma…"
-
-#: src/malferma_libro/keybindings_ui.py:70
-msgid "Изменить сочетание"
-msgstr "Keisti klavišų derinį"
-
-#: src/malferma_libro/library_ui.py:191 src/malferma_libro/library_ui.py:192
-msgid "Изменить статус чтения"
-msgstr "Keisti skaitymo būseną"
-
-#: src/malferma_libro/djvu.py:182
-msgid "Изображение страницы DjVu превышает допустимый размер"
-msgstr "DjVu puslapio vaizdas viršija leistiną dydį"
-
-#: src/malferma_libro/pdf.py:307
-msgid "Изображение страницы PDF превышает допустимый размер"
-msgstr "PDF puslapio vaizdas viršija leistiną dydį"
-
-#: src/malferma_libro/illustration_ui.py:119 src/malferma_libro/illustration_ui.py:287 src/malferma_libro/illustration_ui.py:293
-msgid "Иллюстрация"
-msgstr "Iliustracija"
-
-#: src/malferma_libro/illustration_ui.py:251 src/malferma_libro/illustration_ui.py:259 src/malferma_libro/illustration_ui.py:260
-msgid "Иллюстрация недоступна"
-msgstr "Iliustracija nepasiekiama"
-
-#: src/malferma_libro/app.py:1173
-msgid "Интерфейс"
-msgstr "Sąsaja"
-
-#: src/malferma_libro/keybindings_ui.py:150
-msgid "Используйте Ctrl, Alt или функциональную клавишу."
-msgstr "Naudokite Ctrl, Alt arba funkcinį klavišą."
-
-#: src/malferma_libro/app.py:1176 src/malferma_libro/app.py:1203
-msgid "Как в системе"
-msgstr "Kaip sistemoje"
-
-#: src/malferma_libro/opds.py:513
-msgid "Каталог"
-msgstr "Katalogas"
-
-#: src/malferma_libro/app.py:2364
-msgid "Каталог загружен. Записей: {count}."
-msgstr "Katalogas įkeltas. Įrašų: {count}."
-
-#: src/malferma_libro/opds.py:535
-msgid "Каталог не предоставляет поиск OPDS."
-msgstr "Katalogas nepalaiko OPDS paieškos."
-
-#: src/malferma_libro/opds.py:188 src/malferma_libro/opds.py:192 src/malferma_libro/opds.py:202 src/malferma_libro/opds.py:439 src/malferma_libro/opds.py:477
-msgid "Каталог слишком большой."
-msgstr "Katalogas per didelis."
-
-#: src/malferma_libro/opds.py:544
-msgid "Каталог требует дополнительные параметры поиска."
-msgstr "Katalogui reikia papildomų paieškos parametrų."
-
-#: src/malferma_libro/app.py:2313
-msgid "Каталог удалён из списка."
-msgstr "Katalogas pašalintas iš sąrašo."
-
-#: src/malferma_libro/opds.py:453
-msgid "Каталог: {exc}."
-msgstr "Katalogas: {exc}."
-
-#: src/malferma_libro/opds.py:442
-msgid "Каталоги с DTD или XML-сущностями не поддерживаются."
-msgstr "Katalogai su DTD arba XML esybėmis nepalaikomi."
-
-#: src/malferma_libro/library_ui.py:105
-msgid "Книг: {count}"
-msgstr "Knygų: {count}"
-
-#: src/malferma_libro/opds.py:553 src/malferma_libro/opds.py:569 src/malferma_libro/opds.py:575
-msgid "Книга"
-msgstr "Knyga"
-
-#: src/malferma_libro/library_ui.py:257
-msgid "Книга «{title}» уже добавлена. Сохранённые закладки и место чтения будут использованы."
-msgstr "Knyga „{title}“ jau pridėta. Bus naudojamos išsaugotos žymelės ir skaitymo vieta."
-
-#: src/malferma_libro/app.py:798
-msgid "Книга готова к чтению в библиотеке."
-msgstr "Knyga paruošta skaityti bibliotekoje."
-
-#: src/malferma_libro/storage.py:726
-msgid "Книга не найдена: {book_id}"
-msgstr "Knyga nerasta: {book_id}"
-
-#: src/malferma_libro/outline_ui.py:48
-msgid "Книга не открыта"
-msgstr "Knyga neatverta"
-
-#: src/malferma_libro/app.py:1733
-msgid "Книга открыта. Позиция чтения сохраняется автоматически."
-msgstr "Knyga atverta. Skaitymo vieta išsaugoma automatiškai."
-
-#: src/malferma_libro/books.py:1235 src/malferma_libro/books.py:160 src/malferma_libro/markup.py:73 src/malferma_libro/markup.py:77
-msgid "Книга превышает допустимый размер (64 МиБ)"
-msgstr "Knyga viršija leistiną dydį (64 MiB)"
-
-#: src/malferma_libro/opds.py:640
-msgid "Книга превышает допустимый размер."
-msgstr "Knyga viršija leistiną dydį."
-
-#: src/malferma_libro/library_ui.py:256
-msgid "Книга уже в библиотеке"
-msgstr "Knyga jau yra bibliotekoje"
-
-#: src/malferma_libro/desktop.py:28
-msgid "Книги (EPUB, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
-msgstr "Knygos (EPUB, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
-
-#: src/malferma_libro/speech.py:471
-msgid "Код завершения {code}"
-msgstr "Baigimo kodas {code}"
-
-#: src/malferma_libro/books.py:1116
-msgid "Комментарии"
-msgstr "Komentarai"
-
-#: src/malferma_libro/keyboard_navigation.py:30
-msgid "Конец главы или страницы"
-msgstr "Skyriaus arba puslapio pabaiga"
-
-#: src/malferma_libro/keyboard_navigation.py:33
-msgid "Конец книги"
-msgstr "Knygos pabaiga"
-
-#: src/malferma_libro/djvu.py:296
-msgid "Копирование DjVu не завершено: размер книги изменился"
-msgstr "DjVu kopijavimas nebaigtas: pasikeitė knygos dydis"
-
-#: src/malferma_libro/pdf.py:190
-msgid "Копирование PDF не завершено: размер книги изменился"
-msgstr "PDF kopijavimas nebaigtas: pasikeitė knygos dydis"
-
-#: src/malferma_libro/app.py:1073
-msgid "Копировать"
-msgstr "Kopijuoti"
-
-#: src/malferma_libro/accessibility_ui.py:292
-msgid "Лупа области чтения"
-msgstr "Skaitymo srities didinamasis stiklas"
-
-#: src/malferma_libro/app.py:1221
-msgid "Максимальная ширина текста"
-msgstr "Didžiausias teksto plotis"
-
-#: src/malferma_libro/djvu.py:354
-msgid "Масштаб DjVu должен быть положительным числом"
-msgstr "DjVu mastelis turi būti teigiamas skaičius"
-
-#: src/malferma_libro/pdf.py:260
-msgid "Масштаб PDF должен быть положительным числом"
-msgstr "PDF mastelis turi būti teigiamas skaičius"
-
-#: src/malferma_libro/app.py:892 src/malferma_libro/app.py:896
-msgid "Масштаб страницы, %"
-msgstr "Puslapio mastelis, %"
-
-#: src/malferma_libro/accessibility_ui.py:284 src/malferma_libro/app.py:1236
-msgid "Межстрочный интервал"
-msgstr "Tarpai tarp eilučių"
-
-#: src/malferma_libro/djvu.py:102
-msgid "Многофайловый DjVu не поддерживается. Сначала объедините книгу в один файл командой djvmcvt -b."
-msgstr "Kelių failų DjVu nepalaikomas. Pirmiausia sujunkite knygą į vieną failą komanda djvmcvt -b."
-
-#: src/malferma_libro/narration_ui.py:178
-msgid "Модель Piper (*.onnx)"
-msgstr "Piper modelis (*.onnx)"
-
-#: src/malferma_libro/narration_ui.py:79 src/malferma_libro/narration_ui.py:92 src/malferma_libro/narration_ui.py:97
-msgid "Модель голоса не установлена"
-msgstr "Balso modelis neįdiegtas"
-
-#: src/malferma_libro/app.py:2221
-msgid "Мои OPDS-каталоги"
-msgstr "Mano OPDS katalogai"
-
-#: src/malferma_libro/app.py:374 src/malferma_libro/app.py:423 src/malferma_libro/shortcuts.py:38
-msgid "Мои книги"
-msgstr "Mano knygos"
-
-#: src/malferma_libro/app.py:2283
-msgid "Моя библиотека"
-msgstr "Mano biblioteka"
-
-#: src/malferma_libro/keyboard_navigation.py:25
-msgid "На экран вверх"
-msgstr "Vienu ekranu aukštyn"
-
-#: src/malferma_libro/keyboard_navigation.py:26
-msgid "На экран вниз"
-msgstr "Vienu ekranu žemyn"
-
-#: src/malferma_libro/app.py:1539
-msgid "На этой странице нет доступного текста для озвучки. Распознавание сканов пока не поддерживается."
-msgstr "Šiame puslapyje nėra skaitymui balsu prieinamo teksto. Teksto atpažinimas nuskaitytuose vaizduose dar nepalaikomas."
-
-#: src/malferma_libro/keybindings_ui.py:208 src/malferma_libro/keybindings_ui.py:221
-msgid "Нажмите новое сочетание клавиш."
-msgstr "Paspauskite naują klavišų derinį."
-
-#: src/malferma_libro/app.py:2187
-msgid "Назад"
-msgstr "Atgal"
-
-#: src/malferma_libro/app.py:2282
-msgid "Название"
-msgstr "Pavadinimas"
-
-#: src/malferma_libro/library_ui.py:33
-msgid "Название или автор"
-msgstr "Pavadinimas arba autorius"
-
-#: src/malferma_libro/search_ui.py:312
-msgid "Найдено в тексте страницы: {query}"
-msgstr "Rasta puslapio tekste: {query}"
-
-#: src/malferma_libro/search_ui.py:313
-msgid "Найдено: {query}"
-msgstr "Rasta: {query}"
-
-#: src/malferma_libro/app.py:2202 src/malferma_libro/app.py:382 src/malferma_libro/app.py:383 src/malferma_libro/app.py:533 src/malferma_libro/app.py:910 src/malferma_libro/shortcuts.py:32
-msgid "Найти"
-msgstr "Rasti"
-
-#: src/malferma_libro/app.py:1167 src/malferma_libro/app.py:1170 src/malferma_libro/app.py:428 src/malferma_libro/shortcuts.py:34
-msgid "Настройки"
-msgstr "Nuostatos"
-
-#: src/malferma_libro/keyboard_navigation.py:29
-msgid "Начало главы или страницы"
-msgstr "Skyriaus arba puslapio pradžia"
-
-#: src/malferma_libro/keyboard_navigation.py:31
-msgid "Начало книги"
-msgstr "Knygos pradžia"
-
-#: src/malferma_libro/library_ui.py:13
-msgid "Не начато"
-msgstr "Nepradėta"
-
-#: src/malferma_libro/speech.py:461
-msgid "Не удалось воспроизвести озвучку."
-msgstr "Nepavyko atkurti skaitymo balsu garso."
-
-#: src/malferma_libro/app.py:634
-msgid "Не удалось выполнить действие"
-msgstr "Nepavyko atlikti veiksmo"
-
-#: src/malferma_libro/search_ui.py:179
-msgid "Не удалось выполнить поиск."
-msgstr "Nepavyko atlikti paieškos."
-
-#: src/malferma_libro/app.py:2245 src/malferma_libro/app.py:2300
-msgid "Не удалось добавить каталог"
-msgstr "Nepavyko pridėti katalogo"
-
-#: src/malferma_libro/speech.py:459
-msgid "Не удалось загрузить голос Piper."
-msgstr "Nepavyko įkelti Piper balso."
-
-#: src/malferma_libro/app.py:1933
-msgid "Не удалось загрузить страницу {page}"
-msgstr "Nepavyko įkelti puslapio {page}"
-
-#: src/malferma_libro/app.py:1934
-msgid "Не удалось загрузить страницу. Нажмите «Повторить» или выберите другую страницу."
-msgstr "Nepavyko įkelti puslapio. Paspauskite „Bandyti dar kartą“ arba pasirinkite kitą puslapį."
-
-#: src/malferma_libro/speech.py:458
-msgid "Не удалось запустить Piper."
-msgstr "Nepavyko paleisti Piper."
-
-#: src/malferma_libro/pdf.py:108
-msgid "Не удалось запустить обработчик PDF. "
-msgstr "Nepavyko paleisti PDF apdorojimo programos. "
-
-#: src/malferma_libro/djvu.py:191
-msgid "Не удалось обработать DjVu. "
-msgstr "Nepavyko apdoroti DjVu. "
-
-#: src/malferma_libro/cbz.py:364 src/malferma_libro/cbz.py:447
-msgid "Не удалось обработать изображение страницы CBZ."
-msgstr "Nepavyko apdoroti CBZ puslapio paveikslo."
-
-#: src/malferma_libro/speech.py:453
-msgid "Не удалось озвучить текст: {error}"
-msgstr "Nepavyko perskaityti teksto balsu: {error}"
-
-#: src/malferma_libro/speech.py:258
-msgid "Не удалось определить поддерживаемый язык озвучки. Выберите русский, украинский, английский, немецкий, французский, испанский, итальянский или португальский в настройках."
-msgstr "Nepavyko nustatyti palaikomos skaitymo balsu kalbos. Nustatymuose pasirinkite rusų, ukrainiečių, anglų, vokiečių, prancūzų, ispanų, italų arba portugalų kalbą."
-
-#: src/malferma_libro/djvu.py:320
-msgid "Не удалось определить размер страницы DjVu"
-msgstr "Nepavyko nustatyti DjVu puslapio dydžio"
-
-#: src/malferma_libro/pdf.py:128
-msgid "Не удалось определить размер страницы PDF"
-msgstr "Nepavyko nustatyti PDF puslapio dydžio"
-
-#: src/malferma_libro/app.py:241
-msgid "Не удалось открыть библиотеку"
-msgstr "Nepavyko atverti bibliotekos"
-
-#: src/malferma_libro/djvu.py:51
-msgid "Не удалось открыть файл DjVu"
-msgstr "Nepavyko atverti DjVu failo"
-
-#: src/malferma_libro/pdf.py:68
-msgid "Не удалось открыть файл PDF"
-msgstr "Nepavyko atverti PDF failo"
-
-#: src/malferma_libro/opds.py:592
-msgid "Не удалось подобрать свободное имя файла."
-msgstr "Nepavyko parinkti laisvo failo vardo."
-
-#: src/malferma_libro/task_ui.py:195
-msgid "Не удалось получить данные. Проверьте соединение и адрес каталога, затем повторите действие."
-msgstr "Nepavyko gauti duomenų. Patikrinkite ryšį ir katalogo adresą, tada bandykite dar kartą."
-
-#: src/malferma_libro/opds.py:274
-msgid "Не удалось получить данные: {exc}"
-msgstr "Nepavyko gauti duomenų: {exc}"
-
-#: src/malferma_libro/cbz.py:53
-msgid "Не удалось прочитать CBZ: архив повреждён, не поддерживается или превышает допустимые ограничения."
-msgstr "Nepavyko perskaityti CBZ: archyvas yra pažeistas, nepalaikomas arba viršija leistinas ribas."
-
-#: src/malferma_libro/djvu.py:179
-msgid "Не удалось прочитать DjVu: файл повреждён или имеет неподдерживаемую структуру"
-msgstr "Nepavyko perskaityti DjVu: failas sugadintas arba jo struktūra nepalaikoma"
-
-#: src/malferma_libro/pdf.py:118
-msgid "Не удалось прочитать PDF: файл повреждён или имеет неподдерживаемую структуру"
-msgstr "Nepavyko perskaityti PDF: failas sugadintas arba jo struktūra nepalaikoma"
-
-#: src/malferma_libro/books.py:1254 src/malferma_libro/markup.py:80
-msgid "Не удалось прочитать книгу: {exc}"
-msgstr "Nepavyko perskaityti knygos: {exc}"
-
-#: src/malferma_libro/search_ui.py:220
-msgid "Не удалось прочитать текст на страницах: {count}."
-msgstr "Nepavyko perskaityti teksto {count} puslapiuose."
-
-#: src/malferma_libro/books.py:639
-msgid "Не удалось распаковать файл книги: {name}"
-msgstr "Nepavyko išskleisti failo iš knygos archyvo: {name}"
-
-#: src/malferma_libro/speech.py:460
-msgid "Не удалось синтезировать речь Piper."
-msgstr "Nepavyko sintezuoti kalbos naudojant Piper."
-
-#: src/malferma_libro/voices.py:420 src/malferma_libro/voices.py:422
-msgid "Не удалось скачать голос Piper."
-msgstr "Nepavyko atsisiųsti Piper balso."
-
-#: src/malferma_libro/app.py:1648 src/malferma_libro/app.py:1679 src/malferma_libro/app.py:1701 src/malferma_libro/keybindings_ui.py:295 src/malferma_libro/library_ui.py:207
-msgid "Не удалось сохранить библиотеку"
-msgstr "Nepavyko išsaugoti bibliotekos"
-
-#: src/malferma_libro/voices.py:452 src/malferma_libro/voices.py:520
-msgid "Не удалось сохранить голос Piper."
-msgstr "Nepavyko išsaugoti Piper balso."
-
-#: src/malferma_libro/bookmarks_ui.py:57
-msgid "Не удалось сохранить закладку"
-msgstr "Nepavyko išsaugoti žymelės"
-
-#: src/malferma_libro/bookmarks_ui.py:227
-msgid "Не удалось сохранить заметку"
-msgstr "Nepavyko išsaugoti pastabos"
-
-#: src/malferma_libro/cbz.py:478
-msgid "Не удалось сохранить изображение страницы CBZ."
-msgstr "Nepavyko išsaugoti CBZ puslapio vaizdo."
-
-#: src/malferma_libro/djvu.py:391
-msgid "Не удалось сохранить изображение страницы DjVu"
-msgstr "Nepavyko išsaugoti DjVu puslapio vaizdo"
-
-#: src/malferma_libro/pdf.py:312
-msgid "Не удалось сохранить изображение страницы PDF"
-msgstr "Nepavyko išsaugoti PDF puslapio vaizdo"
-
-#: src/malferma_libro/app.py:2136
-msgid "Не удалось сохранить место чтения"
-msgstr "Nepavyko išsaugoti skaitymo vietos"
-
-#: src/malferma_libro/app.py:2315
-msgid "Не удалось сохранить список каталогов"
-msgstr "Nepavyko išsaugoti katalogų sąrašo"
-
-#: src/malferma_libro/bookmarks_ui.py:85
-msgid "Не удалось удалить закладку"
-msgstr "Nepavyko pašalinti žymelės"
-
-#: src/malferma_libro/opds.py:126
-msgid "Не указан адрес каталога."
-msgstr "Nenurodytas katalogo adresas."
-
-#: src/malferma_libro/opds.py:128 src/malferma_libro/opds.py:139 src/malferma_libro/opds.py:143 src/malferma_libro/opds.py:159 src/malferma_libro/opds.py:162
-msgid "Неверный адрес сервера."
-msgstr "Neteisingas serverio adresas."
-
-#: src/malferma_libro/library_ui.py:39
-msgid "Недавние"
-msgstr "Neseniai naudotos"
-
-#: src/malferma_libro/djvu.py:283
-msgid "Недопустимое количество страниц DjVu"
-msgstr "Neleistinas DjVu puslapių skaičius"
-
-#: src/malferma_libro/pdf.py:174
-msgid "Недопустимое количество страниц PDF"
-msgstr "Neleistinas PDF puslapių skaičius"
-
-#: src/malferma_libro/cbz.py:334 src/malferma_libro/cbz.py:433
-msgid "Недопустимые параметры страницы CBZ."
-msgstr "Netinkami CBZ puslapio parametrai."
-
-#: src/malferma_libro/djvu.py:352
-msgid "Недопустимый масштаб DjVu"
-msgstr "Neleistinas DjVu mastelis"
-
-#: src/malferma_libro/pdf.py:258
-msgid "Недопустимый масштаб PDF"
-msgstr "Neleistinas PDF mastelis"
-
-#: src/malferma_libro/pdf.py:159
-msgid "Недопустимый пароль PDF"
-msgstr "Neleistinas PDF slaptažodis"
-
-#: src/malferma_libro/books.py:613
-msgid "Недопустимый путь в архиве книги"
-msgstr "Neleistinas kelias knygos archyve"
-
-#: src/malferma_libro/books.py:658
-msgid "Недопустимый путь во внутренней ссылке EPUB"
-msgstr "Neleistinas kelias vidinėje EPUB nuorodoje"
-
-#: src/malferma_libro/djvu.py:119
-msgid "Недопустимый размер страницы DjVu"
-msgstr "Neleistinas DjVu puslapio dydis"
-
-#: src/malferma_libro/pdf.py:132 src/malferma_libro/pdf.py:134
-msgid "Недопустимый размер страницы PDF"
-msgstr "Neleistinas PDF puslapio dydis"
-
-#: src/malferma_libro/storage.py:202
-msgid "Неизвестная версия файла библиотеки."
-msgstr "Nežinoma bibliotekos failo versija."
-
-#: src/malferma_libro/speech.py:237
-msgid "Неизвестный язык озвучки: {language}."
-msgstr "Nežinoma skaitymo balsu kalba: {language}."
-
-#: src/malferma_libro/storage.py:225 src/malferma_libro/storage.py:769 src/malferma_libro/storage.py:805
-msgid "Некорректная закладка."
-msgstr "Netinkama žymelė."
-
-#: src/malferma_libro/storage.py:209
-msgid "Некорректная запись книги."
-msgstr "Netinkamas knygos įrašas."
-
-#: src/malferma_libro/keybindings_ui.py:151
-msgid "Некорректное сочетание клавиш."
-msgstr "Netinkamas klavišų derinys."
-
-#: src/malferma_libro/storage.py:239
-msgid "Некорректные настройки библиотеки."
-msgstr "Netinkamos bibliotekos nuostatos."
-
-#: src/malferma_libro/storage.py:142 src/malferma_libro/storage.py:215 src/malferma_libro/storage.py:486 src/malferma_libro/storage.py:488 src/malferma_libro/storage.py:548
-msgid "Некорректные сведения о книге."
-msgstr "Netinkami knygos duomenys."
-
-#: src/malferma_libro/storage.py:212
-msgid "Некорректный идентификатор книги."
-msgstr "Netinkamas knygos identifikatorius."
-
-#: src/malferma_libro/storage.py:245
-msgid "Некорректный каталог."
-msgstr "Netinkamas katalogas."
-
-#: src/malferma_libro/storage.py:217
-msgid "Некорректный путь к книге."
-msgstr "Netinkamas knygos kelias."
-
-#: src/malferma_libro/storage.py:61
-msgid "Некорректный размер шрифта."
-msgstr "Netinkamas šrifto dydis."
-
-#: src/malferma_libro/storage.py:221
-msgid "Некорректный список закладок."
-msgstr "Netinkamas žymelių sąrašas."
-
-#: src/malferma_libro/storage.py:242
-msgid "Некорректный список каталогов."
-msgstr "Netinkamas katalogų sąrašas."
-
-#: src/malferma_libro/storage.py:204
-msgid "Некорректный список книг."
-msgstr "Netinkamas knygų sąrašas."
-
-#: src/malferma_libro/storage.py:197 src/malferma_libro/storage.py:261
-msgid "Некорректный файл библиотеки."
-msgstr "Netinkamas bibliotekos failas."
-
-#: src/malferma_libro/app.py:865
-msgid "Некоторые книги не удалось открыть"
-msgstr "Kai kurių knygų nepavyko atverti"
-
-#: src/malferma_libro/cbz.py:467 src/malferma_libro/djvu.py:376 src/malferma_libro/pdf.py:284
-msgid "Нельзя заменить файл книги изображением страницы"
+#: src/malferma_libro/speech.py:387
+msgid "A Piper voice for “{language}” is not installed. Download the voice in settings."
+msgstr "Kalbai „{language}“ skirtas Piper balsas neįdiegtas. Atsisiųskite balsą nuostatose."
+
+#: src/malferma_libro/books.py:651 src/malferma_libro/books.py:668
+msgid "A file inside the book exceeds the size limit"
+msgstr "Failas knygos viduje viršija leistiną dydį"
+
+#: src/malferma_libro/cbz.py:467 src/malferma_libro/djvu.py:375 src/malferma_libro/pdf.py:284
+msgid "A page image cannot replace the book file"
 msgstr "Negalima pakeisti knygos failo puslapio vaizdu"
 
-#: src/malferma_libro/djvu.py:108
-msgid "Неподдерживаемая версия каталога DjVu"
-msgstr "Nepalaikoma DjVu katalogo versija"
-
-#: src/malferma_libro/djvu.py:96
-msgid "Неподдерживаемая структура документа DjVu"
-msgstr "Nepalaikoma DjVu dokumento struktūra"
-
-#: src/malferma_libro/djvu.py:68
-msgid "Неподдерживаемый тип документа DjVu"
-msgstr "Nepalaikomas DjVu dokumento tipas"
-
-#: src/malferma_libro/books.py:836
-msgid "Неподдерживаемый формат главы EPUB: {media}"
-msgstr "Nepalaikomas EPUB skyriaus formatas: {media}"
-
-#: src/malferma_libro/task_ui.py:193
-msgid "Нет доступа. Проверьте права на файл или выберите другой каталог."
-msgstr "Prieiga uždrausta. Patikrinkite failo leidimus arba pasirinkite kitą aplanką."
-
-#: src/malferma_libro/app.py:2388
-msgid "Нет поддерживаемой прямой загрузки"
-msgstr "Palaikomo tiesioginio atsisiuntimo nėra"
-
-#: src/malferma_libro/app.py:2447 src/malferma_libro/library_ui.py:161 src/malferma_libro/search_ui.py:218
-msgid "Ничего не найдено."
-msgstr "Nieko nerasta."
-
-#: src/malferma_libro/djvu.py:310
-msgid "Номер страницы DjVu вне допустимого диапазона"
-msgstr "DjVu puslapio numeris nepatenka į leistiną intervalą"
-
-#: src/malferma_libro/pdf.py:216
-msgid "Номер страницы PDF вне допустимого диапазона"
-msgstr "PDF puslapio numeris nepatenka į leistiną intervalą"
-
-#: src/malferma_libro/app.py:1203
-msgid "Ночной"
-msgstr "Naktinė"
-
-#: src/malferma_libro/app.py:431
-msgid "О приложении"
+#: src/malferma_libro/app.py:488
+msgid "About"
 msgstr "Apie programą"
 
-#: src/malferma_libro/cover_ui.py:116 src/malferma_libro/cover_ui.py:124
-msgid "Обложка книги «{title}»"
-msgstr "Knygos „{title}“ viršelis"
+#: src/malferma_libro/task_ui.py:195
+msgid "Access denied. Check file permissions or choose another folder."
+msgstr "Prieiga uždrausta. Patikrinkite failo leidimus arba pasirinkite kitą aplanką."
 
-#: src/malferma_libro/cover_ui.py:134
-msgid "Обложка недоступна"
-msgstr "Viršelis nepasiekiamas"
+#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1417 src/malferma_libro/app.py:613 src/malferma_libro/shortcuts.py:36
+msgid "Accessibility"
+msgstr "Prieinamumas"
 
-#: src/malferma_libro/djvu.py:175
-msgid "Обработка DjVu заняла слишком много времени"
-msgstr "DjVu apdorojimas truko per ilgai"
+#: src/malferma_libro/task_ui.py:132
+msgid "Action cancelled: {action}. Changes already made are preserved."
+msgstr "Veiksmas atšauktas: {action}. Jau atlikti pakeitimai išsaugomi."
 
-#: src/malferma_libro/pdf.py:104
-msgid "Обработка PDF заняла слишком много времени"
-msgstr "PDF apdorojimas truko per ilgai"
+#: src/malferma_libro/app.py:2911 src/malferma_libro/app.py:910 src/malferma_libro/desktop.py:252
+msgid "Add"
+msgstr "Pridėti"
 
-#: src/malferma_libro/djvu.py:245
-msgid "Обработчик DjVu создал недопустимое изображение страницы"
-msgstr "DjVu apdorojimo programa sukūrė netinkamą puslapio vaizdą"
+#: src/malferma_libro/narration_ui.py:198 src/malferma_libro/narration_ui.py:200
+msgid "Add Piper model"
+msgstr "Pridėti Piper modelį"
 
-#: src/malferma_libro/pdf.py:296
-msgid "Обработчик PDF не создал изображение страницы"
-msgstr "PDF apdorojimo programa nesukūrė puslapio vaizdo"
+#: src/malferma_libro/app.py:2817
+msgid "Add Project Gutenberg"
+msgstr "Pridėti Project Gutenberg"
 
-#: src/malferma_libro/pdf.py:300
-msgid "Обработчик PDF создал недопустимое изображение"
-msgstr "PDF apdorojimo programa sukūrė netinkamą vaizdą"
+#: src/malferma_libro/app.py:452
+msgid "Add a book or connect to an OPDS catalog."
+msgstr "Pridėkite knygą arba prisijunkite prie OPDS katalogo."
 
-#: src/malferma_libro/app.py:534 src/malferma_libro/app.py:876 src/malferma_libro/app.py:877 src/malferma_libro/outline_ui.py:36 src/malferma_libro/outline_ui.py:47 src/malferma_libro/shortcuts.py:60
-msgid "Оглавление"
-msgstr "Turinys"
+#: src/malferma_libro/app.py:2757 src/malferma_libro/app.py:2890
+msgid "Add a catalog"
+msgstr "Pridėkite katalogą"
 
-#: src/malferma_libro/opds.py:458
-msgid "Ожидался OPDS-каталог в формате Atom."
+#: src/malferma_libro/app.py:2909
+msgid "Add an OPDS catalog"
+msgstr "Pridėti OPDS katalogą"
+
+#: src/malferma_libro/app.py:2813
+msgid "Add catalog"
+msgstr "Pridėti katalogą"
+
+#: src/malferma_libro/app.py:1382 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
+msgid "Add font…"
+msgstr "Pridėti šriftą…"
+
+#: src/malferma_libro/narration_ui.py:54
+msgid "Add voice…"
+msgstr "Pridėti balsą…"
+
+#: src/malferma_libro/narration_ui.py:124
+msgid "Add your own Piper model for this language."
+msgstr "Šiai kalbai pridėkite savo Piper modelį."
+
+#: src/malferma_libro/app.py:956
+msgid "Adding books: {count}…"
+msgstr "Pridedamos knygos: {count}…"
+
+#: src/malferma_libro/narration_ui.py:236
+msgid "Adding voice…"
+msgstr "Pridedamas balsas…"
+
+#: src/malferma_libro/opds.py:146
+msgid "Addresses containing a username or password are not supported."
+msgstr "Adresai su prisijungimo vardu ar slaptažodžiu nepalaikomi."
+
+#: src/malferma_libro/library_ui.py:47
+msgid "All books"
+msgstr "Visos knygos"
+
+#: src/malferma_libro/app.py:3175
+msgid "All catalogue results"
+msgstr "Visi katalogo rezultatai"
+
+#: src/malferma_libro/app.py:2780 src/malferma_libro/app.py:2896
+msgid "All catalogues"
+msgstr "Visi katalogai"
+
+#: src/malferma_libro/app.py:654
+msgid "An EPUB, DRM-free MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown, and CBZ reader with a local library and OPDS catalogs."
+msgstr "EPUB, MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown ir CBZ skaityklė su vietine biblioteka ir OPDS katalogais."
+
+#: src/malferma_libro/books.py:1274
+msgid "An FB2 archive must contain exactly one .fb2 file"
+msgstr "FB2 archyve turi būti lygiai vienas .fb2 failas"
+
+#: src/malferma_libro/opds.py:467
+msgid "An OPDS catalog in Atom format was expected."
 msgstr "Tikėtasi OPDS katalogo Atom formatu."
 
-#: src/malferma_libro/task_ui.py:106 src/malferma_libro/task_ui.py:147
-msgid "Ожидание данных…"
-msgstr "Laukiama duomenų…"
+#: src/malferma_libro/storage.py:450 src/malferma_libro/storage.py:470
+msgid "An empty library was created. Book files remain in the books folder and can be imported again."
+msgstr "Sukurta tuščia biblioteka. Knygų failai išsaugoti aplanke books; juos galima importuoti iš naujo."
 
-#: src/malferma_libro/app.py:1019 src/malferma_libro/app.py:1572 src/malferma_libro/shortcuts.py:63
-msgid "Озвучить"
-msgstr "Skaityti balsu"
+#: src/malferma_libro/books.py:688
+msgid "An internal EPUB link points outside the archive"
+msgstr "Vidinė EPUB nuoroda veda už archyvo ribų"
 
-#: src/malferma_libro/accessibility_ui.py:237 src/malferma_libro/app.py:1239
-msgid "Озвучка"
-msgstr "Skaitymas balsu"
+#: src/malferma_libro/books.py:680
+msgid "An internal EPUB link points outside the book"
+msgstr "Vidinė EPUB nuoroda veda už knygos ribų"
 
-#: src/malferma_libro/app.py:1642
-msgid "Озвучка книги завершена."
-msgstr "Knyga baigta skaityti balsu."
+#: src/malferma_libro/app.py:1415 src/malferma_libro/app.py:2503
+msgid "Applies to PDF, DjVu, and CBZ. The angle is saved for each document."
+msgstr "Taikoma PDF, DjVu ir CBZ failams. Kampas įrašomas kiekvienam dokumentui atskirai."
 
-#: src/malferma_libro/app.py:1577
-msgid "Озвучка приостановлена"
-msgstr "Skaitymas balsu pristabdytas"
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1429
+msgid "Apply"
+msgstr "Taikyti"
 
-#: src/malferma_libro/app.py:1012
-msgid "Озвучка через Piper"
-msgstr "Skaitymas balsu su Piper"
+#: src/malferma_libro/app.py:1375
+msgid "Auto-hide bars in windowed mode"
+msgstr "Automatiškai slėpti juostas lango režimu"
 
-#: src/malferma_libro/keybindings_ui.py:211 src/malferma_libro/keybindings_ui.py:66
-msgid "Отключено"
-msgstr "Išjungta"
+#: src/malferma_libro/app.py:609 src/malferma_libro/auto_scroll_ui.py:15 src/malferma_libro/auto_scroll_ui.py:16 src/malferma_libro/shortcuts.py:60
+msgid "Auto-scroll"
+msgstr "Automatinis slinkimas"
 
-#: src/malferma_libro/keybindings_ui.py:229
-msgid "Отключить"
-msgstr "Išjungti"
+#: src/malferma_libro/auto_scroll_ui.py:28
+msgid "Auto-scroll is available in continuous text mode."
+msgstr "Automatinis slinkimas galimas ištisinio teksto veiksenoje."
 
-#: src/malferma_libro/app.py:918
-msgid "Откройте книгу в библиотеке."
-msgstr "Atverkite knygą bibliotekoje."
+#: src/malferma_libro/narration_ui.py:114
+msgid "Automatic"
+msgstr "Automatiškai"
 
-#: src/malferma_libro/library_ui.py:77
-msgid "Откройте книгу или подключите OPDS-каталог во вкладке «Сетевые библиотеки»."
-msgstr "Atverkite knygą arba prisijunkite prie OPDS katalogo kortelėje „Tinklo bibliotekos“."
+#: src/malferma_libro/reader_preferences.py:72
+msgid "Automatic mode adjusts the page count to the reading area."
+msgstr "Automatinė veiksena pritaiko puslapių skaičių prie skaitymo srities."
 
-#: src/malferma_libro/app.py:1199
-msgid "Открывать последнюю книгу при запуске"
-msgstr "Paleidžiant atverti paskutinę knygą"
+#: src/malferma_libro/reader_preferences.py:20
+msgid "Automatic page layout"
+msgstr "Automatinis puslapių išdėstymas"
 
-#: src/malferma_libro/library_ui.py:248
-msgid "Открытие книги…"
-msgstr "Atveriama knyga…"
+#: src/malferma_libro/reader_preferences.py:78
+msgid "Automatic page margins"
+msgstr "Automatinės puslapio paraštės"
 
-#: src/malferma_libro/library_ui.py:259
-msgid "Открыть"
-msgstr "Atverti"
+#: src/malferma_libro/app.py:2759 src/malferma_libro/app.py:972
+msgid "Back"
+msgstr "Atgal"
 
-#: src/malferma_libro/bookmarks_ui.py:124
-msgid "Открыть закладку: {chapter}. {excerpt}"
-msgstr "Atverti žymelę: {chapter}. {excerpt}"
+#: src/malferma_libro/reader_preferences.py:153
+msgid "Background around the page"
+msgstr "Fonas aplink puslapį"
 
-#: src/malferma_libro/app.py:532 src/malferma_libro/app.py:820 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
-msgid "Открыть книги"
-msgstr "Atverti knygas"
+#: src/malferma_libro/task_ui.py:52 src/malferma_libro/task_ui.py:72 src/malferma_libro/task_ui.py:73
+msgid "Background operations"
+msgstr "Vykdomi veiksmai"
 
-#: src/malferma_libro/app.py:2382
-msgid "Открыть раздел"
-msgstr "Atverti skyrių"
+#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1427
+msgid "Bold text"
+msgstr "Pusjuodis tekstas"
 
-#: src/malferma_libro/app.py:2571 src/malferma_libro/app.py:369 src/malferma_libro/narration_ui.py:175
-msgid "Открыть…"
-msgstr "Atverti…"
+#: src/malferma_libro/opds.py:642 src/malferma_libro/opds.py:658 src/malferma_libro/opds.py:664
+msgid "Book"
+msgstr "Knyga"
 
-#: src/malferma_libro/app.py:2278 src/malferma_libro/app.py:824 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/keybindings_ui.py:230 src/malferma_libro/library_ui.py:258 src/malferma_libro/narration_ui.py:175
-msgid "Отмена"
+#: src/malferma_libro/library_ui.py:208 src/malferma_libro/library_ui.py:209
+msgid "Book actions"
+msgstr "Knygos veiksmai"
+
+#: src/malferma_libro/app.py:1379
+msgid "Book font"
+msgstr "Knygos šriftas"
+
+#: src/malferma_libro/storage.py:870
+msgid "Book not found: {book_id}"
+msgstr "Knyga nerasta: {book_id}"
+
+#: src/malferma_libro/app.py:2116
+msgid "Book opened. Your reading position is saved automatically."
+msgstr "Knyga atverta. Skaitymo vieta išsaugoma automatiškai."
+
+#: src/malferma_libro/app.py:1056 src/malferma_libro/app.py:1125 src/malferma_libro/app.py:1126 src/malferma_libro/app.py:1355 src/malferma_libro/reader_preferences.py:303
+msgid "Book page"
+msgstr "Knygos puslapis"
+
+#: src/malferma_libro/app.py:3177
+msgid "Book search"
+msgstr "Knygų paieška"
+
+#: src/malferma_libro/reader_preferences.py:93
+msgid "Book title"
+msgstr "Knygos pavadinimas"
+
+#: src/malferma_libro/bookmarks_ui.py:37
+msgid "Bookmark"
+msgstr "Žymelė"
+
+#: src/malferma_libro/bookmarks_ui.py:60
+msgid "Bookmark added."
+msgstr "Žymelė pridėta."
+
+#: src/malferma_libro/bookmarks_ui.py:132 src/malferma_libro/bookmarks_ui.py:173 src/malferma_libro/bookmarks_ui.py:187
+msgid "Bookmark note"
+msgstr "Žymelės pastaba"
+
+#: src/malferma_libro/app.py:1022 src/malferma_libro/app.py:1023 src/malferma_libro/reader_preferences.py:95
+msgid "Bookmarks"
+msgstr "Žymelės"
+
+#: src/malferma_libro/desktop.py:21
+msgid "Books (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
+msgstr "Knygos (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
+
+#: src/malferma_libro/library_ui.py:120
+msgid "Books: {count}"
+msgstr "Knygų: {count}"
+
+#: src/malferma_libro/reader_preferences.py:106
+msgid "Bottom bar height, px"
+msgstr "Apatinės juostos aukštis, px"
+
+#: src/malferma_libro/library_ui.py:48
+msgid "By author"
+msgstr "Pagal autorių"
+
+#: src/malferma_libro/library_ui.py:48
+msgid "By title"
+msgstr "Pagal pavadinimą"
+
+#: src/malferma_libro/app.py:2910 src/malferma_libro/app.py:2946 src/malferma_libro/app.py:911 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:247 src/malferma_libro/library_ui.py:344 src/malferma_libro/narration_ui.py:199
+msgid "Cancel"
 msgstr "Atsisakyti"
 
-#: src/malferma_libro/task_ui.py:127
-msgid "Отмена запрошена"
-msgstr "Paprašyta atšaukti"
-
-#: src/malferma_libro/task_ui.py:96 src/malferma_libro/task_ui.py:97
-msgid "Отменить"
+#: src/malferma_libro/task_ui.py:98 src/malferma_libro/task_ui.py:99
+msgid "Cancel operation"
 msgstr "Atsisakyti"
 
 #: src/malferma_libro/search_ui.py:25
-msgid "Отменить поиск"
+msgid "Cancel search"
 msgstr "Atšaukti paiešką"
 
-#: src/malferma_libro/app.py:1198
-msgid "Оформление окна"
-msgstr "Lango išvaizda"
+#: src/malferma_libro/task_ui.py:129
+msgid "Cancellation requested"
+msgstr "Paprašyta atšaukti"
 
-#: src/malferma_libro/app.py:1571
-msgid "Пауза"
-msgstr "Pristabdyti"
+#: src/malferma_libro/opds.py:522
+msgid "Catalog"
+msgstr "Katalogas"
 
-#: src/malferma_libro/library_ui.py:39
-msgid "По автору"
-msgstr "Pagal autorių"
+#: src/malferma_libro/app.py:3039
+msgid "Catalog loaded. Entries: {count}."
+msgstr "Katalogas įkeltas. Įrašų: {count}."
 
-#: src/malferma_libro/library_ui.py:39
-msgid "По названию"
-msgstr "Pagal pavadinimą"
+#: src/malferma_libro/app.py:2991
+msgid "Catalog removed from the list."
+msgstr "Katalogas pašalintas iš sąrašo."
 
-#: src/malferma_libro/illustration_ui.py:308
-msgid "По размеру окна"
-msgstr "Talpinti lange"
+#: src/malferma_libro/opds.py:462
+msgid "Catalog: {exc}."
+msgstr "Katalogas: {exc}."
 
-#: src/malferma_libro/app.py:1242
-msgid "По тексту главы"
-msgstr "Pagal skyriaus tekstą"
+#: src/malferma_libro/opds.py:451
+msgid "Catalogs with DTDs or XML entities are not supported."
+msgstr "Katalogai su DTD arba XML esybėmis nepalaikomi."
 
-#: src/malferma_libro/keybindings_ui.py:227 src/malferma_libro/keybindings_ui.py:49
-msgid "По умолчанию"
-msgstr "Numatyta"
+#: src/malferma_libro/app.py:2951
+msgid "Catalogue to remove"
+msgstr "Šalintinas katalogas"
 
-#: src/malferma_libro/djvu.py:130
-msgid "Повреждена структура страницы DjVu"
-msgstr "Sugadinta DjVu puslapio struktūra"
+#: src/malferma_libro/app.py:2782
+msgid "Catalogue to search"
+msgstr "Katalogas, kuriame ieškoti"
 
-#: src/malferma_libro/djvu.py:65 src/malferma_libro/djvu.py:87 src/malferma_libro/djvu.py:93
-msgid "Повреждена структура файла DjVu"
-msgstr "Sugadinta DjVu failo struktūra"
+#: src/malferma_libro/library_ui.py:211
+msgid "Change reading status"
+msgstr "Keisti skaitymo būseną"
 
-#: src/malferma_libro/djvu.py:111 src/malferma_libro/djvu.py:116
-msgid "Повреждён каталог страниц DjVu"
-msgstr "Sugadintas DjVu puslapių katalogas"
+#: src/malferma_libro/keybindings_ui.py:74
+msgid "Change shortcut"
+msgstr "Keisti klavišų derinį"
 
-#: src/malferma_libro/books.py:656 src/malferma_libro/books.py:679
-msgid "Повреждённая внутренняя ссылка EPUB"
-msgstr "Sugadinta vidinė EPUB nuoroda"
+#: src/malferma_libro/books.py:842 src/malferma_libro/outline_ui.py:125
+msgid "Chapter {number}"
+msgstr "Skyrius {number}"
 
-#: src/malferma_libro/books.py:599 src/malferma_libro/books.py:620
-msgid "Повреждённый ZIP-архив книги"
-msgstr "Sugadintas knygos ZIP archyvas"
+#: src/malferma_libro/outline_ui.py:74
+msgid "Chapters"
+msgstr "Skyriai"
 
-#: src/malferma_libro/app.py:1536
-msgid "Повторите загрузку страницы."
-msgstr "Bandykite įkelti puslapį dar kartą."
-
-#: src/malferma_libro/app.py:900 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
-msgid "Повторить"
-msgstr "Bandyti dar kartą"
-
-#: src/malferma_libro/books.py:615
-msgid "Повторяющиеся имена файлов в архиве книги"
-msgstr "Pasikartojantys failų vardai knygos archyve"
-
-#: src/malferma_libro/books.py:766
-msgid "Повторяющийся идентификатор в списке файлов EPUB"
-msgstr "Pasikartojantis identifikatorius EPUB failų sąraše"
-
-#: src/malferma_libro/books.py:1225
-msgid "Поддерживаются EPUB, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown и CBZ"
-msgstr "Palaikomi EPUB, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown ir CBZ"
-
-#: src/malferma_libro/app.py:2216
-msgid "Поддерживаются прямые загрузки EPUB, FB2, TXT, PDF, DjVu, HTML, Markdown и CBZ. Каталоги с авторизацией и DRM пока не поддерживаются."
-msgstr "Palaikomi tiesioginiai EPUB, FB2, TXT, PDF, DjVu, HTML, Markdown ir CBZ atsisiuntimai. Katalogai su prisijungimu ir DRM dar nepalaikomi."
-
-#: src/malferma_libro/app.py:2170
-msgid "Подключите публичный OPDS 1.x каталог или каталог Calibre в локальной сети."
-msgstr "Prisijunkite prie viešo OPDS 1.x katalogo arba Calibre katalogo vietiniame tinkle."
-
-#: src/malferma_libro/app.py:2177 src/malferma_libro/app.py:2182 src/malferma_libro/app.py:2183
-msgid "Подключиться"
-msgstr "Prisijungti"
-
-#: src/malferma_libro/app.py:1914 src/malferma_libro/app.py:1925
-msgid "Поиск и озвучка доступны в тексте страницы."
-msgstr "Puslapio tekste galima ieškoti ir skaityti jį balsu."
-
-#: src/malferma_libro/app.py:2456
-msgid "Поиск книг"
-msgstr "Knygų paieška"
-
-#: src/malferma_libro/app.py:2198
-msgid "Поиск книг по всем каталогам"
-msgstr "Ieškoti knygų visuose kataloguose"
-
-#: src/malferma_libro/app.py:2458 src/malferma_libro/search_ui.py:118 src/malferma_libro/search_ui.py:186
-msgid "Поиск отменён."
-msgstr "Paieška atšaukta."
-
-#: src/malferma_libro/app.py:1709 src/malferma_libro/app.py:908 src/malferma_libro/search_ui.py:42
-msgid "Поиск по всей книге"
-msgstr "Ieškoti visoje knygoje"
-
-#: src/malferma_libro/app.py:2222
-msgid "Поиск по всем каталогам"
-msgstr "Ieškoti visuose kataloguose"
-
-#: src/malferma_libro/search_ui.py:156 src/malferma_libro/search_ui.py:189
-msgid "Поиск по книге…"
-msgstr "Ieškoma knygoje…"
-
-#: src/malferma_libro/search_ui.py:216
-msgid "Показаны первые {count} совпадений. Уточните запрос."
-msgstr "Rodomi pirmieji {count} atitikmenys. Patikslinkite užklausą."
-
-#: src/malferma_libro/shortcuts.py:42
-msgid "Показать верхнюю панель"
-msgstr "Rodyti viršutinę juostą"
-
-#: src/malferma_libro/app.py:390 src/malferma_libro/app.py:474 src/malferma_libro/app.py:530 src/malferma_libro/shortcuts.py:41
-msgid "Полноэкранный режим"
-msgstr "Viso ekrano veiksena"
-
-#: src/malferma_libro/storage.py:129
-msgid "Положение в книге должно быть целым неотрицательным числом."
-msgstr "Vieta knygoje turi būti neneigiamas sveikasis skaičius."
-
-#: src/malferma_libro/accessibility_ui.py:274 src/malferma_libro/app.py:1235
-msgid "Полужирный текст"
-msgstr "Pusjuodis tekstas"
-
-#: src/malferma_libro/keybindings_ui.py:49
-msgid "Пользовательские"
-msgstr "Pasirinktiniai"
-
-#: src/malferma_libro/books.py:833
-msgid "Порядок глав EPUB ссылается на отсутствующий файл"
-msgstr "EPUB skyrių eilė nurodo trūkstamą failą"
-
-#: src/malferma_libro/app.py:535 src/malferma_libro/app.py:880 src/malferma_libro/shortcuts.py:56
-msgid "Предыдущая глава"
-msgstr "Ankstesnis skyrius"
-
-#: src/malferma_libro/keyboard_navigation.py:27
-msgid "Предыдущая страница"
-msgstr "Ankstesnis puslapis"
-
-#: src/malferma_libro/search_ui.py:19
-msgid "Предыдущее совпадение"
-msgstr "Ankstesnis atitikmuo"
-
-#: src/malferma_libro/app.py:1213
-msgid "Приглушение цветов страницы; яркость монитора не меняется."
-msgstr "Pritemdomos puslapio spalvos; monitoriaus ryškumas nekeičiamas."
-
-#: src/malferma_libro/accessibility_ui.py:285 src/malferma_libro/app.py:1237
-msgid "Применить"
-msgstr "Taikyti"
-
-#: src/malferma_libro/books.py:1134
-msgid "Примечание {number}"
-msgstr "Pastaba {number}"
-
-#: src/malferma_libro/books.py:1116 src/malferma_libro/outline_ui.py:119 src/malferma_libro/outline_ui.py:66
-msgid "Примечания"
-msgstr "Pastabos"
-
-#: src/malferma_libro/task_ui.py:197
-msgid "Проверьте доступ к файлу или каталогу и повторите действие."
+#: src/malferma_libro/task_ui.py:199
+msgid "Check access to the file or folder and try again."
 msgstr "Patikrinkite prieigą prie failo ar aplanko ir bandykite dar kartą."
 
-#: src/malferma_libro/app.py:1571
-msgid "Продолжить"
-msgstr "Tęsti"
+#: src/malferma_libro/task_ui.py:209 src/malferma_libro/task_ui.py:209
+msgid "Choose a book…"
+msgstr "Pasirinkti knygą…"
 
-#: src/malferma_libro/library_ui.py:118 src/malferma_libro/library_ui.py:61
-msgid "Продолжить чтение"
+#: src/malferma_libro/app.py:2795
+msgid "Choose a catalogue or add your own network library."
+msgstr "Pasirinkite katalogą arba pridėkite savo tinklo biblioteką."
+
+#: src/malferma_libro/font_preferences.py:85
+msgid "Choose a local TTF or OTF file."
+msgstr "Pasirinkite vietinį TTF arba OTF failą."
+
+#: src/malferma_libro/app.py:1407
+msgid "Clockwise"
+msgstr "Pagal laikrodžio rodyklę"
+
+#: src/malferma_libro/app.py:2263 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
+msgid "Close"
+msgstr "Užverti"
+
+#: src/malferma_libro/keyboard_navigation.py:41
+msgid "Close a menu, cancel a gesture or exit fullscreen"
+msgstr "Užverti meniu, atšaukti gestą arba išjungti viso ekrano veikseną"
+
+#: src/malferma_libro/shortcuts.py:46
+msgid "Close main window"
+msgstr "Užverti pagrindinį langą"
+
+#: src/malferma_libro/books.py:1151
+msgid "Comments"
+msgstr "Komentarai"
+
+#: src/malferma_libro/task_ui.py:146
+msgid "Completed: {percent}%"
+msgstr "Atlikta: {percent}%"
+
+#: src/malferma_libro/app.py:608 src/malferma_libro/app.py:963 src/malferma_libro/app.py:964 src/malferma_libro/outline_ui.py:36 src/malferma_libro/outline_ui.py:50 src/malferma_libro/shortcuts.py:61
+msgid "Contents"
+msgstr "Turinys"
+
+#: src/malferma_libro/reader_preferences.py:91
+msgid "Contents button"
+msgstr "Turinio mygtukas"
+
+#: src/malferma_libro/reader_preferences.py:102
+msgid "Contents heading"
+msgstr "Turinio antraštė"
+
+#: src/malferma_libro/reader_preferences.py:101
+msgid "Contents sidebar"
+msgstr "Turinio šoninė juosta"
+
+#: src/malferma_libro/library_ui.py:132 src/malferma_libro/library_ui.py:71
+msgid "Continue reading"
 msgstr "Tęsti skaitymą"
 
-#: src/malferma_libro/keyboard_navigation.py:23
-msgid "Прокрутить вверх"
-msgstr "Slinkti aukštyn"
-
-#: src/malferma_libro/keyboard_navigation.py:24
-msgid "Прокрутить вниз"
-msgstr "Slinkti žemyn"
-
-#: src/malferma_libro/narration_ui.py:238 src/malferma_libro/narration_ui.py:53
-msgid "Прослушать образец"
-msgstr "Klausyti pavyzdžio"
-
-#: src/malferma_libro/library_ui.py:14
-msgid "Прочитано"
-msgstr "Perskaityta"
-
-#: src/malferma_libro/books.py:1107
-msgid "Раздел {number}"
-msgstr "Dalis {number}"
-
-#: src/malferma_libro/opds.py:242 src/malferma_libro/opds.py:260
-msgid "Размер ответа превышает допустимый предел."
-msgstr "Atsakymo dydis viršija leistiną ribą."
-
-#: src/malferma_libro/accessibility_ui.py:270 src/malferma_libro/app.py:1220
-msgid "Размер текста"
-msgstr "Teksto dydis"
-
-#: src/malferma_libro/speech.py:128
-msgid "Размер фрагмента должен быть положительным."
-msgstr "Fragmento dydis turi būti teigiamas."
-
-#: src/malferma_libro/app.py:887
-msgid "Размер шрифта"
-msgstr "Šrifto dydis"
-
-#: src/malferma_libro/books.py:627
-msgid "Распакованный размер книги превышает допустимый предел"
-msgstr "Išskleistos knygos dydis viršija leistiną ribą"
-
-#: src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/keybindings_ui.py:51
-msgid "Режим"
-msgstr "Veiksena"
-
-#: src/malferma_libro/accessibility_ui.py:285 src/malferma_libro/app.py:1237
-msgid "Режим для слабовидящих"
-msgstr "Silpnaregių veiksena"
-
-#: src/malferma_libro/search_ui.py:310
-msgid "Результат {number} из {count}"
-msgstr "Rezultatas {number} iš {count}"
-
-#: src/malferma_libro/app.py:429 src/malferma_libro/app.py:591 src/malferma_libro/app.py:612 src/malferma_libro/shortcuts.py:43
-msgid "Руководство пользователя"
-msgstr "Naudotojo vadovas"
-
-#: src/malferma_libro/app.py:1176
-msgid "Светлый"
-msgstr "Šviesi"
-
-#: src/malferma_libro/app.py:1218
-msgid "Сворачивать в трей при закрытии окна"
-msgstr "Užveriant langą suskleisti į pranešimų sritį"
-
 #: src/malferma_libro/app.py:1203
-msgid "Сепия"
-msgstr "Sepija"
+msgid "Copy"
+msgstr "Kopijuoti"
 
-#: src/malferma_libro/opds.py:455
-msgid "Сервер вернул некорректный XML-каталог."
-msgstr "Serveris grąžino netinkamą XML katalogą."
+#: src/malferma_libro/font_preferences.py:88
+msgid "Could not add font"
+msgstr "Nepavyko pridėti šrifto"
 
-#: src/malferma_libro/opds.py:273
-msgid "Сервер вернул ошибку HTTP {code}."
-msgstr "Serveris grąžino HTTP klaidą {code}."
+#: src/malferma_libro/app.py:2852 src/malferma_libro/app.py:2934
+msgid "Could not add the catalog"
+msgstr "Nepavyko pridėti katalogo"
 
-#: src/malferma_libro/opds.py:650
-msgid "Сервер вернул пустой файл."
-msgstr "Serveris grąžino tuščią failą."
+#: src/malferma_libro/app.py:706
+msgid "Could not complete the action"
+msgstr "Nepavyko atlikti veiksmo"
 
-#: src/malferma_libro/opds.py:315 src/malferma_libro/opds.py:322 src/malferma_libro/opds.py:624
-msgid "Сервер вернул файл неподдерживаемого типа."
-msgstr "Serveris grąžino nepalaikomo tipo failą."
+#: src/malferma_libro/library_ui.py:260
+msgid "Could not delete the book"
+msgstr "Nepavyko ištrinti knygos"
 
-#: src/malferma_libro/opds.py:264 src/malferma_libro/opds.py:292 src/malferma_libro/opds.py:326 src/malferma_libro/opds.py:648 src/malferma_libro/opds.py:656
-msgid "Сервер передал неполный файл."
-msgstr "Serveris perdavė nepilną failą."
+#: src/malferma_libro/speech.py:258
+msgid "Could not determine a supported read-aloud language. Select Russian, Ukrainian, English, German, French, Spanish, Italian or Portuguese in settings."
+msgstr "Nepavyko nustatyti palaikomos skaitymo balsu kalbos. Nustatymuose pasirinkite rusų, ukrainiečių, anglų, vokiečių, prancūzų, ispanų, italų arba portugalų kalbą."
 
-#: src/malferma_libro/app.py:2190 src/malferma_libro/app.py:376 src/malferma_libro/app.py:425 src/malferma_libro/shortcuts.py:40
-msgid "Сетевые библиотеки"
-msgstr "Tinklo bibliotekos"
+#: src/malferma_libro/djvu.py:319
+msgid "Could not determine the DjVu page dimensions"
+msgstr "Nepavyko nustatyti DjVu puslapio dydžio"
 
-#: src/malferma_libro/app.py:2169 src/malferma_libro/app.py:2213
-msgid "Сетевые библиотеки OPDS"
-msgstr "OPDS tinklo bibliotekos"
+#: src/malferma_libro/pdf.py:128
+msgid "Could not determine the PDF page dimensions"
+msgstr "Nepavyko nustatyti PDF puslapio dydžio"
 
-#: src/malferma_libro/books.py:622
-msgid "Символические ссылки в архиве книги запрещены"
-msgstr "Simbolinės nuorodos knygos archyve draudžiamos"
+#: src/malferma_libro/voices.py:420 src/malferma_libro/voices.py:422
+msgid "Could not download the Piper voice."
+msgstr "Nepavyko atsisiųsti Piper balso."
 
-#: src/malferma_libro/app.py:1174
-msgid "Системные шрифты, масштаб и оконные кнопки задаёт рабочая среда. Виджеты используют libadwaita."
-msgstr "Sistemos šriftus, mastelį ir lango mygtukus nustato darbalaukio aplinka. Valdikliai naudoja libadwaita."
+#: src/malferma_libro/books.py:666
+msgid "Could not extract a file from the book: {name}"
+msgstr "Nepavyko išskleisti failo iš knygos archyvo: {name}"
 
-#: src/malferma_libro/app.py:1179 src/malferma_libro/appearance.py:22
-msgid "Системный"
-msgstr "Sistemos"
+#: src/malferma_libro/opds.py:681
+msgid "Could not find an available filename."
+msgstr "Nepavyko parinkti laisvo failo vardo."
+
+#: src/malferma_libro/app.py:2447
+msgid "Could not load page {page}"
+msgstr "Nepavyko įkelti puslapio {page}"
+
+#: src/malferma_libro/font_preferences.py:55
+msgid "Could not load reader fonts."
+msgstr "Nepavyko įkelti skaityklės šriftų."
+
+#: src/malferma_libro/speech.py:459
+msgid "Could not load the Piper voice."
+msgstr "Nepavyko įkelti Piper balso."
+
+#: src/malferma_libro/app.py:2448
+msgid "Could not load the page. Select “Retry” or choose another page."
+msgstr "Nepavyko įkelti puslapio. Paspauskite „Bandyti dar kartą“ arba pasirinkite kitą puslapį."
+
+#: src/malferma_libro/djvu.py:51
+msgid "Could not open the DjVu file"
+msgstr "Nepavyko atverti DjVu failo"
+
+#: src/malferma_libro/pdf.py:68
+msgid "Could not open the PDF file"
+msgstr "Nepavyko atverti PDF failo"
+
+#: src/malferma_libro/app.py:261
+msgid "Could not open the library"
+msgstr "Nepavyko atverti bibliotekos"
+
+#: src/malferma_libro/mobi.py:79
+msgid "Could not open this MOBI book. The file may be damaged or protected by DRM."
+msgstr "Nepavyko atverti šios MOBI knygos. Failas gali būti sugadintas arba apsaugotas DRM."
+
+#: src/malferma_libro/search_ui.py:179
+msgid "Could not perform the search."
+msgstr "Nepavyko atlikti paieškos."
+
+#: src/malferma_libro/speech.py:461
+msgid "Could not play the read-aloud audio."
+msgstr "Nepavyko atkurti skaitymo balsu garso."
+
+#: src/malferma_libro/cbz.py:364 src/malferma_libro/cbz.py:447
+msgid "Could not process the CBZ page image."
+msgstr "Nepavyko apdoroti CBZ puslapio paveikslo."
+
+#: src/malferma_libro/djvu.py:190
+msgid "Could not process the DjVu. "
+msgstr "Nepavyko apdoroti DjVu. "
+
+#: src/malferma_libro/cbz.py:53
+msgid "Could not read CBZ: the archive is damaged, unsupported, or exceeds the permitted limits."
+msgstr "Nepavyko perskaityti CBZ: archyvas yra pažeistas, nepalaikomas arba viršija leistinas ribas."
+
+#: src/malferma_libro/search_ui.py:220
+msgid "Could not read text on pages: {count}."
+msgstr "Nepavyko perskaityti teksto {count} puslapiuose."
+
+#: src/malferma_libro/djvu.py:178
+msgid "Could not read the DjVu: the file is damaged or has an unsupported structure"
+msgstr "Nepavyko perskaityti DjVu: failas sugadintas arba jo struktūra nepalaikoma"
+
+#: src/malferma_libro/pdf.py:118
+msgid "Could not read the PDF: the file is damaged or has an unsupported structure"
+msgstr "Nepavyko perskaityti PDF: failas sugadintas arba jo struktūra nepalaikoma"
+
+#: src/malferma_libro/books.py:1308 src/malferma_libro/markup.py:81
+msgid "Could not read the book: {exc}"
+msgstr "Nepavyko perskaityti knygos: {exc}"
+
+#: src/malferma_libro/speech.py:453
+msgid "Could not read the text aloud: {error}"
+msgstr "Nepavyko perskaityti teksto balsu: {error}"
+
+#: src/malferma_libro/font_preferences.py:108
+msgid "Could not remove font"
+msgstr "Nepavyko pašalinti šrifto"
+
+#: src/malferma_libro/bookmarks_ui.py:85
+msgid "Could not remove the bookmark"
+msgstr "Nepavyko pašalinti žymelės"
+
+#: src/malferma_libro/task_ui.py:197
+msgid "Could not retrieve data. Check the connection and catalog address, then try again."
+msgstr "Nepavyko gauti duomenų. Patikrinkite ryšį ir katalogo adresą, tada bandykite dar kartą."
+
+#: src/malferma_libro/opds.py:283
+msgid "Could not retrieve data: {exc}"
+msgstr "Nepavyko gauti duomenų: {exc}"
 
 #: src/malferma_libro/app.py:2384
-msgid "Скачать {format}"
-msgstr "Atsisiųsti {format}"
+msgid "Could not rotate the page"
+msgstr "Nepavyko pasukti puslapio"
 
-#: src/malferma_libro/app.py:2483
-msgid "Скачивание книги…"
-msgstr "Atsisiunčiama knyga…"
+#: src/malferma_libro/cbz.py:478
+msgid "Could not save the CBZ page image."
+msgstr "Nepavyko išsaugoti CBZ puslapio vaizdo."
 
-#: src/malferma_libro/accessibility_ui.py:259 src/malferma_libro/app.py:1247
-msgid "Скорость, %"
-msgstr "Greitis, %"
+#: src/malferma_libro/djvu.py:390
+msgid "Could not save the DjVu page image"
+msgstr "Nepavyko išsaugoti DjVu puslapio vaizdo"
 
-#: src/malferma_libro/app.py:536 src/malferma_libro/app.py:881 src/malferma_libro/shortcuts.py:58
-msgid "Следующая глава"
-msgstr "Kitas skyrius"
+#: src/malferma_libro/pdf.py:312
+msgid "Could not save the PDF page image"
+msgstr "Nepavyko išsaugoti PDF puslapio vaizdo"
 
-#: src/malferma_libro/keyboard_navigation.py:28
-msgid "Следующая страница"
-msgstr "Kitas puslapis"
+#: src/malferma_libro/voices.py:452 src/malferma_libro/voices.py:520
+msgid "Could not save the Piper voice."
+msgstr "Nepavyko išsaugoti Piper balso."
 
-#: src/malferma_libro/search_ui.py:21
-msgid "Следующее совпадение"
-msgstr "Kitas atitikmuo"
+#: src/malferma_libro/bookmarks_ui.py:57
+msgid "Could not save the bookmark"
+msgstr "Nepavyko išsaugoti žymelės"
 
-#: src/malferma_libro/books.py:604
-msgid "Слишком много файлов в архиве книги"
-msgstr "Knygos archyve per daug failų"
+#: src/malferma_libro/app.py:2972
+msgid "Could not save the catalog list"
+msgstr "Nepavyko išsaugoti katalogų sąrašo"
 
-#: src/malferma_libro/djvu.py:77
-msgid "Слишком сложная структура документа DjVu"
-msgstr "DjVu dokumento struktūra per sudėtinga"
+#: src/malferma_libro/app.py:1973 src/malferma_libro/app.py:2010 src/malferma_libro/app.py:2068 src/malferma_libro/app.py:2517 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:234
+msgid "Could not save the library"
+msgstr "Nepavyko išsaugoti bibliotekos"
 
-#: src/malferma_libro/app.py:1526 src/malferma_libro/bookmarks_ui.py:41
-msgid "Сначала откройте книгу."
-msgstr "Pirmiausia atverkite knygą."
+#: src/malferma_libro/bookmarks_ui.py:227
+msgid "Could not save the note"
+msgstr "Nepavyko išsaugoti pastabos"
 
-#: src/malferma_libro/app.py:1799
-msgid "Сноска"
-msgstr "Išnaša"
+#: src/malferma_libro/app.py:2727
+msgid "Could not save the reading position"
+msgstr "Nepavyko išsaugoti skaitymo vietos"
 
-#: src/malferma_libro/search_ui.py:217
-msgid "Совпадений: {count}"
-msgstr "Atitikmenų: {count}"
+#: src/malferma_libro/speech.py:458
+msgid "Could not start Piper."
+msgstr "Nepavyko paleisti Piper."
 
-#: src/malferma_libro/storage.py:360 src/malferma_libro/storage.py:380
-msgid "Создана пустая библиотека. Файлы книг сохранены в папке books; их можно импортировать снова."
-msgstr "Sukurta tuščia biblioteka. Knygų failai išsaugoti aplanke books; juos galima importuoti iš naujo."
+#: src/malferma_libro/pdf.py:108
+msgid "Could not start the PDF processor. "
+msgstr "Nepavyko paleisti PDF apdorojimo programos. "
 
-#: src/malferma_libro/library_ui.py:41 src/malferma_libro/library_ui.py:43
-msgid "Сортировка библиотеки"
-msgstr "Bibliotekos rikiavimas"
+#: src/malferma_libro/speech.py:460
+msgid "Could not synthesize speech with Piper."
+msgstr "Nepavyko sintezuoti kalbos naudojant Piper."
 
-#: src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/keybindings_ui.py:231
-msgid "Сохранить"
-msgstr "Išsaugoti"
+#: src/malferma_libro/app.py:1407
+msgid "Counterclockwise"
+msgstr "Prieš laikrodžio rodyklę"
 
-#: src/malferma_libro/keybindings_ui.py:168
-msgid "Сочетание занято: {action}"
-msgstr "Klavišų derinys jau priskirtas: {action}"
+#: src/malferma_libro/cover_ui.py:117 src/malferma_libro/cover_ui.py:125
+msgid "Cover of “{title}”"
+msgstr "Knygos „{title}“ viršelis"
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/accessibility_ui.py:312 src/malferma_libro/accessibility_ui.py:313 src/malferma_libro/app.py:1225 src/malferma_libro/app.py:538 src/malferma_libro/shortcuts.py:36
-msgid "Специальные возможности"
-msgstr "Prieinamumas"
+#: src/malferma_libro/cover_ui.py:135
+msgid "Cover unavailable"
+msgstr "Viršelis nepasiekiamas"
 
-#: src/malferma_libro/storage.py:362 src/malferma_libro/storage.py:382
-msgid "Список книг и настройки восстановлены из последней резервной копии."
-msgstr "Knygų sąrašas ir nuostatos atkurti iš naujausios atsarginės kopijos."
+#: src/malferma_libro/app.py:1414
+msgid "Current document angle"
+msgstr "Dabartinis dokumento pasukimo kampas"
 
-#: src/malferma_libro/app.py:1030 src/malferma_libro/app.py:540 src/malferma_libro/shortcuts.py:54
-msgid "Стандартный размер текста"
+#: src/malferma_libro/keybindings_ui.py:51
+msgid "Custom"
+msgstr "Pasirinktiniai"
+
+#: src/malferma_libro/app.py:1385
+msgid "Custom fonts"
+msgstr "Pasirinktiniai šriftai"
+
+#: src/malferma_libro/reader_preferences.py:152
+msgid "Custom page color"
+msgstr "Pasirinktinė puslapio spalva"
+
+#: src/malferma_libro/books.py:626 src/malferma_libro/books.py:647
+msgid "Damaged ZIP book archive"
+msgstr "Sugadintas knygos ZIP archyvas"
+
+#: src/malferma_libro/app.py:1313
+msgid "Dark"
+msgstr "Tamsi"
+
+#: src/malferma_libro/app.py:1358
+msgid "Day"
+msgstr "Dieninė"
+
+#: src/malferma_libro/reader_preferences.py:98 src/malferma_libro/shortcuts.py:48
+msgid "Day / night mode"
+msgstr "Dieninė / naktinė veiksena"
+
+#: src/malferma_libro/app.py:1143 src/malferma_libro/app.py:614
+msgid "Decrease text size"
+msgstr "Mažinti tekstą"
+
+#: src/malferma_libro/shortcuts.py:52
+msgid "Decrease text size or page zoom"
+msgstr "Sumažinti tekstą arba puslapio mastelį"
+
+#: src/malferma_libro/keybindings_ui.py:248 src/malferma_libro/keybindings_ui.py:51
+msgid "Default"
+msgstr "Numatyta"
+
+#: src/malferma_libro/app.py:1145 src/malferma_libro/app.py:615
+msgid "Default text size"
 msgstr "Numatytasis teksto dydis"
 
-#: src/malferma_libro/app.py:1020 src/malferma_libro/narration_ui.py:238 src/malferma_libro/shortcuts.py:64
-msgid "Стоп"
-msgstr "Stabdyti"
+#: src/malferma_libro/library_ui.py:222 src/malferma_libro/library_ui.py:244 src/malferma_libro/library_ui.py:248
+msgid "Delete book"
+msgstr "Ištrinti knygą"
 
-#: src/malferma_libro/books.py:1183 src/malferma_libro/books.py:1197 src/malferma_libro/cbz.py:508 src/malferma_libro/outline_ui.py:120 src/malferma_libro/outline_ui.py:86
-msgid "Страница {number}"
+#: src/malferma_libro/library_ui.py:245
+msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
+msgstr "Ištrinti knygos „{title}“ bibliotekos kopiją, žymeles ir skaitymo vietą?"
+
+#: src/malferma_libro/app.py:1437
+msgid "Detect from chapter text"
+msgstr "Pagal skyriaus tekstą"
+
+#: src/malferma_libro/app.py:1370
+msgid "Dims the page colors; does not change monitor brightness."
+msgstr "Pritemdomos puslapio spalvos; monitoriaus ryškumas nekeičiamas."
+
+#: src/malferma_libro/keybindings_ui.py:250
+msgid "Disable"
+msgstr "Išjungti"
+
+#: src/malferma_libro/keybindings_ui.py:232 src/malferma_libro/keybindings_ui.py:70 src/malferma_libro/reader_preferences.py:74
+msgid "Disabled"
+msgstr "Išjungta"
+
+#: src/malferma_libro/djvu.py:295
+msgid "DjVu copying was not completed: the book's size changed"
+msgstr "DjVu kopijavimas nebaigtas: pasikeitė knygos dydis"
+
+#: src/malferma_libro/djvu.py:126
+msgid "DjVu documents with external files are not supported"
+msgstr "DjVu su išoriniais failais nepalaikomas"
+
+#: src/malferma_libro/djvu.py:309
+msgid "DjVu page number out of range"
+msgstr "DjVu puslapio numeris nepatenka į leistiną intervalą"
+
+#: src/malferma_libro/djvu.py:174
+msgid "DjVu processing timed out"
+msgstr "DjVu apdorojimas truko per ilgai"
+
+#: src/malferma_libro/djvu.py:353
+msgid "DjVu zoom must be a positive number"
+msgstr "DjVu mastelis turi būti teigiamas skaičius"
+
+#: src/malferma_libro/app.py:1073 src/malferma_libro/app.py:1076
+msgid "Document page"
+msgstr "Dokumento puslapis"
+
+#: src/malferma_libro/narration_ui.py:53
+msgid "Download voice"
+msgstr "Atsisiųsti balsą"
+
+#: src/malferma_libro/app.py:3089
+msgid "Download {format}"
+msgstr "Atsisiųsti {format}"
+
+#: src/malferma_libro/app.py:3205
+msgid "Downloading book…"
+msgstr "Atsisiunčiama knyga…"
+
+#: src/malferma_libro/narration_ui.py:188
+msgid "Downloading voice: {voice}"
+msgstr "Atsisiunčiamas balsas: {voice}"
+
+#: src/malferma_libro/books.py:794
+msgid "Duplicate ID in the EPUB file manifest"
+msgstr "Pasikartojantis identifikatorius EPUB failų sąraše"
+
+#: src/malferma_libro/books.py:642
+msgid "Duplicate filenames in the book archive"
+msgstr "Pasikartojantys failų vardai knygos archyve"
+
+#: src/malferma_libro/library_ui.py:89
+msgid "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Books are copied to the local library."
+msgstr "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Knygos kopijuojamos į vietinę biblioteką."
+
+#: src/malferma_libro/app.py:562
+msgid "Enable day mode"
+msgstr "Įjungti dieninę veikseną"
+
+#: src/malferma_libro/app.py:562
+msgid "Enable night mode"
+msgstr "Įjungti naktinę veikseną"
+
+#: src/malferma_libro/books.py:645
+msgid "Encrypted book archives are not supported"
+msgstr "Šifruoti knygų archyvai nepalaikomi"
+
+#: src/malferma_libro/keyboard_navigation.py:33
+msgid "End of book"
+msgstr "Knygos pabaiga"
+
+#: src/malferma_libro/keyboard_navigation.py:30
+msgid "End of chapter or page"
+msgstr "Skyriaus arba puslapio pabaiga"
+
+#: src/malferma_libro/storage.py:1002
+msgid "Enter a catalog name."
+msgstr "Nurodykite katalogo pavadinimą."
+
+#: src/malferma_libro/storage.py:266
+msgid "Enter the full OPDS catalog address: https://example.org/opds."
+msgstr "Nurodykite visą OPDS katalogo adresą: https://example.org/opds."
+
+#: src/malferma_libro/speech.py:471
+msgid "Exit code {code}"
+msgstr "Baigimo kodas {code}"
+
+#: src/malferma_libro/app.py:543 src/malferma_libro/app.py:602
+msgid "Exit fullscreen mode"
+msgstr "Išeiti iš viso ekrano veiksenos"
+
+#: src/malferma_libro/reader_preferences.py:74
+msgid "Fast"
+msgstr "Greita"
+
+#: src/malferma_libro/task_ui.py:193
+msgid "File not found. Choose the book again or check whether the drive is available."
+msgstr "Failas nerastas. Dar kartą pasirinkite knygą arba patikrinkite, ar diskas pasiekiamas."
+
+#: src/malferma_libro/library_ui.py:14
+msgid "Finished"
+msgstr "Perskaityta"
+
+#: src/malferma_libro/app.py:1967
+msgid "Finished reading the book aloud."
+msgstr "Knyga baigta skaityti balsu."
+
+#: src/malferma_libro/app.py:995
+msgid "Fit to width"
+msgstr "Pritaikyti prie pločio"
+
+#: src/malferma_libro/illustration_ui.py:341
+msgid "Fit to window"
+msgstr "Talpinti lange"
+
+#: src/malferma_libro/app.py:995
+msgid "Fit whole page"
+msgstr "Rodyti visą puslapį"
+
+#: src/malferma_libro/app.py:1313 src/malferma_libro/app.py:1358
+msgid "Follow system"
+msgstr "Kaip sistemoje"
+
+#: src/malferma_libro/app.py:1389
+msgid "Font preview"
+msgstr "Šrifto peržiūra"
+
+#: src/malferma_libro/app.py:982
+msgid "Font size"
+msgstr "Šrifto dydis"
+
+#: src/malferma_libro/app.py:2241 src/malferma_libro/app.py:2261
+msgid "Footnote"
+msgstr "Išnaša"
+
+#: src/malferma_libro/narration_ui.py:66
+msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
+msgstr "Savo balsui pasirinkite .onnx failą, šalia kurio tame pačiame aplanke yra atitinkamas .onnx.json failas. Naudojimo sąlygas nustato modelio autorius."
+
+#: src/malferma_libro/app.py:2924
+msgid "For a local Calibre server: http://hostname:8080/opds"
+msgstr "Vietinei Calibre: http://адрес:8080/opds"
+
+#: src/malferma_libro/search_ui.py:312
+msgid "Found in the page's text: {query}"
+msgstr "Rasta puslapio tekste: {query}"
+
+#: src/malferma_libro/search_ui.py:313
+msgid "Found: {query}"
+msgstr "Rasta: {query}"
+
+#: src/malferma_libro/reader_preferences.py:99
+msgid "Fullscreen button"
+msgstr "Viso ekrano mygtukas"
+
+#: src/malferma_libro/app.py:447 src/malferma_libro/app.py:543 src/malferma_libro/app.py:603 src/malferma_libro/shortcuts.py:41
+msgid "Fullscreen mode"
+msgstr "Viso ekrano veiksena"
+
+#: src/malferma_libro/__main__.py:115
+msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
+msgstr "Programai paleisti reikia GTK 4, libadwaita ir PyGObject. Debian 13 sistemoje vykdykite:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nPaleiskite programą per /usr/bin/python3.\nIšsamiau: {error}"
+
+#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1426
+msgid "High contrast"
+msgstr "Didelis kontrastas"
+
+#: src/malferma_libro/app.py:1425
+msgid "Hold the right mouse button and move the mouse left or right to switch between chapters or pages."
+msgstr "Laikykite nuspaustą dešinįjį pelės mygtuką ir judinkite pelę į kairę arba į dešinę, kad pereitumėte iš vieno skyriaus ar puslapio į kitą."
+
+#: src/malferma_libro/reader_preferences.py:80
+msgid "Hyphenate long words"
+msgstr "Kelti ilgus žodžius skiemenimis"
+
+#: src/malferma_libro/illustration_ui.py:111 src/malferma_libro/illustration_ui.py:320 src/malferma_libro/illustration_ui.py:326
+msgid "Illustration"
+msgstr "Iliustracija"
+
+#: src/malferma_libro/illustration_ui.py:139 src/malferma_libro/illustration_ui.py:140 src/malferma_libro/illustration_ui.py:288
+msgid "Illustration unavailable"
+msgstr "Iliustracija nepasiekiama"
+
+#: src/malferma_libro/app.py:1394
+msgid "In pixels; text is centered in wide windows."
+msgstr "Pikseliais; plačiame lange tekstas centruojamas."
+
+#: src/malferma_libro/library_ui.py:13
+msgid "In progress"
+msgstr "Skaitau"
+
+#: src/malferma_libro/app.py:1147 src/malferma_libro/app.py:616
+msgid "Increase text size"
+msgstr "Didinti tekstą"
+
+#: src/malferma_libro/shortcuts.py:50
+msgid "Increase text size or page zoom"
+msgstr "Padidinti tekstą arba puslapio mastelį"
+
+#: src/malferma_libro/app.py:1310
+msgid "Interface"
+msgstr "Sąsaja"
+
+#: src/malferma_libro/app.py:1352 src/malferma_libro/app.py:669
+msgid "Interface language"
+msgstr "Sąsajos kalba"
+
+#: src/malferma_libro/cbz.py:334 src/malferma_libro/cbz.py:433
+msgid "Invalid CBZ page parameters."
+msgstr "Netinkami CBZ puslapio parametrai."
+
+#: src/malferma_libro/djvu.py:282
+msgid "Invalid DjVu page count"
+msgstr "Neleistinas DjVu puslapių skaičius"
+
+#: src/malferma_libro/djvu.py:118
+msgid "Invalid DjVu page dimensions"
+msgstr "Neleistinas DjVu puslapio dydis"
+
+#: src/malferma_libro/djvu.py:351
+msgid "Invalid DjVu zoom"
+msgstr "Neleistinas DjVu mastelis"
+
+#: src/malferma_libro/pdf.py:174
+msgid "Invalid PDF page count"
+msgstr "Neleistinas PDF puslapių skaičius"
+
+#: src/malferma_libro/pdf.py:132 src/malferma_libro/pdf.py:134
+msgid "Invalid PDF page dimensions"
+msgstr "Neleistinas PDF puslapio dydis"
+
+#: src/malferma_libro/pdf.py:159
+msgid "Invalid PDF password"
+msgstr "Neleistinas PDF slaptažodis"
+
+#: src/malferma_libro/pdf.py:258
+msgid "Invalid PDF zoom"
+msgstr "Neleistinas PDF mastelis"
+
+#: src/malferma_libro/storage.py:302
+msgid "Invalid book ID."
+msgstr "Netinkamas knygos identifikatorius."
+
+#: src/malferma_libro/storage.py:299
+msgid "Invalid book entry."
+msgstr "Netinkamas knygos įrašas."
+
+#: src/malferma_libro/storage.py:294
+msgid "Invalid book list."
+msgstr "Netinkamas knygų sąrašas."
+
+#: src/malferma_libro/storage.py:223 src/malferma_libro/storage.py:305 src/malferma_libro/storage.py:591 src/malferma_libro/storage.py:593 src/malferma_libro/storage.py:653
+msgid "Invalid book metadata."
+msgstr "Netinkami knygos duomenys."
+
+#: src/malferma_libro/storage.py:307
+msgid "Invalid book path."
+msgstr "Netinkamas knygos kelias."
+
+#: src/malferma_libro/storage.py:311
+msgid "Invalid bookmark list."
+msgstr "Netinkamas žymelių sąrašas."
+
+#: src/malferma_libro/storage.py:315 src/malferma_libro/storage.py:930 src/malferma_libro/storage.py:966
+msgid "Invalid bookmark."
+msgstr "Netinkama žymelė."
+
+#: src/malferma_libro/storage.py:332
+msgid "Invalid catalog list."
+msgstr "Netinkamas katalogų sąrašas."
+
+#: src/malferma_libro/storage.py:335
+msgid "Invalid catalog."
+msgstr "Netinkamas katalogas."
+
+#: src/malferma_libro/storage.py:109
+msgid "Invalid font size."
+msgstr "Netinkamas šrifto dydis."
+
+#: src/malferma_libro/keybindings_ui.py:172
+msgid "Invalid keyboard shortcut."
+msgstr "Netinkamas klavišų derinys."
+
+#: src/malferma_libro/storage.py:287 src/malferma_libro/storage.py:351
+msgid "Invalid library file."
+msgstr "Netinkamas bibliotekos failas."
+
+#: src/malferma_libro/storage.py:329
+msgid "Invalid library settings."
+msgstr "Netinkamos bibliotekos nuostatos."
+
+#: src/malferma_libro/books.py:685
+msgid "Invalid path in an internal EPUB link"
+msgstr "Neleistinas kelias vidinėje EPUB nuorodoje"
+
+#: src/malferma_libro/books.py:640
+msgid "Invalid path in the book archive"
+msgstr "Neleistinas kelias knygos archyve"
+
+#: src/malferma_libro/opds.py:137 src/malferma_libro/opds.py:148 src/malferma_libro/opds.py:152 src/malferma_libro/opds.py:168 src/malferma_libro/opds.py:171
+msgid "Invalid server address."
+msgstr "Neteisingas serverio adresas."
+
+#: src/malferma_libro/app.py:1377
+msgid "Keep bottom bar visible in fullscreen"
+msgstr "Rodyti apatinę juostą viso ekrano veiksenoje"
+
+#: src/malferma_libro/app.py:1376
+msgid "Keep top bar visible in fullscreen"
+msgstr "Rodyti viršutinę juostą viso ekrano veiksenoje"
+
+#: src/malferma_libro/app.py:487 src/malferma_libro/app.py:749 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcuts.py:44
+msgid "Keyboard shortcuts"
+msgstr "Spartieji klavišai"
+
+#: src/malferma_libro/app.py:1441 src/malferma_libro/app.py:671 src/malferma_libro/app.py:672
+msgid "Language"
+msgstr "Kalba"
+
+#: src/malferma_libro/library_ui.py:49 src/malferma_libro/library_ui.py:51 src/malferma_libro/library_ui.py:58 src/malferma_libro/library_ui.py:60
+msgid "Library filter"
+msgstr "Bibliotekos filtras"
+
+#: src/malferma_libro/library_ui.py:50 src/malferma_libro/library_ui.py:52
+msgid "Library sort order"
+msgstr "Bibliotekos rikiavimas"
+
+#: src/malferma_libro/app.py:1313
+msgid "Light"
+msgstr "Šviesi"
+
+#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1428
+msgid "Line spacing"
+msgstr "Tarpai tarp eilučių"
+
+#: src/malferma_libro/narration_ui.py:262 src/malferma_libro/narration_ui.py:60
+msgid "Listen to sample"
+msgstr "Klausyti pavyzdžio"
+
+#: src/malferma_libro/app.py:3023
+msgid "Loading catalog…"
+msgstr "Įkeliamas katalogas…"
+
+#: src/malferma_libro/app.py:2346
+msgid "Loading page {page}"
+msgstr "Įkeliamas puslapis {page}"
+
+#: src/malferma_libro/app.py:2347 src/malferma_libro/app.py:2454
+msgid "Loading page {page}…"
+msgstr "Įkeliamas puslapis {page}…"
+
+#: src/malferma_libro/app.py:1078
+msgid "Loading page…"
+msgstr "Įkeliamas puslapis…"
+
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1429
+msgid "Low vision mode"
+msgstr "Silpnaregių veiksena"
+
+#: src/malferma_libro/mobi.py:74 src/malferma_libro/mobi.py:76
+msgid "MOBI support requires libmobi-tools."
+msgstr "MOBI knygoms skaityti reikia paketo libmobi-tools."
+
+#: src/malferma_libro/accessibility_ui.py:272
+msgid "Magnifier zoom"
+msgstr "Didinamojo stiklo mastelis"
+
+#: src/malferma_libro/app.py:490 src/malferma_libro/app.py:491 src/malferma_libro/shortcuts.py:26
+msgid "Main menu"
+msgstr "Pagrindinis meniu"
+
+#: src/malferma_libro/books.py:683 src/malferma_libro/books.py:706
+msgid "Malformed internal EPUB link"
+msgstr "Sugadinta vidinė EPUB nuoroda"
+
+#: src/malferma_libro/search_ui.py:217
+msgid "Matches: {count}"
+msgstr "Atitikmenų: {count}"
+
+#: src/malferma_libro/app.py:1393
+msgid "Maximum text width"
+msgstr "Didžiausias teksto plotis"
+
+#: src/malferma_libro/app.py:1378
+msgid "Minimize to tray when closing the window"
+msgstr "Užveriant langą suskleisti į pranešimų sritį"
+
+#: src/malferma_libro/keybindings_ui.py:50 src/malferma_libro/keybindings_ui.py:53
+msgid "Mode"
+msgstr "Veiksena"
+
+#: src/malferma_libro/app.py:1430
+msgid "Mouse gestures"
+msgstr "Pelės gestai"
+
+#: src/malferma_libro/djvu.py:102
+msgid "Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b."
+msgstr "Kelių failų DjVu nepalaikomas. Pirmiausia sujunkite knygą į vieną failą komanda djvmcvt -b."
+
+#: src/malferma_libro/app.py:2799 src/malferma_libro/app.py:2800 src/malferma_libro/app.py:2802
+msgid "My OPDS catalogues"
+msgstr "Mano OPDS katalogai"
+
+#: src/malferma_libro/app.py:404 src/malferma_libro/app.py:426 src/malferma_libro/app.py:480 src/malferma_libro/shortcuts.py:38
+msgid "My books"
+msgstr "Mano knygos"
+
+#: src/malferma_libro/app.py:2916
+msgid "My library"
+msgstr "Mano biblioteka"
+
+#: src/malferma_libro/app.py:2915
+msgid "Name"
+msgstr "Pavadinimas"
+
+#: src/malferma_libro/app.py:1130 src/malferma_libro/app.py:1431 src/malferma_libro/app.py:1432 src/malferma_libro/reader_preferences.py:110
+msgid "Narration"
+msgstr "Skaitymas balsu"
+
+#: src/malferma_libro/app.py:2768 src/malferma_libro/app.py:974
+msgid "Next"
+msgstr "Pirmyn"
+
+#: src/malferma_libro/app.py:967
+msgid "Next chapter"
+msgstr "Kitas skyrius"
+
+#: src/malferma_libro/shortcuts.py:58
+msgid "Next chapter, page or spread"
+msgstr "Kitas skyrius, puslapis arba atvartas"
+
+#: src/malferma_libro/search_ui.py:21
+msgid "Next match"
+msgstr "Kitas atitikmuo"
+
+#: src/malferma_libro/reader_preferences.py:323
+msgid "Next page"
+msgstr "Kitas puslapis"
+
+#: src/malferma_libro/keyboard_navigation.py:24 src/malferma_libro/keyboard_navigation.py:28
+msgid "Next page or spread"
+msgstr "Kitas puslapis arba atvartas"
+
+#: src/malferma_libro/keyboard_navigation.py:44
+msgid "Next search result"
+msgstr "Kitas paieškos rezultatas"
+
+#: src/malferma_libro/reader_preferences.py:322
+msgid "Next spread"
+msgstr "Kitas atvartas"
+
+#: src/malferma_libro/app.py:1358
+msgid "Night"
+msgstr "Naktinė"
+
+#: src/malferma_libro/outline_ui.py:51
+msgid "No book open"
+msgstr "Knyga neatverta"
+
+#: src/malferma_libro/bookmarks_ui.py:105
+msgid "No bookmarks yet."
+msgstr "Žymelių dar nėra."
+
+#: src/malferma_libro/opds.py:135
+msgid "No catalog address was provided."
+msgstr "Nenurodytas katalogo adresas."
+
+#: src/malferma_libro/books.py:887
+msgid "No chapters with text were found in the EPUB file"
+msgstr "EPUB nėra skaitomų teksto skyrių"
+
+#: src/malferma_libro/app.py:3163 src/malferma_libro/library_ui.py:95 src/malferma_libro/search_ui.py:218
+msgid "No results found."
+msgstr "Nieko nerasta."
+
+#: src/malferma_libro/app.py:3093
+msgid "No supported direct download"
+msgstr "Palaikomo tiesioginio atsisiuntimo nėra"
+
+#: src/malferma_libro/djvu.py:133
+msgid "No valid page directory was found in the DjVu"
+msgstr "DjVu nerastas tinkamas puslapių katalogas"
+
+#: src/malferma_libro/library_ui.py:13
+msgid "Not started"
+msgstr "Nepradėta"
+
+#: src/malferma_libro/books.py:1172
+msgid "Note {number}"
+msgstr "Pastaba {number}"
+
+#: src/malferma_libro/books.py:1151 src/malferma_libro/outline_ui.py:123 src/malferma_libro/outline_ui.py:70 src/malferma_libro/reader_preferences.py:104
+msgid "Notes"
+msgstr "Pastabos"
+
+#: src/malferma_libro/app.py:3028 src/malferma_libro/app.py:3029
+msgid "OPDS catalog"
+msgstr "OPDS katalogas"
+
+#: src/malferma_libro/app.py:2918
+msgid "OPDS catalog address"
+msgstr "OPDS katalogo adresas"
+
+#: src/malferma_libro/reader_preferences.py:20
+msgid "One page"
+msgstr "Vienas puslapis"
+
+#: src/malferma_libro/app.py:2794
+msgid "Online OPDS libraries"
+msgstr "OPDS tinklo bibliotekos"
+
+#: src/malferma_libro/app.py:2762 src/malferma_libro/app.py:2986 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
+msgid "Online libraries"
+msgstr "Tinklo bibliotekos"
+
+#: src/malferma_libro/opds.py:144
+msgid "Only HTTP and HTTPS addresses are allowed."
+msgstr "Leidžiami tik HTTP ir HTTPS adresai."
+
+#: src/malferma_libro/library_ui.py:345
+msgid "Open"
+msgstr "Atverti"
+
+#: src/malferma_libro/app.py:1855 src/malferma_libro/bookmarks_ui.py:41
+msgid "Open a book first."
+msgstr "Pirmiausia atverkite knygą."
+
+#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:2041 src/malferma_libro/library_ui.py:296
+msgid "Open a book from the library."
+msgstr "Atverkite knygą bibliotekoje."
+
+#: src/malferma_libro/library_ui.py:88
+msgid "Open a book or connect to an OPDS catalog in the “Online libraries” tab."
+msgstr "Atverkite knygą arba prisijunkite prie OPDS katalogo kortelėje „Tinklo bibliotekos“."
+
+#: src/malferma_libro/bookmarks_ui.py:124
+msgid "Open bookmark: {chapter}. {excerpt}"
+msgstr "Atverti žymelę: {chapter}. {excerpt}"
+
+#: src/malferma_libro/app.py:606 src/malferma_libro/app.py:906 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
+msgid "Open books"
+msgstr "Atverti knygas"
+
+#: src/malferma_libro/reader_preferences.py:90
+msgid "Open file button"
+msgstr "Failo atvėrimo mygtukas"
+
+#: src/malferma_libro/app.py:3087
+msgid "Open section"
+msgstr "Atverti skyrių"
+
+#: src/malferma_libro/app.py:1354
+msgid "Open the last book at startup"
+msgstr "Paleidžiant atverti paskutinę knygą"
+
+#: src/malferma_libro/library_ui.py:333
+msgid "Opening book…"
+msgstr "Atveriama knyga…"
+
+#: src/malferma_libro/app.py:3299 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
+msgid "Open…"
+msgstr "Atverti…"
+
+#: src/malferma_libro/pdf.py:190
+msgid "PDF copying was not completed: the book's size changed"
+msgstr "PDF kopijavimas nebaigtas: pasikeitė knygos dydis"
+
+#: src/malferma_libro/pdf.py:216
+msgid "PDF page number out of range"
+msgstr "PDF puslapio numeris nepatenka į leistiną intervalą"
+
+#: src/malferma_libro/pdf.py:104
+msgid "PDF processing timed out"
+msgstr "PDF apdorojimas truko per ilgai"
+
+#: src/malferma_libro/pdf.py:260
+msgid "PDF zoom must be a positive number"
+msgstr "PDF mastelis turi būti teigiamas skaičius"
+
+#: src/malferma_libro/app.py:1396
+msgid "PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."
+msgstr "PDF, DjVu ir CBZ išlaiko pradinius šriftus ir spalvas; dydis keičiamas keičiant mastelį."
+
+#: src/malferma_libro/app.py:1373
+msgid "Page background"
+msgstr "Puslapio fonas"
+
+#: src/malferma_libro/app.py:1395
+msgid "Page brightness, %"
+msgstr "Puslapio ryškumas, %"
+
+#: src/malferma_libro/app.py:1356
+msgid "Page colors and fonts are configured separately from the interface."
+msgstr "Puslapio spalvos ir šriftai nustatomi atskirai nuo sąsajos."
+
+#: src/malferma_libro/reader_preferences.py:108
+msgid "Page counter"
+msgstr "Puslapių skaitiklis"
+
+#: src/malferma_libro/keyboard_navigation.py:26
+msgid "Page down"
+msgstr "Vienu ekranu žemyn"
+
+#: src/malferma_libro/app.py:996
+msgid "Page fit"
+msgstr "Puslapio pritaikymas"
+
+#: src/malferma_libro/reader_preferences.py:79
+msgid "Page margins, px"
+msgstr "Puslapio paraštės, px"
+
+#: src/malferma_libro/app.py:1405
+msgid "Page rotation"
+msgstr "Puslapio pasukimas"
+
+#: src/malferma_libro/reader_preferences.py:97
+msgid "Page rotation button"
+msgstr "Puslapio pasukimo mygtukas"
+
+#: src/malferma_libro/reader_preferences.py:107
+msgid "Page slider"
+msgstr "Puslapių slankiklis"
+
+#: src/malferma_libro/app.py:1114 src/malferma_libro/app.py:1119
+msgid "Page text · search and read aloud"
+msgstr "Puslapio tekstas · paieška ir skaitymas balsu"
+
+#: src/malferma_libro/reader_preferences.py:76
+msgid "Page turn animation"
+msgstr "Puslapio vertimo animacija"
+
+#: src/malferma_libro/keyboard_navigation.py:25
+msgid "Page up"
+msgstr "Vienu ekranu aukštyn"
+
+#: src/malferma_libro/app.py:987 src/malferma_libro/app.py:991
+msgid "Page zoom, %"
+msgstr "Puslapio mastelis, %"
+
+#: src/malferma_libro/books.py:1234 src/malferma_libro/books.py:1248 src/malferma_libro/cbz.py:508 src/malferma_libro/outline_ui.py:124 src/malferma_libro/outline_ui.py:90
+msgid "Page {number}"
 msgstr "Puslapis {number}"
 
 #: src/malferma_libro/bookmarks_ui.py:34 src/malferma_libro/bookmarks_ui.py:52
-msgid "Страница {page}"
+msgid "Page {page}"
 msgstr "Puslapis {page}"
 
-#: src/malferma_libro/app.py:1910 src/malferma_libro/pagination.py:152
-msgid "Страница {page} из {pages}"
+#: src/malferma_libro/app.py:2423 src/malferma_libro/pagination.py:529
+msgid "Page {page} of {pages}"
 msgstr "Puslapis {page} iš {pages}"
 
-#: src/malferma_libro/app.py:2152
-msgid "Страница {page} из {pages}  ·  {percent}% книги"
+#: src/malferma_libro/app.py:2743
+msgid "Page {page} of {pages}  ·  {percent}% of the book"
 msgstr "Puslapis {page} iš {pages}  ·  {percent}% knygos"
 
-#: src/malferma_libro/app.py:1915 src/malferma_libro/app.py:1926
-msgid "Страница без текстового слоя. Скан доступен для просмотра; OCR пока не поддерживается."
-msgstr "Puslapyje nėra teksto sluoksnio. Nuskaitytą vaizdą galima peržiūrėti; OCR dar nepalaikomas."
-
-#: src/malferma_libro/app.py:976 src/malferma_libro/app.py:979
-msgid "Страница документа"
-msgstr "Dokumento puslapis"
-
-#: src/malferma_libro/app.py:1016 src/malferma_libro/app.py:1017 src/malferma_libro/app.py:1200 src/malferma_libro/app.py:954
-msgid "Страница книги"
-msgstr "Knygos puslapis"
-
-#: src/malferma_libro/outline_ui.py:68
-msgid "Страницы"
+#: src/malferma_libro/outline_ui.py:72 src/malferma_libro/pagination.py:121 src/malferma_libro/pagination.py:122
+msgid "Pages"
 msgstr "Puslapiai"
 
-#: src/malferma_libro/pagination.py:153
-msgid "Страницы {first}–{last} из {pages}"
+#: src/malferma_libro/reader_preferences.py:29 src/malferma_libro/reader_preferences.py:71 src/malferma_libro/reader_preferences.py:96
+msgid "Pages side by side"
+msgstr "Puslapiai greta"
+
+#: src/malferma_libro/pagination.py:530
+msgid "Pages {first}–{last} of {pages}"
 msgstr "Puslapiai {first}–{last} iš {pages}"
 
-#: src/malferma_libro/books.py:1077 src/malferma_libro/books.py:813 src/malferma_libro/markup.py:120 src/malferma_libro/markup.py:241 src/malferma_libro/markup.py:400 src/malferma_libro/markup.py:452
-msgid "Текст книги превышает допустимый размер"
-msgstr "Knygos tekstas viršija leistiną dydį"
+#: src/malferma_libro/app.py:1900
+msgid "Pause"
+msgstr "Pristabdyti"
 
-#: src/malferma_libro/speech.py:235
-msgid "Текст озвучки должен быть строкой."
-msgstr "Balsu skaitomas tekstas turi būti simbolių eilutė."
+#: src/malferma_libro/auto_scroll_ui.py:63
+msgid "Pause auto-scroll"
+msgstr "Pristabdyti automatinį slinkimą"
 
-#: src/malferma_libro/app.py:1003 src/malferma_libro/app.py:1008
-msgid "Текст страницы · поиск и озвучка"
-msgstr "Puslapio tekstas · paieška ir skaitymas balsu"
-
-#: src/malferma_libro/books.py:1249
-msgid "Текстовый файл пуст"
-msgstr "Tekstinis failas tuščias"
-
-#: src/malferma_libro/app.py:1176
-msgid "Тёмный"
-msgstr "Tamsi"
-
-#: src/malferma_libro/accessibility_ui.py:293
-msgid "Увеличение лупы"
-msgstr "Didinamojo stiklo mastelis"
-
-#: src/malferma_libro/illustration_ui.py:307
-msgid "Увеличить"
-msgstr "Didinti"
-
-#: src/malferma_libro/app.py:1032 src/malferma_libro/app.py:541 src/malferma_libro/shortcuts.py:50
-msgid "Увеличить текст"
-msgstr "Didinti tekstą"
-
-#: src/malferma_libro/bookmarks_ui.py:135
-msgid "Удалить закладку"
-msgstr "Pašalinti žymelę"
-
-#: src/malferma_libro/app.py:2179
-msgid "Удалить каталог из списка"
-msgstr "Pašalinti katalogą iš sąrašo"
-
-#: src/malferma_libro/app.py:1233
-msgid "Удерживайте правую кнопку мыши и проведите влево или вправо для перехода между главами или страницами."
-msgstr "Laikykite nuspaustą dešinįjį pelės mygtuką ir judinkite pelę į kairę arba į dešinę, kad pereitumėte iš vieno skyriaus ar puslapio į kitą."
-
-#: src/malferma_libro/storage.py:841
-msgid "Укажите название каталога."
-msgstr "Nurodykite katalogo pavadinimą."
-
-#: src/malferma_libro/storage.py:176
-msgid "Укажите полный адрес OPDS-каталога: https://example.org/opds."
-msgstr "Nurodykite visą OPDS katalogo adresą: https://example.org/opds."
-
-#: src/malferma_libro/books.py:1169 src/malferma_libro/books.py:1230
-msgid "Указанный путь не является файлом"
-msgstr "Nurodytas kelias nėra failas"
-
-#: src/malferma_libro/illustration_ui.py:306
-msgid "Уменьшить"
-msgstr "Mažinti"
-
-#: src/malferma_libro/app.py:1028 src/malferma_libro/app.py:539 src/malferma_libro/shortcuts.py:52
-msgid "Уменьшить текст"
-msgstr "Mažinti tekstą"
-
-#: src/malferma_libro/pagination.py:175 src/malferma_libro/pagination.py:177
-msgid "Условные страницы всей книги"
-msgstr "Sutartiniai visos knygos puslapiai"
-
-#: src/malferma_libro/app.py:1595 src/malferma_libro/narration_ui.py:55
-msgid "Установка Piper"
+#: src/malferma_libro/app.py:1920 src/malferma_libro/narration_ui.py:62
+msgid "Piper installation"
 msgstr "Piper diegimas"
 
-#: src/malferma_libro/djvu.py:157
-msgid "Файл DjVu превышает допустимый размер 64 МиБ"
+#: src/malferma_libro/narration_ui.py:202
+msgid "Piper model (*.onnx)"
+msgstr "Piper modelis (*.onnx)"
+
+#: src/malferma_libro/app.py:1920
+msgid "Piper voices"
+msgstr "Piper balsai"
+
+#: src/malferma_libro/keybindings_ui.py:229 src/malferma_libro/keybindings_ui.py:242
+msgid "Press the new keyboard shortcut."
+msgstr "Paspauskite naują klavišų derinį."
+
+#: src/malferma_libro/reader_preferences.py:92
+msgid "Previous and next buttons"
+msgstr "Mygtukai „Atgal“ ir „Pirmyn“"
+
+#: src/malferma_libro/app.py:966
+msgid "Previous chapter"
+msgstr "Ankstesnis skyrius"
+
+#: src/malferma_libro/shortcuts.py:56
+msgid "Previous chapter, page or spread"
+msgstr "Ankstesnis skyrius, puslapis arba atvartas"
+
+#: src/malferma_libro/search_ui.py:19
+msgid "Previous match"
+msgstr "Ankstesnis atitikmuo"
+
+#: src/malferma_libro/reader_preferences.py:323
+msgid "Previous page"
+msgstr "Ankstesnis puslapis"
+
+#: src/malferma_libro/keyboard_navigation.py:23 src/malferma_libro/keyboard_navigation.py:27
+msgid "Previous page or spread"
+msgstr "Ankstesnis puslapis arba atvartas"
+
+#: src/malferma_libro/keyboard_navigation.py:45
+msgid "Previous search result"
+msgstr "Ankstesnis paieškos rezultatas"
+
+#: src/malferma_libro/reader_preferences.py:322
+msgid "Previous spread"
+msgstr "Ankstesnis atvartas"
+
+#: src/malferma_libro/app.py:3299
+msgid "Quit application"
+msgstr "Užverti programą"
+
+#: src/malferma_libro/app.py:1128 src/malferma_libro/app.py:1901
+msgid "Read aloud"
+msgstr "Skaityti balsu"
+
+#: src/malferma_libro/app.py:411 src/malferma_libro/app.py:427 src/malferma_libro/app.py:481 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
+msgid "Reading"
+msgstr "Skaitymas"
+
+#: src/malferma_libro/accessibility_ui.py:271
+msgid "Reading area magnifier"
+msgstr "Skaitymo srities didinamasis stiklas"
+
+#: src/malferma_libro/reader_preferences.py:106
+msgid "Reading bottom bar"
+msgstr "Apatinė skaitymo juosta"
+
+#: src/malferma_libro/keyboard_navigation.py:37
+msgid "Reading navigation"
+msgstr "Naršymas skaitant"
+
+#: src/malferma_libro/reader_preferences.py:109
+msgid "Reading percentage"
+msgstr "Perskaityta procentais"
+
+#: src/malferma_libro/mobi.py:72
+msgid "Reading the MOBI book timed out."
+msgstr "Baigėsi MOBI knygos skaitymo laikas."
+
+#: src/malferma_libro/reader_preferences.py:89
+msgid "Reading toolbar"
+msgstr "Skaitymo įrankių juosta"
+
+#: src/malferma_libro/library_ui.py:48
+msgid "Recent"
+msgstr "Neseniai naudotos"
+
+#: src/malferma_libro/pagination.py:512 src/malferma_libro/pagination.py:578
+msgid "Reference pages for the whole book"
+msgstr "Sutartiniai visos knygos puslapiai"
+
+#: src/malferma_libro/app.py:1383
+msgid "Remove added font"
+msgstr "Pašalinti pridėtą šriftą"
+
+#: src/malferma_libro/bookmarks_ui.py:135
+msgid "Remove bookmark"
+msgstr "Pašalinti žymelę"
+
+#: src/malferma_libro/app.py:2947
+msgid "Remove catalogue"
+msgstr "Pašalinti katalogą"
+
+#: src/malferma_libro/app.py:2814 src/malferma_libro/app.py:2945
+msgid "Remove catalogue…"
+msgstr "Pašalinti katalogą…"
+
+#: src/malferma_libro/keybindings_ui.py:57
+msgid "Reset all shortcuts"
+msgstr "Atkurti visus klavišų derinius"
+
+#: src/malferma_libro/shortcuts.py:54
+msgid "Reset text size or page zoom"
+msgstr "Atkurti pradinį teksto dydį arba puslapio mastelį"
+
+#: src/malferma_libro/search_ui.py:310
+msgid "Result {number} of {count}"
+msgstr "Rezultatas {number} iš {count}"
+
+#: src/malferma_libro/app.py:1900
+msgid "Resume"
+msgstr "Tęsti"
+
+#: src/malferma_libro/app.py:1007 src/malferma_libro/task_ui.py:206 src/malferma_libro/task_ui.py:206
+msgid "Retry"
+msgstr "Bandyti dar kartą"
+
+#: src/malferma_libro/search_ui.py:23
+msgid "Return to the position before searching"
+msgstr "Grįžti į vietą prieš paiešką"
+
+#: src/malferma_libro/app.py:1001 src/malferma_libro/app.py:2500
+msgid "Rotate left"
+msgstr "Pasukti kairėn"
+
+#: src/malferma_libro/app.py:439
+msgid "Rotate page"
+msgstr "Pasukti puslapį"
+
+#: src/malferma_libro/app.py:1002 src/malferma_libro/app.py:2500
+msgid "Rotate right"
+msgstr "Pasukti dešinėn"
+
+#: src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/keybindings_ui.py:252
+msgid "Save"
+msgstr "Išsaugoti"
+
+#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2776 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
+msgid "Search"
+msgstr "Rasti"
+
+#: src/malferma_libro/app.py:2806 src/malferma_libro/app.py:2807
+msgid "Search all catalogues"
+msgstr "Ieškoti visuose kataloguose"
+
+#: src/malferma_libro/app.py:2428 src/malferma_libro/app.py:2439
+msgid "Search and read aloud are available for the page's text."
+msgstr "Puslapio tekste galima ieškoti ir skaityti jį balsu."
+
+#: src/malferma_libro/app.py:2772
+msgid "Search books"
+msgstr "Ieškoti knygų"
+
+#: src/malferma_libro/reader_preferences.py:94
+msgid "Search button"
+msgstr "Paieškos mygtukas"
+
+#: src/malferma_libro/app.py:3180 src/malferma_libro/search_ui.py:118 src/malferma_libro/search_ui.py:186
+msgid "Search cancelled."
+msgstr "Paieška atšaukta."
+
+#: src/malferma_libro/app.py:2808 src/malferma_libro/app.py:2809
+msgid "Search one catalogue"
+msgstr "Ieškoti viename kataloge"
+
+#: src/malferma_libro/app.py:1015 src/malferma_libro/app.py:2079 src/malferma_libro/search_ui.py:42
+msgid "Search the whole book"
+msgstr "Ieškoti visoje knygoje"
+
+#: src/malferma_libro/keyboard_navigation.py:38
+msgid "Search within the book"
+msgstr "Ieškoti knygoje"
+
+#: src/malferma_libro/search_ui.py:156 src/malferma_libro/search_ui.py:189
+msgid "Searching the book…"
+msgstr "Ieškoma knygoje…"
+
+#: src/malferma_libro/app.py:3145
+msgid "Searching…"
+msgstr "Ieškoma…"
+
+#: src/malferma_libro/reader_preferences.py:103
+msgid "Section headings"
+msgstr "Skirsnių antraštės"
+
+#: src/malferma_libro/books.py:1142
+msgid "Section {number}"
+msgstr "Dalis {number}"
+
+#: src/malferma_libro/storage.py:759 src/malferma_libro/storage.py:781
+msgid "Select a book file."
+msgstr "Pasirinkite knygos failą."
+
+#: src/malferma_libro/narration_ui.py:123
+msgid "Select a language or voice."
+msgstr "Pasirinkite kalbą arba balsą."
+
+#: src/malferma_libro/djvu.py:53
+msgid "Select a regular DjVu file"
+msgstr "Pasirinkite įprastą DjVu failą"
+
+#: src/malferma_libro/pdf.py:70
+msgid "Select a regular PDF file"
+msgstr "Pasirinkite įprastą PDF failą"
+
+#: src/malferma_libro/app.py:1204
+msgid "Select all"
+msgstr "Pažymėti viską"
+
+#: src/malferma_libro/app.py:1358
+msgid "Sepia"
+msgstr "Sepija"
+
+#: src/malferma_libro/app.py:1301 src/malferma_libro/app.py:1307 src/malferma_libro/app.py:485 src/malferma_libro/shortcuts.py:34
+msgid "Settings"
+msgstr "Nuostatos"
+
+#: src/malferma_libro/keybindings_ui.py:189
+msgid "Shortcut already assigned: {action}"
+msgstr "Klavišų derinys jau priskirtas: {action}"
+
+#: src/malferma_libro/shortcuts.py:42
+msgid "Show and focus the top bar"
+msgstr "Rodyti viršutinę juostą ir perkelti į ją įvesties židinį"
+
+#: src/malferma_libro/search_ui.py:216
+msgid "Showing the first {count} matches. Refine your search."
+msgstr "Rodomi pirmieji {count} atitikmenys. Patikslinkite užklausą."
+
+#: src/malferma_libro/reader_preferences.py:101
+msgid "Sidebar width, px"
+msgstr "Šoninės juostos plotis, px"
+
+#: src/malferma_libro/reader_preferences.py:74
+msgid "Slow"
+msgstr "Lėta"
+
+#: src/malferma_libro/reader_preferences.py:74
+msgid "Smooth"
+msgstr "Sklandi"
+
+#: src/malferma_libro/app.py:952
+msgid "Some books could not be opened"
+msgstr "Kai kurių knygų nepavyko atverti"
+
+#: src/malferma_libro/app.py:1442
+msgid "Speed, %"
+msgstr "Greitis, %"
+
+#: src/malferma_libro/auto_scroll_ui.py:20
+msgid "Speed, px/s"
+msgstr "Greitis, px/s"
+
+#: src/malferma_libro/auto_scroll_ui.py:31 src/malferma_libro/auto_scroll_ui.py:74
+msgid "Start auto-scroll"
+msgstr "Pradėti automatinį slinkimą"
+
+#: src/malferma_libro/keyboard_navigation.py:31
+msgid "Start of book"
+msgstr "Knygos pradžia"
+
+#: src/malferma_libro/keyboard_navigation.py:29
+msgid "Start of chapter or page"
+msgstr "Skyriaus arba puslapio pradžia"
+
+#: src/malferma_libro/shortcuts.py:64
+msgid "Start, pause or resume narration"
+msgstr "Pradėti, pristabdyti arba tęsti skaitymą balsu"
+
+#: src/malferma_libro/app.py:1129 src/malferma_libro/narration_ui.py:262
+msgid "Stop"
+msgstr "Stabdyti"
+
+#: src/malferma_libro/shortcuts.py:65
+msgid "Stop narration"
+msgstr "Stabdyti skaitymą balsu"
+
+#: src/malferma_libro/books.py:1279
+msgid "Supported formats: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, and CBZ"
+msgstr "Palaikomi EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown ir CBZ"
+
+#: src/malferma_libro/books.py:649
+msgid "Symbolic links are not allowed in book archives"
+msgstr "Simbolinės nuorodos knygos archyve draudžiamos"
+
+#: src/malferma_libro/app.py:1316 src/malferma_libro/appearance.py:21
+msgid "System"
+msgstr "Sistemos"
+
+#: src/malferma_libro/app.py:1386
+msgid "TTF and OTF fonts are saved for this reader only."
+msgstr "TTF ir OTF šriftai įrašomi tik šiai skaityklei."
+
+#: src/malferma_libro/books.py:1298
+msgid "TXT files must use UTF-8 or Windows-1251 encoding"
+msgstr "TXT turi būti UTF-8 arba Windows-1251 koduotės"
+
+#: src/malferma_libro/app.py:1403
+msgid "Text contrast, %"
+msgstr "Teksto kontrastas, %"
+
+#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1392
+msgid "Text size"
+msgstr "Teksto dydis"
+
+#: src/malferma_libro/speech.py:235
+msgid "Text to read aloud must be a string."
+msgstr "Balsu skaitomas tekstas turi būti simbolių eilutė."
+
+#: src/malferma_libro/cbz.py:405
+msgid "The CBZ archive contains no supported images."
+msgstr "CBZ archyve nėra palaikomų paveikslų."
+
+#: src/malferma_libro/books.py:186
+msgid "The CBZ archive exceeds the permitted size (512 MiB)"
+msgstr "CBZ archyvas viršija leistiną dydį (512 MiB)"
+
+#: src/malferma_libro/djvu.py:77
+msgid "The DjVu document structure is too complex"
+msgstr "DjVu dokumento struktūra per sudėtinga"
+
+#: src/malferma_libro/djvu.py:156
+msgid "The DjVu file exceeds the 64 MiB size limit"
 msgstr "DjVu failas viršija leistiną 64 MiB dydį"
 
 #: src/malferma_libro/djvu.py:55
-msgid "Файл DjVu пуст или превышает допустимый размер 64 МиБ"
+msgid "The DjVu file is empty or exceeds the 64 MiB size limit"
 msgstr "DjVu failas tuščias arba viršija leistiną 64 MiB dydį"
 
+#: src/malferma_libro/djvu.py:65 src/malferma_libro/djvu.py:87 src/malferma_libro/djvu.py:93
+msgid "The DjVu file structure is damaged"
+msgstr "Sugadinta DjVu failo struktūra"
+
+#: src/malferma_libro/djvu.py:284
+msgid "The DjVu must contain between 1 and {max_pages} pages"
+msgstr "DjVu turi būti nuo 1 iki {max_pages} puslapių"
+
+#: src/malferma_libro/djvu.py:82
+msgid "The DjVu must contain no more than {max_pages} pages"
+msgstr "DjVu leidžiama ne daugiau kaip {max_pages} puslapių"
+
+#: src/malferma_libro/djvu.py:184
+msgid "The DjVu page data exceeds the size limit"
+msgstr "DjVu puslapio duomenys viršija leistiną dydį"
+
+#: src/malferma_libro/djvu.py:110 src/malferma_libro/djvu.py:115
+msgid "The DjVu page directory is damaged"
+msgstr "Sugadintas DjVu puslapių katalogas"
+
+#: src/malferma_libro/djvu.py:181
+msgid "The DjVu page image exceeds the size limit"
+msgstr "DjVu puslapio vaizdas viršija leistiną dydį"
+
+#: src/malferma_libro/djvu.py:129
+msgid "The DjVu page structure is damaged"
+msgstr "Sugadinta DjVu puslapio struktūra"
+
+#: src/malferma_libro/djvu.py:357
+msgid "The DjVu page width must be a positive integer"
+msgstr "DjVu puslapio plotis turi būti teigiamas sveikasis skaičius"
+
+#: src/malferma_libro/djvu.py:244
+msgid "The DjVu processor produced an invalid page image"
+msgstr "DjVu apdorojimo programa sukūrė netinkamą puslapio vaizdą"
+
+#: src/malferma_libro/books.py:861
+msgid "The EPUB chapter order refers to a missing file"
+msgstr "EPUB skyrių eilė nurodo trūkstamą failą"
+
+#: src/malferma_libro/books.py:778
+msgid "The EPUB contains no book description"
+msgstr "EPUB nėra knygos aprašo"
+
+#: src/malferma_libro/books.py:783
+msgid "The EPUB is missing metadata, a file manifest, or the chapter order"
+msgstr "EPUB trūksta metaduomenų, failų sąrašo arba skyrių eilės"
+
+#: src/malferma_libro/books.py:1196
+msgid "The FB2 contains no readable text"
+msgstr "FB2 nėra skaitomo teksto"
+
+#: src/malferma_libro/pdf.py:117
+msgid "The PDF author has disabled text extraction for this document"
+msgstr "PDF autorius uždraudė išgauti tekstą iš šio dokumento"
+
 #: src/malferma_libro/pdf.py:72
-msgid "Файл PDF пуст или превышает допустимый размер 64 МиБ"
+msgid "The PDF file is empty or exceeds the 64 MiB size limit"
 msgstr "PDF failas tuščias arba viršija leistiną 64 MiB dydį"
 
-#: src/malferma_libro/storage.py:359 src/malferma_libro/storage.py:374
-msgid "Файл библиотеки повреждён. Исходный файл сохранён: {preserved}"
-msgstr "Bibliotekos failas sugadintas. Pradinis failas išsaugotas: {preserved}"
+#: src/malferma_libro/pdf.py:114
+msgid "The PDF is password protected. Open an unencrypted copy of the book."
+msgstr "PDF apsaugotas slaptažodžiu. Atverkite nešifruotą knygos kopiją."
 
-#: src/malferma_libro/books.py:624 src/malferma_libro/books.py:641
-msgid "Файл внутри книги превышает допустимый размер"
-msgstr "Failas knygos viduje viršija leistiną dydį"
+#: src/malferma_libro/pdf.py:176
+msgid "The PDF must contain between 1 and {max_pages} pages"
+msgstr "PDF turi būti nuo 1 iki {max_pages} puslapių"
 
-#: src/malferma_libro/task_ui.py:191
-msgid "Файл не найден. Выберите книгу снова или проверьте, доступен ли диск."
-msgstr "Failas nerastas. Dar kartą pasirinkite knygą arba patikrinkite, ar diskas pasiekiamas."
+#: src/malferma_libro/pdf.py:120
+msgid "The PDF page data exceeds the size limit"
+msgstr "PDF puslapio duomenys viršija leistiną dydį"
 
-#: src/malferma_libro/markup.py:372
-msgid "Файл не содержит доступного текста."
+#: src/malferma_libro/pdf.py:307
+msgid "The PDF page image exceeds the size limit"
+msgstr "PDF puslapio vaizdas viršija leistiną dydį"
+
+#: src/malferma_libro/pdf.py:264
+msgid "The PDF page width must be a positive integer"
+msgstr "PDF puslapio plotis turi būti teigiamas sveikasis skaičius"
+
+#: src/malferma_libro/pdf.py:296
+msgid "The PDF processor did not produce a page image"
+msgstr "PDF apdorojimo programa nesukūrė puslapio vaizdo"
+
+#: src/malferma_libro/pdf.py:300
+msgid "The PDF processor produced an invalid image"
+msgstr "PDF apdorojimo programa sukūrė netinkamą vaizdą"
+
+#: src/malferma_libro/voices.py:104 src/malferma_libro/voices.py:181 src/malferma_libro/voices.py:390 src/malferma_libro/voices.py:396 src/malferma_libro/voices.py:398 src/malferma_libro/voices.py:409 src/malferma_libro/voices.py:415 src/malferma_libro/voices.py:425 src/malferma_libro/voices.py:447 src/malferma_libro/voices.py:450 src/malferma_libro/voices.py:464 src/malferma_libro/voices.py:472 src/malferma_libro/voices.py:477 src/malferma_libro/voices.py:485 src/malferma_libro/voices.py:495
+msgid "The Piper voice files failed verification."
+msgstr "Piper balso failai nepraėjo patikros."
+
+#: src/malferma_libro/books.py:1300
+msgid "The TXT file contains binary data"
+msgstr "TXT yra dvejetainių duomenų"
+
+#: src/malferma_libro/opds.py:140
+msgid "The address contains invalid characters."
+msgstr "Adrese yra neleistinų simbolių."
+
+#: src/malferma_libro/books.py:1289 src/malferma_libro/books.py:187 src/malferma_libro/markup.py:74 src/malferma_libro/markup.py:78
+msgid "The book exceeds the size limit (64 MiB)"
+msgstr "Knyga viršija leistiną dydį (64 MiB)"
+
+#: src/malferma_libro/opds.py:729
+msgid "The book exceeds the size limit."
+msgstr "Knyga viršija leistiną dydį."
+
+#: src/malferma_libro/library_ui.py:342
+msgid "The book is already in the library"
+msgstr "Knyga jau yra bibliotekoje"
+
+#: src/malferma_libro/books.py:661
+msgid "The book is missing a file: {name}"
+msgstr "Knygoje trūksta failo: {name}"
+
+#: src/malferma_libro/app.py:886
+msgid "The book is ready to read in your library."
+msgstr "Knyga paruošta skaityti bibliotekoje."
+
+#: src/malferma_libro/storage.py:452 src/malferma_libro/storage.py:472
+msgid "The book list and settings were restored from the latest backup."
+msgstr "Knygų sąrašas ir nuostatos atkurti iš naujausios atsarginės kopijos."
+
+#: src/malferma_libro/books.py:1112 src/malferma_libro/books.py:841 src/malferma_libro/markup.py:121 src/malferma_libro/markup.py:242 src/malferma_libro/markup.py:412 src/malferma_libro/markup.py:467
+msgid "The book text exceeds the size limit"
+msgstr "Knygos tekstas viršija leistiną dydį"
+
+#: src/malferma_libro/library_ui.py:343
+msgid "The book “{title}” has already been added. Your saved bookmarks and reading position will be used."
+msgstr "Knyga „{title}“ jau pridėta. Bus naudojamos išsaugotos žymelės ir skaitymo vieta."
+
+#: src/malferma_libro/bookmarks_ui.py:64
+msgid "The bookmark is no longer available."
+msgstr "Žymelė nebepasiekiama."
+
+#: src/malferma_libro/storage.py:281
+msgid "The catalog address must begin with http:// or https:// and contain no password."
+msgstr "Katalogo adresas turi prasidėti http:// arba https:// ir jame negali būti slaptažodžio."
+
+#: src/malferma_libro/opds.py:197 src/malferma_libro/opds.py:201 src/malferma_libro/opds.py:211 src/malferma_libro/opds.py:448 src/malferma_libro/opds.py:486
+msgid "The catalog is too large."
+msgstr "Katalogas per didelis."
+
+#: src/malferma_libro/opds.py:625
+msgid "The catalogue requires additional search parameters."
+msgstr "Katalogui reikia papildomų paieškos parametrų."
+
+#: src/malferma_libro/speech.py:128
+msgid "The chunk size must be positive."
+msgstr "Fragmento dydis turi būti teigiamas."
+
+#: src/malferma_libro/markup.py:373
+msgid "The file contains no readable text."
 msgstr "Faile nėra skaitomo teksto."
 
 #: src/malferma_libro/djvu.py:62
-msgid "Файл не является документом DjVu"
+msgid "The file is not a DjVu document"
 msgstr "Failas nėra DjVu dokumentas"
 
-#: src/malferma_libro/books.py:1023
-msgid "Файл не является книгой FB2"
+#: src/malferma_libro/books.py:1058
+msgid "The file is not an FB2 book"
 msgstr "Failas nėra FB2 knyga"
 
-#: src/malferma_libro/books.py:439 src/malferma_libro/markup.py:42
-msgid "Файл разметки слишком сложный."
-msgstr "Žymėjimo failas per sudėtingas."
+#: src/malferma_libro/storage.py:449 src/malferma_libro/storage.py:464
+msgid "The library file is damaged. The original file was preserved: {preserved}"
+msgstr "Bibliotekos failas sugadintas. Pradinis failas išsaugotas: {preserved}"
 
-#: src/malferma_libro/markup.py:118
-msgid "Файл разметки содержит двоичные данные."
+#: src/malferma_libro/storage.py:290
+msgid "The library was created with a newer version of the application. Please update the application."
+msgstr "Biblioteka sukurta naujesne programos versija. Atnaujinkite programą."
+
+#: src/malferma_libro/markup.py:119
+msgid "The markup file contains binary data."
 msgstr "Žymėjimo failas turi dvejetainių duomenų."
 
-#: src/malferma_libro/voices.py:104 src/malferma_libro/voices.py:181 src/malferma_libro/voices.py:390 src/malferma_libro/voices.py:396 src/malferma_libro/voices.py:398 src/malferma_libro/voices.py:409 src/malferma_libro/voices.py:415 src/malferma_libro/voices.py:425 src/malferma_libro/voices.py:447 src/malferma_libro/voices.py:450 src/malferma_libro/voices.py:464 src/malferma_libro/voices.py:472 src/malferma_libro/voices.py:477 src/malferma_libro/voices.py:485 src/malferma_libro/voices.py:495
-msgid "Файлы голоса Piper не прошли проверку."
-msgstr "Piper balso failai nepraėjo patikros."
+#: src/malferma_libro/books.py:466 src/malferma_libro/markup.py:43
+msgid "The markup file is too complex."
+msgstr "Žymėjimo failas per sudėtingas."
 
-#: src/malferma_libro/library_ui.py:40 src/malferma_libro/library_ui.py:42 src/malferma_libro/library_ui.py:48 src/malferma_libro/library_ui.py:50
-msgid "Фильтр библиотеки"
-msgstr "Bibliotekos filtras"
+#: src/malferma_libro/bookmarks_ui.py:222
+msgid "The note is too long: maximum {limit} characters."
+msgstr "Pastaba per ilga: daugiausia {limit} simbolių."
 
-#: src/malferma_libro/app.py:1216
-msgid "Фон страницы"
-msgstr "Puslapio fonas"
+#: src/malferma_libro/storage.py:210
+msgid "The position in the book must be a nonnegative integer."
+msgstr "Vieta knygoje turi būti neneigiamas sveikasis skaičius."
 
-#: src/malferma_libro/opds.py:626
-msgid "Формат ответа не совпадает с форматом книги."
-msgstr "Atsakymo formatas neatitinka knygos formato."
+#: src/malferma_libro/app.py:1387
+msgid "The quick brown fox jumps over the lazy dog."
+msgstr "Greita ruda lapė peršoka tingų šunį."
 
-#: src/malferma_libro/app.py:1201
-msgid "Цвета и шрифты страницы настраиваются отдельно от интерфейса."
-msgstr "Puslapio spalvos ir šriftai nustatomi atskirai nuo sąsajos."
-
-#: src/malferma_libro/app.py:582
-msgid "Читалка EPUB, FB2, TXT, PDF, DjVu, HTML, Markdown и CBZ с локальной библиотекой и каталогами OPDS."
-msgstr "EPUB, FB2, TXT, PDF, DjVu, HTML, Markdown ir CBZ skaityklė su vietine biblioteka ir OPDS katalogais."
-
-#: src/malferma_libro/library_ui.py:13
-msgid "Читаю"
-msgstr "Skaitau"
-
-#: src/malferma_libro/app.py:375 src/malferma_libro/app.py:424 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
-msgid "Чтение"
-msgstr "Skaitymas"
-
-#: src/malferma_libro/djvu.py:358
-msgid "Ширина страницы DjVu должна быть положительным целым числом"
-msgstr "DjVu puslapio plotis turi būti teigiamas sveikasis skaičius"
-
-#: src/malferma_libro/pdf.py:264
-msgid "Ширина страницы PDF должна быть положительным целым числом"
-msgstr "PDF puslapio plotis turi būti teigiamas sveikasis skaičius"
-
-#: src/malferma_libro/app.py:1219
-msgid "Шрифт книги"
-msgstr "Knygos šriftas"
-
-#: src/malferma_libro/keybindings_ui.py:148
-msgid "Это сочетание зарезервировано системой."
-msgstr "Šis klavišų derinys rezervuotas sistemos."
-
-#: src/malferma_libro/storage.py:844
-msgid "Этот каталог уже добавлен."
-msgstr "Šis katalogas jau pridėtas."
-
-#: src/malferma_libro/opds.py:601
-msgid "Этот формат книги не поддерживается."
-msgstr "Šis knygos formatas nepalaikomas."
-
-#: src/malferma_libro/accessibility_ui.py:255 src/malferma_libro/app.py:1246 src/malferma_libro/app.py:599 src/malferma_libro/app.py:600
-msgid "Язык"
-msgstr "Kalba"
-
-#: src/malferma_libro/app.py:1197 src/malferma_libro/app.py:597
-msgid "Язык интерфейса"
-msgstr "Sąsajos kalba"
-
-#: src/malferma_libro/storage.py:268
-msgid "Язык озвучки «{language}» больше не поддерживается. Выбрано автоматическое определение языка."
+#: src/malferma_libro/storage.py:358
+msgid "The read-aloud language “{language}” is no longer supported. Automatic language detection has been selected."
 msgstr "Skaitymo balsu kalba „{language}“ nebepalaikoma. Pasirinktas automatinis kalbos nustatymas."
 
-#: src/malferma_libro/app.py:1223
-msgid "Яркость страницы, %"
-msgstr "Puslapio ryškumas, %"
+#: src/malferma_libro/opds.py:251 src/malferma_libro/opds.py:269
+msgid "The response exceeds the size limit."
+msgstr "Atsakymo dydis viršija leistiną ribą."
 
-#: src/malferma_libro/books.py:836
-msgid "не указан"
-msgstr "nenurodytas"
+#: src/malferma_libro/opds.py:715
+msgid "The response format does not match the book format."
+msgstr "Atsakymo formatas neatitinka knygos formato."
+
+#: src/malferma_libro/opds.py:282
+msgid "The server returned HTTP error {code}."
+msgstr "Serveris grąžino HTTP klaidą {code}."
+
+#: src/malferma_libro/opds.py:464
+msgid "The server returned a malformed XML catalog."
+msgstr "Serveris grąžino netinkamą XML katalogą."
+
+#: src/malferma_libro/opds.py:739
+msgid "The server returned an empty file."
+msgstr "Serveris grąžino tuščią failą."
+
+#: src/malferma_libro/opds.py:324 src/malferma_libro/opds.py:331 src/malferma_libro/opds.py:713
+msgid "The server returned an unsupported file type."
+msgstr "Serveris grąžino nepalaikomo tipo failą."
+
+#: src/malferma_libro/opds.py:273 src/malferma_libro/opds.py:301 src/malferma_libro/opds.py:335 src/malferma_libro/opds.py:737 src/malferma_libro/opds.py:745
+msgid "The server sent an incomplete file."
+msgstr "Serveris perdavė nepilną failą."
+
+#: src/malferma_libro/books.py:1220 src/malferma_libro/books.py:1284 src/malferma_libro/mobi.py:39
+msgid "The specified path is not a file"
+msgstr "Nurodytas kelias nėra failas"
+
+#: src/malferma_libro/books.py:1303
+msgid "The text file is empty"
+msgstr "Tekstinis failas tuščias"
+
+#: src/malferma_libro/books.py:654
+msgid "The uncompressed book exceeds the size limit"
+msgstr "Išskleistos knygos dydis viršija leistiną ribą"
+
+#: src/malferma_libro/app.py:3038
+msgid "There are no books in this section."
+msgstr "Šiame skyriuje knygų nėra."
+
+#: src/malferma_libro/mobi.py:51
+msgid "This MOBI book is protected by DRM."
+msgstr "Ši MOBI knyga apsaugota DRM."
+
+#: src/malferma_libro/opds.py:690
+msgid "This book format is not supported."
+msgstr "Šis knygos formatas nepalaikomas."
+
+#: src/malferma_libro/storage.py:1005
+msgid "This catalog has already been added."
+msgstr "Šis katalogas jau pridėtas."
+
+#: src/malferma_libro/opds.py:551
+msgid "This catalogue does not offer OPDS search."
+msgstr "Katalogas nepalaiko OPDS paieškos."
+
+#: src/malferma_libro/mobi.py:44 src/malferma_libro/mobi.py:48
+msgid "This file is not a MOBI book."
+msgstr "Šis failas nėra MOBI knyga."
+
+#: src/malferma_libro/app.py:1868
+msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
+msgstr "Šiame puslapyje nėra skaitymui balsu prieinamo teksto. Teksto atpažinimas nuskaitytuose vaizduose dar nepalaikomas."
+
+#: src/malferma_libro/app.py:2429 src/malferma_libro/app.py:2440
+msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
+msgstr "Puslapyje nėra teksto sluoksnio. Nuskaitytą vaizdą galima peržiūrėti; OCR dar nepalaikomas."
+
+#: src/malferma_libro/keybindings_ui.py:169
+msgid "This shortcut is reserved by the system."
+msgstr "Šis klavišų derinys rezervuotas sistemos."
+
+#: src/malferma_libro/library_ui.py:42
+msgid "Title or author"
+msgstr "Pavadinimas arba autorius"
+
+#: src/malferma_libro/speech.py:251
+msgid "To play the read-aloud audio, install paplay or aplay."
+msgstr "Norėdami atkurti skaitymo balsu garsą, įdiekite paplay arba aplay."
+
+#: src/malferma_libro/djvu.py:39
+msgid "To read DjVu, install the djvulibre-bin package: sudo apt install djvulibre-bin."
+msgstr "DjVu skaitymui įdiekite paketą djvulibre-bin: sudo apt install djvulibre-bin."
+
+#: src/malferma_libro/markup.py:418
+msgid "To read Markdown, install the python3-markdown-it package."
+msgstr "Norėdami skaityti Markdown, įdiekite paketą python3-markdown-it."
+
+#: src/malferma_libro/pdf.py:45
+msgid "To read PDF, install the poppler-utils package: sudo apt install poppler-utils."
+msgstr "PDF skaitymui įdiekite paketą poppler-utils: sudo apt install poppler-utils."
+
+#: src/malferma_libro/speech.py:251
+msgid "To read aloud, install Piper by following the instructions in the user guide."
+msgstr "Norėdami skaityti balsu, įdiekite Piper pagal naudotojo vadove pateiktas instrukcijas."
+
+#: src/malferma_libro/books.py:631
+msgid "Too many files in the book archive"
+msgstr "Knygos archyve per daug failų"
+
+#: src/malferma_libro/app.py:1409
+msgid "Toolbar rotation direction"
+msgstr "Pasukimo įrankių juostos mygtuku kryptis"
+
+#: src/malferma_libro/reader_preferences.py:89
+msgid "Top bar height, px"
+msgstr "Viršutinės juostos aukštis, px"
+
+#: src/malferma_libro/app.py:1865
+msgid "Try loading the page again."
+msgstr "Bandykite įkelti puslapį dar kartą."
+
+#: src/malferma_libro/reader_preferences.py:20
+msgid "Two pages"
+msgstr "Du puslapiai"
+
+#: src/malferma_libro/library_ui.py:193
+msgid "Unknown author"
+msgstr "Autorius nenurodytas"
+
+#: src/malferma_libro/storage.py:292
+msgid "Unknown library file version."
+msgstr "Nežinoma bibliotekos failo versija."
+
+#: src/malferma_libro/speech.py:237
+msgid "Unknown narration language: {language}."
+msgstr "Nežinoma skaitymo balsu kalba: {language}."
+
+#: src/malferma_libro/djvu.py:107
+msgid "Unsupported DjVu directory version"
+msgstr "Nepalaikoma DjVu katalogo versija"
+
+#: src/malferma_libro/djvu.py:96
+msgid "Unsupported DjVu document structure"
+msgstr "Nepalaikoma DjVu dokumento struktūra"
+
+#: src/malferma_libro/djvu.py:68
+msgid "Unsupported DjVu document type"
+msgstr "Nepalaikomas DjVu dokumento tipas"
+
+#: src/malferma_libro/books.py:864
+msgid "Unsupported EPUB chapter format: {media}"
+msgstr "Nepalaikomas EPUB skyriaus formatas: {media}"
+
+#: src/malferma_libro/opds.py:515
+msgid "Untitled"
+msgstr "Be pavadinimo"
+
+#: src/malferma_libro/keybindings_ui.py:171
+msgid "Use Ctrl, Alt or a function key."
+msgstr "Naudokite Ctrl, Alt arba funkcinį klavišą."
+
+#: src/malferma_libro/reader_preferences.py:156
+msgid "Use theme background"
+msgstr "Naudoti apipavidalinimo foną"
+
+#: src/malferma_libro/app.py:486 src/malferma_libro/app.py:663 src/malferma_libro/app.py:684 src/malferma_libro/shortcuts.py:43
+msgid "User guide"
+msgstr "Naudotojo vadovas"
+
+#: src/malferma_libro/narration_ui.py:47
+msgid "Voice"
+msgstr "Balsas"
+
+#: src/malferma_libro/narration_ui.py:126
+msgid "Voice installed"
+msgstr "Balsas įdiegtas"
+
+#: src/malferma_libro/narration_ui.py:110 src/malferma_libro/narration_ui.py:121 src/malferma_libro/narration_ui.py:126
+msgid "Voice model not installed"
+msgstr "Balso modelis neįdiegtas"
+
+#: src/malferma_libro/narration_ui.py:185 src/malferma_libro/narration_ui.py:233
+msgid "Voice ready: {voice}"
+msgstr "Balsas paruoštas: {voice}"
+
+#: src/malferma_libro/app.py:1865
+msgid "Wait for the page to load."
+msgstr "Palaukite, kol puslapis bus įkeltas."
+
+#: src/malferma_libro/task_ui.py:108 src/malferma_libro/task_ui.py:149
+msgid "Waiting for data…"
+msgstr "Laukiama duomenų…"
+
+#: src/malferma_libro/app.py:1353
+msgid "Window appearance"
+msgstr "Lango išvaizda"
 
 #: src/malferma_libro/xmlutil.py:30
-msgid "слишком большая вложенность XML"
+msgid "XML nesting is too deep"
 msgstr "per didelis XML įdėjimo gylis"
 
+#: src/malferma_libro/app.py:1311
+msgid "Your desktop environment controls system fonts, scaling, and window buttons. Widgets use libadwaita."
+msgstr "Sistemos šriftus, mastelį ir lango mygtukus nustato darbalaukio aplinka. Valdikliai naudoja libadwaita."
+
+#: src/malferma_libro/library_ui.py:30
+msgid "Your library"
+msgstr "Jūsų biblioteka"
+
+#: src/malferma_libro/illustration_ui.py:340
+msgid "Zoom in"
+msgstr "Didinti"
+
+#: src/malferma_libro/illustration_ui.py:339
+msgid "Zoom out"
+msgstr "Mažinti"
+
 #: src/malferma_libro/xmlutil.py:28
-msgid "слишком много элементов XML"
+msgid "too many XML elements"
 msgstr "per daug XML elementų"
 
-#: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:61
-msgid "＋ Закладка"
+#: src/malferma_libro/books.py:864
+msgid "unspecified"
+msgstr "nenurodytas"
+
+#: src/malferma_libro/helptext.py:41
+msgid "{APP_NAME} {__version__} — EPUB, MOBI, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ reader\n\nUsage: malferma-libro [OPTIONS] [--] [FILE ...]\n\n  -h, --help       Show this help without starting the graphical interface\n      --manual     Print the full manual for the locale (English fallback)\n      --manual=CODE Manual language: ru, en, de or uk\n      --license    Print the full GNU GPL v3 license text in the terminal\n      --version    Print application name and version\n      --           Treat all following arguments as filenames\n\nExamples:\n  malferma-libro \"Book with spaces.epub\" \"Another book.fb2\"\n  malferma-libro -- -book.txt\n  malferma-libro --manual\n  malferma-libro --manual=en\n\nThe manual is also available in the application menu, with F1 by default,\nand in man malferma-libro.\n"
+msgstr "{APP_NAME} {__version__} — EPUB, MOBI, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ reader\n\nUsage: malferma-libro [OPTIONS] [--] [FILE ...]\n\n  -h, --help       Show this help without starting the graphical interface\n      --manual     Print the full manual for the locale (English fallback)\n      --manual=CODE Manual language: ru, en, de or uk\n      --license    Print the full GNU GPL v3 license text in the terminal\n      --version    Print application name and version\n      --           Treat all following arguments as filenames\n\nExamples:\n  malferma-libro \"Book with spaces.epub\" \"Another book.fb2\"\n  malferma-libro -- -book.txt\n  malferma-libro --manual\n  malferma-libro --manual=en\n\nThe manual is also available in the application menu, with F1 by default,\nand in man malferma-libro.\n"
+
+#: src/malferma_libro/bookmarks_ui.py:195
+msgid "{count} of {limit} characters"
+msgstr "{count} iš {limit} simbolių"
+
+#: src/malferma_libro/books.py:239 src/malferma_libro/books.py:245 src/malferma_libro/markup.py:138
+msgid "{label}: DTD and XML entity declarations are not allowed"
+msgstr "{label}: DTD ir XML esybių deklaracijos draudžiamos"
+
+#: src/malferma_libro/books.py:575
+msgid "{label}: DTD declarations are not allowed"
+msgstr "{label}: DTD deklaracijos draudžiamos"
+
+#: src/malferma_libro/books.py:586
+msgid "{label}: could not read the EPUB text"
+msgstr "{label}: nepavyko perskaityti EPUB teksto"
+
+#: src/malferma_libro/markup.py:117 src/malferma_libro/markup.py:371 src/malferma_libro/markup.py:465
+msgid "{label}: could not read the text."
+msgstr "{label}: nepavyko perskaityti teksto."
+
+#: src/malferma_libro/books.py:572
+msgid "{label}: entity declarations are not allowed"
+msgstr "{label}: esybių deklaracijos draudžiamos"
+
+#: src/malferma_libro/books.py:251
+msgid "{label}: malformed XML"
+msgstr "{label}: sugadintas XML"
+
+#: src/malferma_libro/books.py:233
+msgid "{label}: the XML exceeds the size limit"
+msgstr "{label}: XML viršija leistiną dydį"
+
+#: src/malferma_libro/app.py:2747 src/malferma_libro/library_ui.py:130 src/malferma_libro/library_ui.py:201
+msgid "{percent}% read"
+msgstr "Perskaityta {percent}%"
+
+#: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
+msgid "＋ Bookmark"
 msgstr "＋ Žymelė"
-
-#~ msgid "Каталог не открыт"
-#~ msgstr "Katalogas neatvertas"
-
-#~ msgid "Поиск (если каталог его поддерживает)"
-#~ msgstr "Paieška (jei katalogas ją palaiko)"
-
-#: src/malferma_libro/library_ui.py:192 src/malferma_libro/library_ui.py:191
-msgid "Действия с книгой"
-msgstr "Knygos veiksmai"
-
-#: src/malferma_libro/library_ui.py:205 src/malferma_libro/library_ui.py:231 src/malferma_libro/library_ui.py:227
-msgid "Удалить книгу"
-msgstr "Ištrinti knygą"
-
-#: src/malferma_libro/library_ui.py:228
-msgid "Удалить библиотечную копию «{title}», её закладки и место чтения?"
-msgstr "Ištrinti knygos „{title}“ bibliotekos kopiją, žymeles ir skaitymo vietą?"
-
-#: src/malferma_libro/library_ui.py:243
-msgid "Не удалось удалить книгу"
-msgstr "Nepavyko ištrinti knygos"

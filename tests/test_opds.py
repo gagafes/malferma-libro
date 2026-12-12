@@ -181,7 +181,7 @@ class CatalogTests(unittest.TestCase):
         request = transport.call_args.args[0]
         self.assertEqual(request.host, "xn--bcher-kva.example.org")
         request.selector.encode("ascii")
-        self.assertEqual(request.get_header("User-agent"), "MalfermaLibro/0.5.0 (+https://github.com/gagafes/malferma-libro)")
+        self.assertEqual(request.get_header("User-agent"), "MalfermaLibro/0.6.0 (+https://github.com/gagafes/malferma-libro)")
         self.assertEqual(page.title, "Відкрита бібліотека")
 
     def test_encoded_paths_and_local_ipv6_catalogs_are_preserved(self):

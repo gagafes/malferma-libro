@@ -117,6 +117,7 @@ class IllustrationInterfaceTests(unittest.TestCase):
         available = (window.text_view.get_width() - window.text_view.get_left_margin()
                      - window.text_view.get_right_margin())
         self.assertLessEqual(item.button.get_width(), available)
+        self.assertEqual(window.reader_scroll.get_policy()[0], self.Gtk.PolicyType.EXTERNAL)
         self.assertLessEqual(item.button.get_child().get_width(), original)
         self.assertAlmostEqual(item.target[0] / item.target[1], 2.0, delta=0.03)
 
