@@ -39,6 +39,10 @@ On systems without FUSE, use the matching `.run` file or set
 
 The guides cover library backups, accessibility, and optional [Piper narration](docs/MANUAL.en.md#narration). For command-line help, use `malferma-libro --help` or `man malferma-libro`.
 
+## Screenshot
+
+![Malferma Libro showing two facing pages of Jane Austen’s Pride and Prejudice](docs/screenshots/facing-pages.png)
+
 ## Run from source
 
 ```sh

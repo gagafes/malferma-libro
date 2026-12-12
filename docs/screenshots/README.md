@@ -1,5 +1,9 @@
 # Screenshots
 
+- [Facing pages](facing-pages.png) shows two pages of Jane Austen’s *Pride and Prejudice* side by side.
+
+The project maintainer supplied this screenshot. See [image sizes and checksums](capture-manifest.json).
+
 Run **Capture screenshots** in [GitHub Actions](https://github.com/gagafes/malferma-libro/actions/workflows/screenshots.yml) to generate the full set. To capture locally, install the reader's dependencies and `python3-cairo xvfb xauth dbus-x11 imagemagick adwaita-icon-theme fonts-noto-core`, then run:
 
 ```sh
