@@ -4,13 +4,13 @@
 
 The release series started from local41. The upgrade baseline is the published DEB 0.5.0-4.
 
-**Current candidate DEB SHA-256** `33adaf2b09c42612c152f1067c9265ca1056e98f64b53e93e1c97097ca4c04d7`
+**Current candidate DEB SHA-256** `5f30b6bcce2a97190b587083aae9f804bace4626e8373bf3ff353a33f5b6fbba`
 
 | Check | Result and scope |
 | --- | --- |
 | Translations | All 30 catalogs cover 527 messages. The 2,184 new entries were checked for omissions, technical names and correspondence with the compiled catalogs. Native-speaker review is separate. |
 | Desktop | The maintainer confirmed successful desktop checks including Piper and FUSE for the preceding candidate. Two local Russian voices also produced 22,050 Hz WAV audio in a separate synthesis test. The digest above identifies the subsequent translation and layout update. |
-| GTK | The first [build and upgrade run](https://github.com/gagafes/malferma-libro/actions/runs/49007112179) passed 53 native cases plus eight at 200% scale. A width warning remained with 64 px bars at 560 px window width. The compact layout now limits both button rows. Inspect the latest run for the final commit. |
+| GTK | The first [build and upgrade run](https://github.com/gagafes/malferma-libro/actions/runs/49007112179) passed 53 native cases plus eight at 200% scale. A width warning remained with 64 px bars at 560 px window width. The compact layout now reduces padding and window control width so that the reading icons can still grow. Inspect the latest run for the final commit. |
 | CI | The initial run covered clean installation and upgrades on Debian 13 and Ubuntu 24.04, and opening a book in .run and AppImage builds for x86_64 and aarch64, including native FUSE. [Quality and security](https://github.com/gagafes/malferma-libro/actions/runs/49007112089) passed on the same initial commit. |
 | Profile upgrade | Books, positions, bookmarks, notes and custom OPDS sources survived the isolated migration. Automatic reopening is enabled once on upgrade. Explicit opt-out was verified after reopening. |
 | Performance sample | Five runs per version with a 2,205,009-byte UTF-8 TXT file and a match at the end. Median load and search times were 438 ms and 62 ms in 0.5.0-4, 415 ms and 52 ms in the initial candidate. This is a local sample under varying load. |

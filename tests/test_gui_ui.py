@@ -493,7 +493,8 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertLessEqual(window.header.measure(self.Gtk.Orientation.HORIZONTAL, -1)[0],
                              window.get_width())
         self.assertAlmostEqual(window.reader_footer.get_height(), 64, delta=1)
-        self.assertTrue(all(icon.get_width() > width for icon, width in zip(icons, normal)))
+        for name, icon, width in zip(("open", "play", "layout"), icons, normal):
+            self.assertGreater(icon.get_width(), width, name)
         self.assertLessEqual(window.get_width(), 560)
 
     def test_page_slider_and_labels_follow_footer_height(self):
