@@ -112,10 +112,10 @@ def main(argv: list[str] | None = None):
         from .app import ReaderApplication
     except (ImportError, ValueError) as error:
         _write_utf8(
-            _("Для запуска нужны GTK 4, libadwaita и PyGObject. На Debian 13 выполните:\n"
+            _("GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\n"
               "sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\n"
-              "Запускайте приложение через /usr/bin/python3.\n"
-              "Подробности: {error}").format(error=error) + "\n",
+              "Launch the application with /usr/bin/python3.\n"
+              "Details: {error}").format(error=error) + "\n",
             sys.stderr,
         )
         return 1

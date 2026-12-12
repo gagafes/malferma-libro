@@ -113,6 +113,38 @@ class BookLoadingTests(unittest.TestCase):
             with self.subTest(xml=xml), self.assertRaises(BookError):
                 load_book(self.write("unsafe.fb2", xml))
 
+    def test_epub_links_and_notes_are_distinct(self):
+        path = write_epub(self.root / "links.epub", overrides={
+            "OPS/chapter.xhtml": '<body><p><a href="#next">jump</a> <a role="doc-noteref" href="notes.xhtml#n1">1</a>'
+                                 ' <a href="https://example.org">site</a></p><p id="next">target</p></body>',
+            "OPS/notes.xhtml": '<body><p id="n1">Note. <a href="chapter.xhtml#next">return</a></p></body>',
+        })
+        first, second = load_book(path).chapters
+        jump, site = first.links
+        self.assertEqual(first.text[jump.start:jump.end], "jump")
+        self.assertEqual(first.text[jump.offset:], "target")
+        self.assertEqual(site.url, "https://example.org")
+        self.assertEqual(len(first.footnotes), 1)
+        self.assertEqual((second.links[0].chapter, second.links[0].offset), (0, jump.offset))
+
+    def test_fb2_links_only_resolve_known_destinations(self):
+        book = load_book(self.write("links.fb2", """<FictionBook xmlns:l="http://www.w3.org/1999/xlink">
+            <body><section><p>A <a l:href="#n">jump</a> <a l:href="https://example.org">site</a>
+            <a l:href="file:///tmp/test">local</a> <a l:href="#missing">unknown</a></p></section>
+            <section id="n"><p>N.</p></section></body></FictionBook>"""))
+        first = book.chapters[0]
+        jump, site = first.links
+        self.assertEqual(first.text[jump.start:jump.end], "jump")
+        self.assertEqual((jump.chapter, jump.offset), (1, 0))
+        self.assertEqual(site.url, "https://example.org")
+
+    def test_html_link_ranges_after_whitespace_cleanup(self):
+        page = load_book(self.write("a.html", '<p>  A   <a href="#n">jump</a> '
+                                    '<a href="javascript:void(0)">ignore</a></p><p id="n">N.</p>')).chapters[0]
+        jump, = page.links
+        self.assertEqual(page.text[jump.start:jump.end], "jump")
+        self.assertEqual(page.text[jump.offset:], "N.")
+
     def test_epub_reads_spine_and_resolves_navigation_anchors(self):
         book = load_book(write_epub(self.root / "poem.epub"))
         self.assertEqual((book.title, book.author, book.format), ("Між рядків", "Леся Українка", "EPUB"))

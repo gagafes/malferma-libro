@@ -33,19 +33,22 @@ class OutlineMixin:
         self.outline_rows_by_chapter = {}
         self._outline_offsets_by_chapter = {}
         sidebar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        heading = label(_("Оглавление"), "heading")
+        heading = label(_("Contents"), "heading")
         heading.set_margin_start(12)
         heading.set_margin_end(8)
         heading.set_margin_top(10)
         heading.set_margin_bottom(6)
+        self.contents_heading = heading
         sidebar.append(heading)
         self.toc = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
         self.toc.add_css_class("navigation-sidebar")
         self.toc.set_activate_on_single_click(True)
         self.toc.set_header_func(self._outline_header)
+        self.toc.set_filter_func(lambda row: getattr(row, "outline_group", None) != "notes"
+                                 or "sidebar_notes" not in self.library.settings["hidden_reader_elements"])
         self.toc.connect("row-activated", lambda _list, row: self.outline_selected(row))
-        accessible_label(self.toc, _("Оглавление"))
-        placeholder = label(_("Книга не открыта"), "dim-label", wrap=True)
+        accessible_label(self.toc, _("Contents"))
+        placeholder = label(_("No book open"), "dim-label", wrap=True)
         placeholder.set_max_width_chars(22)
         for side in ("start", "end", "top", "bottom"):
             getattr(placeholder, f"set_margin_{side}")(12)
@@ -59,15 +62,16 @@ class OutlineMixin:
     def _outline_header(self, row, before, *_args):
         from .app import label
 
-        if before is not None and before.outline_group == row.outline_group:
+        if ("sidebar_groups" in self.library.settings["hidden_reader_elements"]
+                or (before is not None and before.outline_group == row.outline_group)):
             row.set_header(None)
             return
         if row.outline_group == "notes":
-            title = _("Примечания")
+            title = _("Notes")
         elif row.outline_group == "pages":
-            title = _("Страницы")
+            title = _("Pages")
         else:
-            title = _("Главы")
+            title = _("Chapters")
         heading = label(title, "caption-heading", wrap=True)
         heading.add_css_class("dim-label")
         heading.set_margin_start(12)
@@ -83,7 +87,7 @@ class OutlineMixin:
         # Old Book constructors and books with no navigation metadata remain
         # usable. Existing chapter titles are preserved without new prefixes.
         return [SimpleNamespace(
-            title=_("Страница {number}").format(number=index + 1) if self.is_paged() else chapter.title,
+            title=_("Page {number}").format(number=index + 1) if self.is_paged() else chapter.title,
             chapter=index, offset=0,
             level=getattr(chapter, "level", 0),
             kind="page" if self.is_paged() else getattr(chapter, "kind", "chapter"),
@@ -116,9 +120,9 @@ class OutlineMixin:
                 if not isinstance(title, str) or not title.strip():
                     title = self.book.chapters[chapter].title
                 if not isinstance(title, str) or not title.strip():
-                    title = (_("Примечания") if notes else
-                             _("Страница {number}").format(number=chapter + 1) if self.is_paged() else
-                             _("Глава {number}").format(number=chapter + 1))
+                    title = (_("Notes") if notes else
+                             _("Page {number}").format(number=chapter + 1) if self.is_paged() else
+                             _("Chapter {number}").format(number=chapter + 1))
                 offset = getattr(entry, "offset", 0)
                 offset = max(0, offset) if type(offset) is int else 0
                 offset = min(offset, 100000 if self.is_paged() else len(self.book.chapters[chapter].text))

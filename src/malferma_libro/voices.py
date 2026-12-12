@@ -101,7 +101,7 @@ def _trusted_url(url):
     except (TypeError, ValueError):
         valid = False
     if not valid:
-        raise VoiceError(_("Файлы голоса Piper не прошли проверку."))
+        raise VoiceError(_("The Piper voice files failed verification."))
     return url
 
 
@@ -178,7 +178,7 @@ def _configuration(path, language=None):
             raise ValueError("Invalid speaker count")
         return detected
     except (OSError, ValueError, TypeError, AttributeError, RecursionError) as error:
-        raise VoiceError(_("Файлы голоса Piper не прошли проверку.")) from error
+        raise VoiceError(_("The Piper voice files failed verification.")) from error
 
 
 def _validate_entry(entry):
@@ -387,15 +387,15 @@ class VoiceManager:
             with response, target.open("xb") as destination:
                 _trusted_url(response.geturl())
                 if getattr(response, "status", 200) != 200 or response.headers.get("Content-Encoding", "identity").lower() not in {"", "identity"}:
-                    raise VoiceError(_("Файлы голоса Piper не прошли проверку."))
+                    raise VoiceError(_("The Piper voice files failed verification."))
                 length = response.headers.get("Content-Length")
                 if length is not None:
                     try:
                         declared = int(length)
                     except (ValueError, TypeError):
-                        raise VoiceError(_("Файлы голоса Piper не прошли проверку.")) from None
+                        raise VoiceError(_("The Piper voice files failed verification.")) from None
                     if not 0 < declared <= _LIMITS[file.name] or file.size is not None and declared != file.size:
-                        raise VoiceError(_("Файлы голоса Piper не прошли проверку."))
+                        raise VoiceError(_("The Piper voice files failed verification."))
                 else:
                     declared = None
                 model_total = file.size or declared if file.name == "model.onnx" else None
@@ -406,29 +406,29 @@ class VoiceManager:
                         break
                     done += len(chunk)
                     if done > _LIMITS[file.name]:
-                        raise VoiceError(_("Файлы голоса Piper не прошли проверку."))
+                        raise VoiceError(_("The Piper voice files failed verification."))
                     destination.write(chunk)
                     digest.update(chunk)
                     report_progress(cancel, progress_offset + done if total is not None else done,
                                     total if total is not None else model_total)
                 if not done or declared is not None and done != declared or file.size is not None and done != file.size:
-                    raise VoiceError(_("Файлы голоса Piper не прошли проверку."))
+                    raise VoiceError(_("The Piper voice files failed verification."))
                 destination.flush()
                 os.fsync(destination.fileno())
         except HTTPError as error:
             error.close()
-            raise VoiceError(_("Не удалось скачать голос Piper.")) from error
+            raise VoiceError(_("Could not download the Piper voice.")) from error
         except (URLError, TimeoutError, http.client.HTTPException) as error:
-            raise VoiceError(_("Не удалось скачать голос Piper.")) from error
+            raise VoiceError(_("Could not download the Piper voice.")) from error
         value = digest.hexdigest()
         if file.sha256 is not None and value != file.sha256:
-            raise VoiceError(_("Файлы голоса Piper не прошли проверку."))
+            raise VoiceError(_("The Piper voice files failed verification."))
         return value, done
 
     def install(self, voice_id, cancel=None):
         entry = next((entry for entry in self._catalog if entry.id == voice_id), None)
         if entry is None:
-            raise VoiceError(_("Голос Piper для выбранного языка недоступен."))
+            raise VoiceError(_("A Piper voice for the selected language is unavailable."))
         with self._voice_operation(entry.id, cancel):
             existing = self.get_model(entry.language, entry.id)
             if existing is not None:
@@ -444,12 +444,12 @@ class VoiceManager:
                 _configuration(stage / "model.onnx.json", entry.language)
                 card = (stage / "MODEL_CARD").read_text(encoding="utf-8")
                 if not card.strip():
-                    raise VoiceError(_("Файлы голоса Piper не прошли проверку."))
+                    raise VoiceError(_("The Piper voice files failed verification."))
                 return self._publish(stage, entry, digests, cancel)
             except UnicodeError as error:
-                raise VoiceError(_("Файлы голоса Piper не прошли проверку.")) from error
+                raise VoiceError(_("The Piper voice files failed verification.")) from error
             except OSError as error:
-                raise VoiceError(_("Не удалось сохранить голос Piper.")) from error
+                raise VoiceError(_("Could not save the Piper voice.")) from error
             finally:
                 if stage is not None:
                     shutil.rmtree(stage, ignore_errors=True)
@@ -461,7 +461,7 @@ class VoiceManager:
         with os.fdopen(descriptor, "rb") as incoming, destination.open("xb") as outgoing:
             information = os.fstat(incoming.fileno())
             if not stat.S_ISREG(information.st_mode) or not 0 < information.st_size <= limit:
-                raise VoiceError(_("Файлы голоса Piper не прошли проверку."))
+                raise VoiceError(_("The Piper voice files failed verification."))
             while True:
                 check_cancel(cancel)
                 block = incoming.read(65536)
@@ -469,12 +469,12 @@ class VoiceManager:
                     break
                 done += len(block)
                 if done > limit:
-                    raise VoiceError(_("Файлы голоса Piper не прошли проверку."))
+                    raise VoiceError(_("The Piper voice files failed verification."))
                 digest.update(block)
                 outgoing.write(block)
                 report_progress(cancel, progress_offset + done, total)
             if done != information.st_size:
-                raise VoiceError(_("Файлы голоса Piper не прошли проверку."))
+                raise VoiceError(_("The Piper voice files failed verification."))
             outgoing.flush()
             os.fsync(outgoing.fileno())
         return digest.hexdigest(), done
@@ -482,7 +482,7 @@ class VoiceManager:
     def import_model(self, onnx_path, cancel=None):
         path = Path(onnx_path)
         if path.suffix.casefold() != ".onnx":
-            raise VoiceError(_("Файлы голоса Piper не прошли проверку."))
+            raise VoiceError(_("The Piper voice files failed verification."))
         config = path.with_name(path.name + ".json")
         stage = None
         try:
@@ -492,7 +492,7 @@ class VoiceManager:
             with (stage / "model.onnx").open("rb") as incoming:
                 header = incoming.read(16)
             if len(header) < 16 or header[0] != 0x08:
-                raise VoiceError(_("Файлы голоса Piper не прошли проверку."))
+                raise VoiceError(_("The Piper voice files failed verification."))
             config_hash, config_size = self._copy_local(config, stage / "model.onnx.json", MAX_CONFIG_BYTES, cancel, model_size)
             language = _configuration(stage / "model.onnx.json")
             identifier = "local-" + hashlib.sha256((model_hash + config_hash).encode()).hexdigest()
@@ -517,7 +517,7 @@ class VoiceManager:
                                             "MODEL_CARD": card_hash}, cancel)
             return entry
         except OSError as error:
-            raise VoiceError(_("Не удалось сохранить голос Piper.")) from error
+            raise VoiceError(_("Could not save the Piper voice.")) from error
         finally:
             if stage is not None:
                 shutil.rmtree(stage, ignore_errors=True)

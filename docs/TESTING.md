@@ -26,3 +26,10 @@ Record the package version or commit, distribution, desktop, display server, sca
 | O01 | Open an OPDS catalog, download a book and confirm it is available offline. |
 
 Use the [test report form](https://github.com/gagafes/malferma-libro/issues/new?template=03_test_report.yml). Include step IDs, expected and actual results, with personal data removed. See [VALIDATION.md](../VALIDATION.md) for completed checks.
+
+## 0.6 upgrade and reading checks
+
+- Upgrade a disposable profile from 0.5.0-4. Verify the last book opens once, then disable automatic reopening and restart twice. Check bookmarks, notes, position and custom OPDS sources.
+- Load a DRM-free MOBI, follow an internal link and return. Change the text size and alternate between one page, facing pages and continuous reading. Toggle auto-scroll with F8 and interrupt it by hand.
+- Check rotation and page seeking with PDF, DjVu and CBZ. Import and remove a test font, restart, and check that system fonts remain available.
+- Switch between English, Cyrillic, Japanese, Chinese and Korean. Check the translated auto-scroll, page layout and font controls. Test English fallback with a missing catalog in a disposable profile.

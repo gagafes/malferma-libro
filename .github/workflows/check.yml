@@ -27,8 +27,8 @@ permissions:
   contents: read
 
 env:
-  UPGRADE_BASELINE_VERSION: '0.1.2-1'
-  UPGRADE_BASELINE_SHA256: '45193747e43d10bd9e6a9dd90b6f991572aef312f70b2f9c5db3048cc0830975'
+  UPGRADE_BASELINE_VERSION: '0.5.0-4'
+  UPGRADE_BASELINE_SHA256: '206eb5531facd797077262754fdf9cec1bb5d48de6ac2ff076dcce580fa10b42'
 
 jobs:
   linux:
@@ -44,7 +44,7 @@ jobs:
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
             install -y --no-install-recommends python3 python3-gi python3-markdown-it python3-defusedxml python3-setuptools python3-wheel dpkg-dev \
             gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 gir1.2-gdkpixbuf-2.0 \
-            librsvg2-common poppler-utils djvulibre-bin xvfb dbus-x11 desktop-file-utils
+            librsvg2-common poppler-utils djvulibre-bin libmobi-tools xvfb xauth dbus-x11 desktop-file-utils
       - name: Check source and translations
         run: make check
       - name: Check desktop launcher
@@ -251,7 +251,7 @@ jobs:
             "$GITHUB_WORKSPACE/packaging/check_installed.py" check --package-version "$CANDIDATE_VERSION"
           dpkg-query -W -f='${Package} ${Version}\n' \
             malferma-libro python3 python3-gi python3-markdown-it python3-defusedxml \
-            gir1.2-gtk-4.0 gir1.2-adw-1 librsvg2-common poppler-utils djvulibre-bin
+            gir1.2-gtk-4.0 gir1.2-adw-1 librsvg2-common poppler-utils djvulibre-bin libmobi-tools
 
       - name: Verify all seeded library data after the upgrade
         if: matrix.scenario == 'upgrade'
@@ -304,9 +304,61 @@ jobs:
             printf '\n%s\n' 'Scope: Ubuntu 24.04 amd64 container, automated X11 virtual display. Live desktop, audio output, screen reader and network OPDS interaction were not tested.'
           } >> "$GITHUB_STEP_SUMMARY"
 
+  portable:
+    name: Portable Linux (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install portable build dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends \
+            python3 python3-apt python3-gi python3-markdown-it python3-defusedxml \
+            gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 gir1.2-gdkpixbuf-2.0 \
+            librsvg2-common poppler-utils djvulibre-bin libmobi-tools \
+            adwaita-icon-theme hicolor-icon-theme ca-certificates glib-networking \
+            libglib2.0-bin curl squashfs-tools xvfb xauth xdotool dbus-x11 fuse3
+      - name: Build and verify both portable formats
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$ARCH"
+          /usr/bin/python3 -B packaging/build_portable.py --output dist-portable
+          version=$(/usr/bin/python3 -B -c 'import runpy; print(runpy.run_path("packaging/build.py")["package_version"]())')
+          (cd dist-portable && sha256sum --check --strict SHA256SUMS)
+          for extension in run AppImage; do
+            xvfb-run -a dbus-run-session -- bash packaging/check_portable.sh \
+              "dist-portable/malferma-libro_${version}_${ARCH}.${extension}" "$version"
+          done
+          if [[ -c /dev/fuse && -r /dev/fuse && -w /dev/fuse ]]; then
+            CHECK_FUSE=1 xvfb-run -a dbus-run-session -- bash packaging/check_portable.sh \
+              "dist-portable/malferma-libro_${version}_${ARCH}.AppImage" "$version"
+            echo "Native FUSE mount and book opening passed on $ARCH." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::No usable /dev/fuse on $ARCH. Only extraction mode was tested."
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: malferma-libro-portable-${{ matrix.arch }}
+          path: dist-portable/*
+          if-no-files-found: error
+          compression-level: 0
+
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref == 'refs/heads/main' && github.ref_protected
-    needs: [linux, debian, ubuntu]
+    needs: [linux, debian, ubuntu, portable]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: github-release
@@ -340,6 +392,27 @@ jobs:
           test "$#" -eq 1
           test -f "$1"
           printf '%s  %s\n' "$EXPECTED_DEB_SHA256" "$1" | sha256sum --check --strict
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: malferma-libro-portable-*
+          path: portable
+      - name: Collect verified portable assets
+        run: |
+          set -euo pipefail
+          version=$(/usr/bin/python3 -B -c 'import runpy; print(runpy.run_path("packaging/build.py")["package_version"]())')
+          for arch in x86_64 aarch64; do
+            directory="portable/malferma-libro-portable-$arch"
+            for extension in run AppImage; do
+              file="malferma-libro_${version}_${arch}.${extension}"
+              test -f "$directory/$file"
+              expected=$(awk -v file="$file" '$2 == file { print $1 }' "$directory/SHA256SUMS")
+              [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
+              printf '%s  %s\n' "$expected" "$directory/$file" | sha256sum --check --strict
+              mv -- "$directory/$file" dist/
+            done
+          done
+          /usr/bin/python3 -B -c 'import sys; sys.path.insert(0,"packaging"); import build; build.write_checksums(build.ROOT / "dist", build.package_version())'
+          (cd dist && sha256sum --check --strict SHA256SUMS)
       - name: Publish checked release files
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -366,6 +439,10 @@ jobs:
             "dist/malferma-libro_${version}_all.deb" \
             "dist/malferma-libro_${version}_source.zip" \
             "dist/malferma-libro_${version}_source.tar.gz" \
+            "dist/malferma-libro_${version}_x86_64.run" \
+            "dist/malferma-libro_${version}_x86_64.AppImage" \
+            "dist/malferma-libro_${version}_aarch64.run" \
+            "dist/malferma-libro_${version}_aarch64.AppImage" \
             dist/SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "$release_title" \

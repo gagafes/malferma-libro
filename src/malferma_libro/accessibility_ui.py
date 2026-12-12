@@ -229,45 +229,6 @@ class AccessibilityMixin:
         content.append(box)
         return widget
 
-    def build_speech_popover(self):
-        from .app import button, label, margins
-
-        content = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10), 12)
-        content.append(label(_("Озвучка"), "heading", wrap=True))
-        self.speech_status = label(_("Озвучка через Piper"), "dim-label", True)
-        self.speech_status.set_max_width_chars(28)
-        content.append(self.speech_status)
-
-        self.speech_menu_language = Gtk.DropDown(model=self.speech_language.get_model())
-        self._mirror_accessibility_value(self.speech_language, self.speech_menu_language,
-                                         "notify::selected", "get_selected", "set_selected", sensitive=False)
-
-        def language_model_changed(*_args):
-            self._accessibility_model_syncing = True
-            try:
-                self.speech_menu_language.set_model(self.speech_language.get_model())
-                self.speech_menu_language.set_selected(self.speech_language.get_selected())
-            finally:
-                self._accessibility_model_syncing = False
-
-        self._accessibility_connect(self.speech_language, "notify::model", language_model_changed)
-        self._menu_control_row(content, _("Язык"), self.speech_menu_language, stacked=True)
-        self.speech_menu_rate = Gtk.SpinButton.new_with_range(44, 250, 10)
-        self._mirror_accessibility_value(self.speech_rate, self.speech_menu_rate,
-                                         "value-changed", "get_value", "set_value", sensitive=False)
-        self._menu_control_row(content, _("Скорость, %"), self.speech_menu_rate)
-        content.append(button(_("Голоса Piper"), self.show_voice_settings))
-        popover = Gtk.Popover(child=content)
-
-        def align_to_footer_edge(menu):
-            _, width, _, _ = menu.measure(Gtk.Orientation.HORIZONTAL, -1)
-            inset = max(0, (width - self.speech_menu_button.get_width()) // 2)
-            rtl = menu.get_direction() == Gtk.TextDirection.RTL
-            menu.set_offset(inset if rtl else -inset, 0)
-
-        popover.connect("show", align_to_footer_edge)
-        return popover
-
     def build_accessibility_menu(self):
         # Import the application's shared binding helpers only at construction
         # time, after app.py has defined them, to avoid an import cycle.
@@ -279,17 +240,17 @@ class AccessibilityMixin:
         def row(title, widget, stacked=False):
             return self._menu_control_row(content, title, widget, stacked)
 
-        content.append(label(_("Специальные возможности"), "heading", wrap=True))
+        content.append(label(_("Accessibility"), "heading", wrap=True))
         # Reuse the canonical controls, with one widget and one handler per
         # action. Header and compact-menu copies are unnecessary here.
         self.text_size_actions.set_homogeneous(True)
         for control in (self.text_size_decrease, self.text_size_reset, self.text_size_increase):
             control.set_hexpand(True)
-        row(_("Размер текста"), self.text_size_actions, stacked=True)
+        row(_("Text size"), self.text_size_actions, stacked=True)
 
         for name, title, canonical in (
-            ("accessibility_high_contrast", _("Высокая контрастность"), self.high_contrast_switch),
-            ("accessibility_bold_text", _("Полужирный текст"), self.bold_text_switch),
+            ("accessibility_high_contrast", _("High contrast"), self.high_contrast_switch),
+            ("accessibility_bold_text", _("Bold text"), self.bold_text_switch),
         ):
             control = Gtk.Switch()
             setattr(self, name, control)
@@ -299,16 +260,16 @@ class AccessibilityMixin:
         self.accessibility_line_spacing.set_digits(1)
         self._mirror_accessibility_value(self.line_spacing, self.accessibility_line_spacing,
                                          "value-changed", "get_value", "set_value")
-        row(_("Межстрочный интервал"), self.accessibility_line_spacing)
-        row(_("Режим для слабовидящих"), button(_("Применить"), self.low_vision_preset))
+        row(_("Line spacing"), self.accessibility_line_spacing)
+        row(_("Low vision mode"), button(_("Apply"), self.low_vision_preset))
 
         content.append(Gtk.Separator())
         self.magnifier_switch = Gtk.Switch()
         self.magnifier_factor = Gtk.SpinButton.new_with_range(2.0, 4.0, 0.5)
         self.magnifier_factor.set_digits(1)
         self.magnifier_factor.set_value(2.0)
-        row(_("Лупа области чтения"), self.magnifier_switch)
-        row(_("Увеличение лупы"), self.magnifier_factor)
+        row(_("Reading area magnifier"), self.magnifier_switch)
+        row(_("Magnifier zoom"), self.magnifier_factor)
         self._accessibility_connect(self.magnifier_switch, "notify::active", self._magnifier_enabled_changed)
         self._accessibility_connect(self.magnifier_factor, "value-changed",
                                     lambda control: self.reading_magnifier.set_zoom(control.get_value()))
@@ -327,8 +288,8 @@ class AccessibilityMixin:
         self._accessibility_connect(self.accessibility_popover, "map", self._accessibility_mapped)
         self._accessibility_connect(self.accessibility_popover, "unmap", self._accessibility_unmapped)
         menu_button = translated(Gtk.MenuButton, icon_name="preferences-desktop-accessibility-symbolic",
-                                 tooltip_text=_("Специальные возможности"))
-        accessible_label(menu_button, _("Специальные возможности"))
+                                 tooltip_text=_("Accessibility"))
+        accessible_label(menu_button, _("Accessibility"))
         menu_button.set_popover(self.accessibility_popover)
         self._accessibility_connect(self.stack, "notify::visible-child-name", lambda *_args: self.update_accessibility_state())
         self.update_accessibility_state()
@@ -381,12 +342,10 @@ class AccessibilityMixin:
             self._accessibility_resize_tick = None
 
     def update_accessibility_state(self):
-        if getattr(self, "_accessibility_closed", True) or not hasattr(self, "speech_menu_language"):
+        if getattr(self, "_accessibility_closed", True) or not hasattr(self, "speech_play"):
             return
         ready = self.book is not None and (not self.is_paged() or self._document_ready)
-        for control in (self.speech_play, self.speech_menu_language,
-                        self.speech_menu_rate):
-            control.set_sensitive(ready)
+        self.speech_play.set_sensitive(ready)
         state = getattr(getattr(self, "speech", None), "state", "idle")
         self.speech_stop.set_sensitive(ready and state in {"speaking", "paused"})
 
@@ -395,7 +354,6 @@ class AccessibilityMixin:
             return
         self._accessibility_closed = True
         self.accessibility_popover.popdown()
-        self.speech_menu_button.popdown()
         self._accessibility_unmapped()
         for widget, handler in self._accessibility_handlers:
             try:

@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src" / "malferma_libro"
 PO_DIR = ROOT / "po"
 DOMAIN = "malferma-libro"
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 
 
 @dataclass
@@ -114,7 +114,7 @@ def read_po(path: Path) -> list[Entry]:
 def write_po(path: Path, entries: list[Entry], references: dict[str, list[str]]) -> None:
     provenance = ("# Generated from the current Python source."
                   if path.suffix == ".pot" else
-                  "# Translation source recovered from the installed GNU gettext catalog.")
+                  "# Translations of the English source messages.")
     lines = ["# SPDX-License-Identifier: GPL-3.0-or-later", provenance, ""]
     quote = lambda value: json.dumps(value, ensure_ascii=False)
     for entry in sorted(entries, key=lambda item: (item.obsolete, item.key)):
@@ -185,14 +185,14 @@ def validate(entries: list[Entry], language: str, expected: set[str]) -> bytes:
     for entry in entries:
         if entry.fuzzy:
             raise ValueError(f"{language}: fuzzy entry: {entry.msgid!r}")
-        if entry.msgid and (not entry.translations or not all(entry.translations.values())):
-            raise ValueError(f"{language}: untranslated entry: {entry.msgid!r}")
+        if entry.msgid and any(entry.translations.values()) and not all(entry.translations.values()):
+            raise ValueError(f"{language}: partially translated entry: {entry.msgid!r}")
         if entry.plural is None and set(entry.translations) != {0}:
             raise ValueError(f"{language}: invalid singular translation: {entry.msgid!r}")
         if entry.plural is not None and format_fields(entry.msgid) != format_fields(entry.plural):
             raise ValueError(f"{language}: singular/plural fields differ: {entry.msgid!r}")
         for value in entry.translations.values():
-            if entry.msgid and format_fields(entry.msgid) != format_fields(value):
+            if entry.msgid and value and format_fields(entry.msgid) != format_fields(value):
                 raise ValueError(f"{language}: format fields differ: {entry.msgid!r}")
     data = compile_mo(entries)
     translated = gettext.GNUTranslations(io.BytesIO(data))
@@ -253,11 +253,15 @@ def main() -> int:
                                 if isinstance(node, ast.Assign)
                                 and any(isinstance(target, ast.Name) and target.id == "LANGUAGE_CHOICES"
                                         for target in node.targets))
-        expected_languages = {code for code, _name in ast.literal_eval(language_choices)} - {"ru"}
+        expected_languages = {code for code, _name in ast.literal_eval(language_choices)} - {"en"}
         if {path.stem for path in paths} != expected_languages:
             raise ValueError("PO and supported language sets differ")
+        coverage = Counter()
         for path in paths:
-            data = validate(read_po(path), path.stem, set(references))
+            entries = read_po(path)
+            data = validate(entries, path.stem, set(references))
+            coverage[sum(bool(entry.msgid and not entry.obsolete and any(entry.translations.values()))
+                         for entry in entries)] += 1
             target = args.output_dir / path.stem / "LC_MESSAGES" / f"{DOMAIN}.mo"
             if args.compile:
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -270,7 +274,13 @@ def main() -> int:
                 generated = gettext.GNUTranslations(io.BytesIO(data))
                 if installed._catalog != generated._catalog:
                     raise ValueError(f"{path.stem}: MO differs from editable PO; run --compile")
+        if args.check:
+            installed = {path.parent.parent.name for path in args.output_dir.glob(f"*/LC_MESSAGES/{DOMAIN}.mo")}
+            if extra := sorted(installed - expected_languages):
+                raise ValueError(f"Unexpected compiled catalogs: {', '.join(extra)}")
         print(f"{'Compiled' if args.compile else 'Checked'} {len(paths)} catalogs, {len(references)} messages each")
+        for complete, count in sorted(coverage.items()):
+            print(f"  {count} catalogs with {complete}/{len(references)} translated messages")
         return 0
     except (OSError, SyntaxError, ValueError, KeyError, TypeError, struct.error) as error:
         parser.exit(1, f"Translation error: {error}\n")

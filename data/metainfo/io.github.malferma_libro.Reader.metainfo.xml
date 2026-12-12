@@ -134,6 +134,7 @@
   </categories>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.6.0" date="2026-12-12"><description><p>Read DRM-free MOBI books, switch between page layouts, import fonts and browse nine OPDS catalogs.</p></description></release>
     <release version="0.5.0" date="2026-12-06">
       <description>
         <p>Jump to a page with the reading slider, open narration settings from the bottom bar, and remove books from the local library.</p>

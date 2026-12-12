@@ -49,7 +49,7 @@ class TaskMixin:
         title = Gtk.Label(xalign=0)
         title.add_css_class("heading")
         self._task_bindings.leading_label(title)
-        self._task_bindings.bind(title, label=_("Выполняемые действия"))
+        self._task_bindings.bind(title, label=_("Background operations"))
         content.append(title)
         scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER,
                                    propagate_natural_height=True, max_content_height=320,
@@ -69,8 +69,8 @@ class TaskMixin:
         button_content.append(self.operation_count)
         self.operation_button = Gtk.MenuButton(child=button_content)
         self.operation_button.set_popover(self.operation_popover)
-        self._task_bindings.bind(self.operation_button, tooltip_text=_("Выполняемые действия"))
-        self._bind_task_accessible_label(self.operation_button, _("Выполняемые действия"))
+        self._task_bindings.bind(self.operation_button, tooltip_text=_("Background operations"))
+        self._bind_task_accessible_label(self.operation_button, _("Background operations"))
         self.utility_controls.append(self.operation_button)
         self._refresh_tasks()
 
@@ -95,8 +95,8 @@ class TaskMixin:
         self._task_bindings.bind(title, label=task.description)
         heading.append(title)
         task.cancel_button = Gtk.Button(icon_name="process-stop-symbolic")
-        self._task_bindings.bind(task.cancel_button, tooltip_text=_("Отменить"))
-        self._bind_task_accessible_label(task.cancel_button, _("Отменить"))
+        self._task_bindings.bind(task.cancel_button, tooltip_text=_("Cancel operation"))
+        self._bind_task_accessible_label(task.cancel_button, _("Cancel operation"))
         task.cancel_button.connect("clicked", lambda _button: self.cancel_task(task.token))
         heading.append(task.cancel_button)
         task.row.append(heading)
@@ -105,7 +105,7 @@ class TaskMixin:
         task.detail = Gtk.Label(xalign=0, wrap=True, max_width_chars=38)
         task.detail.add_css_class("dim-label")
         self._task_bindings.leading_label(task.detail)
-        self._task_bindings.bind(task.detail, label=_("Ожидание данных…"))
+        self._task_bindings.bind(task.detail, label=_("Waiting for data…"))
         task.row.append(task.detail)
         self.operation_rows.append(task.row)
 
@@ -126,10 +126,10 @@ class TaskMixin:
             task.spinner.stop()
             task.progress.set_visible(False)
             task.cancel_button.set_sensitive(False)
-            self._task_bindings.bind(task.detail, label=_("Отмена запрошена"))
+            self._task_bindings.bind(task.detail, label=_("Cancellation requested"))
             if not task.cancel_announced:
                 task.cancel_announced = True
-                self.set_status(_("Действие отменено: {action}. Уже выполненные изменения сохраняются.").format(action=task.description))
+                self.set_status(_("Action cancelled: {action}. Changes already made are preserved.").format(action=task.description))
                 if task.on_cancel is not None:
                     try:
                         task.on_cancel()
@@ -143,10 +143,10 @@ class TaskMixin:
                 task.spinner.stop()
                 fraction = max(0, min(1, done / total))
                 task.progress.set_fraction(fraction)
-                self._task_bindings.bind(task.detail, label=_("Выполнено: {percent}%").format(percent=round(fraction * 100)))
+                self._task_bindings.bind(task.detail, label=_("Completed: {percent}%").format(percent=round(fraction * 100)))
             else:
                 task.spinner.start()
-                self._task_bindings.bind(task.detail, label=_("Ожидание данных…"))
+                self._task_bindings.bind(task.detail, label=_("Waiting for data…"))
         self._refresh_tasks()
 
     def _queue_task_update(self, task):
@@ -190,23 +190,23 @@ class TaskMixin:
             return
         category = error_category(error)
         if category == "missing":
-            instruction = _("Файл не найден. Выберите книгу снова или проверьте, доступен ли диск.")
+            instruction = _("File not found. Choose the book again or check whether the drive is available.")
         elif category == "permission":
-            instruction = _("Нет доступа. Проверьте права на файл или выберите другой каталог.")
+            instruction = _("Access denied. Check file permissions or choose another folder.")
         elif category == "network":
-            instruction = _("Не удалось получить данные. Проверьте соединение и адрес каталога, затем повторите действие.")
+            instruction = _("Could not retrieve data. Check the connection and catalog address, then try again.")
         else:
-            instruction = _("Проверьте доступ к файлу или каталогу и повторите действие.")
+            instruction = _("Check access to the file or folder and try again.")
         dialog = Gtk.MessageDialog(transient_for=self, modal=True, destroy_with_parent=True,
                                    message_type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.NONE)
         self._task_bindings.bind(dialog, text=description,
                                  secondary_text=localized_join("\n\n", (str(error), instruction)))
-        self._task_bindings.bind(dialog.add_button(str(_("Закрыть")), Gtk.ResponseType.CLOSE), label=_("Закрыть"))
+        self._task_bindings.bind(dialog.add_button(str(_("Close")), Gtk.ResponseType.CLOSE), label=_("Close"))
         if retry is not None:
-            self._task_bindings.bind(dialog.add_button(str(_("Повторить")), Gtk.ResponseType.APPLY), label=_("Повторить"))
+            self._task_bindings.bind(dialog.add_button(str(_("Retry")), Gtk.ResponseType.APPLY), label=_("Retry"))
         choose_file = (category in {"missing", "permission"} or isinstance(error, BookError)) and callable(getattr(self, "choose_files", None))
         if choose_file:
-            self._task_bindings.bind(dialog.add_button(str(_("Выбрать книгу…")), Gtk.ResponseType.ACCEPT), label=_("Выбрать книгу…"))
+            self._task_bindings.bind(dialog.add_button(str(_("Choose a book…")), Gtk.ResponseType.ACCEPT), label=_("Choose a book…"))
         def response(item, answer):
             item.destroy()
             if self._closing or self._tasks_closed:
@@ -220,7 +220,7 @@ class TaskMixin:
         dialog.present()
 
     def run_task(self, operation, done, description, relevant=None, on_stale=None, on_error=None,
-                 *, retry=None, token=None, on_cancel=None):
+                 *, retry=None, token=None, on_cancel=None, executor=None):
         token = token if token is not None else OperationToken()
         self._task_serial += 1
         task = _Task(self._task_serial, description, token, on_cancel=on_cancel)
@@ -241,7 +241,7 @@ class TaskMixin:
             with native_process_cancellation(token):
                 return operation()
         try:
-            future = self.executor.submit(work)
+            future = (executor if executor is not None else self.executor).submit(work)
         except Exception as error:
             future = Future()
             future.set_exception(error)

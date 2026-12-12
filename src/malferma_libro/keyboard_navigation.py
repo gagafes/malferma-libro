@@ -7,7 +7,7 @@ from dataclasses import dataclass
 import math
 from typing import Iterable
 
-from .shortcuts import N_
+from .shortcuts import GENERAL, N_, shortcut_for
 
 
 @dataclass(frozen=True)
@@ -20,18 +20,31 @@ class NavigationShortcut:
 
 
 NAVIGATION_SHORTCUTS = (
-    NavigationShortcut("line-up", "Up", N_("Прокрутить вверх"), "Up"),
-    NavigationShortcut("line-down", "Down", N_("Прокрутить вниз"), "Down"),
-    NavigationShortcut("page-up", "Page_Up", N_("На экран вверх"), "Page_Up"),
-    NavigationShortcut("page-down", "Page_Down", N_("На экран вниз"), "Page_Down"),
-    NavigationShortcut("turn-previous", "Left", N_("Предыдущая страница"), "Left"),
-    NavigationShortcut("turn-next", "Right", N_("Следующая страница"), "Right"),
-    NavigationShortcut("start", "Home", N_("Начало главы или страницы"), "Home"),
-    NavigationShortcut("end", "End", N_("Конец главы или страницы"), "End"),
-    NavigationShortcut("book-start", "<Control>Home", N_("Начало книги"),
+    NavigationShortcut("line-up", "Up", N_("Previous page or spread"), "Up"),
+    NavigationShortcut("line-down", "Down", N_("Next page or spread"), "Down"),
+    NavigationShortcut("page-up", "Page_Up", N_("Page up"), "Page_Up"),
+    NavigationShortcut("page-down", "Page_Down", N_("Page down"), "Page_Down"),
+    NavigationShortcut("turn-previous", "Left", N_("Previous page or spread"), "Left"),
+    NavigationShortcut("turn-next", "Right", N_("Next page or spread"), "Right"),
+    NavigationShortcut("start", "Home", N_("Start of chapter or page"), "Home"),
+    NavigationShortcut("end", "End", N_("End of chapter or page"), "End"),
+    NavigationShortcut("book-start", "<Control>Home", N_("Start of book"),
                        "Home", frozenset({"control"})),
-    NavigationShortcut("book-end", "<Control>End", N_("Конец книги"),
+    NavigationShortcut("book-end", "<Control>End", N_("End of book"),
                        "End", frozenset({"control"})),
+)
+
+READING_NAVIGATION = N_("Reading navigation")
+BOOK_SEARCH_KEYS = N_("Search within the book")
+FIXED_SHORTCUT_GROUPS = (
+    (GENERAL, (NavigationShortcut("dismiss", "Escape",
+                                 N_("Close a menu, cancel a gesture or exit fullscreen"), "Escape"),)),
+    (READING_NAVIGATION, NAVIGATION_SHORTCUTS),
+    (BOOK_SEARCH_KEYS, (
+        NavigationShortcut("find-next", "Return", N_("Next search result"), "Return"),
+        NavigationShortcut("find-previous", "<Shift>Return", N_("Previous search result"),
+                           "Return", frozenset({"shift"})),
+    )),
 )
 
 _ALIASES = {
@@ -62,6 +75,15 @@ def navigation_for(key_name: str, modifiers: Iterable[str] = ()) -> str | None:
     Numeric keypad digits with Num Lock enabled remain ordinary input.
     """
     return _ACTIONS.get((_ALIASES.get(key_name, key_name), frozenset(modifiers)))
+
+
+def available_navigation_shortcuts(settings):
+    """Keep both shortcut lists in sync when a custom binding takes precedence."""
+    return {
+        item.action for item in NAVIGATION_SHORTCUTS
+        if shortcut_for(item.key_name, item.modifiers, reading=True, has_book=True,
+                        reading_focus=True, settings=settings) is None
+    }
 
 
 def _finite(value: float, fallback: float) -> float:
