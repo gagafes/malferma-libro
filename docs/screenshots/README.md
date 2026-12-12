@@ -1,11 +1,11 @@
 # Screenshots
 
-- [Reading in dark mode](reading-dark.webp) shows Franz Kafka’s *Die Verwandlung* from Project Gutenberg.
-- [OPDS browsing](opds-catalogs.webp) shows configured sources and results from Unglue.it.
+The [README screenshot](facing-pages.png) shows Jane Austen’s *Pride and Prejudice* in the two-page view.
+The project maintainer supplied the original PNG. See its [dimensions and checksum](capture-manifest.json).
 
-Both screenshots were supplied by the project maintainer. See [image sizes and checksums](capture-manifest.json).
+## Capture demo screenshots
 
-Run **Capture screenshots** in [GitHub Actions](https://github.com/gagafes/malferma-libro/actions/workflows/screenshots.yml) to generate the full set. To capture locally, install the reader's dependencies and `python3-cairo xvfb xauth dbus-x11 imagemagick adwaita-icon-theme fonts-noto-core`, then run:
+Run **Capture screenshots** in [GitHub Actions](https://github.com/gagafes/malferma-libro/actions/workflows/screenshots.yml) to generate demo images. For local captures, install the reader's dependencies and `python3-cairo xvfb xauth dbus-x11 imagemagick adwaita-icon-theme fonts-noto-core`. Run the following command from the project root.
 
 ```sh
 xvfb-run -a -s '-screen 0 1920x1200x24' dbus-run-session -- \

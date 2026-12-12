@@ -39,15 +39,9 @@ On systems without FUSE, use the matching `.run` file or set
 
 The guides cover library backups, accessibility, and optional [Piper narration](docs/MANUAL.en.md#narration). For command-line help, use `malferma-libro --help` or `man malferma-libro`.
 
-## Screenshots
+## Screenshot
 
-**Reading in dark mode.** The title and author are in the header, and the reading percentage is next to the page counter.
-
-![Malferma Libro reading view with Franz Kafka’s Die Verwandlung and 28% reading progress in the footer](docs/screenshots/reading-dark.webp)
-
-**OPDS browsing.** The catalog view shows the user’s configured sources and books from Unglue.it.
-
-![Malferma Libro OPDS view with configured catalogs, covers, descriptions, and download controls](docs/screenshots/opds-catalogs.webp)
+![Malferma Libro showing two facing pages of Jane Austen’s Pride and Prejudice](docs/screenshots/facing-pages.png)
 
 ## Run from source
 
