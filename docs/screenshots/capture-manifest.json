@@ -2,6 +2,13 @@
   "capture_method": "Screenshots supplied by the project maintainer",
   "screenshots": [
     {
+      "file": "facing-pages.png",
+      "scene": "facing-pages",
+      "width": 1280,
+      "height": 768,
+      "sha256": "934a81c9f2d839b7f3d3d52c58296526bea9c375116f6a7c8d1494617cf20230"
+    },
+    {
       "file": "reading-dark.webp",
       "scene": "reading-dark",
       "width": 1282,
