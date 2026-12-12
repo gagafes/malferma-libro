@@ -1652,10 +1652,10 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         # Prefer even sizes and keep symbolic icons within the button allocation.
         top_icon, bottom_icon = (max(8, min(value - 2, 2 * round(value * 0.30)))
                                  for value in (top_button, bottom_button))
-        # A tall compact header keeps its 28 px buttons and enlarges only
-        # their icons, leaving room for every action and window control.
-        if self._compact_header and header_height > 32:
-            top_icon = min(top_button - 4, 2 * round(header_height * 0.26))
+        # Keep the reading buttons scalable. In compact mode save horizontal
+        # space in the side padding and the desktop window controls instead.
+        window_button = min(24, top_button) if self._compact_header else top_button
+        header_padding = 1 if self._compact_header else 5
         footer_padding = max(1, min(9, (footer_height - 18) // 2))
         slider_thumb = max(10, min(24, round(footer_height * 0.45)))
         slider_track = max(2, min(6, round(footer_height / 9)))
@@ -1664,7 +1664,8 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         header_title_size = max(9, round(header_height * 0.46))
         style_key = (background, foreground, surrounding, notice_text, size, family, weight,
                      self.library.settings["line_spacing"], high_contrast,
-                     self.library.settings.get("brightness", 1.0), native_contrast, interface_dark, header_height, footer_height, top_button, bottom_button)
+                     self.library.settings.get("brightness", 1.0), native_contrast, interface_dark,
+                     header_height, footer_height, top_button, bottom_button, header_padding)
         if style_key == self._reader_style_key:
             self.sync_day_night()
             return
@@ -1683,8 +1684,8 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
             "window, popover { font-size: 1.15rem; }\n" +
             ".compact-reader-header, .reader-footer { background-color: @window_bg_color; opacity: 1; }\n"
             ".compact-reader-header { min-height: 0; }\n"
-            ".compact-reader-header > windowhandle > box { padding: 0 5px; }\n"
-            f".compact-reader-header windowcontrols > button {{ min-width: {top_button}px; "
+            f".compact-reader-header > windowhandle > box {{ padding: 0 {header_padding}px; }}\n"
+            f".compact-reader-header windowcontrols > button {{ min-width: {window_button}px; "
             f"min-height: {top_button}px; padding: 0; }}\n"
             "button.compact-toolbar-button, menubutton.compact-toolbar-button > button { "
             "min-width: 0; min-height: 0; padding: 0; margin: 0; }\n"

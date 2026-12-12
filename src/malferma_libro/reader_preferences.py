@@ -191,7 +191,7 @@ class ReaderPreferencesMixin:
         settings = self.library.settings
         # In a narrow window reserve space for all buttons, including
         # window controls. The selected height still sets the bar height.
-        limit = 28 if self._compact_header else 40
+        limit = 30 if self._compact_header else 40
         bottom_limit = 34 if self._compact_header else 46
         return min(limit, settings["reader_header_height"] - 4), min(bottom_limit, settings["reader_footer_height"] - 10)
 
@@ -200,6 +200,9 @@ class ReaderPreferencesMixin:
         self.header.set_size_request(-1, settings["reader_header_height"])
         self.reader_footer.set_size_request(-1, settings["reader_footer_height"])
         top, bottom = self.panel_button_sizes()
+        spacing = 2 if self._compact_header else 6
+        self.header_start.set_spacing(spacing)
+        self.header_end.set_spacing(spacing)
         for control in self.header_buttons:
             control.set_size_request(top, top)
         for control in (self.speech_play, self.speech_stop, self.speech_menu_button, self.auto_scroll_menu):

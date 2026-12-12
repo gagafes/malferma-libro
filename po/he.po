@@ -44,7 +44,7 @@ msgstr "נגישות"
 msgid "Action cancelled: {action}. Changes already made are preserved."
 msgstr "הפעולה בוטלה: {action}. שינויים שכבר בוצעו נשמרים."
 
-#: src/malferma_libro/app.py:2910 src/malferma_libro/app.py:910 src/malferma_libro/desktop.py:252
+#: src/malferma_libro/app.py:2911 src/malferma_libro/app.py:910 src/malferma_libro/desktop.py:252
 msgid "Add"
 msgstr "הוספה"
 
@@ -52,7 +52,7 @@ msgstr "הוספה"
 msgid "Add Piper model"
 msgstr "הוספת מודל Piper"
 
-#: src/malferma_libro/app.py:2816
+#: src/malferma_libro/app.py:2817
 msgid "Add Project Gutenberg"
 msgstr "הוספת Project Gutenberg"
 
@@ -60,15 +60,15 @@ msgstr "הוספת Project Gutenberg"
 msgid "Add a book or connect to an OPDS catalog."
 msgstr "אפשר להוסיף ספר או לחבר קטלוג OPDS."
 
-#: src/malferma_libro/app.py:2756 src/malferma_libro/app.py:2889
+#: src/malferma_libro/app.py:2757 src/malferma_libro/app.py:2890
 msgid "Add a catalog"
 msgstr "הוספת קטלוג"
 
-#: src/malferma_libro/app.py:2908
+#: src/malferma_libro/app.py:2909
 msgid "Add an OPDS catalog"
 msgstr "הוספת קטלוג OPDS"
 
-#: src/malferma_libro/app.py:2812
+#: src/malferma_libro/app.py:2813
 msgid "Add catalog"
 msgstr "הוספת קטלוג"
 
@@ -100,11 +100,11 @@ msgstr "אין תמיכה בכתובות עם שם משתמש או סיסמה."
 msgid "All books"
 msgstr "כל הספרים"
 
-#: src/malferma_libro/app.py:3174
+#: src/malferma_libro/app.py:3175
 msgid "All catalogue results"
 msgstr "כל תוצאות הקטלוג"
 
-#: src/malferma_libro/app.py:2779 src/malferma_libro/app.py:2895
+#: src/malferma_libro/app.py:2780 src/malferma_libro/app.py:2896
 msgid "All catalogues"
 msgstr "כל הקטלוגים"
 
@@ -132,7 +132,7 @@ msgstr "קישור פנימי ב־EPUB חורג מגבולות הארכיון"
 msgid "An internal EPUB link points outside the book"
 msgstr "קישור פנימי ב־EPUB מפנה אל מחוץ לספר"
 
-#: src/malferma_libro/app.py:1415 src/malferma_libro/app.py:2502
+#: src/malferma_libro/app.py:1415 src/malferma_libro/app.py:2503
 msgid "Applies to PDF, DjVu, and CBZ. The angle is saved for each document."
 msgstr "חל על קובצי PDF, DjVu ו־CBZ. הזווית נשמרת לכל מסמך בנפרד."
 
@@ -168,7 +168,7 @@ msgstr "פריסת עמודים אוטומטית"
 msgid "Automatic page margins"
 msgstr "שוליים אוטומטיים לעמוד"
 
-#: src/malferma_libro/app.py:2758 src/malferma_libro/app.py:972
+#: src/malferma_libro/app.py:2759 src/malferma_libro/app.py:972
 msgid "Back"
 msgstr "חזרה"
 
@@ -200,15 +200,15 @@ msgstr "גופן הספר"
 msgid "Book not found: {book_id}"
 msgstr "הספר לא נמצא: {book_id}"
 
-#: src/malferma_libro/app.py:2115
+#: src/malferma_libro/app.py:2116
 msgid "Book opened. Your reading position is saved automatically."
 msgstr "הספר נפתח. מיקום הקריאה נשמר אוטומטית."
 
-#: src/malferma_libro/app.py:1056 src/malferma_libro/app.py:1125 src/malferma_libro/app.py:1126 src/malferma_libro/app.py:1355 src/malferma_libro/reader_preferences.py:300
+#: src/malferma_libro/app.py:1056 src/malferma_libro/app.py:1125 src/malferma_libro/app.py:1126 src/malferma_libro/app.py:1355 src/malferma_libro/reader_preferences.py:303
 msgid "Book page"
 msgstr "עמוד הספר"
 
-#: src/malferma_libro/app.py:3176
+#: src/malferma_libro/app.py:3177
 msgid "Book search"
 msgstr "חיפוש ספרים"
 
@@ -252,7 +252,7 @@ msgstr "לפי מחבר"
 msgid "By title"
 msgstr "לפי כותרת"
 
-#: src/malferma_libro/app.py:2909 src/malferma_libro/app.py:2945 src/malferma_libro/app.py:911 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:247 src/malferma_libro/library_ui.py:344 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:2910 src/malferma_libro/app.py:2946 src/malferma_libro/app.py:911 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:247 src/malferma_libro/library_ui.py:344 src/malferma_libro/narration_ui.py:199
 msgid "Cancel"
 msgstr "ביטול"
 
@@ -272,11 +272,11 @@ msgstr "התבקש ביטול"
 msgid "Catalog"
 msgstr "קטלוג"
 
-#: src/malferma_libro/app.py:3038
+#: src/malferma_libro/app.py:3039
 msgid "Catalog loaded. Entries: {count}."
 msgstr "הקטלוג נטען. מספר רשומות: {count}."
 
-#: src/malferma_libro/app.py:2990
+#: src/malferma_libro/app.py:2991
 msgid "Catalog removed from the list."
 msgstr "הקטלוג הוסר מהרשימה."
 
@@ -288,11 +288,11 @@ msgstr "קטלוג: {exc}."
 msgid "Catalogs with DTDs or XML entities are not supported."
 msgstr "אין תמיכה בקטלוגים עם DTD או ישויות XML."
 
-#: src/malferma_libro/app.py:2950
+#: src/malferma_libro/app.py:2951
 msgid "Catalogue to remove"
 msgstr "קטלוג להסרה"
 
-#: src/malferma_libro/app.py:2781
+#: src/malferma_libro/app.py:2782
 msgid "Catalogue to search"
 msgstr "קטלוג לחיפוש"
 
@@ -320,7 +320,7 @@ msgstr "יש לבדוק את הגישה לקובץ או לתיקייה ולנס�
 msgid "Choose a book…"
 msgstr "בחירת ספר…"
 
-#: src/malferma_libro/app.py:2794
+#: src/malferma_libro/app.py:2795
 msgid "Choose a catalogue or add your own network library."
 msgstr "יש לבחור קטלוג או להוסיף ספריית רשת משלך."
 
@@ -332,7 +332,7 @@ msgstr "יש לבחור קובץ TTF או OTF מקומי."
 msgid "Clockwise"
 msgstr "עם כיוון השעון"
 
-#: src/malferma_libro/app.py:2262 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
+#: src/malferma_libro/app.py:2263 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
 msgid "Close"
 msgstr "סגירה"
 
@@ -380,7 +380,7 @@ msgstr "העתקה"
 msgid "Could not add font"
 msgstr "לא ניתן להוסיף את הגופן"
 
-#: src/malferma_libro/app.py:2851 src/malferma_libro/app.py:2933
+#: src/malferma_libro/app.py:2852 src/malferma_libro/app.py:2934
 msgid "Could not add the catalog"
 msgstr "לא ניתן להוסיף את הקטלוג"
 
@@ -416,7 +416,7 @@ msgstr "לא ניתן לחלץ קובץ מתוך הספר: {name}"
 msgid "Could not find an available filename."
 msgstr "לא נמצא שם קובץ פנוי."
 
-#: src/malferma_libro/app.py:2446
+#: src/malferma_libro/app.py:2447
 msgid "Could not load page {page}"
 msgstr "לא ניתן לטעון את עמוד {page}"
 
@@ -428,7 +428,7 @@ msgstr "לא ניתן לטעון את גופני היישום."
 msgid "Could not load the Piper voice."
 msgstr "לא ניתן לטעון את קול Piper."
 
-#: src/malferma_libro/app.py:2447
+#: src/malferma_libro/app.py:2448
 msgid "Could not load the page. Select “Retry” or choose another page."
 msgstr "לא ניתן לטעון את העמוד. יש ללחוץ על „ניסיון חוזר” או לבחור עמוד אחר."
 
@@ -504,7 +504,7 @@ msgstr "לא ניתן לקבל נתונים. יש לבדוק את החיבור �
 msgid "Could not retrieve data: {exc}"
 msgstr "לא ניתן לקבל נתונים: {exc}"
 
-#: src/malferma_libro/app.py:2383
+#: src/malferma_libro/app.py:2384
 msgid "Could not rotate the page"
 msgstr "לא ניתן לסובב את העמוד"
 
@@ -528,11 +528,11 @@ msgstr "לא ניתן לשמור את קול Piper."
 msgid "Could not save the bookmark"
 msgstr "לא ניתן לשמור את הסימנייה"
 
-#: src/malferma_libro/app.py:2971
+#: src/malferma_libro/app.py:2972
 msgid "Could not save the catalog list"
 msgstr "לא ניתן לשמור את רשימת הקטלוגים"
 
-#: src/malferma_libro/app.py:1972 src/malferma_libro/app.py:2009 src/malferma_libro/app.py:2067 src/malferma_libro/app.py:2516 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:234
+#: src/malferma_libro/app.py:1973 src/malferma_libro/app.py:2010 src/malferma_libro/app.py:2068 src/malferma_libro/app.py:2517 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:234
 msgid "Could not save the library"
 msgstr "לא ניתן לשמור את הספרייה"
 
@@ -540,7 +540,7 @@ msgstr "לא ניתן לשמור את הספרייה"
 msgid "Could not save the note"
 msgstr "לא ניתן לשמור את ההערה"
 
-#: src/malferma_libro/app.py:2726
+#: src/malferma_libro/app.py:2727
 msgid "Could not save the reading position"
 msgstr "לא ניתן לשמור את מיקום הקריאה"
 
@@ -668,11 +668,11 @@ msgstr "עמוד המסמך"
 msgid "Download voice"
 msgstr "הורדת קול"
 
-#: src/malferma_libro/app.py:3088
+#: src/malferma_libro/app.py:3089
 msgid "Download {format}"
 msgstr "הורדת {format}"
 
-#: src/malferma_libro/app.py:3204
+#: src/malferma_libro/app.py:3205
 msgid "Downloading book…"
 msgstr "הספר בהורדה…"
 
@@ -740,7 +740,7 @@ msgstr "הקובץ לא נמצא. יש לבחור את הספר מחדש או ל
 msgid "Finished"
 msgstr "נקרא"
 
-#: src/malferma_libro/app.py:1966
+#: src/malferma_libro/app.py:1967
 msgid "Finished reading the book aloud."
 msgstr "הקראת הספר הסתיימה."
 
@@ -768,7 +768,7 @@ msgstr "תצוגה מקדימה של הגופן"
 msgid "Font size"
 msgstr "גודל גופן"
 
-#: src/malferma_libro/app.py:2240 src/malferma_libro/app.py:2260
+#: src/malferma_libro/app.py:2241 src/malferma_libro/app.py:2261
 msgid "Footnote"
 msgstr "הערת שוליים"
 
@@ -776,7 +776,7 @@ msgstr "הערת שוליים"
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "לקול משלך, יש לבחור בקובץ .onnx שקובץ .onnx.json התואם שלו נמצא באותה תיקייה. תנאי השימוש נקבעים על ידי יוצר המודל."
 
-#: src/malferma_libro/app.py:2923
+#: src/malferma_libro/app.py:2924
 msgid "For a local Calibre server: http://hostname:8080/opds"
 msgstr "ל־Calibre מקומי: http://address:8080/opds"
 
@@ -976,15 +976,15 @@ msgstr "מרווח בין שורות"
 msgid "Listen to sample"
 msgstr "האזנה לדוגמה"
 
-#: src/malferma_libro/app.py:3022
+#: src/malferma_libro/app.py:3023
 msgid "Loading catalog…"
 msgstr "הקטלוג בטעינה…"
 
-#: src/malferma_libro/app.py:2345
+#: src/malferma_libro/app.py:2346
 msgid "Loading page {page}"
 msgstr "טעינת עמוד {page}"
 
-#: src/malferma_libro/app.py:2346 src/malferma_libro/app.py:2453
+#: src/malferma_libro/app.py:2347 src/malferma_libro/app.py:2454
 msgid "Loading page {page}…"
 msgstr "טעינת עמוד {page}…"
 
@@ -1036,7 +1036,7 @@ msgstr "מחוות עכבר"
 msgid "Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b."
 msgstr "אין תמיכה ב־DjVu מרובה קבצים. תחילה יש לאחד את הספר לקובץ אחד באמצעות הפקודה djvmcvt -b."
 
-#: src/malferma_libro/app.py:2798 src/malferma_libro/app.py:2799 src/malferma_libro/app.py:2801
+#: src/malferma_libro/app.py:2799 src/malferma_libro/app.py:2800 src/malferma_libro/app.py:2802
 msgid "My OPDS catalogues"
 msgstr "קטלוגי OPDS שלי"
 
@@ -1044,11 +1044,11 @@ msgstr "קטלוגי OPDS שלי"
 msgid "My books"
 msgstr "הספרים שלי"
 
-#: src/malferma_libro/app.py:2915
+#: src/malferma_libro/app.py:2916
 msgid "My library"
 msgstr "הספרייה שלי"
 
-#: src/malferma_libro/app.py:2914
+#: src/malferma_libro/app.py:2915
 msgid "Name"
 msgstr "שם"
 
@@ -1056,7 +1056,7 @@ msgstr "שם"
 msgid "Narration"
 msgstr "הקראה"
 
-#: src/malferma_libro/app.py:2767 src/malferma_libro/app.py:974
+#: src/malferma_libro/app.py:2768 src/malferma_libro/app.py:974
 msgid "Next"
 msgstr "הבא"
 
@@ -1072,7 +1072,7 @@ msgstr "הפרק, העמוד או צמד העמודים הבא"
 msgid "Next match"
 msgstr "ההתאמה הבאה"
 
-#: src/malferma_libro/reader_preferences.py:320
+#: src/malferma_libro/reader_preferences.py:323
 msgid "Next page"
 msgstr "העמוד הבא"
 
@@ -1084,7 +1084,7 @@ msgstr "העמוד או צמד העמודים הבא"
 msgid "Next search result"
 msgstr "תוצאת החיפוש הבאה"
 
-#: src/malferma_libro/reader_preferences.py:319
+#: src/malferma_libro/reader_preferences.py:322
 msgid "Next spread"
 msgstr "צמד העמודים הבא"
 
@@ -1108,11 +1108,11 @@ msgstr "לא צוינה כתובת קטלוג."
 msgid "No chapters with text were found in the EPUB file"
 msgstr "קובץ ה־EPUB אינו מכיל פרקי טקסט זמינים"
 
-#: src/malferma_libro/app.py:3162 src/malferma_libro/library_ui.py:95 src/malferma_libro/search_ui.py:218
+#: src/malferma_libro/app.py:3163 src/malferma_libro/library_ui.py:95 src/malferma_libro/search_ui.py:218
 msgid "No results found."
 msgstr "לא נמצא דבר."
 
-#: src/malferma_libro/app.py:3092
+#: src/malferma_libro/app.py:3093
 msgid "No supported direct download"
 msgstr "אין הורדה ישירה נתמכת"
 
@@ -1132,11 +1132,11 @@ msgstr "הערה {number}"
 msgid "Notes"
 msgstr "הערות"
 
-#: src/malferma_libro/app.py:3027 src/malferma_libro/app.py:3028
+#: src/malferma_libro/app.py:3028 src/malferma_libro/app.py:3029
 msgid "OPDS catalog"
 msgstr "קטלוג OPDS"
 
-#: src/malferma_libro/app.py:2917
+#: src/malferma_libro/app.py:2918
 msgid "OPDS catalog address"
 msgstr "כתובת קטלוג OPDS"
 
@@ -1144,11 +1144,11 @@ msgstr "כתובת קטלוג OPDS"
 msgid "One page"
 msgstr "עמוד אחד"
 
-#: src/malferma_libro/app.py:2793
+#: src/malferma_libro/app.py:2794
 msgid "Online OPDS libraries"
 msgstr "ספריות OPDS ברשת"
 
-#: src/malferma_libro/app.py:2761 src/malferma_libro/app.py:2985 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
+#: src/malferma_libro/app.py:2762 src/malferma_libro/app.py:2986 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
 msgid "Online libraries"
 msgstr "ספריות ברשת"
 
@@ -1160,11 +1160,11 @@ msgstr "מותרות רק כתובות HTTP ו־HTTPS."
 msgid "Open"
 msgstr "פתיחה"
 
-#: src/malferma_libro/app.py:1854 src/malferma_libro/bookmarks_ui.py:41
+#: src/malferma_libro/app.py:1855 src/malferma_libro/bookmarks_ui.py:41
 msgid "Open a book first."
 msgstr "יש לפתוח ספר תחילה."
 
-#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:2040 src/malferma_libro/library_ui.py:296
+#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:2041 src/malferma_libro/library_ui.py:296
 msgid "Open a book from the library."
 msgstr "יש לפתוח ספר בספרייה."
 
@@ -1184,7 +1184,7 @@ msgstr "פתיחת ספרים"
 msgid "Open file button"
 msgstr "כפתור לפתיחת קובץ"
 
-#: src/malferma_libro/app.py:3086
+#: src/malferma_libro/app.py:3087
 msgid "Open section"
 msgstr "פתיחת מדור"
 
@@ -1196,7 +1196,7 @@ msgstr "פתיחת הספר האחרון עם ההפעלה"
 msgid "Opening book…"
 msgstr "הספר נפתח…"
 
-#: src/malferma_libro/app.py:3298 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3299 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
 msgid "Open…"
 msgstr "פתיחה…"
 
@@ -1284,11 +1284,11 @@ msgstr "עמוד {number}"
 msgid "Page {page}"
 msgstr "עמוד {page}"
 
-#: src/malferma_libro/app.py:2422 src/malferma_libro/pagination.py:529
+#: src/malferma_libro/app.py:2423 src/malferma_libro/pagination.py:529
 msgid "Page {page} of {pages}"
 msgstr "עמוד {page} מתוך {pages}"
 
-#: src/malferma_libro/app.py:2742
+#: src/malferma_libro/app.py:2743
 msgid "Page {page} of {pages}  ·  {percent}% of the book"
 msgstr "עמוד {page} מתוך {pages}  ·  {percent}% מהספר"
 
@@ -1304,7 +1304,7 @@ msgstr "עמודים זה לצד זה"
 msgid "Pages {first}–{last} of {pages}"
 msgstr "עמודים {first}–{last} מתוך {pages}"
 
-#: src/malferma_libro/app.py:1899
+#: src/malferma_libro/app.py:1900
 msgid "Pause"
 msgstr "השהיה"
 
@@ -1312,7 +1312,7 @@ msgstr "השהיה"
 msgid "Pause auto-scroll"
 msgstr "השהיית הגלילה האוטומטית"
 
-#: src/malferma_libro/app.py:1919 src/malferma_libro/narration_ui.py:62
+#: src/malferma_libro/app.py:1920 src/malferma_libro/narration_ui.py:62
 msgid "Piper installation"
 msgstr "התקנת Piper"
 
@@ -1320,7 +1320,7 @@ msgstr "התקנת Piper"
 msgid "Piper model (*.onnx)"
 msgstr "מודל Piper (*.onnx)"
 
-#: src/malferma_libro/app.py:1919
+#: src/malferma_libro/app.py:1920
 msgid "Piper voices"
 msgstr "קולות Piper"
 
@@ -1344,7 +1344,7 @@ msgstr "הפרק, העמוד או צמד העמודים הקודם"
 msgid "Previous match"
 msgstr "ההתאמה הקודמת"
 
-#: src/malferma_libro/reader_preferences.py:320
+#: src/malferma_libro/reader_preferences.py:323
 msgid "Previous page"
 msgstr "העמוד הקודם"
 
@@ -1356,15 +1356,15 @@ msgstr "העמוד או צמד העמודים הקודם"
 msgid "Previous search result"
 msgstr "תוצאת החיפוש הקודמת"
 
-#: src/malferma_libro/reader_preferences.py:319
+#: src/malferma_libro/reader_preferences.py:322
 msgid "Previous spread"
 msgstr "צמד העמודים הקודם"
 
-#: src/malferma_libro/app.py:3298
+#: src/malferma_libro/app.py:3299
 msgid "Quit application"
 msgstr "יציאה מהיישום"
 
-#: src/malferma_libro/app.py:1128 src/malferma_libro/app.py:1900
+#: src/malferma_libro/app.py:1128 src/malferma_libro/app.py:1901
 msgid "Read aloud"
 msgstr "הקראה"
 
@@ -1412,11 +1412,11 @@ msgstr "הסרת גופן שנוסף"
 msgid "Remove bookmark"
 msgstr "הסרת סימנייה"
 
-#: src/malferma_libro/app.py:2946
+#: src/malferma_libro/app.py:2947
 msgid "Remove catalogue"
 msgstr "הסרת קטלוג"
 
-#: src/malferma_libro/app.py:2813 src/malferma_libro/app.py:2944
+#: src/malferma_libro/app.py:2814 src/malferma_libro/app.py:2945
 msgid "Remove catalogue…"
 msgstr "הסרת קטלוג…"
 
@@ -1432,7 +1432,7 @@ msgstr "איפוס גודל הטקסט או רמת התקריב של העמוד"
 msgid "Result {number} of {count}"
 msgstr "תוצאה {number} מתוך {count}"
 
-#: src/malferma_libro/app.py:1899
+#: src/malferma_libro/app.py:1900
 msgid "Resume"
 msgstr "המשך"
 
@@ -1444,7 +1444,7 @@ msgstr "ניסיון חוזר"
 msgid "Return to the position before searching"
 msgstr "חזרה למיקום שלפני החיפוש"
 
-#: src/malferma_libro/app.py:1001 src/malferma_libro/app.py:2499
+#: src/malferma_libro/app.py:1001 src/malferma_libro/app.py:2500
 msgid "Rotate left"
 msgstr "סיבוב שמאלה"
 
@@ -1452,7 +1452,7 @@ msgstr "סיבוב שמאלה"
 msgid "Rotate page"
 msgstr "סיבוב העמוד"
 
-#: src/malferma_libro/app.py:1002 src/malferma_libro/app.py:2499
+#: src/malferma_libro/app.py:1002 src/malferma_libro/app.py:2500
 msgid "Rotate right"
 msgstr "סיבוב ימינה"
 
@@ -1460,19 +1460,19 @@ msgstr "סיבוב ימינה"
 msgid "Save"
 msgstr "שמירה"
 
-#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2775 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
+#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2776 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
 msgid "Search"
 msgstr "חיפוש"
 
-#: src/malferma_libro/app.py:2805 src/malferma_libro/app.py:2806
+#: src/malferma_libro/app.py:2806 src/malferma_libro/app.py:2807
 msgid "Search all catalogues"
 msgstr "חיפוש בכל הקטלוגים"
 
-#: src/malferma_libro/app.py:2427 src/malferma_libro/app.py:2438
+#: src/malferma_libro/app.py:2428 src/malferma_libro/app.py:2439
 msgid "Search and read aloud are available for the page's text."
 msgstr "חיפוש והקראה זמינים בטקסט של העמוד."
 
-#: src/malferma_libro/app.py:2771
+#: src/malferma_libro/app.py:2772
 msgid "Search books"
 msgstr "חיפוש ספרים"
 
@@ -1480,15 +1480,15 @@ msgstr "חיפוש ספרים"
 msgid "Search button"
 msgstr "כפתור חיפוש"
 
-#: src/malferma_libro/app.py:3179 src/malferma_libro/search_ui.py:118 src/malferma_libro/search_ui.py:186
+#: src/malferma_libro/app.py:3180 src/malferma_libro/search_ui.py:118 src/malferma_libro/search_ui.py:186
 msgid "Search cancelled."
 msgstr "החיפוש בוטל."
 
-#: src/malferma_libro/app.py:2807 src/malferma_libro/app.py:2808
+#: src/malferma_libro/app.py:2808 src/malferma_libro/app.py:2809
 msgid "Search one catalogue"
 msgstr "חיפוש בקטלוג אחד"
 
-#: src/malferma_libro/app.py:1015 src/malferma_libro/app.py:2078 src/malferma_libro/search_ui.py:42
+#: src/malferma_libro/app.py:1015 src/malferma_libro/app.py:2079 src/malferma_libro/search_ui.py:42
 msgid "Search the whole book"
 msgstr "חיפוש בספר כולו"
 
@@ -1500,7 +1500,7 @@ msgstr "חיפוש בתוך הספר"
 msgid "Searching the book…"
 msgstr "חיפוש בספר…"
 
-#: src/malferma_libro/app.py:3144
+#: src/malferma_libro/app.py:3145
 msgid "Searching…"
 msgstr "החיפוש מתבצע…"
 
@@ -1888,7 +1888,7 @@ msgstr "קובץ הטקסט ריק"
 msgid "The uncompressed book exceeds the size limit"
 msgstr "גודל הספר לאחר חילוץ חורג מהמגבלה המותרת"
 
-#: src/malferma_libro/app.py:3037
+#: src/malferma_libro/app.py:3038
 msgid "There are no books in this section."
 msgstr "אין ספרים במדור הזה."
 
@@ -1912,11 +1912,11 @@ msgstr "הקטלוג אינו מציע חיפוש OPDS."
 msgid "This file is not a MOBI book."
 msgstr "קובץ זה אינו ספר MOBI."
 
-#: src/malferma_libro/app.py:1867
+#: src/malferma_libro/app.py:1868
 msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
 msgstr "אין בעמוד הזה טקסט זמין להקראה. זיהוי טקסט בסריקות עדיין אינו נתמך."
 
-#: src/malferma_libro/app.py:2428 src/malferma_libro/app.py:2439
+#: src/malferma_libro/app.py:2429 src/malferma_libro/app.py:2440
 msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 msgstr "לעמוד אין שכבת טקסט. ניתן לצפות בסריקה; OCR עדיין אינו נתמך."
 
@@ -1960,7 +1960,7 @@ msgstr "כיוון הסיבוב של הכפתור בסרגל הכלים"
 msgid "Top bar height, px"
 msgstr "גובה הסרגל העליון בפיקסלים"
 
-#: src/malferma_libro/app.py:1864
+#: src/malferma_libro/app.py:1865
 msgid "Try loading the page again."
 msgstr "יש לנסות לטעון את העמוד שוב."
 
@@ -2028,7 +2028,7 @@ msgstr "מודל הקול אינו מותקן"
 msgid "Voice ready: {voice}"
 msgstr "הקול מוכן: {voice}"
 
-#: src/malferma_libro/app.py:1864
+#: src/malferma_libro/app.py:1865
 msgid "Wait for the page to load."
 msgstr "יש להמתין לטעינת העמוד."
 
@@ -2104,7 +2104,7 @@ msgstr "{label}: XML פגום"
 msgid "{label}: the XML exceeds the size limit"
 msgstr "{label}: ה־XML חורג מהגודל המותר"
 
-#: src/malferma_libro/app.py:2746 src/malferma_libro/library_ui.py:130 src/malferma_libro/library_ui.py:201
+#: src/malferma_libro/app.py:2747 src/malferma_libro/library_ui.py:130 src/malferma_libro/library_ui.py:201
 msgid "{percent}% read"
 msgstr "נקראו {percent}%"
 
