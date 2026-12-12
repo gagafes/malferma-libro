@@ -6,7 +6,10 @@ redirects. HTTP remains available for local catalogs such as Calibre.
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from dataclasses import dataclass
+from threading import Lock
+from time import monotonic
 from http.client import IncompleteRead
 from html.parser import HTMLParser
 from pathlib import Path
@@ -74,6 +77,8 @@ _COVER_MIMES = {
 _OPAQUE_MIMES = {"", "application/octet-stream", "binary/octet-stream"}
 _MIME_EXTENSIONS = {
     "application/epub+zip": ".epub",
+    "application/x-mobipocket-ebook": ".mobi",
+    "application/vnd.amazon.mobi8-ebook": ".mobi",
     "application/x-fictionbook+xml": ".fb2",
     "application/fb2+xml": ".fb2",
     "text/fb2+xml": ".fb2",
@@ -127,24 +132,24 @@ class CatalogPage:
 
 def _validate_url(url: str) -> str:
     if not isinstance(url, str) or not url:
-        raise OPDSError(_("Не указан адрес каталога."))
+        raise OPDSError(_("No catalog address was provided."))
     if len(url) > MAX_URL_CHARS:
-        raise OPDSError(_("Неверный адрес сервера."))
+        raise OPDSError(_("Invalid server address."))
     url = url.strip()
     if any(ord(char) < 32 or ord(char) == 127 for char in url):
-        raise OPDSError(_("Адрес содержит недопустимые символы."))
+        raise OPDSError(_("The address contains invalid characters."))
     try:
         parts = urlsplit(url)
         if parts.scheme.lower() not in {"http", "https"} or not parts.hostname:
-            raise OPDSError(_("Допустимы только адреса HTTP и HTTPS."))
+            raise OPDSError(_("Only HTTP and HTTPS addresses are allowed."))
         if parts.username is not None or parts.password is not None:
-            raise OPDSError(_("Адреса с логином или паролем не поддерживаются."))
+            raise OPDSError(_("Addresses containing a username or password are not supported."))
         if "\\" in parts.netloc or " " in parts.netloc:
-            raise OPDSError(_("Неверный адрес сервера."))
+            raise OPDSError(_("Invalid server address."))
         port = parts.port  # Validate malformed or out-of-range ports before urllib.
         host = parts.hostname.encode("idna").decode("ascii")
         if any(character.isspace() for character in host):
-            raise OPDSError(_("Неверный адрес сервера."))
+            raise OPDSError(_("Invalid server address."))
         if ":" in host:
             host = "[" + host + "]"
         netloc = host + (f":{port}" if port is not None else "")
@@ -160,10 +165,10 @@ def _validate_url(url: str) -> str:
     except ValueError as exc:
         if isinstance(exc, OPDSError):
             raise
-        raise OPDSError(_("Неверный адрес сервера.")) from exc
+        raise OPDSError(_("Invalid server address.")) from exc
     result = urlunsplit(parts)
     if len(result) > MAX_URL_CHARS:
-        raise OPDSError(_("Неверный адрес сервера."))
+        raise OPDSError(_("Invalid server address."))
     return result
 
 
@@ -189,11 +194,11 @@ class _CatalogURLs:
         check_cancel(self.cancel)
         self.references += 1
         if self.references > MAX_CATALOG_REFERENCES:
-            raise OPDSError(_("Каталог слишком большой."))
+            raise OPDSError(_("The catalog is too large."))
         url = _resolve_url(href, base)
         self.characters += len(url) if url else 0
         if self.characters > MAX_CATALOG_URL_CHARS:
-            raise OPDSError(_("Каталог слишком большой."))
+            raise OPDSError(_("The catalog is too large."))
         return url
 
     def base(self, element, parent):
@@ -203,7 +208,7 @@ class _CatalogURLs:
     def links(self, element):
         links = _children(element, "link")
         if len(links) > MAX_ENTRY_LINKS:
-            raise OPDSError(_("Каталог слишком большой."))
+            raise OPDSError(_("The catalog is too large."))
         return links
 
 
@@ -243,7 +248,7 @@ def _check_length(response, limit: int) -> int | None:
         except ValueError:
             return None
         if length > limit:
-            raise OPDSError(_("Размер ответа превышает допустимый предел."))
+            raise OPDSError(_("The response exceeds the size limit."))
         return length if length >= 0 else None
     return None
 
@@ -261,11 +266,11 @@ def _read_bounded(response, limit: int, *, cancel=None) -> bytes:
             break
         total += len(chunk)
         if total > limit:
-            raise OPDSError(_("Размер ответа превышает допустимый предел."))
+            raise OPDSError(_("The response exceeds the size limit."))
         chunks.append(chunk)
         report_progress(cancel, total, expected)
     if expected is not None and total != expected:
-        raise OPDSError(_("Сервер передал неполный файл."))
+        raise OPDSError(_("The server sent an incomplete file."))
     return b"".join(chunks)
 
 
@@ -274,8 +279,8 @@ def _network_error(exc: Exception) -> OPDSError:
         # urllib exposes an error response as a readable exception. It is not
         # entered by the caller's response context manager when open() fails.
         exc.close()
-        return OPDSError(_("Сервер вернул ошибку HTTP {code}.").format(code=exc.code))
-    return OPDSError(_('Не удалось получить данные: {exc}').format(exc=exc))
+        return OPDSError(_("The server returned HTTP error {code}.").format(code=exc.code))
+    return OPDSError(_("Could not retrieve data: {exc}").format(exc=exc))
 
 
 def fetch_catalog(url: str, *, cancel=None) -> CatalogPage:
@@ -293,7 +298,7 @@ def fetch_catalog(url: str, *, cancel=None) -> CatalogPage:
         return page
     except IncompleteRead as exc:
         check_cancel(cancel)
-        raise OPDSError(_("Сервер передал неполный файл.")) from exc
+        raise OPDSError(_("The server sent an incomplete file.")) from exc
     except (URLError, OSError, TimeoutError) as exc:
         check_cancel(cancel)
         raise _network_error(exc) from exc
@@ -316,18 +321,18 @@ def download_cover(url: str, *, token=None) -> CoverData | None:
             _validate_url(response.geturl())
             content_type = _mime(response.headers.get("Content-Type", ""))
             if content_type not in _COVER_MIMES and content_type not in _OPAQUE_MIMES:
-                raise OPDSError(_("Сервер вернул файл неподдерживаемого типа."))
+                raise OPDSError(_("The server returned an unsupported file type."))
             data = _read_bounded(response, MAX_COVER_BYTES, cancel=token)
         check_cancel(token)
         cover = validate_cover(data, content_type)
         check_cancel(token)
         if cover is not None and content_type in _COVER_MIMES:
             if cover.mime_type != _COVER_MIMES[content_type]:
-                raise OPDSError(_("Сервер вернул файл неподдерживаемого типа."))
+                raise OPDSError(_("The server returned an unsupported file type."))
         return cover
     except IncompleteRead as exc:
         check_cancel(token)
-        raise OPDSError(_("Сервер передал неполный файл.")) from exc
+        raise OPDSError(_("The server sent an incomplete file.")) from exc
     except (URLError, OSError, TimeoutError) as exc:
         check_cancel(token)
         raise _network_error(exc) from exc
@@ -418,7 +423,7 @@ def _book_extension(mime_type: str, url: str) -> str | None:
         return None
     path = unquote(urlsplit(url).path).lower()
     extensions = ((".fb2.zip", ".cbz") if mime_type == "application/zip" else
-                  (".fb2.zip", ".epub", ".fb2", ".txt", ".pdf", ".djvu", ".djv",
+                  (".fb2.zip", ".epub", ".mobi", ".fb2", ".txt", ".pdf", ".djvu", ".djv",
                    ".html", ".htm", ".xhtml", ".md", ".markdown", ".cbz"))
     extension = next((extension for extension in extensions if path.endswith(extension)), None)
     # Both suffixes denote the same format. Use one canonical suffix so a
@@ -434,16 +439,16 @@ def _book_format(extension: str) -> str:
 def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
     """Parse OPDS 1.x Atom; unsafe links and unsupported acquisition flows are omitted.
 
-    A direct search template is exposed only when it contains ``{searchTerms}``.
+    A direct search template must contain a required or optional searchTerms variable.
     OpenSearch description documents are not fetched automatically.
     """
     check_cancel(cancel)
     base_url = _validate_url(base_url)
     if len(data) > MAX_CATALOG_BYTES:
-        raise OPDSError(_("Каталог слишком большой."))
+        raise OPDSError(_("The catalog is too large."))
     # Removing NULs also detects declarations in UTF-16 and UTF-32 XML.
     if re.search(br"<!\s*(?:DOCTYPE|ENTITY)\b", data.replace(b"\x00", b""), re.I):
-        raise OPDSError(_("Каталоги с DTD или XML-сущностями не поддерживаются."))
+        raise OPDSError(_("Catalogs with DTDs or XML entities are not supported."))
     try:
         try:
             root = parse_xml(data, max_nodes=MAX_XML_NODES, max_depth=MAX_XML_DEPTH)
@@ -454,12 +459,12 @@ def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
             root = parse_xml(data.replace(b"&nbsp;", b"&#160;"),
                              max_nodes=MAX_XML_NODES, max_depth=MAX_XML_DEPTH)
     except XMLLimitError as exc:
-        raise OPDSError(_('Каталог: {exc}.').format(exc=exc)) from exc
+        raise OPDSError(_("Catalog: {exc}.").format(exc=exc)) from exc
     except (ET.ParseError, LookupError, ValueError) as exc:
-        raise OPDSError(_("Сервер вернул некорректный XML-каталог.")) from exc
+        raise OPDSError(_("The server returned a malformed XML catalog.")) from exc
     check_cancel(cancel)
     if _local_name(root) != "feed":
-        raise OPDSError(_("Ожидался OPDS-каталог в формате Atom."))
+        raise OPDSError(_("An OPDS catalog in Atom format was expected."))
     urls = _CatalogURLs(cancel)
     feed_base = urls.base(root, base_url)
     next_url = None
@@ -470,7 +475,7 @@ def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
         url = urls.resolve(link.get("href", ""), urls.base(link, feed_base))
         if "next" in rels and url:
             next_url = url
-        if ("search" in rels and url and "{searchTerms}" in url
+        if ("search" in rels and url and ("{searchTerms}" in url or "{searchTerms?}" in url)
                 and _mime(link.get("type", "")) in _ATOM_TYPES | {""}):
             search_url = url
         if "search" in rels and url and _mime(link.get("type", "")) == "application/opensearchdescription+xml":
@@ -478,7 +483,7 @@ def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
     entries = []
     elements = _children(root, "entry")
     if len(elements) > MAX_CATALOG_ENTRIES:
-        raise OPDSError(_("Каталог слишком большой."))
+        raise OPDSError(_("The catalog is too large."))
     for element in elements:
         check_cancel(cancel)
         entry_base = urls.base(element, feed_base)
@@ -507,19 +512,22 @@ def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
                 catalog_url = catalog_url or url
         authors = [_child_text(author, "name") for author in _children(element, "author")]
         entries.append(CatalogEntry(
-            title=_child_text(element, "title") or _("Без названия"),
+            title=_child_text(element, "title") or _("Untitled"),
             author=", ".join(author for author in authors if author),
             summary=_summary(element),
             catalog_url=catalog_url,
             downloads=downloads,
             cover_url=cover_url,
         ))
-    return CatalogPage(_child_text(root, "title") or _("Каталог"), entries, next_url, search_url, search_description)
+    return CatalogPage(_child_text(root, "title") or _("Catalog"), entries, next_url, search_url, search_description)
 
 
-def search_source(root_url, query, *, cancel=None):
-    root = fetch_catalog(root_url, cancel=cancel)
+def _search_template(root_url, root, cancel):
     template = root.search_url
+    defaults = {
+        "count": "100", "startIndex": "0", "startPage": "0",
+        "language": "*", "inputEncoding": "UTF-8", "outputEncoding": "UTF-8",
+    }
     if not template and root.search_description:
         limit = 128 * 1024
         with _open_url(root.search_description, "application/opensearchdescription+xml",
@@ -531,22 +539,99 @@ def search_source(root_url, query, *, cancel=None):
             for node in _children(description, "Url"):
                 if _mime(node.get("type", "")) in _ATOM_TYPES and node.get("method", "GET").upper() == "GET":
                     candidate = node.get("template", "")
-                    if "{searchTerms}" in candidate:
+                    if "{searchTerms}" in candidate or "{searchTerms?}" in candidate:
                         template = _resolve_url(candidate, base)
                         if template:
+                            for key, attribute in (("startIndex", "indexOffset"), ("startPage", "pageOffset")):
+                                value = node.get(attribute, "")
+                                if re.fullmatch(r"[0-9]{1,9}", value):
+                                    defaults[key] = value
                             break
     if not template:
-        raise OPDSError(_("Каталог не предоставляет поиск OPDS."))
+        raise OPDSError(_("This catalogue does not offer OPDS search."))
+    template = template.replace("{searchTerms?}", "{searchTerms}")
+    for key, value in defaults.items():
+        encoded = quote(value, safe="")
+        template = template.replace("{" + key + "}", encoded).replace("{" + key + "?}", encoded)
     template = re.sub(r"\{[A-Za-z0-9_:.-]+\?\}", "", template)
     root_parts, target = urlsplit(root_url), urlsplit(template)
     if (root_parts.scheme == "https" and target.scheme == "http"
             and root_parts.hostname == target.hostname and root_parts.port in (None, 443)
             and target.port is None):
         template = target._replace(scheme="https").geturl()
-    url = template.replace("{searchTerms}", quote(query, safe=""))
-    if "{" in url or "}" in url:
-        raise OPDSError(_("Каталог требует дополнительные параметры поиска."))
-    return fetch_catalog(url, cancel=cancel), url
+    return template
+
+
+class CatalogSession:
+    """Short-lived per-window cache. Never retain failed or cancelled searches."""
+
+    def __init__(self):
+        self._lock = Lock()
+        self._templates = OrderedDict()
+        self._pages = OrderedDict()
+
+    def _get(self, cache, key):
+        with self._lock:
+            item = cache.get(key)
+            if item is None:
+                return None
+            if monotonic() >= item[0]:
+                del cache[key]
+                return None
+            cache.move_to_end(key)
+            return item[1]
+
+    def _put(self, cache, key, value, lifetime, capacity):
+        with self._lock:
+            cache[key] = (monotonic() + lifetime, value)
+            cache.move_to_end(key)
+            if len(cache) > capacity:
+                cache.popitem(last=False)
+
+    def forget(self, root_url):
+        with self._lock:
+            self._templates.pop(root_url, None)
+            for key in list(self._pages):
+                if key[0] == root_url:
+                    del self._pages[key]
+
+    def load(self, root_url, url, *, cancel=None):
+        check_cancel(cancel)
+        key = (root_url, url)
+        page = self._get(self._pages, key)
+        if page is None:
+            page = fetch_catalog(url, cancel=cancel)
+            check_cancel(cancel)
+            if root_url == url and page.search_url:
+                template = _search_template(root_url, page, cancel)
+                self._put(self._templates, root_url, template, 600, 64)
+            # Avoid retaining entire large feeds between visits.
+            if len(page.entries) <= 100 and sum(len(e.summary) for e in page.entries) <= 100_000:
+                self._put(self._pages, key, page, 60, 16)
+        return page
+
+    def search(self, root_url, query, *, cancel=None):
+        check_cancel(cancel)
+        template = self._get(self._templates, root_url)
+        if template is None:
+            root = self.load(root_url, root_url, cancel=cancel)
+            template = self._get(self._templates, root_url)
+            if template is None:
+                template = _search_template(root_url, root, cancel)
+                check_cancel(cancel)
+                self._put(self._templates, root_url, template, 600, 64)
+        url = template.replace("{searchTerms}", quote(query, safe=""))
+        if "{" in url or "}" in url:
+            raise OPDSError(_("The catalogue requires additional search parameters."))
+        try:
+            return self.load(root_url, url, cancel=cancel), url
+        except OPDSError:
+            self.forget(root_url)
+            raise
+
+
+def search_source(root_url, query, *, cancel=None):
+    return CatalogSession().search(root_url, query, cancel=cancel)
 
 
 def _safe_filename(url: str, label: str, extension: str) -> str:
@@ -554,7 +639,7 @@ def _safe_filename(url: str, label: str, extension: str) -> str:
     html_endpoint = (name.lower().endswith((".html", ".htm", ".xhtml"))
                      and _book_format(extension) != ".html")
     if not name or name.lower().endswith((".php", ".asp", ".aspx")) or html_endpoint:
-        name = label or _("Книга")
+        name = label or _("Book")
     # Never allow paths, invisible controls, or shell/Windows-special filenames.
     name = re.sub(r'[\x00-\x1f\x7f<>:"/\\|?*]', "_", name).strip(" .")
     # An actual HTML or Markdown filename is a document, not a generic server
@@ -570,13 +655,13 @@ def _safe_filename(url: str, label: str, extension: str) -> str:
         name = name[:-len(extension)]
     elif extension == ".djvu" and name.lower().endswith(".djv"):
         name = name[:-4]
-    name = name[:120].strip(" .") or _("Книга")
+    name = name[:120].strip(" .") or _("Book")
     # Linux limits a filename in bytes. Leave room for the extension and the
     # largest suffix used by _commit_download, and only cut whole characters.
     budget = MAX_FILENAME_BYTES - len(os.fsencode(extension + _COLLISION_SUFFIX))
     while len(os.fsencode(name)) > budget:
         name = name[:-1]
-    name = name.strip(" .") or _("Книга")
+    name = name.strip(" .") or _("Book")
     return name + extension
 
 
@@ -593,7 +678,7 @@ def _commit_download(temporary: Path, directory: Path, filename: str) -> Path:
             return destination
         except FileExistsError:
             continue
-    raise OPDSError(_("Не удалось подобрать свободное имя файла."))
+    raise OPDSError(_("Could not find an available filename."))
 
 
 def download_book(acquisition: Acquisition, destination_dir: Path, *, cancel=None) -> Path:
@@ -602,7 +687,7 @@ def download_book(acquisition: Acquisition, destination_dir: Path, *, cancel=Non
     url = _validate_url(acquisition.url)
     extension = _book_extension(acquisition.mime_type, url)
     if not extension:
-        raise OPDSError(_("Этот формат книги не поддерживается."))
+        raise OPDSError(_("This book format is not supported."))
     limit = MAX_CBZ_DOWNLOAD_BYTES if extension == ".cbz" else MAX_BOOK_BYTES
     directory = Path(destination_dir)
     temporary = None
@@ -625,9 +710,9 @@ def download_book(acquisition: Acquisition, destination_dir: Path, *, cancel=Non
                         and extension in {".epub", ".fb2.zip", ".cbz"}):
                     actual_extension = extension
                 if not actual_extension:
-                    raise OPDSError(_("Сервер вернул файл неподдерживаемого типа."))
+                    raise OPDSError(_("The server returned an unsupported file type."))
                 if _book_format(actual_extension) != _book_format(extension):
-                    raise OPDSError(_("Формат ответа не совпадает с форматом книги."))
+                    raise OPDSError(_("The response format does not match the book format."))
             expected = _check_length(response, limit)
             with tempfile.NamedTemporaryFile(prefix=".download-", dir=directory, delete=False) as handle:
                 temporary = Path(handle.name)
@@ -641,7 +726,7 @@ def download_book(acquisition: Acquisition, destination_dir: Path, *, cancel=Non
                         break
                     total += len(chunk)
                     if total > limit:
-                        raise OPDSError(_("Книга превышает допустимый размер."))
+                        raise OPDSError(_("The book exceeds the size limit."))
                     handle.write(chunk)
                     report_progress(cancel, total, expected)
                 check_cancel(cancel)
@@ -649,15 +734,15 @@ def download_book(acquisition: Acquisition, destination_dir: Path, *, cancel=Non
                 os.fsync(handle.fileno())
                 check_cancel(cancel)
         if expected is not None and total != expected:
-            raise OPDSError(_("Сервер передал неполный файл."))
+            raise OPDSError(_("The server sent an incomplete file."))
         if not total:
-            raise OPDSError(_("Сервер вернул пустой файл."))
+            raise OPDSError(_("The server returned an empty file."))
         filename = _safe_filename(final_url, acquisition.label, extension)
         check_cancel(cancel)
         return _commit_download(temporary, directory, filename)
     except IncompleteRead as exc:
         check_cancel(cancel)
-        raise OPDSError(_("Сервер передал неполный файл.")) from exc
+        raise OPDSError(_("The server sent an incomplete file.")) from exc
     except (URLError, OSError, TimeoutError) as exc:
         check_cancel(cancel)
         raise _network_error(exc) from exc

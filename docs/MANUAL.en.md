@@ -1,6 +1,6 @@
 # Malferma Libro — user guide
 
-Version 0.5.0. An application for Debian 13 and Ubuntu 24.04 built with GTK 4
+Version 0.6.0. An application for Debian 13 and Ubuntu 24.04 built with GTK 4
 and libadwaita.
 This English guide is bundled with the application and is available without
 an internet connection. Open it from the main menu, with F1 by default, or with
@@ -20,7 +20,7 @@ the currently active bindings.
 
 Start Malferma Libro from the applications menu or with `malferma-libro`.
 Use the open-book button in the top bar or press Ctrl+O. You can select
-several files at once. Supported formats are EPUB, FB2, FB2.ZIP, TXT, PDF,
+several files at once. Supported formats are EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF,
 DjVu (including .djv), HTML/XHTML (.html, .htm, .xhtml), Markdown (.md,
 .markdown) and CBZ comics. The file chooser uses the system
 portal; if the portal is unavailable, the application opens a GTK dialog.
@@ -96,13 +96,15 @@ its edges; high-contrast mode keeps the outline clearly visible.
 
 ## Continuing reading and organizing the library
 
-In “My books”, the “Continue reading” card returns to the last successfully
-opened book and its saved position. Merely adding a file to the library does
-not replace that book. The card is hidden until a book has been opened.
+“My books” shows two columns in a wide window and one in a narrow window.
+Open a book to resume from its saved position. The “Continue reading” card
+appears in the unfiltered library when the last opened book is farther down
+the list.
 
-The application starts in the library by default. You can enable
-“Open the last book at startup” in Settings. Opening an explicitly supplied
-file or choosing another book takes precedence over this automatic action.
+The last book opens at the saved position on startup. To start in the library,
+turn off “Open the last book at startup” in Settings. “Reading” still resumes
+the book. If you have never opened a book, it shows the library. An explicitly
+selected book takes precedence.
 
 Filters and sorting are in a popover on the library's top bar. Show all books
 or filter by “Not started”, “Reading” or “Finished”; sort by recent opening,
@@ -121,7 +123,7 @@ reaching the end of the book does not change this status automatically.
 
 Choose a book in the library. The application restores its chapter and
 reading position. Your position is saved automatically as you read,
-navigate and close the window. EPUB, FB2, TXT, HTML/XHTML and Markdown use
+navigate and close the window. EPUB, MOBI, FB2, TXT, HTML/XHTML and Markdown use
 chapter navigation; PDF, DjVu and CBZ use pages. The arrow buttons and Alt+← / Alt+→ move
 to the adjacent chapter or page. Navigation stops at the book's boundaries.
 
@@ -131,8 +133,8 @@ updates when you scroll with the mouse or keyboard, or navigate using the
 table of contents, search or bookmarks. If the visible text spans several
 reference pages, it shows a range, such as “Pages 12–13 of 640”.
 
-EPUB, FB2, TXT, HTML/XHTML and Markdown use continuous reference page numbers:
-each page contains 1800 Unicode characters, including spaces and line breaks.
+EPUB, MOBI, FB2, TXT, HTML/XHTML and Markdown use continuous reference page numbers:
+each chapter has at least one reference page, with up to 1800 Unicode characters per page, including spaces and line breaks.
 Chapter texts are counted consecutively, without inserting empty pages or
 padding the end of a chapter. A new chapter can continue on the same page.
 Changing the font, line spacing or window size does not change page numbers
@@ -219,8 +221,7 @@ appearance are configured separately:
   the monitor's backlight. Other windows and system settings are unaffected.
 
 The interface language changes as soon as you select it in Settings. The
-open book and position are preserved. There are 49 supported languages and
-script variants. Panels change direction for languages written from right
+open book and position are preserved. There are 31 interface localizations, including Japanese, Simplified Chinese and Korean. Panels change direction for languages written from right
 to left; the direction of book paragraphs follows their text independently
 of the menu language.
 
@@ -230,13 +231,7 @@ Press the fullscreen button in the top bar or F11. Press it again to return
 to a normal window. Escape first closes a popover or cancels a gesture;
 if neither action is needed, it leaves fullscreen mode.
 
-While reading in fullscreen, the top bar hides automatically after about
-two seconds of inactivity. To reveal it, move the pointer into the top
-24 logical pixels of the window, press F10, or use Tab to reach its controls.
-The bar stays visible while you use its buttons or have an open menu, dialog
-or gesture. High contrast also keeps it visible. You can disable automatic
-hiding in Settings; in a normal window and in other sections, the bar remains
-in place.
+Enable automatic hiding in windowed mode in the book page settings. Bars hide when the pointer leaves them. Move the pointer to the top or bottom edge to reveal that bar. Tab reveals both bars, and F10 moves focus to the top bar. Pin either bar separately in the book page settings.
 
 GTK accounts for monitor scaling. When you move the window between screens
 with different scaling, text stays in logical units and the PDF/DjVu/CBZ page is
@@ -362,7 +357,7 @@ speed; the actual words per minute depend on the model and text.
 Open a book and press ▶ in the bottom toolbar to read aloud from the current
 position. During playback it changes to ⏸; press it to pause, then press ▶
 to resume. The adjacent ■ button stops narration and is enabled only during
-playback or a pause. Hover over a button to see its action. Use ⏏ to open language, speed and Piper voice settings.
+playback or a pause. Hover over a button to see its action. Use ⏏ to open the narration section in Settings.
 
 If Piper or the required voice is missing, a message stays visible until
 dismissed and offers a button leading to installation instructions or voice
@@ -403,15 +398,27 @@ Bookmarks and the last reading position are saved locally. Deleting the
 original book file after import does not remove the library's copy or
 its bookmarks.
 
+## Reading layout
+
+Choose one page, two pages or automatic layout. Automatic layout uses the available width and font size. The bottom slider jumps through the book.
+
+For reflowable books, set margins, maximum text width and hyphenation separately. Arrow keys and navigation buttons turn the visible spread. The shared slider jumps to the selected reference page. DRM-free MOBI books open using libmobi-tools.
+
+For PDF, DjVu and CBZ, the shared slider selects a spread. The **Book page** menu offers width and whole-page fitting and 90° rotation. The top-bar rotation button turns the document by 90°. Page rotation preferences set the button direction and the current document angle. Fit and rotation are saved for each book. You can hide individual controls in the panel settings.
+
+In book page settings you can choose separate colors for the page and the area around it. The reset button restores the theme color.
+
+Set the height of each toolbar and the width of the contents sidebar in their respective settings groups.
+
 ## Online OPDS libraries
 
-Project Gutenberg, English Wikisource, and Unglue.it are included by default.
-Click a catalog name in Online libraries to open it.
+Use **Search one catalogue** to pick a single source or **Search all catalogues** for a combined search. A source must advertise OPDS search. Use **Remove catalogue…** to select and confirm a source to remove. Books already imported stay in your library.
 
-Open “Online libraries”, then the connection button in the top bar.
-Press “+”, enter a name and the complete URL of a public OPDS 1.x catalog,
-such as the address of a Calibre catalog on your home network. Select
-the catalog and press “Connect”.
+Open **Online libraries** using the button on the left of the top bar. The default list includes Project Gutenberg, English Wikisource, Unglue.it, ManyBooks, Fireside Folio, Ebooks libres et gratuits, textos.info, Wolne Lektury, and Bokselskap.
+Select a catalogue in the sidebar. Its sections and books appear alongside it.
+In a narrow window, use the **My OPDS catalogues** button to open the sidebar.
+
+To add a catalogue, select “+” in Online libraries and enter its name and full OPDS 1.x URL.
 
 Browse the catalog's sections, use its search if available and move between
 pages with the navigation buttons. Choose an appropriate book download.
@@ -487,7 +494,7 @@ a book open.
 | Ctrl+B | Add a bookmark in the open book |
 | Ctrl+− / Ctrl++ | Decrease / increase text size or PDF/DjVu/CBZ zoom |
 | Ctrl+0 | Standard text size or 100% zoom |
-| Alt+← / Alt+→ | Previous / next chapter or page |
+| Alt+← / Alt+→ | Previous / next chapter, page or spread |
 | F9 | Show or hide the table of contents |
 | F11 | Enter or leave fullscreen mode |
 | F10 | Reveal the hidden top bar and focus its buttons |
@@ -498,28 +505,18 @@ a book open.
 | Ctrl+? (Ctrl+Shift+/) | Show keyboard shortcuts |
 | Ctrl+Q | Close the main window |
 
-Opening a book focuses the reading area so that keyboard scrolling is ready
-immediately. To return to reading after using other controls, click the text
-or page image. Toolbar buttons, the table of contents, search field, document
-text layer, other inputs and open menus or dialogs retain their own key behavior.
+In Reading, the arrow keys turn pages even after you click a toolbar button,
+a contents entry or the page slider. Text fields, open menus and dialogs keep
+their usual arrow keys. Focus the reading area to use the other navigation keys.
 
 | Reading keys | Action |
 | --- | --- |
-| ↑ / ↓ | Scroll a small distance up / down |
-| ← / → | Previous / next page: 90% of the viewport in text books; the adjacent document page in PDF/DjVu/CBZ |
-| Page Up / Page Down | Scroll by 90% of the viewport height; at an already reached boundary, move to the previous / next chapter or document page |
+| ← / ↑ / Page Up | Previous |
+| → / ↓ / Page Down | Next |
 | Home / End | Beginning / end of the current chapter or document page |
 | Ctrl+Home / Ctrl+End | Beginning / end of the whole book |
 
-← / → keep a 10% overlap in text books; at an already reached boundary,
-they open the bottom of the previous chapter or the top of the next one.
-In PDF, DjVu and CBZ they immediately open the adjacent page at its top,
-even when the current page is zoomed and scrolled. Key directions stay the
-same in LTR and RTL books: ← goes back, → goes forward. Page numbers
-remain continuous across the whole book.
-↑ / ↓ do not change chapters. Alt+← / Alt+→ move directly to the adjacent
-chapter or page. Page Up opens the bottom of the previous chapter or page;
-Page Down opens the top of the next one. Navigation stops at the book's ends.
+Swipe left to advance or right to go back.
 A custom binding for a Ctrl combination takes precedence over scrolling.
 Shift variants keep GTK's normal text-selection behavior; Ctrl+C copies
 selected text where the widget supports it. In the book-search field, Enter
@@ -684,3 +681,12 @@ Third-party system libraries retain their own licenses. The program is
 provided without warranty to the extent specified by the GPL.
 
 This guide is distributed under GPL-3.0-or-later.
+
+
+## System and custom fonts
+
+Book font preferences list the installed font families and support search. Add font… imports a local TTF or OTF file (up to 32 MiB) into the reader’s private user data folder. The original file can then be moved. Fonts load immediately and on later launches. Remove added font deletes only the reader’s copies of the selected family and restores Noto Serif; system fonts remain installed. Font preview shows the selected family. PDF, DjVu and CBZ retain their original document fonts.
+
+## Auto-scroll
+
+In continuous text mode, open Auto-scroll, set the speed in pixels per second and select Start. Use the same menu to pause. DRM-free MOBI requires libmobi-tools.

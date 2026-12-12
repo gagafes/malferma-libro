@@ -15,7 +15,9 @@ from unittest.mock import patch
 
 from malferma_libro.books import BookError, load_book
 from malferma_libro.importing import import_books
-from malferma_libro.storage import DEFAULT_SETTINGS, GUTENBERG_CATALOG_URL, Library, LibraryError, _PublishedWriteError
+from malferma_libro.storage import (
+    BUILTIN_CATALOGS, DEFAULT_SETTINGS, GUTENBERG_CATALOG_URL, Library, LibraryError, _PublishedWriteError,
+)
 from malferma_libro.tasks import OperationToken, TaskCancelled
 
 
@@ -30,6 +32,27 @@ class LibraryTests(unittest.TestCase):
 
     def import_book(self):
         return self.library.import_book(self.source)
+
+    def test_turn_animation_persists_and_recovers_invalid_values(self):
+        self.assertEqual(self.library.settings["page_turn_animation"], "smooth")
+        for mode in ("slow", "off", "fast", "smooth", "bad", None):
+            self.library.update_settings({"page_turn_animation": mode})
+            expected = mode if mode in ("slow", "off", "fast") else "smooth"
+            self.assertEqual(Library(self.library.root).settings["page_turn_animation"], expected)
+
+    def test_legacy_resume_default_changes_once_and_preserves_position(self):
+        record = self.import_book()
+        self.library.mark_opened(record["id"])
+        self.library.update_reading_progress(record["id"], 0, 12, 40)
+        data = json.loads(self.library.path.read_text())
+        data.pop("resume_on_start_migrated")
+        data["settings"]["reopen_last_book"] = False
+        self.library.path.write_text(json.dumps(data))
+        upgraded = Library(self.library.root)
+        self.assertTrue(upgraded.settings["reopen_last_book"])
+        self.assertEqual(upgraded.last_opened_book()["offset"], 12)
+        upgraded.update_settings({"reopen_last_book": False})
+        self.assertFalse(Library(self.library.root).settings["reopen_last_book"])
 
     def test_import_is_an_independent_managed_snapshot(self):
         record = self.import_book()
@@ -414,11 +437,12 @@ class LibraryTests(unittest.TestCase):
     def test_default_catalogs_and_existing_profile(self):
         builtins = self.library.catalogs.copy()
         self.assertEqual([entry["name"] for entry in builtins],
-                         ["Project Gutenberg", "Wikisource (English)", "Unglue.it"])
+                         ["Project Gutenberg", "Wikisource (English)", "Unglue.it", "ManyBooks", "Fireside Folio",
+                          "Ebooks libres et gratuits", "textos.info", "Wolne Lektury", "Bokselskap"])
         custom = {"name": "Calibre", "url": "http://127.0.0.1:8080/opds"}
         self.library.save()
         document = json.loads(self.library.path.read_text(encoding="utf-8"))
-        for marker in ("gutenberg_catalog_initialized", "wikisource_catalog_initialized", "unglue_catalog_initialized"):
+        for marker, _name, _url in BUILTIN_CATALOGS:
             document.pop(marker)
         document["catalogs"] = [custom]
         document["settings"]["last_catalog_url"] = custom["url"]
@@ -430,18 +454,21 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(Library(self.library.root).catalogs, [custom, *builtins[1:]])
 
     def test_new_defaults_preserve_gutenberg_removal_and_existing_wikisource(self):
-        _gutenberg, wikisource, unglue = self.library.catalogs
+        _gutenberg, wikisource, unglue, *new_catalogs = self.library.catalogs
         self.library.save()
         document = json.loads(self.library.path.read_text(encoding="utf-8"))
         document.pop("wikisource_catalog_initialized")
         document.pop("unglue_catalog_initialized")
+        for marker, _name, _url in BUILTIN_CATALOGS[3:]:
+            document.pop(marker)
         renamed = wikisource | {"name": "My Wikisource"}
-        document["catalogs"] = [renamed]
+        manybooks = {"name": "My ManyBooks", "url": new_catalogs[0]["url"] + "/"}
+        document["catalogs"] = [renamed, manybooks]
         self.library.path.write_text(json.dumps(document), encoding="utf-8")
         updated = Library(self.library.root)
-        self.assertEqual(updated.catalogs, [renamed, unglue])
+        self.assertEqual(updated.catalogs, [renamed, manybooks, unglue, *new_catalogs[1:]])
         updated.remove_catalog(1)
-        self.assertEqual(Library(self.library.root).catalogs, [renamed])
+        self.assertEqual(Library(self.library.root).catalogs, [renamed, unglue, *new_catalogs[1:]])
 
     def test_existing_gutenberg_entry_keeps_its_name_and_address(self):
         self.library.save()

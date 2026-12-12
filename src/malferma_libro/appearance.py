@@ -14,12 +14,11 @@ from .i18n import N_
 
 LOG = logging.getLogger(__name__)
 
-# Both labels and CSS values come from this closed list: saved settings never
-# become arbitrary CSS. The default generic face remains available on systems
-# where fontconfig cannot register the bundled fonts.
+# Built-in choices retain their script fallbacks. Dynamic family names are
+# validated and escaped before being placed in CSS.
 FONT_FAMILIES = {
     # Translators: shared by font and interface-language choices; keep it neutral.
-    "system": (N_("Системный"), "serif"),
+    "system": (N_("System"), "serif"),
     "notoserif": ("Noto Serif", '"Noto Serif", "Noto Naskh Arabic", "Noto Serif Hebrew", "Noto Serif Ethiopic", serif'),
     "notosans": ("Noto Sans", '"Noto Sans", "Noto Sans Arabic", "Noto Sans Hebrew", "Noto Sans Ethiopic", sans-serif'),
     "liberationserif": ("Liberation Serif", '"Liberation Serif", "Noto Naskh Arabic", "Noto Serif Hebrew", "Noto Serif Ethiopic", serif'),
@@ -40,6 +39,12 @@ _FONT_FILES = _LATIN_FONT_FILES + _SCRIPT_FONT_FILES
 
 def font_css(key: str) -> str:
     """Return a trusted CSS font-family value, falling back to Noto Serif."""
+    from .user_fonts import valid_font_key
+
+    if valid_font_key(key):
+        name = key[len("family:"):]
+        escaped = "".join(char if char.isalnum() or char in " -_" else f"\\{ord(char):x} " for char in name)
+        return f'"{escaped}", serif'
     if not isinstance(key, str) or key not in FONT_FAMILIES:
         key = "notoserif"
     return FONT_FAMILIES[key][1]
@@ -82,6 +87,41 @@ def _dim(colour: str, brightness: float) -> str:
     return "#" + "".join(f"{channel:02x}" for channel in channels)
 
 
+def contrasting_text(colour: str) -> str:
+    """Choose the higher-contrast text against an opaque sRGB colour."""
+    channels = [int(colour[offset:offset + 2], 16) / 255 for offset in (1, 3, 5)]
+    linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
+              for value in channels]
+    luminance = sum(value * weight for value, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+    return "#000000" if luminance >= 0.179 else "#ffffff"
+
+
+def reading_palette(theme, brightness, high_contrast, page_colour="", surround_colour="", contrast=100):
+    background, foreground = reader_colors(theme, brightness, high_contrast)
+    if page_colour and not high_contrast:
+        background = _dim(page_colour, _brightness(brightness))
+        foreground = contrasting_text(background)
+    if surround_colour and not high_contrast:
+        surround = _dim(surround_colour, _brightness(brightness))
+    else:
+        blend = 0.10 if theme == "dark" else 0.065
+        surround = "#" + "".join(
+            f"{round(int(background[offset:offset + 2], 16) * (1 - blend) + int(foreground[offset:offset + 2], 16) * blend):02x}"
+            for offset in (1, 3, 5)
+        )
+    if not high_contrast and contrast != 100:
+        if contrast < 100:
+            target, blend = background, (100 - contrast) / 100
+        else:
+            target = _dim(contrasting_text(background), _brightness(brightness))
+            blend = (contrast - 100) / 50
+        foreground = "#" + "".join(
+            f"{round(int(foreground[i:i + 2], 16) * (1 - blend) + int(target[i:i + 2], 16) * blend):02x}"
+            for i in (1, 3, 5)
+        )
+    return background, foreground, surround
+
+
 def reader_colors(theme: str, brightness: float, high_contrast: bool = False) -> tuple[str, str]:
     """Return page background and text colours at a clamped page brightness.
 
@@ -121,9 +161,14 @@ def register_fonts() -> bool:
         if not config:
             LOG.warning("Fontconfig could not open its current configuration")
             return False
+        from .user_fonts import custom_font_files
+
+        fontconfig.FcConfigAppFontClear.argtypes = [ctypes.c_void_p]
+        fontconfig.FcConfigAppFontClear.restype = None
+        fontconfig.FcConfigAppFontClear(config)
         success = True
-        for filename in _FONT_FILES:
-            path = _FONT_DIRECTORY / filename
+        paths = [*(_FONT_DIRECTORY / name for name in _FONT_FILES), *custom_font_files()]
+        for path in paths:
             if not path.is_file() or not fontconfig.FcConfigAppFontAddFile(config, os.fsencode(path)):
                 LOG.warning("Could not register bundled reader font: %s", path)
                 success = False

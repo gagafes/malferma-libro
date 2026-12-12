@@ -33,25 +33,63 @@ BUILTIN_CATALOGS = (
     ("wikisource_catalog_initialized", "Wikisource (English)",
      "https://ws-export.wmcloud.org/opds/en/Ready_for_export.xml"),
     ("unglue_catalog_initialized", "Unglue.it", "https://unglue.it/api/opds/"),
+    ("manybooks_catalog_initialized", "ManyBooks", "https://manybooks.net/opds"),
+    ("fireside_folio_catalog_initialized", "Fireside Folio", "https://firesidefolio.com/opds/catalog"),
+    ("ebooks_gratuits_catalog_initialized", "Ebooks libres et gratuits", "https://www.ebooksgratuits.com/opds/"),
+    ("textos_info_catalog_initialized", "textos.info", "https://www.textos.info/catalogo.atom"),
+    ("wolne_lektury_catalog_initialized", "Wolne Lektury", "https://wolnelektury.pl/opds/"),
+    ("bokselskap_catalog_initialized", "Bokselskap",
+     "https://www.bokselskap.no/wp-content/themes/bokselskap/tekster/opds/root.xml"),
 )
 FONT_SIZE_MIN, FONT_SIZE_MAX = 12, 96
 READER_WIDTH_MIN, READER_WIDTH_MAX = 480, 2400
+READER_MARGIN_MAX = 80
+DOCUMENT_FIT_MODES = ("width", "page")
+DOCUMENT_ROTATIONS = (0, 90, 180, 270)
 LINE_SPACING_MIN, LINE_SPACING_MAX = 1.0, 2.0
+READER_ELEMENTS = frozenset({
+    "open", "contents", "navigation", "title", "search", "bookmarks", "appearance", "fullscreen", "page_layout", "rotation",
+    "sidebar_title", "sidebar_groups", "sidebar_notes", "slider", "page_count", "percentage", "narration",
+})
+PANEL_SIZE_LIMITS = {
+    "reader_header_height": (18, 80),
+    "reader_sidebar_width": (148, 360),
+    "reader_footer_height": (20, 80),
+}
+PAGE_TURN_DURATIONS_US = {"off": 0, "fast": 240_000, "smooth": 380_000, "slow": 540_000}
+
 DEFAULT_SETTINGS = {
+    "page_turn_animation": "smooth",
     "font_size": 20,
+    "auto_scroll_speed": 36,
     "theme": "system",
+    "reader_page_color": "",
+    "reader_surround_color": "",
+    "rotation_direction": "clockwise",
     "interface_theme": "system",
     "interface_language": "system",
     "icon_theme": "system",
     "reader_width": 760,
+    "pages_per_view": 1,
+    "auto_page_layout": False,
+    "auto_hide_windowed": False,
+    "auto_text_layout": False,
+    "text_hyphenation": False,
+    "reader_margin": 20,
+    "hidden_reader_elements": [],
+    "reader_header_height": 32,
+    "reader_sidebar_width": 176,
+    "reader_footer_height": 36,
     "font_family": "notoserif",
     "brightness": 1.0,
+    "page_contrast": 100,
     "high_contrast": False,
     "bold_text": False,
     "line_spacing": 1.2,
     "mouse_gestures": True,
-    "reopen_last_book": False,
+    "reopen_last_book": True,
     "auto_hide_header": True,
+    "auto_hide_footer": True,
     "close_to_tray": False,
     "last_catalog_url": "",
     "speech_rate": 180,
@@ -64,27 +102,60 @@ DEFAULT_SETTINGS = {
 
 def _normalize_settings(settings: dict[str, Any]) -> dict[str, Any]:
     """Fill optional settings without discarding books from older libraries."""
+    legacy_hyphenation = settings.get("auto_text_layout") is True
+    settings = {"text_hyphenation": legacy_hyphenation} | settings
     settings = DEFAULT_SETTINGS | settings
     if type(settings["font_size"]) is not int or settings["font_size"] <= 0:
-        raise LibraryError(_("Некорректный размер шрифта."))
+        raise LibraryError(_("Invalid font size."))
+    scroll_speed = settings["auto_scroll_speed"]
+    settings["auto_scroll_speed"] = (max(8, min(160, scroll_speed)) if type(scroll_speed) is int
+                                     else DEFAULT_SETTINGS["auto_scroll_speed"])
     settings["font_size"] = max(FONT_SIZE_MIN, min(FONT_SIZE_MAX, settings["font_size"]))
     for key, allowed in (
+        ("page_turn_animation", PAGE_TURN_DURATIONS_US),
         ("theme", {"system", "light", "sepia", "dark"}),
+        ("rotation_direction", {"clockwise", "counterclockwise"}),
         ("interface_theme", {"system", "light", "dark"}),
         ("interface_language", INTERFACE_LANGUAGE_CODES),
         # Old elementary preferences migrate to the desktop's native icons.
         ("icon_theme", {"system"}),
-        ("font_family", {"system", "notoserif", "notosans", "liberationserif"}),
         ("speech_language", SPEECH_LANGUAGE_CODES),
         ("shortcut_mode", {"default", "custom"}),
     ):
         if not isinstance(settings[key], str) or settings[key] not in allowed:
-            settings[key] = DEFAULT_SETTINGS[key]
+            settings[key] = "en" if key == "interface_language" else DEFAULT_SETTINGS[key]
+    for key in ("reader_page_color", "reader_surround_color"):
+        value = settings[key]
+        settings[key] = value.lower() if isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value) else ""
+    from .user_fonts import valid_font_key
+
+    font = settings["font_family"]
+    if not isinstance(font, str) or (font not in {"system", "notoserif", "notosans", "liberationserif"} and not valid_font_key(font)):
+        settings["font_family"] = DEFAULT_SETTINGS["font_family"]
     width = settings["reader_width"]
     settings["reader_width"] = max(READER_WIDTH_MIN, min(READER_WIDTH_MAX, width)) if type(width) is int else DEFAULT_SETTINGS["reader_width"]
-    for key in ("high_contrast", "bold_text", "mouse_gestures", "reopen_last_book", "auto_hide_header", "close_to_tray"):
+    for key in ("high_contrast", "bold_text", "mouse_gestures", "reopen_last_book", "auto_hide_header", "auto_hide_footer", "close_to_tray"):
         if type(settings[key]) is not bool:
             settings[key] = DEFAULT_SETTINGS[key]
+    pages = settings["pages_per_view"]
+    settings["pages_per_view"] = 2 if type(pages) is int and pages in (2, 3) else 1
+    if settings.pop("centered_page", False) is True:
+        settings["pages_per_view"] = 1
+        settings["auto_page_layout"] = False
+    hidden = settings["hidden_reader_elements"]
+    settings["hidden_reader_elements"] = (
+        sorted({key for key in hidden if isinstance(key, str) and key in READER_ELEMENTS})
+        if isinstance(hidden, list) else []
+    )
+    for key, (minimum, maximum) in PANEL_SIZE_LIMITS.items():
+        value = settings[key]
+        settings[key] = max(minimum, min(maximum, value)) if type(value) is int else DEFAULT_SETTINGS[key]
+    for key in ("auto_page_layout", "auto_hide_windowed", "auto_text_layout", "text_hyphenation"):
+        if type(settings[key]) is not bool:
+            settings[key] = DEFAULT_SETTINGS[key]
+    margin = settings["reader_margin"]
+    settings["reader_margin"] = (max(0, min(READER_MARGIN_MAX, margin))
+                                 if type(margin) is int else DEFAULT_SETTINGS["reader_margin"])
     line_spacing = settings["line_spacing"]
     try:
         valid_line_spacing = type(line_spacing) in (int, float) and math.isfinite(line_spacing)
@@ -102,6 +173,8 @@ def _normalize_settings(settings: dict[str, Any]) -> dict[str, Any]:
     except OverflowError:
         valid_brightness = False
     settings["brightness"] = max(0.3, min(1.0, brightness)) if valid_brightness else DEFAULT_SETTINGS["brightness"]
+    contrast = settings["page_contrast"]
+    settings["page_contrast"] = max(60, min(150, contrast)) if type(contrast) is int else 100
     rate = settings["speech_rate"]
     settings["speech_rate"] = max(80, min(450, rate)) if type(rate) is int else DEFAULT_SETTINGS["speech_rate"]
     voice = settings["speech_voice"]
@@ -134,7 +207,7 @@ class _CommittedSaveError(_PublishedWriteError):
 
 def _position(value: Any) -> int:
     if not isinstance(value, int) or isinstance(value, bool) or value < 0:
-        raise ValueError(_("Положение в книге должно быть целым неотрицательным числом."))
+        raise ValueError(_("The position in the book must be a nonnegative integer."))
     return value
 
 
@@ -147,7 +220,7 @@ def _percent(value: Any) -> float:
     except OverflowError:
         valid = False
     if not valid:
-        raise ValueError(_("Некорректные сведения о книге."))
+        raise ValueError(_("Invalid book metadata."))
     return max(0.0, min(100.0, float(value)))
 
 
@@ -175,13 +248,22 @@ def _book_metadata(book: dict[str, Any]) -> dict[str, Any]:
         result["progress_percent"] = _percent(book.get("progress_percent", 0.0))
     except ValueError:
         result["progress_percent"] = 0.0
+    if "document_rotation" in result or "document_fit" in result:
+        result.update(_document_view(book.get("document_fit"), book.get("document_rotation")))
     return result
+
+
+def _document_view(fit, rotation):
+    return {
+        "document_fit": fit if fit in DOCUMENT_FIT_MODES else "width",
+        "document_rotation": rotation if type(rotation) is int and rotation in DOCUMENT_ROTATIONS else 0,
+    }
 
 
 def _catalog_url(value: str) -> str:
     value = value.strip()
     if not value or any(ord(char) < 32 or ord(char) == 127 for char in value):
-        raise ValueError(_("Укажите полный адрес OPDS-каталога: https://example.org/opds."))
+        raise ValueError(_("Enter the full OPDS catalog address: https://example.org/opds."))
     try:
         parsed = urlsplit(value)
         # Accessing port also validates malformed ports, even when none is needed.
@@ -196,41 +278,41 @@ def _catalog_url(value: str) -> str:
     except ValueError:
         valid = False
     if not valid:
-        raise ValueError(_("Адрес каталога должен начинаться с http:// или https:// и не содержать пароль."))
+        raise ValueError(_("The catalog address must begin with http:// or https:// and contain no password."))
     return value
 
 
 def _validate_document(value: Any) -> dict[str, Any]:
     if not isinstance(value, dict):
-        raise LibraryError(_("Некорректный файл библиотеки."))
+        raise LibraryError(_("Invalid library file."))
     version = value.get("schema_version")
     if isinstance(version, int) and not isinstance(version, bool) and version > SCHEMA_VERSION:
-        raise _NewerSchema(_("Библиотека создана более новой версией программы. Обновите приложение."))
+        raise _NewerSchema(_("The library was created with a newer version of the application. Please update the application."))
     if type(version) is not int or version != SCHEMA_VERSION:
-        raise LibraryError(_("Неизвестная версия файла библиотеки."))
+        raise LibraryError(_("Unknown library file version."))
     if not isinstance(value.get("books"), list):
-        raise LibraryError(_("Некорректный список книг."))
+        raise LibraryError(_("Invalid book list."))
     seen = set()
     books = []
     for book in value["books"]:
         if not isinstance(book, dict):
-            raise LibraryError(_("Некорректная запись книги."))
+            raise LibraryError(_("Invalid book entry."))
         book_id = book.get("id")
         if not isinstance(book_id, str) or not re.fullmatch(r"[0-9a-f]{64}", book_id) or book_id in seen:
-            raise LibraryError(_("Некорректный идентификатор книги."))
+            raise LibraryError(_("Invalid book ID."))
         seen.add(book_id)
         if not all(isinstance(book.get(key), str) for key in ("title", "author", "format", "path", "added_at")):
-            raise LibraryError(_("Некорректные сведения о книге."))
+            raise LibraryError(_("Invalid book metadata."))
         if not Path(book["path"]).is_absolute():
-            raise LibraryError(_("Некорректный путь к книге."))
+            raise LibraryError(_("Invalid book path."))
         _position(book.get("chapter"))
         _position(book.get("offset"))
         if not isinstance(book.get("bookmarks"), list):
-            raise LibraryError(_("Некорректный список закладок."))
+            raise LibraryError(_("Invalid bookmark list."))
         bookmarks = []
         for bookmark in book["bookmarks"]:
             if not isinstance(bookmark, dict) or not isinstance(bookmark.get("label"), str):
-                raise LibraryError(_("Некорректная закладка."))
+                raise LibraryError(_("Invalid bookmark."))
             _position(bookmark.get("chapter"))
             _position(bookmark.get("offset"))
             bookmark = dict(bookmark)
@@ -244,13 +326,13 @@ def _validate_document(value: Any) -> dict[str, Any]:
         books.append(book)
     settings = value.get("settings")
     if not isinstance(settings, dict):
-        raise LibraryError(_("Некорректные настройки библиотеки."))
+        raise LibraryError(_("Invalid library settings."))
     settings = _normalize_settings(settings)
     if not isinstance(value.get("catalogs"), list):
-        raise LibraryError(_("Некорректный список каталогов."))
+        raise LibraryError(_("Invalid catalog list."))
     for catalog in value["catalogs"]:
         if not isinstance(catalog, dict) or not all(isinstance(catalog.get(key), str) for key in ("name", "url")):
-            raise LibraryError(_("Некорректный каталог."))
+            raise LibraryError(_("Invalid catalog."))
         _catalog_url(catalog["url"])
     if not any(item["url"] == settings["last_catalog_url"] for item in value["catalogs"]):
         settings["last_catalog_url"] = ""
@@ -266,14 +348,14 @@ def _read_document(
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except RecursionError as error:
-        raise LibraryError(_("Некорректный файл библиотеки.")) from error
+        raise LibraryError(_("Invalid library file.")) from error
     document = _validate_document(raw)
     previous_language = raw["settings"].get("speech_language")
     names = dict(LANGUAGE_CHOICES)
     if (warnings is not None and isinstance(previous_language, str)
             and previous_language in names and previous_language not in SPEECH_LANGUAGE_CODES):
         warnings.append((
-            N_("Язык озвучки «{language}» больше не поддерживается. Выбрано автоматическое определение языка."),
+            N_("The read-aloud language “{language}” is no longer supported. Automatic language detection has been selected."),
             {"language": names[previous_language]},
         ))
     return document
@@ -283,7 +365,7 @@ def _managed_suffix(record: dict[str, Any], fallback: str) -> str:
     path = Path(record["path"])
     suffix = ".fb2.zip" if path.name.lower().endswith(".fb2.zip") else path.suffix.lower()
     supported = {
-        "EPUB": (".epub",), "FB2": (".fb2", ".fb2.zip"), "TXT": (".txt",),
+        "EPUB": (".epub",), "MOBI": (".mobi",), "FB2": (".fb2", ".fb2.zip"), "TXT": (".txt",),
         "PDF": (".pdf",), "DJVU": (".djvu", ".djv"),
         "HTML": (".html", ".htm", ".xhtml"), "MARKDOWN": (".md", ".markdown"), "CBZ": (".cbz",),
     }.get(record["format"].upper())
@@ -364,10 +446,10 @@ class Library:
                 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
                 preserved = self.root / f"library.json.corrupt-{stamp}"
                 shutil.copy2(self.backup_path, preserved)
-                self._warnings.append((N_("Файл библиотеки повреждён. Исходный файл сохранён: {preserved}"), {"preserved": preserved}))
-                self._warnings.append((N_("Создана пустая библиотека. Файлы книг сохранены в папке books; их можно импортировать снова."), {}))
+                self._warnings.append((N_("The library file is damaged. The original file was preserved: {preserved}"), {"preserved": preserved}))
+                self._warnings.append((N_("An empty library was created. Book files remain in the books folder and can be imported again."), {}))
             else:
-                self._warnings.append((N_("Список книг и настройки восстановлены из последней резервной копии."), {}))
+                self._warnings.append((N_("The book list and settings were restored from the latest backup."), {}))
         elif self.path.exists():
             try:
                 self._data = _read_document(self.path, self._warnings)
@@ -379,15 +461,22 @@ class Library:
                 stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
                 preserved = self.root / f"library.json.corrupt-{stamp}"
                 shutil.copy2(self.path, preserved)
-                self._warnings.append((N_("Файл библиотеки повреждён. Исходный файл сохранён: {preserved}"), {"preserved": preserved}))
+                self._warnings.append((N_("The library file is damaged. The original file was preserved: {preserved}"), {"preserved": preserved}))
                 try:
                     self._data = _read_document(self.backup_path, self._warnings)
                 except _NewerSchema:
                     raise
                 except (ValueError, UnicodeError, FileNotFoundError):
-                    self._warnings.append((N_("Создана пустая библиотека. Файлы книг сохранены в папке books; их можно импортировать снова."), {}))
+                    self._warnings.append((N_("An empty library was created. Book files remain in the books folder and can be imported again."), {}))
                 else:
-                    self._warnings.append((N_("Список книг и настройки восстановлены из последней резервной копии."), {}))
+                    self._warnings.append((N_("The book list and settings were restored from the latest backup."), {}))
+
+        # Older releases wrote False for every profile, even without a
+        # preference change. Switch existing readers once, then honor opt-out.
+        if self._data.get("resume_on_start_migrated") is not True:
+            if self._data.get("last_book_id"):
+                self.settings["reopen_last_book"] = True
+            self._data["resume_on_start_migrated"] = True
 
         # Record each built-in separately so later additions preserve removals.
         catalog_urls = {item["url"].rstrip("/") for item in self.catalogs}
@@ -499,9 +588,9 @@ class Library:
     ) -> list[dict[str, Any]]:
         """Return records in a deterministic order without mutating the library."""
         if status != "all" and status not in READING_STATUSES:
-            raise ValueError(_("Некорректные сведения о книге."))
+            raise ValueError(_("Invalid book metadata."))
         if sort not in {"recent", "author", "title"}:
-            raise ValueError(_("Некорректные сведения о книге."))
+            raise ValueError(_("Invalid book metadata."))
 
         def text(value: str) -> str:
             return unicodedata.normalize("NFC", value).casefold()
@@ -561,7 +650,7 @@ class Library:
 
     def set_reading_status(self, book_id: str, status: str) -> None:
         if not isinstance(status, str) or status not in READING_STATUSES:
-            raise ValueError(_("Некорректные сведения о книге."))
+            raise ValueError(_("Invalid book metadata."))
         with self._lock:
             book = self._require_book(book_id)
             previous = book.get("reading_status", "unread")
@@ -667,7 +756,7 @@ class Library:
         check_cancel(cancel)
         source = Path(path).expanduser().resolve(strict=True)
         if not source.is_file():
-            raise ValueError(_("Выберите файл книги."))
+            raise ValueError(_("Select a book file."))
         limit = file_size_limit(source)
         if source.stat().st_size > limit:
             raise ValueError(file_size_error(source))
@@ -689,7 +778,7 @@ class Library:
             with os.fdopen(descriptor, "rb") as incoming, temporary.open("xb") as output:
                 details = os.fstat(incoming.fileno())
                 if not stat.S_ISREG(details.st_mode):
-                    raise ValueError(_("Выберите файл книги."))
+                    raise ValueError(_("Select a book file."))
                 if details.st_size > limit:
                     raise ValueError(file_size_error(source))
                 while chunk := incoming.read(min(1024 * 1024, limit - copied + 1)):
@@ -778,7 +867,7 @@ class Library:
     def _require_book(self, book_id: str) -> dict[str, Any]:
         book = self.find(book_id)
         if book is None:
-            raise KeyError(_("Книга не найдена: {book_id}").format(book_id=book_id))
+            raise KeyError(_("Book not found: {book_id}").format(book_id=book_id))
         return book
 
     def update_progress(self, book_id: str, chapter: int, offset: int) -> None:
@@ -795,6 +884,23 @@ class Library:
                 except Exception:
                     book.update(chapter=previous[0], offset=previous[1])
                     raise
+
+    def update_document_view(self, book_id: str, fit: str, rotation: int) -> None:
+        with self._lock:
+            book = self._require_book(book_id)
+            changes = _document_view(fit, rotation)
+            if all(book.get(key) == value for key, value in changes.items()):
+                return
+            previous = dict(book)
+            book.update(changes)
+            try:
+                self.save()
+            except _CommittedSaveError:
+                raise
+            except Exception:
+                book.clear()
+                book.update(previous)
+                raise
 
     def update_reading_progress(self, book_id: str, chapter: int, offset: int, percent: float) -> None:
         """Persist a position and its display progress in one transaction.
@@ -821,7 +927,7 @@ class Library:
         self, book_id: str, chapter: int, offset: int, label: str, *, note: str = "", page: int | None = None,
     ) -> None:
         if not isinstance(note, str) or (page is not None and (type(page) is not int or page < 1)):
-            raise ValueError(_("Некорректная закладка."))
+            raise ValueError(_("Invalid bookmark."))
         bookmark = {"chapter": _position(chapter), "offset": _position(offset), "label": str(label).strip()}
         if note.strip():
             bookmark["note"] = note.strip()
@@ -857,7 +963,7 @@ class Library:
 
     def edit_bookmark(self, book_id: str, index: int, note: str) -> None:
         if not isinstance(note, str):
-            raise ValueError(_("Некорректная закладка."))
+            raise ValueError(_("Invalid bookmark."))
         with self._lock:
             _position(index)
             bookmark = self._require_book(book_id)["bookmarks"][index]
@@ -893,10 +999,10 @@ class Library:
     def add_catalog(self, name: str, url: str) -> None:
         name, url = name.strip(), _catalog_url(url)
         if not name:
-            raise ValueError(_("Укажите название каталога."))
+            raise ValueError(_("Enter a catalog name."))
         with self._lock:
             if any(catalog["url"] == url for catalog in self.catalogs):
-                raise ValueError(_("Этот каталог уже добавлен."))
+                raise ValueError(_("This catalog has already been added."))
             self.catalogs.append({"name": name, "url": url})
             try:
                 self.save()

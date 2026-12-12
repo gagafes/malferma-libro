@@ -1,6 +1,6 @@
 """Small, process-local gettext interface shared by the GUI and its workers.
 
-Russian strings are the source catalog.  Importing a reader module alone does
+English strings are the source messages. Importing a reader module alone does
 not change its messages; the application selects its language at startup and
 can replace the active catalog while its existing windows remain open.
 """
@@ -14,58 +14,40 @@ from typing import Mapping
 
 
 # Endonyms stay readable when the surrounding interface uses another language.
-# Keep the original choices first so stored UI indices and keyboard habits do
-# not change as languages are added; only codes are persisted to settings.
+# Only the selected interface locales are shipped. Settings persist codes,
+# so removing an entry never reassigns a saved selection to another language.
 LANGUAGE_CHOICES = (
-    ("ru", "Русский"),
-    ("en", "English"),
-    ("eo", "Esperanto"),
-    ("uk", "Українська"),
-    ("ar", "العربية"),
-    ("he", "עברית"),
-    ("de", "Deutsch"),
-    ("kk", "Қазақша"),
-    ("fa", "فارسی"),
-    ("lt", "Lietuvių"),
-    ("lv", "Latviešu"),
-    ("et", "Eesti"),
-    ("es", "Español"),
-    ("fr", "Français"),
-    ("it", "Italiano"),
-    ("pt", "Português"),
-    ("ro", "Română"),
-    ("ca", "Català"),
-    ("nl", "Nederlands"),
-    ("sv", "Svenska"),
-    ("da", "Dansk"),
-    ("nb", "Norsk bokmål"),
-    ("nn", "Norsk nynorsk"),
-    ("is", "Íslenska"),
-    ("tr", "Türkçe"),
-    ("az", "Azərbaycanca"),
-    ("uz", "Oʻzbekcha"),
-    ("ky", "Кыргызча"),
-    ("tt", "Татарча"),
-    ("tk", "Türkmençe"),
-    ("am", "አማርኛ"),
-    ("mt", "Malti"),
-    ("yi", "ייִדיש"),
-    ("be", "Беларуская"),
-    ("pl", "Polski"),
-    ("cs", "Čeština"),
-    ("sk", "Slovenčina"),
-    ("sl", "Slovenščina"),
-    ("hr", "Hrvatski"),
-    ("bs", "Bosanski"),
-    ("sr", "Српски"),
-    ("sr_Latn", "Srpski (latinica)"),
-    ("mk", "Македонски"),
-    ("bg", "Български"),
-    ("eu", "Euskara"),
-    ("sq", "Shqip"),
-    ("hsb", "Hornjoserbšćina"),
-    ("dsb", "Dolnoserbšćina"),
-    ("rue", "Русиньскый"),
+    ('en', 'English'),
+    ('uk', 'Українська'),
+    ('ar', 'العربية'),
+    ('he', 'עברית'),
+    ('ru', 'Русский'),
+    ('de', 'Deutsch'),
+    ('fa', 'فارسی'),
+    ('lt', 'Lietuvių'),
+    ('lv', 'Latviešu'),
+    ('et', 'Eesti'),
+    ('es', 'Español'),
+    ('fr', 'Français'),
+    ('it', 'Italiano'),
+    ('pt', 'Português'),
+    ('ro', 'Română'),
+    ('ca', 'Català'),
+    ('nl', 'Nederlands'),
+    ('sv', 'Svenska'),
+    ('tr', 'Türkçe'),
+    ('am', 'አማርኛ'),
+    ('pl', 'Polski'),
+    ('cs', 'Čeština'),
+    ('sk', 'Slovenčina'),
+    ('sl', 'Slovenščina'),
+    ('hr', 'Hrvatski'),
+    ('sr', 'Српски'),
+    ('bg', 'Български'),
+    ('sq', 'Shqip'),
+    ("ja", "日本語"),
+    ("zh", "简体中文"),
+    ("ko", "한국어"),
 )
 SUPPORTED_LANGUAGES = tuple(code for code, _name in LANGUAGE_CHOICES)
 INTERFACE_LANGUAGE_CODES = ("system", *SUPPORTED_LANGUAGES)
@@ -81,7 +63,7 @@ SPEECH_LANGUAGE_CHOICES = (
     ("pt", "Português"),
 )
 SPEECH_LANGUAGE_CODES = ("auto", *(code for code, _name in SPEECH_LANGUAGE_CHOICES))
-RTL_LANGUAGES = frozenset({"ar", "he", "fa", "yi"})
+RTL_LANGUAGES = frozenset({"ar", "he", "fa"})
 DOMAIN = "malferma-libro"
 LOCALE_DIR = Path(__file__).resolve().parent / "locale"
 
@@ -94,11 +76,11 @@ def _language_code(value: str) -> str | None:
     locale_name, _separator, modifier = name.partition("@")
     parts = locale_name.split(".", 1)[0].split("_")
     base = parts[0]
-    base = {"iw": "he", "ji": "yi", "no": "nb", "mo": "ro"}.get(base, base)
+    base = {"iw": "he", "mo": "ro"}.get(base, base)
     # A BCP 47 script follows the language. A later "latn" can instead be a
     # numbering system (sr-Cyrl-RS-u-nu-latn) or private-use content.
     if base == "sr" and (parts[1:2] == ["latn"] or modifier in {"latin", "latn"}):
-        return "sr_Latn"
+        return None  # The Latin Serbian interface is not shipped.
     if base in {"c", "posix"}:
         return "en"
     return base if base in SUPPORTED_LANGUAGES else None
@@ -114,7 +96,7 @@ def resolve_language(choice: str = "system", environ: Mapping[str, str] | None =
 
     LANGUAGE is a colon-separated preference list, followed by the effective
     LC_ALL / LC_MESSAGES / LANG locale. Unsupported languages fall back to
-    English; Russian remains an explicit, fully supported source language.
+    English.
     """
     if choice != "system":
         return _language_code(choice) or "en"
@@ -130,17 +112,24 @@ def resolve_language(choice: str = "system", environ: Mapping[str, str] | None =
     return "en"
 
 
+def translation_for(language: str) -> gettext.NullTranslations:
+    """Load a resolved language, falling back to the English source messages."""
+    if language == "en" or language not in SUPPORTED_LANGUAGES:
+        return gettext.NullTranslations()
+    # Load exactly the selected catalog without expanding locale variants.
+    path = Path(LOCALE_DIR) / language / "LC_MESSAGES" / f"{DOMAIN}.mo"
+    try:
+        with path.open("rb") as stream:
+            return gettext.GNUTranslations(stream)
+    except FileNotFoundError:
+        return gettext.NullTranslations()
+
+
 def configure_language(choice: str = "system", environ: Mapping[str, str] | None = None) -> str:
     """Load the selected bundled catalog and atomically replace the translator."""
     global _translator
     language = resolve_language(choice, environ)
-    if language == "ru":
-        translator = gettext.NullTranslations()
-    else:
-        translator = gettext.translation(
-            DOMAIN, localedir=LOCALE_DIR, languages=[language], fallback=True,
-        )
-    _translator = translator
+    _translator = translation_for(language)
     return language
 
 

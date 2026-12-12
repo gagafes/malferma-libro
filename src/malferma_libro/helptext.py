@@ -5,7 +5,7 @@ from __future__ import annotations
 from importlib.resources import files
 
 from . import APP_NAME, __version__
-from .i18n import resolve_language
+from .i18n import N_, resolve_language, translation_for
 
 
 MANUAL_LANGUAGES = ("ru", "en", "de", "uk")
@@ -37,72 +37,8 @@ def license_text() -> str:
 
 
 def short_help(language: str = "system") -> str:
-    """Return the full small CLI reference in RU, EN, DE or UK."""
-    language = manual_language(language)
-    if language == "ru":
-        return f"""{APP_NAME} {__version__} — читалка EPUB, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu и CBZ
-
-Использование: malferma-libro [ПАРАМЕТРЫ] [--] [ФАЙЛ ...]
-
-  -h, --help       Краткая справка без запуска графического интерфейса
-      --manual     Полное руководство на языке окружения (иначе английский)
-      --manual=КОД Язык руководства: ru, en, de или uk
-      --license    Полный текст GNU GPL v3 в терминале
-      --version    Название и версия программы
-      --           Все последующие аргументы считаются именами файлов
-
-Примеры:
-  malferma-libro "Книга с пробелами.epub" "Другая книга.fb2"
-  malferma-libro -- -книга.txt
-  malferma-libro --manual
-  malferma-libro --manual=ru
-
-Руководство также доступно в меню приложения, по умолчанию по F1,
-и в man malferma-libro.
-"""
-    if language == "de":
-        return f"""{APP_NAME} {__version__} — Leseprogramm für EPUB, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu und CBZ
-
-Verwendung: malferma-libro [OPTIONEN] [--] [DATEI ...]
-
-  -h, --help       Diese Hilfe ohne grafische Oberfläche anzeigen
-      --manual     Vollständiges Handbuch gemäß Sprachumgebung (sonst Englisch)
-      --manual=CODE Sprache des Handbuchs: ru, en, de oder uk
-      --license    Vollständigen Text der GNU GPL v3 im Terminal ausgeben
-      --version    Namen und Version der Anwendung ausgeben
-      --           Alle folgenden Argumente als Dateinamen behandeln
-
-Beispiele:
-  malferma-libro "Buch mit Leerzeichen.epub" "Другая книга.fb2"
-  malferma-libro -- -buch.txt
-  malferma-libro --manual
-  malferma-libro --manual=de
-
-Das Handbuch ist auch im Anwendungsmenü, standardmäßig mit F1
-und mit man malferma-libro verfügbar.
-"""
-    if language == "uk":
-        return f"""{APP_NAME} {__version__} — читалка EPUB, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu і CBZ
-
-Використання: malferma-libro [ПАРАМЕТРИ] [--] [ФАЙЛ ...]
-
-  -h, --help       Коротка довідка без запуску графічного інтерфейсу
-      --manual     Повний посібник мовою оточення (інакше англійською)
-      --manual=КОД Мова посібника: ru, en, de або uk
-      --license    Повний текст GNU GPL v3 у терміналі
-      --version    Назва та версія програми
-      --           Усі наступні аргументи вважаються назвами файлів
-
-Приклади:
-  malferma-libro "Книга з пробілами.epub" "Інша книга.fb2"
-  malferma-libro -- -книга.txt
-  malferma-libro --manual
-  malferma-libro --manual=uk
-
-Посібник також доступний у меню програми, типово за клавішею F1,
-і в man malferma-libro.
-"""
-    return f"""{APP_NAME} {__version__} — EPUB, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ reader
+    """Return CLI help with the manual's supported languages and fallback."""
+    message = N_("""{APP_NAME} {__version__} — EPUB, MOBI, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ reader
 
 Usage: malferma-libro [OPTIONS] [--] [FILE ...]
 
@@ -114,11 +50,14 @@ Usage: malferma-libro [OPTIONS] [--] [FILE ...]
       --           Treat all following arguments as filenames
 
 Examples:
-  malferma-libro "Book with spaces.epub" "Другая книга.fb2"
+  malferma-libro "Book with spaces.epub" "Another book.fb2"
   malferma-libro -- -book.txt
   malferma-libro --manual
   malferma-libro --manual=en
 
 The manual is also available in the application menu, with F1 by default,
 and in man malferma-libro.
-"""
+""")
+    return translation_for(manual_language(language)).gettext(message).format(
+        APP_NAME=APP_NAME, __version__=__version__,
+    )

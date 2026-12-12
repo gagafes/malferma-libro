@@ -27,7 +27,7 @@ SPEC.loader.exec_module(translations)
 
 def header(language="en", plurals="nplurals=2; plural=(n != 1);"):
     return translations.Entry("", {0: (
-        "Project-Id-Version: Malferma Libro 0.5.0\n"
+        "Project-Id-Version: Malferma Libro 0.6.0\n"
         f"Language: {language}\n"
         "MIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\n"
         "Content-Transfer-Encoding: 8bit\n"
@@ -37,30 +37,57 @@ def header(language="en", plurals="nplurals=2; plural=(n != 1);"):
 
 class CatalogTests(unittest.TestCase):
     def tearDown(self):
-        i18n.configure_language("ru")
+        i18n.configure_language("en")
 
     def test_editable_catalogs_cover_source_and_match_runtime(self):
         expected = set(translations.source_messages())
         template = translations.read_po(ROOT / "po" / "malferma-libro.pot")
         self.assertEqual({entry.key for entry in template}, expected | {""})
         self.assertEqual({path.stem for path in (ROOT / "po").glob("*.po")},
-                         set(i18n.SUPPORTED_LANGUAGES) - {"ru"})
+                         set(i18n.SUPPORTED_LANGUAGES) - {"en"})
         for language in i18n.SUPPORTED_LANGUAGES:
             with self.subTest(language=language):
                 self.assertEqual(i18n.configure_language(language), language)
-                self.assertTrue(i18n._("Сетевые библиотеки"))
-                if language == "ru":
-                    self.assertEqual(i18n._("Сетевые библиотеки"), "Сетевые библиотеки")
+                if language == "en":
+                    self.assertEqual(i18n._("Online libraries"), "Online libraries")
                     continue
                 entries = translations.read_po(ROOT / "po" / f"{language}.po")
                 compiled = translations.validate(entries, language, expected)
                 mo = i18n.LOCALE_DIR / language / "LC_MESSAGES" / "malferma-libro.mo"
                 self.assertEqual(mo.read_bytes(), compiled)
-                self.assertNotEqual(i18n._("Сетевые библиотеки"), "Сетевые библиотеки")
+                self.assertEqual(i18n._("Online libraries"),
+                                 next(entry.translations[0] for entry in entries if entry.msgid == "Online libraries"))
+
+    def test_english_source_and_fallback_for_missing_catalog(self):
+        for message in translations.source_messages():
+            self.assertNotRegex(message, r"[\u0400-\u052f]")
+        i18n.configure_language("ru")
+        self.assertEqual(i18n._("Online libraries"), "Сетевые библиотеки")
+        with tempfile.TemporaryDirectory() as directory, patch.object(i18n, "LOCALE_DIR", directory):
+            i18n.configure_language("ru")
+            self.assertEqual(i18n._("Online libraries"), "Online libraries")
+        i18n.configure_language("system", {"LC_ALL": "xx_XX.UTF-8"})
+        self.assertEqual(i18n._("Online libraries"), "Online libraries")
+
+    def test_serbian_latin_omissions_fall_back_to_english(self):
+        message = "Online libraries"
+        with tempfile.TemporaryDirectory() as directory:
+            locale = Path(directory)
+            for language, value in (("sr", "Мрежне библиотеке"), ("sr_Latn", "")):
+                path = locale / language / "LC_MESSAGES" / "malferma-libro.mo"
+                path.parent.mkdir(parents=True)
+                path.write_bytes(translations.compile_mo([
+                    header(language), translations.Entry(message, {0: value}),
+                ]))
+            with patch.object(i18n, "LOCALE_DIR", locale):
+                i18n.configure_language("sr-Latn")
+                self.assertEqual(i18n._(message), message)
+                i18n.configure_language("sr")
+                self.assertEqual(i18n._(message), "Мрежне библиотеке")
 
     def test_standard_po_multiline_context_and_plural_round_trip(self):
         fixture = '''msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.5.0\\n"
+msgstr "Project-Id-Version: Malferma Libro 0.6.0\\n"
 "Language: en\\n"
 "Content-Type: text/plain; charset=UTF-8\\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\\n"
@@ -110,7 +137,7 @@ msgstr "line\\nwith \\"quotes\\""
             source.mkdir()
             po.mkdir()
             (source / "i18n.py").write_text('LANGUAGE_CHOICES = (("ru", "Русский"), ("en", "English"))\n', encoding="utf-8")
-            translations.write_po(po / "en.po", [header()], {})
+            translations.write_po(po / "ru.po", [header("ru")], {})
             translations.write_po(po / "malferma-libro.pot", [header()], {})
             argv = ["translations.py", "--check", "--output-dir", str(root / "locale")]
             errors = io.StringIO()
@@ -126,19 +153,19 @@ msgstr "line\\nwith \\"quotes\\""
     def test_live_language_selection_and_rtl_aliases(self):
         translate = i18n._
         i18n.configure_language("de-DE")
-        german = translate("Сетевые библиотеки")
+        german = translate("Online libraries")
         i18n.configure_language("uk-UA")
-        ukrainian = translate("Сетевые библиотеки")
+        ukrainian = translate("Online libraries")
         self.assertNotEqual(german, ukrainian)
-        for language in ("ar", "he_IL", "fa-IR", "yi"):
+        for language in ("ar", "he_IL", "fa-IR"):
             self.assertTrue(i18n.is_rtl_language(language))
         self.assertFalse(i18n.is_rtl_language("uk-UA"))
-        self.assertEqual(i18n.resolve_language("system", {"LC_ALL": "eo.UTF-8"}), "eo")
+        self.assertEqual(i18n.resolve_language("system", {"LC_ALL": "eo.UTF-8"}), "en")
 
     def test_locale_precedence_aliases_and_script_subtags(self):
-        for value, expected in (("sr-Latn-RS", "sr_Latn"), ("sr_RS.UTF-8@latin", "sr_Latn"),
+        for value, expected in (("sr-Latn-RS", "en"), ("sr_RS.UTF-8@latin", "en"),
                                 ("sr-Cyrl-RS-u-nu-latn", "sr"), ("iw_IL", "he"),
-                                ("ji", "yi"), ("no_NO", "nb"), ("C.UTF-8", "en")):
+                                ("ji", "en"), ("no_NO", "en"), ("C.UTF-8", "en")):
             with self.subTest(locale=value):
                 self.assertEqual(i18n.resolve_language(value), expected)
         self.assertEqual(i18n.resolve_language("system", {"LANGUAGE": "xx:uk:de", "LC_ALL": "en"}), "uk")
@@ -150,7 +177,10 @@ msgstr "line\\nwith \\"quotes\\""
             with self.subTest(language=language):
                 self.assertEqual(manual_language(language), language)
                 self.assertIn(f"--manual={language}", short_help(language))
-                self.assertIn("0.5.0", short_help(language))
+                self.assertIn("0.6.0", short_help(language))
+        self.assertIn("Использование:", short_help("ru"))
+        self.assertIn("Verwendung:", short_help("de"))
+        self.assertIn("Використання:", short_help("uk"))
         self.assertEqual(manual_language("ar"), "en")
         self.assertEqual(short_help("he"), short_help("en"))
 
@@ -167,14 +197,14 @@ class TranslationBindingTests(unittest.TestCase):
             self.properties["xalign"] = value
 
     def tearDown(self):
-        i18n.configure_language("ru")
+        i18n.configure_language("en")
 
     def test_live_formatted_labels_preserve_unicode_user_values(self):
         bindings = live_i18n.TranslationBindings()
         target = self.Target()
         title = "שלום — Україна — ŭ — e\u0301 — 👩🏽\u200d💻"
         i18n.configure_language("en")
-        value = live_i18n.localized("Обложка книги «{title}»").format(title=title)
+        value = live_i18n.localized("Cover of “{title}”").format(title=title)
         bindings.bind(target, label=value)
         self.assertIn(title, target.properties["label"])
         before = target.properties["label"]
@@ -186,7 +216,7 @@ class TranslationBindingTests(unittest.TestCase):
     def test_replacing_localized_text_with_book_text_clears_its_binding(self):
         bindings = live_i18n.TranslationBindings()
         target = self.Target()
-        bindings.bind(target, label=live_i18n.localized("Настройки"))
+        bindings.bind(target, label=live_i18n.localized("Settings"))
         bindings.bind(target, label="Настройки")
         i18n.configure_language("de")
         bindings.refresh()
@@ -195,23 +225,23 @@ class TranslationBindingTests(unittest.TestCase):
     def test_sequences_refresh_only_marked_messages_and_keep_direction(self):
         bindings = live_i18n.TranslationBindings()
         target = self.Target()
-        bindings.bind_sequence(target, "items", [live_i18n.localized("Настройки"), "Настройки"],
+        bindings.bind_sequence(target, "items", [live_i18n.localized("Settings"), "Настройки"],
                                lambda item, values: item.set_property("items", values))
         bindings.leading_label(target)
         i18n.configure_language("he")
         bindings.refresh(rtl=True)
-        self.assertEqual(target.properties["items"], (i18n._("Настройки"), "Настройки"))
+        self.assertEqual(target.properties["items"], (i18n._("Settings"), "Настройки"))
         self.assertEqual(target.properties["xalign"], 1)
         i18n.configure_language("uk")
         bindings.refresh(rtl=False)
-        self.assertEqual(target.properties["items"], (i18n._("Настройки"), "Настройки"))
+        self.assertEqual(target.properties["items"], (i18n._("Settings"), "Настройки"))
         self.assertEqual(target.properties["xalign"], 0)
 
     def test_bindings_do_not_retain_removed_rows(self):
         bindings = live_i18n.TranslationBindings()
         target = self.Target()
         reference = weakref.ref(target)
-        bindings.bind(target, label=live_i18n.localized("Настройки"))
+        bindings.bind(target, label=live_i18n.localized("Settings"))
         bindings.leading_label(target)
         del target
         gc.collect()

@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+bundle=$(readlink -f -- "$0")
+directory=$(mktemp -d "${TMPDIR:-/tmp}/malferma-libro-XXXXXXXX")
+trap 'rm -rf -- "$directory"' 0
+trap 'exit 130' INT
+trap 'exit 143' TERM
+tail -n +@PAYLOAD_LINE@ "$bundle" | tar -xz -C "$directory"
+"$directory/AppRun" "$@"
+exit "$?"

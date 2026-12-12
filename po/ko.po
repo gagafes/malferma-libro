@@ -1,0 +1,2113 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Translations of the English source messages.
+
+msgid ""
+msgstr "Project-Id-Version: Malferma Libro 0.6.0\nLanguage: ko\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\n"
+
+#: src/malferma_libro/library_ui.py:121
+msgid " · Found: {count}"
+msgstr " · 검색 결과: {count}"
+
+#: src/malferma_libro/app.py:990
+msgid "100% uses the selected page fit"
+msgstr "100%에서 선택한 페이지 맞춤 사용"
+
+#: src/malferma_libro/voices.py:431
+msgid "A Piper voice for the selected language is unavailable."
+msgstr "선택한 언어의 Piper 음성이 없습니다."
+
+#: src/malferma_libro/speech.py:387
+msgid "A Piper voice for “{language}” is not installed. Download the voice in settings."
+msgstr "“{language}” Piper 음성이 설치되지 않았습니다. 설정에서 다운로드하세요."
+
+#: src/malferma_libro/books.py:651 src/malferma_libro/books.py:668
+msgid "A file inside the book exceeds the size limit"
+msgstr "책 내부 파일이 크기 제한을 초과합니다"
+
+#: src/malferma_libro/cbz.py:467 src/malferma_libro/djvu.py:375 src/malferma_libro/pdf.py:284
+msgid "A page image cannot replace the book file"
+msgstr "페이지 이미지로 책 파일을 덮어쓸 수 없습니다"
+
+#: src/malferma_libro/app.py:488
+msgid "About"
+msgstr "정보"
+
+#: src/malferma_libro/task_ui.py:195
+msgid "Access denied. Check file permissions or choose another folder."
+msgstr "접근이 거부되었습니다. 파일 권한을 확인하거나 다른 폴더를 선택하세요."
+
+#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1415 src/malferma_libro/app.py:613 src/malferma_libro/shortcuts.py:36
+msgid "Accessibility"
+msgstr "접근성"
+
+#: src/malferma_libro/task_ui.py:132
+msgid "Action cancelled: {action}. Changes already made are preserved."
+msgstr "작업이 취소되었습니다: {action}. 이미 적용된 변경 사항은 유지됩니다."
+
+#: src/malferma_libro/app.py:2903 src/malferma_libro/app.py:910 src/malferma_libro/desktop.py:252
+msgid "Add"
+msgstr "추가"
+
+#: src/malferma_libro/narration_ui.py:198 src/malferma_libro/narration_ui.py:200
+msgid "Add Piper model"
+msgstr "Piper 모델 추가"
+
+#: src/malferma_libro/app.py:2809
+msgid "Add Project Gutenberg"
+msgstr "Project Gutenberg 추가"
+
+#: src/malferma_libro/app.py:452
+msgid "Add a book or connect to an OPDS catalog."
+msgstr "책을 추가하거나 OPDS 카탈로그에 연결하세요."
+
+#: src/malferma_libro/app.py:2749 src/malferma_libro/app.py:2882
+msgid "Add a catalog"
+msgstr "카탈로그 추가"
+
+#: src/malferma_libro/app.py:2901
+msgid "Add an OPDS catalog"
+msgstr "OPDS 카탈로그 추가"
+
+#: src/malferma_libro/app.py:2805
+msgid "Add catalog"
+msgstr "카탈로그 추가"
+
+#: src/malferma_libro/app.py:1380 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
+msgid "Add font…"
+msgstr "글꼴 추가…"
+
+#: src/malferma_libro/narration_ui.py:54
+msgid "Add voice…"
+msgstr "음성 추가…"
+
+#: src/malferma_libro/narration_ui.py:124
+msgid "Add your own Piper model for this language."
+msgstr "이 언어에 사용할 Piper 모델을 직접 추가합니다."
+
+#: src/malferma_libro/app.py:956
+msgid "Adding books: {count}…"
+msgstr "책 추가 중: {count}…"
+
+#: src/malferma_libro/narration_ui.py:236
+msgid "Adding voice…"
+msgstr "음성 추가 중…"
+
+#: src/malferma_libro/opds.py:146
+msgid "Addresses containing a username or password are not supported."
+msgstr "사용자 이름이나 비밀번호가 포함된 주소는 지원하지 않습니다."
+
+#: src/malferma_libro/library_ui.py:47
+msgid "All books"
+msgstr "모든 책"
+
+#: src/malferma_libro/app.py:3167
+msgid "All catalogue results"
+msgstr "모든 카탈로그 검색 결과"
+
+#: src/malferma_libro/app.py:2772 src/malferma_libro/app.py:2888
+msgid "All catalogues"
+msgstr "모든 카탈로그"
+
+#: src/malferma_libro/app.py:654
+msgid "An EPUB, DRM-free MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown, and CBZ reader with a local library and OPDS catalogs."
+msgstr "로컬 서재와 OPDS 카탈로그를 지원하는 EPUB, DRM 없는 MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown, CBZ 리더입니다."
+
+#: src/malferma_libro/books.py:1274
+msgid "An FB2 archive must contain exactly one .fb2 file"
+msgstr "FB2 압축 파일에는 .fb2 파일이 정확히 하나 있어야 합니다"
+
+#: src/malferma_libro/opds.py:467
+msgid "An OPDS catalog in Atom format was expected."
+msgstr "Atom 형식의 OPDS 카탈로그가 필요합니다."
+
+#: src/malferma_libro/storage.py:450 src/malferma_libro/storage.py:470
+msgid "An empty library was created. Book files remain in the books folder and can be imported again."
+msgstr "빈 서재를 만들었습니다. 책 파일은 책 폴더에 남아 있으며 다시 가져올 수 있습니다."
+
+#: src/malferma_libro/books.py:688
+msgid "An internal EPUB link points outside the archive"
+msgstr "EPUB 내부 링크가 압축 파일 외부를 가리킵니다"
+
+#: src/malferma_libro/books.py:680
+msgid "An internal EPUB link points outside the book"
+msgstr "EPUB 내부 링크가 책 외부를 가리킵니다"
+
+#: src/malferma_libro/app.py:1413 src/malferma_libro/app.py:2495
+msgid "Applies to PDF, DjVu, and CBZ. The angle is saved for each document."
+msgstr "PDF, DjVu, CBZ에 적용됩니다. 각도는 문서별로 저장됩니다."
+
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1427
+msgid "Apply"
+msgstr "적용"
+
+#: src/malferma_libro/app.py:1373
+msgid "Auto-hide bars in windowed mode"
+msgstr "창 모드에서 도구 모음 자동 숨기기"
+
+#: src/malferma_libro/app.py:609 src/malferma_libro/auto_scroll_ui.py:15 src/malferma_libro/auto_scroll_ui.py:16 src/malferma_libro/shortcuts.py:60
+msgid "Auto-scroll"
+msgstr "자동 스크롤"
+
+#: src/malferma_libro/auto_scroll_ui.py:28
+msgid "Auto-scroll is available in continuous text mode."
+msgstr "자동 스크롤은 연속 텍스트 모드에서 사용할 수 있습니다."
+
+#: src/malferma_libro/narration_ui.py:114
+msgid "Automatic"
+msgstr "자동"
+
+#: src/malferma_libro/reader_preferences.py:72
+msgid "Automatic mode adjusts the page count to the reading area."
+msgstr "자동 모드는 읽기 영역에 맞게 페이지 수를 조정합니다."
+
+#: src/malferma_libro/reader_preferences.py:20
+msgid "Automatic page layout"
+msgstr "자동 페이지 배치"
+
+#: src/malferma_libro/reader_preferences.py:78
+msgid "Automatic page margins"
+msgstr "자동 페이지 여백"
+
+#: src/malferma_libro/app.py:2751 src/malferma_libro/app.py:972
+msgid "Back"
+msgstr "뒤로"
+
+#: src/malferma_libro/reader_preferences.py:153
+msgid "Background around the page"
+msgstr "페이지 주변 배경"
+
+#: src/malferma_libro/task_ui.py:52 src/malferma_libro/task_ui.py:72 src/malferma_libro/task_ui.py:73
+msgid "Background operations"
+msgstr "백그라운드 작업"
+
+#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1425
+msgid "Bold text"
+msgstr "굵은 글씨"
+
+#: src/malferma_libro/opds.py:642 src/malferma_libro/opds.py:658 src/malferma_libro/opds.py:664
+msgid "Book"
+msgstr "책"
+
+#: src/malferma_libro/library_ui.py:208 src/malferma_libro/library_ui.py:209
+msgid "Book actions"
+msgstr "책 작업"
+
+#: src/malferma_libro/app.py:1377
+msgid "Book font"
+msgstr "책 글꼴"
+
+#: src/malferma_libro/storage.py:870
+msgid "Book not found: {book_id}"
+msgstr "책을 찾을 수 없습니다: {book_id}"
+
+#: src/malferma_libro/app.py:2108
+msgid "Book opened. Your reading position is saved automatically."
+msgstr "책을 열었습니다. 읽던 위치는 자동으로 저장됩니다."
+
+#: src/malferma_libro/app.py:1056 src/malferma_libro/app.py:1125 src/malferma_libro/app.py:1126 src/malferma_libro/app.py:1353 src/malferma_libro/reader_preferences.py:296
+msgid "Book page"
+msgstr "책 페이지"
+
+#: src/malferma_libro/app.py:3169
+msgid "Book search"
+msgstr "책 검색"
+
+#: src/malferma_libro/reader_preferences.py:93
+msgid "Book title"
+msgstr "책 제목"
+
+#: src/malferma_libro/bookmarks_ui.py:37
+msgid "Bookmark"
+msgstr "책갈피"
+
+#: src/malferma_libro/bookmarks_ui.py:60
+msgid "Bookmark added."
+msgstr "책갈피를 추가했습니다."
+
+#: src/malferma_libro/bookmarks_ui.py:132 src/malferma_libro/bookmarks_ui.py:173 src/malferma_libro/bookmarks_ui.py:187
+msgid "Bookmark note"
+msgstr "책갈피 메모"
+
+#: src/malferma_libro/app.py:1022 src/malferma_libro/app.py:1023 src/malferma_libro/reader_preferences.py:95
+msgid "Bookmarks"
+msgstr "책갈피"
+
+#: src/malferma_libro/desktop.py:21
+msgid "Books (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
+msgstr "책 (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
+
+#: src/malferma_libro/library_ui.py:120
+msgid "Books: {count}"
+msgstr "책: {count}"
+
+#: src/malferma_libro/reader_preferences.py:106
+msgid "Bottom bar height, px"
+msgstr "하단 표시줄 높이(px)"
+
+#: src/malferma_libro/library_ui.py:48
+msgid "By author"
+msgstr "저자순"
+
+#: src/malferma_libro/library_ui.py:48
+msgid "By title"
+msgstr "제목순"
+
+#: src/malferma_libro/app.py:2902 src/malferma_libro/app.py:2938 src/malferma_libro/app.py:911 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:247 src/malferma_libro/library_ui.py:344 src/malferma_libro/narration_ui.py:199
+msgid "Cancel"
+msgstr "취소"
+
+#: src/malferma_libro/task_ui.py:98 src/malferma_libro/task_ui.py:99
+msgid "Cancel operation"
+msgstr "작업 취소"
+
+#: src/malferma_libro/search_ui.py:25
+msgid "Cancel search"
+msgstr "검색 취소"
+
+#: src/malferma_libro/task_ui.py:129
+msgid "Cancellation requested"
+msgstr "취소를 요청했습니다"
+
+#: src/malferma_libro/opds.py:522
+msgid "Catalog"
+msgstr "카탈로그"
+
+#: src/malferma_libro/app.py:3031
+msgid "Catalog loaded. Entries: {count}."
+msgstr "카탈로그를 불러왔습니다. 항목: {count}."
+
+#: src/malferma_libro/app.py:2983
+msgid "Catalog removed from the list."
+msgstr "목록에서 카탈로그를 제거했습니다."
+
+#: src/malferma_libro/opds.py:462
+msgid "Catalog: {exc}."
+msgstr "카탈로그: {exc}."
+
+#: src/malferma_libro/opds.py:451
+msgid "Catalogs with DTDs or XML entities are not supported."
+msgstr "DTD 또는 XML 엔터티가 포함된 카탈로그는 지원하지 않습니다."
+
+#: src/malferma_libro/app.py:2943
+msgid "Catalogue to remove"
+msgstr "제거할 카탈로그"
+
+#: src/malferma_libro/app.py:2774
+msgid "Catalogue to search"
+msgstr "검색할 카탈로그"
+
+#: src/malferma_libro/library_ui.py:211
+msgid "Change reading status"
+msgstr "읽기 상태 변경"
+
+#: src/malferma_libro/keybindings_ui.py:74
+msgid "Change shortcut"
+msgstr "단축키 변경"
+
+#: src/malferma_libro/books.py:842 src/malferma_libro/outline_ui.py:125
+msgid "Chapter {number}"
+msgstr "제 {number}장"
+
+#: src/malferma_libro/outline_ui.py:74
+msgid "Chapters"
+msgstr "장"
+
+#: src/malferma_libro/task_ui.py:199
+msgid "Check access to the file or folder and try again."
+msgstr "파일 또는 폴더의 접근 권한을 확인한 후 다시 시도하세요."
+
+#: src/malferma_libro/task_ui.py:209 src/malferma_libro/task_ui.py:209
+msgid "Choose a book…"
+msgstr "책 선택…"
+
+#: src/malferma_libro/app.py:2787
+msgid "Choose a catalogue or add your own network library."
+msgstr "카탈로그를 선택하거나 직접 온라인 서재를 추가하세요."
+
+#: src/malferma_libro/font_preferences.py:85
+msgid "Choose a local TTF or OTF file."
+msgstr "로컬 TTF 또는 OTF 파일을 선택하세요."
+
+#: src/malferma_libro/app.py:1405
+msgid "Clockwise"
+msgstr "시계 방향"
+
+#: src/malferma_libro/app.py:2255 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
+msgid "Close"
+msgstr "닫기"
+
+#: src/malferma_libro/keyboard_navigation.py:41
+msgid "Close a menu, cancel a gesture or exit fullscreen"
+msgstr "메뉴 닫기, 제스처 취소 또는 전체 화면 종료"
+
+#: src/malferma_libro/shortcuts.py:46
+msgid "Close main window"
+msgstr "주 창 닫기"
+
+#: src/malferma_libro/books.py:1151
+msgid "Comments"
+msgstr "댓글"
+
+#: src/malferma_libro/task_ui.py:146
+msgid "Completed: {percent}%"
+msgstr "완료: {percent}%"
+
+#: src/malferma_libro/app.py:608 src/malferma_libro/app.py:963 src/malferma_libro/app.py:964 src/malferma_libro/outline_ui.py:36 src/malferma_libro/outline_ui.py:50 src/malferma_libro/shortcuts.py:61
+msgid "Contents"
+msgstr "목차"
+
+#: src/malferma_libro/reader_preferences.py:91
+msgid "Contents button"
+msgstr "목차 버튼"
+
+#: src/malferma_libro/reader_preferences.py:102
+msgid "Contents heading"
+msgstr "목차 제목"
+
+#: src/malferma_libro/reader_preferences.py:101
+msgid "Contents sidebar"
+msgstr "목차 사이드바"
+
+#: src/malferma_libro/library_ui.py:132 src/malferma_libro/library_ui.py:71
+msgid "Continue reading"
+msgstr "계속 읽기"
+
+#: src/malferma_libro/app.py:1201
+msgid "Copy"
+msgstr "복사"
+
+#: src/malferma_libro/font_preferences.py:88
+msgid "Could not add font"
+msgstr "글꼴을 추가할 수 없습니다"
+
+#: src/malferma_libro/app.py:2844 src/malferma_libro/app.py:2926
+msgid "Could not add the catalog"
+msgstr "카탈로그를 추가할 수 없습니다"
+
+#: src/malferma_libro/app.py:706
+msgid "Could not complete the action"
+msgstr "작업을 완료할 수 없습니다"
+
+#: src/malferma_libro/library_ui.py:260
+msgid "Could not delete the book"
+msgstr "책을 삭제할 수 없습니다"
+
+#: src/malferma_libro/speech.py:258
+msgid "Could not determine a supported read-aloud language. Select Russian, Ukrainian, English, German, French, Spanish, Italian or Portuguese in settings."
+msgstr "지원되는 낭독 언어를 확인할 수 없습니다. 설정에서 러시아어, 우크라이나어, 영어, 독일어, 프랑스어, 스페인어, 이탈리아어 또는 포르투갈어를 선택하세요."
+
+#: src/malferma_libro/djvu.py:319
+msgid "Could not determine the DjVu page dimensions"
+msgstr "DjVu 페이지 크기를 확인할 수 없습니다"
+
+#: src/malferma_libro/pdf.py:128
+msgid "Could not determine the PDF page dimensions"
+msgstr "PDF 페이지 크기를 확인할 수 없습니다"
+
+#: src/malferma_libro/voices.py:420 src/malferma_libro/voices.py:422
+msgid "Could not download the Piper voice."
+msgstr "Piper 음성을 다운로드할 수 없습니다."
+
+#: src/malferma_libro/books.py:666
+msgid "Could not extract a file from the book: {name}"
+msgstr "책에서 파일을 추출할 수 없습니다: {name}"
+
+#: src/malferma_libro/opds.py:681
+msgid "Could not find an available filename."
+msgstr "사용 가능한 파일 이름을 찾을 수 없습니다."
+
+#: src/malferma_libro/app.py:2439
+msgid "Could not load page {page}"
+msgstr "{page}페이지를 불러올 수 없습니다"
+
+#: src/malferma_libro/font_preferences.py:55
+msgid "Could not load reader fonts."
+msgstr "리더 글꼴을 불러올 수 없습니다."
+
+#: src/malferma_libro/speech.py:459
+msgid "Could not load the Piper voice."
+msgstr "Piper 음성을 불러올 수 없습니다."
+
+#: src/malferma_libro/app.py:2440
+msgid "Could not load the page. Select “Retry” or choose another page."
+msgstr "페이지를 불러올 수 없습니다. “다시 시도”를 선택하거나 다른 페이지를 선택하세요."
+
+#: src/malferma_libro/djvu.py:51
+msgid "Could not open the DjVu file"
+msgstr "DjVu 파일을 열 수 없습니다"
+
+#: src/malferma_libro/pdf.py:68
+msgid "Could not open the PDF file"
+msgstr "PDF 파일을 열 수 없습니다"
+
+#: src/malferma_libro/app.py:261
+msgid "Could not open the library"
+msgstr "서재를 열 수 없습니다"
+
+#: src/malferma_libro/mobi.py:79
+msgid "Could not open this MOBI book. The file may be damaged or protected by DRM."
+msgstr "이 MOBI 책을 열 수 없습니다. 파일이 손상되었거나 DRM으로 보호되어 있을 수 있습니다."
+
+#: src/malferma_libro/search_ui.py:179
+msgid "Could not perform the search."
+msgstr "검색을 수행할 수 없습니다."
+
+#: src/malferma_libro/speech.py:461
+msgid "Could not play the read-aloud audio."
+msgstr "낭독 음성을 재생할 수 없습니다."
+
+#: src/malferma_libro/cbz.py:364 src/malferma_libro/cbz.py:447
+msgid "Could not process the CBZ page image."
+msgstr "CBZ 페이지 이미지를 처리할 수 없습니다."
+
+#: src/malferma_libro/djvu.py:190
+msgid "Could not process the DjVu. "
+msgstr "DjVu를 처리할 수 없습니다. "
+
+#: src/malferma_libro/cbz.py:53
+msgid "Could not read CBZ: the archive is damaged, unsupported, or exceeds the permitted limits."
+msgstr "CBZ를 읽을 수 없습니다. 압축 파일이 손상되었거나 지원되지 않거나 허용된 제한을 초과합니다."
+
+#: src/malferma_libro/search_ui.py:220
+msgid "Could not read text on pages: {count}."
+msgstr "텍스트를 읽을 수 없는 페이지: {count}."
+
+#: src/malferma_libro/djvu.py:178
+msgid "Could not read the DjVu: the file is damaged or has an unsupported structure"
+msgstr "DjVu를 읽을 수 없습니다. 파일이 손상되었거나 지원되지 않는 구조입니다"
+
+#: src/malferma_libro/pdf.py:118
+msgid "Could not read the PDF: the file is damaged or has an unsupported structure"
+msgstr "PDF를 읽을 수 없습니다. 파일이 손상되었거나 지원되지 않는 구조입니다"
+
+#: src/malferma_libro/books.py:1308 src/malferma_libro/markup.py:81
+msgid "Could not read the book: {exc}"
+msgstr "책을 읽을 수 없습니다: {exc}"
+
+#: src/malferma_libro/speech.py:453
+msgid "Could not read the text aloud: {error}"
+msgstr "텍스트를 낭독할 수 없습니다: {error}"
+
+#: src/malferma_libro/font_preferences.py:108
+msgid "Could not remove font"
+msgstr "글꼴을 제거할 수 없습니다"
+
+#: src/malferma_libro/bookmarks_ui.py:85
+msgid "Could not remove the bookmark"
+msgstr "책갈피를 제거할 수 없습니다"
+
+#: src/malferma_libro/task_ui.py:197
+msgid "Could not retrieve data. Check the connection and catalog address, then try again."
+msgstr "데이터를 가져올 수 없습니다. 연결과 카탈로그 주소를 확인한 후 다시 시도하세요."
+
+#: src/malferma_libro/opds.py:283
+msgid "Could not retrieve data: {exc}"
+msgstr "데이터를 가져올 수 없습니다: {exc}"
+
+#: src/malferma_libro/app.py:2376
+msgid "Could not rotate the page"
+msgstr "페이지를 회전할 수 없습니다"
+
+#: src/malferma_libro/cbz.py:478
+msgid "Could not save the CBZ page image."
+msgstr "CBZ 페이지 이미지를 저장할 수 없습니다."
+
+#: src/malferma_libro/djvu.py:390
+msgid "Could not save the DjVu page image"
+msgstr "DjVu 페이지 이미지를 저장할 수 없습니다"
+
+#: src/malferma_libro/pdf.py:312
+msgid "Could not save the PDF page image"
+msgstr "PDF 페이지 이미지를 저장할 수 없습니다"
+
+#: src/malferma_libro/voices.py:452 src/malferma_libro/voices.py:520
+msgid "Could not save the Piper voice."
+msgstr "Piper 음성을 저장할 수 없습니다."
+
+#: src/malferma_libro/bookmarks_ui.py:57
+msgid "Could not save the bookmark"
+msgstr "책갈피를 저장할 수 없습니다"
+
+#: src/malferma_libro/app.py:2964
+msgid "Could not save the catalog list"
+msgstr "카탈로그 목록을 저장할 수 없습니다"
+
+#: src/malferma_libro/app.py:1965 src/malferma_libro/app.py:2002 src/malferma_libro/app.py:2060 src/malferma_libro/app.py:2509 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:234
+msgid "Could not save the library"
+msgstr "서재를 저장할 수 없습니다"
+
+#: src/malferma_libro/bookmarks_ui.py:227
+msgid "Could not save the note"
+msgstr "메모를 저장할 수 없습니다"
+
+#: src/malferma_libro/app.py:2719
+msgid "Could not save the reading position"
+msgstr "읽던 위치를 저장할 수 없습니다"
+
+#: src/malferma_libro/speech.py:458
+msgid "Could not start Piper."
+msgstr "Piper를 시작할 수 없습니다."
+
+#: src/malferma_libro/pdf.py:108
+msgid "Could not start the PDF processor. "
+msgstr "PDF 처리 프로그램을 시작할 수 없습니다. "
+
+#: src/malferma_libro/speech.py:460
+msgid "Could not synthesize speech with Piper."
+msgstr "Piper로 음성을 합성할 수 없습니다."
+
+#: src/malferma_libro/app.py:1405
+msgid "Counterclockwise"
+msgstr "시계 반대 방향"
+
+#: src/malferma_libro/cover_ui.py:117 src/malferma_libro/cover_ui.py:125
+msgid "Cover of “{title}”"
+msgstr "“{title}” 표지"
+
+#: src/malferma_libro/cover_ui.py:135
+msgid "Cover unavailable"
+msgstr "표지 없음"
+
+#: src/malferma_libro/app.py:1412
+msgid "Current document angle"
+msgstr "현재 문서 각도"
+
+#: src/malferma_libro/keybindings_ui.py:51
+msgid "Custom"
+msgstr "사용자 지정"
+
+#: src/malferma_libro/app.py:1383
+msgid "Custom fonts"
+msgstr "사용자 글꼴"
+
+#: src/malferma_libro/reader_preferences.py:152
+msgid "Custom page color"
+msgstr "사용자 지정 페이지 색상"
+
+#: src/malferma_libro/books.py:626 src/malferma_libro/books.py:647
+msgid "Damaged ZIP book archive"
+msgstr "책 ZIP 압축 파일이 손상되었습니다"
+
+#: src/malferma_libro/app.py:1311
+msgid "Dark"
+msgstr "어둡게"
+
+#: src/malferma_libro/app.py:1356
+msgid "Day"
+msgstr "주간"
+
+#: src/malferma_libro/reader_preferences.py:98 src/malferma_libro/shortcuts.py:48
+msgid "Day / night mode"
+msgstr "주간/야간 모드"
+
+#: src/malferma_libro/app.py:1143 src/malferma_libro/app.py:614
+msgid "Decrease text size"
+msgstr "글자 작게"
+
+#: src/malferma_libro/shortcuts.py:52
+msgid "Decrease text size or page zoom"
+msgstr "글자 크기 또는 페이지 배율 줄이기"
+
+#: src/malferma_libro/keybindings_ui.py:248 src/malferma_libro/keybindings_ui.py:51
+msgid "Default"
+msgstr "기본값"
+
+#: src/malferma_libro/app.py:1145 src/malferma_libro/app.py:615
+msgid "Default text size"
+msgstr "기본 글자 크기"
+
+#: src/malferma_libro/library_ui.py:222 src/malferma_libro/library_ui.py:244 src/malferma_libro/library_ui.py:248
+msgid "Delete book"
+msgstr "책 삭제"
+
+#: src/malferma_libro/library_ui.py:245
+msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
+msgstr "서재의 “{title}” 사본과 책갈피 및 읽던 위치를 삭제할까요?"
+
+#: src/malferma_libro/app.py:1435
+msgid "Detect from chapter text"
+msgstr "장 텍스트에서 감지"
+
+#: src/malferma_libro/app.py:1368
+msgid "Dims the page colors; does not change monitor brightness."
+msgstr "페이지 색상을 어둡게 합니다. 모니터 밝기는 변경하지 않습니다."
+
+#: src/malferma_libro/keybindings_ui.py:250
+msgid "Disable"
+msgstr "비활성화"
+
+#: src/malferma_libro/keybindings_ui.py:232 src/malferma_libro/keybindings_ui.py:70 src/malferma_libro/reader_preferences.py:74
+msgid "Disabled"
+msgstr "비활성화됨"
+
+#: src/malferma_libro/djvu.py:295
+msgid "DjVu copying was not completed: the book's size changed"
+msgstr "DjVu 복사를 완료하지 못했습니다. 책 크기가 변경되었습니다"
+
+#: src/malferma_libro/djvu.py:126
+msgid "DjVu documents with external files are not supported"
+msgstr "외부 파일을 사용하는 DjVu 문서는 지원하지 않습니다"
+
+#: src/malferma_libro/djvu.py:309
+msgid "DjVu page number out of range"
+msgstr "DjVu 페이지 번호가 범위를 벗어났습니다"
+
+#: src/malferma_libro/djvu.py:174
+msgid "DjVu processing timed out"
+msgstr "DjVu 처리 시간이 초과되었습니다"
+
+#: src/malferma_libro/djvu.py:353
+msgid "DjVu zoom must be a positive number"
+msgstr "DjVu 배율은 양수여야 합니다"
+
+#: src/malferma_libro/app.py:1073 src/malferma_libro/app.py:1076
+msgid "Document page"
+msgstr "문서 페이지"
+
+#: src/malferma_libro/narration_ui.py:53
+msgid "Download voice"
+msgstr "음성 다운로드"
+
+#: src/malferma_libro/app.py:3081
+msgid "Download {format}"
+msgstr "{format} 다운로드"
+
+#: src/malferma_libro/app.py:3197
+msgid "Downloading book…"
+msgstr "책 다운로드 중…"
+
+#: src/malferma_libro/narration_ui.py:188
+msgid "Downloading voice: {voice}"
+msgstr "음성 다운로드 중: {voice}"
+
+#: src/malferma_libro/books.py:794
+msgid "Duplicate ID in the EPUB file manifest"
+msgstr "EPUB 파일 목록에 중복된 ID가 있습니다"
+
+#: src/malferma_libro/books.py:642
+msgid "Duplicate filenames in the book archive"
+msgstr "책 압축 파일에 중복된 파일 이름이 있습니다"
+
+#: src/malferma_libro/library_ui.py:89
+msgid "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Books are copied to the local library."
+msgstr "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. 책은 로컬 서재에 복사됩니다."
+
+#: src/malferma_libro/app.py:562
+msgid "Enable day mode"
+msgstr "주간 모드 사용"
+
+#: src/malferma_libro/app.py:562
+msgid "Enable night mode"
+msgstr "야간 모드 사용"
+
+#: src/malferma_libro/books.py:645
+msgid "Encrypted book archives are not supported"
+msgstr "암호화된 책 압축 파일은 지원하지 않습니다"
+
+#: src/malferma_libro/keyboard_navigation.py:33
+msgid "End of book"
+msgstr "책 끝"
+
+#: src/malferma_libro/keyboard_navigation.py:30
+msgid "End of chapter or page"
+msgstr "장 또는 페이지 끝"
+
+#: src/malferma_libro/storage.py:1002
+msgid "Enter a catalog name."
+msgstr "카탈로그 이름을 입력하세요."
+
+#: src/malferma_libro/storage.py:266
+msgid "Enter the full OPDS catalog address: https://example.org/opds."
+msgstr "전체 OPDS 카탈로그 주소를 입력하세요: https://example.org/opds."
+
+#: src/malferma_libro/speech.py:471
+msgid "Exit code {code}"
+msgstr "종료 코드 {code}"
+
+#: src/malferma_libro/app.py:543 src/malferma_libro/app.py:602
+msgid "Exit fullscreen mode"
+msgstr "전체 화면 모드 종료"
+
+#: src/malferma_libro/reader_preferences.py:74
+msgid "Fast"
+msgstr "빠르게"
+
+#: src/malferma_libro/task_ui.py:193
+msgid "File not found. Choose the book again or check whether the drive is available."
+msgstr "파일을 찾을 수 없습니다. 책을 다시 선택하거나 드라이브를 사용할 수 있는지 확인하세요."
+
+#: src/malferma_libro/library_ui.py:14
+msgid "Finished"
+msgstr "읽음"
+
+#: src/malferma_libro/app.py:1959
+msgid "Finished reading the book aloud."
+msgstr "책 낭독을 마쳤습니다."
+
+#: src/malferma_libro/app.py:995
+msgid "Fit to width"
+msgstr "너비에 맞춤"
+
+#: src/malferma_libro/illustration_ui.py:341
+msgid "Fit to window"
+msgstr "창에 맞춤"
+
+#: src/malferma_libro/app.py:995
+msgid "Fit whole page"
+msgstr "전체 페이지 맞춤"
+
+#: src/malferma_libro/app.py:1311 src/malferma_libro/app.py:1356
+msgid "Follow system"
+msgstr "시스템 설정 따르기"
+
+#: src/malferma_libro/app.py:1387
+msgid "Font preview"
+msgstr "글꼴 미리 보기"
+
+#: src/malferma_libro/app.py:982
+msgid "Font size"
+msgstr "글꼴 크기"
+
+#: src/malferma_libro/app.py:2233 src/malferma_libro/app.py:2253
+msgid "Footnote"
+msgstr "각주"
+
+#: src/malferma_libro/narration_ui.py:66
+msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
+msgstr "사용자 음성은 .onnx 파일을 선택하고 해당 .onnx.json 파일을 같은 폴더에 두세요. 이용 조건은 모델 제작자가 정합니다."
+
+#: src/malferma_libro/app.py:2916
+msgid "For a local Calibre server: http://hostname:8080/opds"
+msgstr "로컬 Calibre 서버: http://hostname:8080/opds"
+
+#: src/malferma_libro/search_ui.py:312
+msgid "Found in the page's text: {query}"
+msgstr "페이지 텍스트 검색 결과: {query}"
+
+#: src/malferma_libro/search_ui.py:313
+msgid "Found: {query}"
+msgstr "검색 결과: {query}"
+
+#: src/malferma_libro/reader_preferences.py:99
+msgid "Fullscreen button"
+msgstr "전체 화면 버튼"
+
+#: src/malferma_libro/app.py:447 src/malferma_libro/app.py:543 src/malferma_libro/app.py:603 src/malferma_libro/shortcuts.py:41
+msgid "Fullscreen mode"
+msgstr "전체 화면 모드"
+
+#: src/malferma_libro/__main__.py:115
+msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
+msgstr "앱을 실행하려면 GTK 4, libadwaita, PyGObject가 필요합니다. Debian 13에서 다음을 실행하세요:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\n/usr/bin/python3로 앱을 실행하세요.\n세부 정보: {error}"
+
+#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1424
+msgid "High contrast"
+msgstr "고대비"
+
+#: src/malferma_libro/app.py:1423
+msgid "Hold the right mouse button and move the mouse left or right to switch between chapters or pages."
+msgstr "마우스 오른쪽 버튼을 누른 채 좌우로 움직이면 장이나 페이지를 전환할 수 있습니다."
+
+#: src/malferma_libro/reader_preferences.py:80
+msgid "Hyphenate long words"
+msgstr "긴 단어 하이픈 연결"
+
+#: src/malferma_libro/illustration_ui.py:111 src/malferma_libro/illustration_ui.py:320 src/malferma_libro/illustration_ui.py:326
+msgid "Illustration"
+msgstr "삽화"
+
+#: src/malferma_libro/illustration_ui.py:139 src/malferma_libro/illustration_ui.py:140 src/malferma_libro/illustration_ui.py:288
+msgid "Illustration unavailable"
+msgstr "삽화를 표시할 수 없습니다"
+
+#: src/malferma_libro/app.py:1392
+msgid "In pixels; text is centered in wide windows."
+msgstr "픽셀 단위입니다. 넓은 창에서는 텍스트가 가운데에 배치됩니다."
+
+#: src/malferma_libro/library_ui.py:13
+msgid "In progress"
+msgstr "읽는 중"
+
+#: src/malferma_libro/app.py:1147 src/malferma_libro/app.py:616
+msgid "Increase text size"
+msgstr "글자 크게"
+
+#: src/malferma_libro/shortcuts.py:50
+msgid "Increase text size or page zoom"
+msgstr "글자 크기 또는 페이지 배율 늘리기"
+
+#: src/malferma_libro/app.py:1308
+msgid "Interface"
+msgstr "인터페이스"
+
+#: src/malferma_libro/app.py:1350 src/malferma_libro/app.py:669
+msgid "Interface language"
+msgstr "인터페이스 언어"
+
+#: src/malferma_libro/cbz.py:334 src/malferma_libro/cbz.py:433
+msgid "Invalid CBZ page parameters."
+msgstr "CBZ 페이지 매개변수가 잘못되었습니다."
+
+#: src/malferma_libro/djvu.py:282
+msgid "Invalid DjVu page count"
+msgstr "DjVu 페이지 수가 잘못되었습니다"
+
+#: src/malferma_libro/djvu.py:118
+msgid "Invalid DjVu page dimensions"
+msgstr "DjVu 페이지 크기가 잘못되었습니다"
+
+#: src/malferma_libro/djvu.py:351
+msgid "Invalid DjVu zoom"
+msgstr "DjVu 배율이 잘못되었습니다"
+
+#: src/malferma_libro/pdf.py:174
+msgid "Invalid PDF page count"
+msgstr "PDF 페이지 수가 잘못되었습니다"
+
+#: src/malferma_libro/pdf.py:132 src/malferma_libro/pdf.py:134
+msgid "Invalid PDF page dimensions"
+msgstr "PDF 페이지 크기가 잘못되었습니다"
+
+#: src/malferma_libro/pdf.py:159
+msgid "Invalid PDF password"
+msgstr "PDF 비밀번호가 잘못되었습니다"
+
+#: src/malferma_libro/pdf.py:258
+msgid "Invalid PDF zoom"
+msgstr "PDF 배율이 잘못되었습니다"
+
+#: src/malferma_libro/storage.py:302
+msgid "Invalid book ID."
+msgstr "책 ID가 잘못되었습니다."
+
+#: src/malferma_libro/storage.py:299
+msgid "Invalid book entry."
+msgstr "책 항목이 잘못되었습니다."
+
+#: src/malferma_libro/storage.py:294
+msgid "Invalid book list."
+msgstr "책 목록이 잘못되었습니다."
+
+#: src/malferma_libro/storage.py:223 src/malferma_libro/storage.py:305 src/malferma_libro/storage.py:591 src/malferma_libro/storage.py:593 src/malferma_libro/storage.py:653
+msgid "Invalid book metadata."
+msgstr "책 메타데이터가 잘못되었습니다."
+
+#: src/malferma_libro/storage.py:307
+msgid "Invalid book path."
+msgstr "책 경로가 잘못되었습니다."
+
+#: src/malferma_libro/storage.py:311
+msgid "Invalid bookmark list."
+msgstr "책갈피 목록이 잘못되었습니다."
+
+#: src/malferma_libro/storage.py:315 src/malferma_libro/storage.py:930 src/malferma_libro/storage.py:966
+msgid "Invalid bookmark."
+msgstr "책갈피가 잘못되었습니다."
+
+#: src/malferma_libro/storage.py:332
+msgid "Invalid catalog list."
+msgstr "카탈로그 목록이 잘못되었습니다."
+
+#: src/malferma_libro/storage.py:335
+msgid "Invalid catalog."
+msgstr "카탈로그가 잘못되었습니다."
+
+#: src/malferma_libro/storage.py:109
+msgid "Invalid font size."
+msgstr "글꼴 크기가 잘못되었습니다."
+
+#: src/malferma_libro/keybindings_ui.py:172
+msgid "Invalid keyboard shortcut."
+msgstr "키보드 단축키가 잘못되었습니다."
+
+#: src/malferma_libro/storage.py:287 src/malferma_libro/storage.py:351
+msgid "Invalid library file."
+msgstr "서재 파일이 잘못되었습니다."
+
+#: src/malferma_libro/storage.py:329
+msgid "Invalid library settings."
+msgstr "서재 설정이 잘못되었습니다."
+
+#: src/malferma_libro/books.py:685
+msgid "Invalid path in an internal EPUB link"
+msgstr "EPUB 내부 링크의 경로가 잘못되었습니다"
+
+#: src/malferma_libro/books.py:640
+msgid "Invalid path in the book archive"
+msgstr "책 압축 파일의 경로가 잘못되었습니다"
+
+#: src/malferma_libro/opds.py:137 src/malferma_libro/opds.py:148 src/malferma_libro/opds.py:152 src/malferma_libro/opds.py:168 src/malferma_libro/opds.py:171
+msgid "Invalid server address."
+msgstr "서버 주소가 잘못되었습니다."
+
+#: src/malferma_libro/app.py:1375
+msgid "Keep bottom bar visible in fullscreen"
+msgstr "전체 화면에서 하단 표시줄 유지"
+
+#: src/malferma_libro/app.py:1374
+msgid "Keep top bar visible in fullscreen"
+msgstr "전체 화면에서 상단 표시줄 유지"
+
+#: src/malferma_libro/app.py:487 src/malferma_libro/app.py:749 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcuts.py:44
+msgid "Keyboard shortcuts"
+msgstr "키보드 단축키"
+
+#: src/malferma_libro/app.py:1439 src/malferma_libro/app.py:671 src/malferma_libro/app.py:672
+msgid "Language"
+msgstr "언어"
+
+#: src/malferma_libro/library_ui.py:49 src/malferma_libro/library_ui.py:51 src/malferma_libro/library_ui.py:58 src/malferma_libro/library_ui.py:60
+msgid "Library filter"
+msgstr "서재 필터"
+
+#: src/malferma_libro/library_ui.py:50 src/malferma_libro/library_ui.py:52
+msgid "Library sort order"
+msgstr "서재 정렬 순서"
+
+#: src/malferma_libro/app.py:1311
+msgid "Light"
+msgstr "밝게"
+
+#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1426
+msgid "Line spacing"
+msgstr "줄 간격"
+
+#: src/malferma_libro/narration_ui.py:262 src/malferma_libro/narration_ui.py:60
+msgid "Listen to sample"
+msgstr "미리 듣기"
+
+#: src/malferma_libro/app.py:3015
+msgid "Loading catalog…"
+msgstr "카탈로그 불러오는 중…"
+
+#: src/malferma_libro/app.py:2338
+msgid "Loading page {page}"
+msgstr "{page}페이지 불러오는 중"
+
+#: src/malferma_libro/app.py:2339 src/malferma_libro/app.py:2446
+msgid "Loading page {page}…"
+msgstr "{page}페이지 불러오는 중…"
+
+#: src/malferma_libro/app.py:1078
+msgid "Loading page…"
+msgstr "페이지 불러오는 중…"
+
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1427
+msgid "Low vision mode"
+msgstr "저시력 모드"
+
+#: src/malferma_libro/mobi.py:74 src/malferma_libro/mobi.py:76
+msgid "MOBI support requires libmobi-tools."
+msgstr "MOBI를 읽으려면 libmobi-tools가 필요합니다."
+
+#: src/malferma_libro/accessibility_ui.py:272
+msgid "Magnifier zoom"
+msgstr "돋보기 배율"
+
+#: src/malferma_libro/app.py:490 src/malferma_libro/app.py:491 src/malferma_libro/shortcuts.py:26
+msgid "Main menu"
+msgstr "주 메뉴"
+
+#: src/malferma_libro/books.py:683 src/malferma_libro/books.py:706
+msgid "Malformed internal EPUB link"
+msgstr "EPUB 내부 링크 형식이 잘못되었습니다"
+
+#: src/malferma_libro/search_ui.py:217
+msgid "Matches: {count}"
+msgstr "일치 항목: {count}"
+
+#: src/malferma_libro/app.py:1391
+msgid "Maximum text width"
+msgstr "최대 텍스트 너비"
+
+#: src/malferma_libro/app.py:1376
+msgid "Minimize to tray when closing the window"
+msgstr "창을 닫을 때 트레이로 최소화"
+
+#: src/malferma_libro/keybindings_ui.py:50 src/malferma_libro/keybindings_ui.py:53
+msgid "Mode"
+msgstr "모드"
+
+#: src/malferma_libro/app.py:1428
+msgid "Mouse gestures"
+msgstr "마우스 제스처"
+
+#: src/malferma_libro/djvu.py:102
+msgid "Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b."
+msgstr "여러 파일로 구성된 DjVu 문서는 지원하지 않습니다. 먼저 djvmcvt -b로 책을 하나의 파일로 합치세요."
+
+#: src/malferma_libro/app.py:2791 src/malferma_libro/app.py:2792 src/malferma_libro/app.py:2794
+msgid "My OPDS catalogues"
+msgstr "내 OPDS 카탈로그"
+
+#: src/malferma_libro/app.py:404 src/malferma_libro/app.py:426 src/malferma_libro/app.py:480 src/malferma_libro/shortcuts.py:38
+msgid "My books"
+msgstr "내 책"
+
+#: src/malferma_libro/app.py:2908
+msgid "My library"
+msgstr "내 서재"
+
+#: src/malferma_libro/app.py:2907
+msgid "Name"
+msgstr "이름"
+
+#: src/malferma_libro/app.py:1130 src/malferma_libro/app.py:1429 src/malferma_libro/app.py:1430 src/malferma_libro/reader_preferences.py:110
+msgid "Narration"
+msgstr "낭독"
+
+#: src/malferma_libro/app.py:2760 src/malferma_libro/app.py:974
+msgid "Next"
+msgstr "다음"
+
+#: src/malferma_libro/app.py:967
+msgid "Next chapter"
+msgstr "다음 장"
+
+#: src/malferma_libro/shortcuts.py:58
+msgid "Next chapter, page or spread"
+msgstr "다음 장, 페이지 또는 펼침면"
+
+#: src/malferma_libro/search_ui.py:21
+msgid "Next match"
+msgstr "다음 일치 항목"
+
+#: src/malferma_libro/reader_preferences.py:316
+msgid "Next page"
+msgstr "다음 페이지"
+
+#: src/malferma_libro/keyboard_navigation.py:24 src/malferma_libro/keyboard_navigation.py:28
+msgid "Next page or spread"
+msgstr "다음 페이지 또는 펼침면"
+
+#: src/malferma_libro/keyboard_navigation.py:44
+msgid "Next search result"
+msgstr "다음 검색 결과"
+
+#: src/malferma_libro/reader_preferences.py:315
+msgid "Next spread"
+msgstr "다음 펼침면"
+
+#: src/malferma_libro/app.py:1356
+msgid "Night"
+msgstr "야간"
+
+#: src/malferma_libro/outline_ui.py:51
+msgid "No book open"
+msgstr "열린 책 없음"
+
+#: src/malferma_libro/bookmarks_ui.py:105
+msgid "No bookmarks yet."
+msgstr "아직 책갈피가 없습니다."
+
+#: src/malferma_libro/opds.py:135
+msgid "No catalog address was provided."
+msgstr "카탈로그 주소가 지정되지 않았습니다."
+
+#: src/malferma_libro/books.py:887
+msgid "No chapters with text were found in the EPUB file"
+msgstr "EPUB 파일에서 텍스트가 있는 장을 찾을 수 없습니다"
+
+#: src/malferma_libro/app.py:3155 src/malferma_libro/library_ui.py:95 src/malferma_libro/search_ui.py:218
+msgid "No results found."
+msgstr "검색 결과가 없습니다."
+
+#: src/malferma_libro/app.py:3085
+msgid "No supported direct download"
+msgstr "지원되는 직접 다운로드 없음"
+
+#: src/malferma_libro/djvu.py:133
+msgid "No valid page directory was found in the DjVu"
+msgstr "DjVu에서 올바른 페이지 목록을 찾을 수 없습니다"
+
+#: src/malferma_libro/library_ui.py:13
+msgid "Not started"
+msgstr "읽기 전"
+
+#: src/malferma_libro/books.py:1172
+msgid "Note {number}"
+msgstr "주석 {number}"
+
+#: src/malferma_libro/books.py:1151 src/malferma_libro/outline_ui.py:123 src/malferma_libro/outline_ui.py:70 src/malferma_libro/reader_preferences.py:104
+msgid "Notes"
+msgstr "메모"
+
+#: src/malferma_libro/app.py:3020 src/malferma_libro/app.py:3021
+msgid "OPDS catalog"
+msgstr "OPDS 카탈로그"
+
+#: src/malferma_libro/app.py:2910
+msgid "OPDS catalog address"
+msgstr "OPDS 카탈로그 주소"
+
+#: src/malferma_libro/reader_preferences.py:20
+msgid "One page"
+msgstr "한 페이지"
+
+#: src/malferma_libro/app.py:2786
+msgid "Online OPDS libraries"
+msgstr "온라인 OPDS 서재"
+
+#: src/malferma_libro/app.py:2754 src/malferma_libro/app.py:2978 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
+msgid "Online libraries"
+msgstr "온라인 서재"
+
+#: src/malferma_libro/opds.py:144
+msgid "Only HTTP and HTTPS addresses are allowed."
+msgstr "HTTP 및 HTTPS 주소만 사용할 수 있습니다."
+
+#: src/malferma_libro/library_ui.py:345
+msgid "Open"
+msgstr "열기"
+
+#: src/malferma_libro/app.py:1847 src/malferma_libro/bookmarks_ui.py:41
+msgid "Open a book first."
+msgstr "먼저 책을 여세요."
+
+#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:2033 src/malferma_libro/library_ui.py:296
+msgid "Open a book from the library."
+msgstr "서재에서 책을 여세요."
+
+#: src/malferma_libro/library_ui.py:88
+msgid "Open a book or connect to an OPDS catalog in the “Online libraries” tab."
+msgstr "책을 열거나 “온라인 서재” 탭에서 OPDS 카탈로그에 연결하세요."
+
+#: src/malferma_libro/bookmarks_ui.py:124
+msgid "Open bookmark: {chapter}. {excerpt}"
+msgstr "책갈피 열기: {chapter}. {excerpt}"
+
+#: src/malferma_libro/app.py:606 src/malferma_libro/app.py:906 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
+msgid "Open books"
+msgstr "책 열기"
+
+#: src/malferma_libro/reader_preferences.py:90
+msgid "Open file button"
+msgstr "파일 열기 버튼"
+
+#: src/malferma_libro/app.py:3079
+msgid "Open section"
+msgstr "절 열기"
+
+#: src/malferma_libro/app.py:1352
+msgid "Open the last book at startup"
+msgstr "시작할 때 마지막 책 열기"
+
+#: src/malferma_libro/library_ui.py:333
+msgid "Opening book…"
+msgstr "책 여는 중…"
+
+#: src/malferma_libro/app.py:3291 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
+msgid "Open…"
+msgstr "열기…"
+
+#: src/malferma_libro/pdf.py:190
+msgid "PDF copying was not completed: the book's size changed"
+msgstr "PDF 복사를 완료하지 못했습니다. 책 크기가 변경되었습니다"
+
+#: src/malferma_libro/pdf.py:216
+msgid "PDF page number out of range"
+msgstr "PDF 페이지 번호가 범위를 벗어났습니다"
+
+#: src/malferma_libro/pdf.py:104
+msgid "PDF processing timed out"
+msgstr "PDF 처리 시간이 초과되었습니다"
+
+#: src/malferma_libro/pdf.py:260
+msgid "PDF zoom must be a positive number"
+msgstr "PDF 배율은 양수여야 합니다"
+
+#: src/malferma_libro/app.py:1394
+msgid "PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."
+msgstr "PDF, DjVu, CBZ는 원래 글꼴과 색상을 유지합니다. 크기는 확대/축소로 조절하세요."
+
+#: src/malferma_libro/app.py:1371
+msgid "Page background"
+msgstr "페이지 배경"
+
+#: src/malferma_libro/app.py:1393
+msgid "Page brightness, %"
+msgstr "페이지 밝기(%)"
+
+#: src/malferma_libro/app.py:1354
+msgid "Page colors and fonts are configured separately from the interface."
+msgstr "페이지 색상과 글꼴은 인터페이스와 별도로 설정합니다."
+
+#: src/malferma_libro/reader_preferences.py:108
+msgid "Page counter"
+msgstr "페이지 표시"
+
+#: src/malferma_libro/keyboard_navigation.py:26
+msgid "Page down"
+msgstr "한 화면 아래로"
+
+#: src/malferma_libro/app.py:996
+msgid "Page fit"
+msgstr "페이지 맞춤"
+
+#: src/malferma_libro/reader_preferences.py:79
+msgid "Page margins, px"
+msgstr "페이지 여백(px)"
+
+#: src/malferma_libro/app.py:1403
+msgid "Page rotation"
+msgstr "페이지 회전"
+
+#: src/malferma_libro/reader_preferences.py:97
+msgid "Page rotation button"
+msgstr "페이지 회전 버튼"
+
+#: src/malferma_libro/reader_preferences.py:107
+msgid "Page slider"
+msgstr "페이지 슬라이더"
+
+#: src/malferma_libro/app.py:1114 src/malferma_libro/app.py:1119
+msgid "Page text · search and read aloud"
+msgstr "페이지 텍스트 · 검색 및 낭독"
+
+#: src/malferma_libro/reader_preferences.py:76
+msgid "Page turn animation"
+msgstr "페이지 넘김 애니메이션"
+
+#: src/malferma_libro/keyboard_navigation.py:25
+msgid "Page up"
+msgstr "한 화면 위로"
+
+#: src/malferma_libro/app.py:987 src/malferma_libro/app.py:991
+msgid "Page zoom, %"
+msgstr "페이지 배율(%)"
+
+#: src/malferma_libro/books.py:1234 src/malferma_libro/books.py:1248 src/malferma_libro/cbz.py:508 src/malferma_libro/outline_ui.py:124 src/malferma_libro/outline_ui.py:90
+msgid "Page {number}"
+msgstr "{number}페이지"
+
+#: src/malferma_libro/bookmarks_ui.py:34 src/malferma_libro/bookmarks_ui.py:52
+msgid "Page {page}"
+msgstr "{page}페이지"
+
+#: src/malferma_libro/app.py:2415 src/malferma_libro/pagination.py:528
+msgid "Page {page} of {pages}"
+msgstr "{page} / {pages}페이지"
+
+#: src/malferma_libro/app.py:2735
+msgid "Page {page} of {pages}  ·  {percent}% of the book"
+msgstr "{page} / {pages}페이지  ·  전체 {percent}%"
+
+#: src/malferma_libro/outline_ui.py:72 src/malferma_libro/pagination.py:120 src/malferma_libro/pagination.py:121
+msgid "Pages"
+msgstr "페이지"
+
+#: src/malferma_libro/reader_preferences.py:29 src/malferma_libro/reader_preferences.py:71 src/malferma_libro/reader_preferences.py:96
+msgid "Pages side by side"
+msgstr "페이지 나란히 표시"
+
+#: src/malferma_libro/pagination.py:529
+msgid "Pages {first}–{last} of {pages}"
+msgstr "{first}–{last} / {pages}페이지"
+
+#: src/malferma_libro/app.py:1892
+msgid "Pause"
+msgstr "일시 정지"
+
+#: src/malferma_libro/auto_scroll_ui.py:63
+msgid "Pause auto-scroll"
+msgstr "자동 스크롤 일시 정지"
+
+#: src/malferma_libro/app.py:1912 src/malferma_libro/narration_ui.py:62
+msgid "Piper installation"
+msgstr "Piper 설치"
+
+#: src/malferma_libro/narration_ui.py:202
+msgid "Piper model (*.onnx)"
+msgstr "Piper 모델 (*.onnx)"
+
+#: src/malferma_libro/app.py:1912
+msgid "Piper voices"
+msgstr "Piper 음성"
+
+#: src/malferma_libro/keybindings_ui.py:229 src/malferma_libro/keybindings_ui.py:242
+msgid "Press the new keyboard shortcut."
+msgstr "새 키보드 단축키를 누르세요."
+
+#: src/malferma_libro/reader_preferences.py:92
+msgid "Previous and next buttons"
+msgstr "이전 및 다음 버튼"
+
+#: src/malferma_libro/app.py:966
+msgid "Previous chapter"
+msgstr "이전 장"
+
+#: src/malferma_libro/shortcuts.py:56
+msgid "Previous chapter, page or spread"
+msgstr "이전 장, 페이지 또는 펼침면"
+
+#: src/malferma_libro/search_ui.py:19
+msgid "Previous match"
+msgstr "이전 일치 항목"
+
+#: src/malferma_libro/reader_preferences.py:316
+msgid "Previous page"
+msgstr "이전 페이지"
+
+#: src/malferma_libro/keyboard_navigation.py:23 src/malferma_libro/keyboard_navigation.py:27
+msgid "Previous page or spread"
+msgstr "이전 페이지 또는 펼침면"
+
+#: src/malferma_libro/keyboard_navigation.py:45
+msgid "Previous search result"
+msgstr "이전 검색 결과"
+
+#: src/malferma_libro/reader_preferences.py:315
+msgid "Previous spread"
+msgstr "이전 펼침면"
+
+#: src/malferma_libro/app.py:3291
+msgid "Quit application"
+msgstr "앱 종료"
+
+#: src/malferma_libro/app.py:1128 src/malferma_libro/app.py:1893
+msgid "Read aloud"
+msgstr "낭독"
+
+#: src/malferma_libro/app.py:411 src/malferma_libro/app.py:427 src/malferma_libro/app.py:481 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
+msgid "Reading"
+msgstr "읽기"
+
+#: src/malferma_libro/accessibility_ui.py:271
+msgid "Reading area magnifier"
+msgstr "읽기 영역 돋보기"
+
+#: src/malferma_libro/reader_preferences.py:106
+msgid "Reading bottom bar"
+msgstr "읽기 하단 표시줄"
+
+#: src/malferma_libro/keyboard_navigation.py:37
+msgid "Reading navigation"
+msgstr "읽기 탐색"
+
+#: src/malferma_libro/reader_preferences.py:109
+msgid "Reading percentage"
+msgstr "읽기 진행률"
+
+#: src/malferma_libro/mobi.py:72
+msgid "Reading the MOBI book timed out."
+msgstr "MOBI 책 읽기 시간이 초과되었습니다."
+
+#: src/malferma_libro/reader_preferences.py:89
+msgid "Reading toolbar"
+msgstr "읽기 도구 모음"
+
+#: src/malferma_libro/library_ui.py:48
+msgid "Recent"
+msgstr "최근 읽은 책"
+
+#: src/malferma_libro/pagination.py:511 src/malferma_libro/pagination.py:577
+msgid "Reference pages for the whole book"
+msgstr "책 전체의 기준 페이지"
+
+#: src/malferma_libro/app.py:1381
+msgid "Remove added font"
+msgstr "추가한 글꼴 제거"
+
+#: src/malferma_libro/bookmarks_ui.py:135
+msgid "Remove bookmark"
+msgstr "책갈피 제거"
+
+#: src/malferma_libro/app.py:2939
+msgid "Remove catalogue"
+msgstr "카탈로그 제거"
+
+#: src/malferma_libro/app.py:2806 src/malferma_libro/app.py:2937
+msgid "Remove catalogue…"
+msgstr "카탈로그 제거…"
+
+#: src/malferma_libro/keybindings_ui.py:57
+msgid "Reset all shortcuts"
+msgstr "모든 단축키 초기화"
+
+#: src/malferma_libro/shortcuts.py:54
+msgid "Reset text size or page zoom"
+msgstr "글자 크기 또는 페이지 배율 초기화"
+
+#: src/malferma_libro/search_ui.py:310
+msgid "Result {number} of {count}"
+msgstr "검색 결과 {number} / {count}"
+
+#: src/malferma_libro/app.py:1892
+msgid "Resume"
+msgstr "계속"
+
+#: src/malferma_libro/app.py:1007 src/malferma_libro/task_ui.py:206 src/malferma_libro/task_ui.py:206
+msgid "Retry"
+msgstr "다시 시도"
+
+#: src/malferma_libro/search_ui.py:23
+msgid "Return to the position before searching"
+msgstr "검색 전 위치로 돌아가기"
+
+#: src/malferma_libro/app.py:1001 src/malferma_libro/app.py:2492
+msgid "Rotate left"
+msgstr "왼쪽으로 회전"
+
+#: src/malferma_libro/app.py:439
+msgid "Rotate page"
+msgstr "페이지 회전"
+
+#: src/malferma_libro/app.py:1002 src/malferma_libro/app.py:2492
+msgid "Rotate right"
+msgstr "오른쪽으로 회전"
+
+#: src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/keybindings_ui.py:252
+msgid "Save"
+msgstr "저장"
+
+#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2768 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
+msgid "Search"
+msgstr "검색"
+
+#: src/malferma_libro/app.py:2798 src/malferma_libro/app.py:2799
+msgid "Search all catalogues"
+msgstr "모든 카탈로그 검색"
+
+#: src/malferma_libro/app.py:2420 src/malferma_libro/app.py:2431
+msgid "Search and read aloud are available for the page's text."
+msgstr "페이지 텍스트를 검색하고 낭독할 수 있습니다."
+
+#: src/malferma_libro/app.py:2764
+msgid "Search books"
+msgstr "책 검색"
+
+#: src/malferma_libro/reader_preferences.py:94
+msgid "Search button"
+msgstr "검색 버튼"
+
+#: src/malferma_libro/app.py:3172 src/malferma_libro/search_ui.py:118 src/malferma_libro/search_ui.py:186
+msgid "Search cancelled."
+msgstr "검색을 취소했습니다."
+
+#: src/malferma_libro/app.py:2800 src/malferma_libro/app.py:2801
+msgid "Search one catalogue"
+msgstr "한 카탈로그 검색"
+
+#: src/malferma_libro/app.py:1015 src/malferma_libro/app.py:2071 src/malferma_libro/search_ui.py:42
+msgid "Search the whole book"
+msgstr "책 전체 검색"
+
+#: src/malferma_libro/keyboard_navigation.py:38
+msgid "Search within the book"
+msgstr "책 안에서 검색"
+
+#: src/malferma_libro/search_ui.py:156 src/malferma_libro/search_ui.py:189
+msgid "Searching the book…"
+msgstr "책 검색 중…"
+
+#: src/malferma_libro/app.py:3137
+msgid "Searching…"
+msgstr "검색 중…"
+
+#: src/malferma_libro/reader_preferences.py:103
+msgid "Section headings"
+msgstr "절 제목"
+
+#: src/malferma_libro/books.py:1142
+msgid "Section {number}"
+msgstr "제 {number}절"
+
+#: src/malferma_libro/storage.py:759 src/malferma_libro/storage.py:781
+msgid "Select a book file."
+msgstr "책 파일을 선택하세요."
+
+#: src/malferma_libro/narration_ui.py:123
+msgid "Select a language or voice."
+msgstr "언어 또는 음성을 선택하세요."
+
+#: src/malferma_libro/djvu.py:53
+msgid "Select a regular DjVu file"
+msgstr "일반 DjVu 파일을 선택하세요"
+
+#: src/malferma_libro/pdf.py:70
+msgid "Select a regular PDF file"
+msgstr "일반 PDF 파일을 선택하세요"
+
+#: src/malferma_libro/app.py:1202
+msgid "Select all"
+msgstr "모두 선택"
+
+#: src/malferma_libro/app.py:1356
+msgid "Sepia"
+msgstr "세피아"
+
+#: src/malferma_libro/app.py:1299 src/malferma_libro/app.py:1305 src/malferma_libro/app.py:485 src/malferma_libro/shortcuts.py:34
+msgid "Settings"
+msgstr "설정"
+
+#: src/malferma_libro/keybindings_ui.py:189
+msgid "Shortcut already assigned: {action}"
+msgstr "이미 지정된 단축키입니다: {action}"
+
+#: src/malferma_libro/shortcuts.py:42
+msgid "Show and focus the top bar"
+msgstr "상단 표시줄 표시 및 포커스"
+
+#: src/malferma_libro/search_ui.py:216
+msgid "Showing the first {count} matches. Refine your search."
+msgstr "처음 {count}개의 일치 항목을 표시합니다. 검색 범위를 좁혀 보세요."
+
+#: src/malferma_libro/reader_preferences.py:101
+msgid "Sidebar width, px"
+msgstr "사이드바 너비(px)"
+
+#: src/malferma_libro/reader_preferences.py:74
+msgid "Slow"
+msgstr "느리게"
+
+#: src/malferma_libro/reader_preferences.py:74
+msgid "Smooth"
+msgstr "부드럽게"
+
+#: src/malferma_libro/app.py:952
+msgid "Some books could not be opened"
+msgstr "일부 책을 열 수 없습니다"
+
+#: src/malferma_libro/app.py:1440
+msgid "Speed, %"
+msgstr "속도(%)"
+
+#: src/malferma_libro/auto_scroll_ui.py:20
+msgid "Speed, px/s"
+msgstr "속도(px/초)"
+
+#: src/malferma_libro/auto_scroll_ui.py:31 src/malferma_libro/auto_scroll_ui.py:74
+msgid "Start auto-scroll"
+msgstr "자동 스크롤 시작"
+
+#: src/malferma_libro/keyboard_navigation.py:31
+msgid "Start of book"
+msgstr "책 처음"
+
+#: src/malferma_libro/keyboard_navigation.py:29
+msgid "Start of chapter or page"
+msgstr "장 또는 페이지 처음"
+
+#: src/malferma_libro/shortcuts.py:64
+msgid "Start, pause or resume narration"
+msgstr "낭독 시작, 일시 정지 또는 계속"
+
+#: src/malferma_libro/app.py:1129 src/malferma_libro/narration_ui.py:262
+msgid "Stop"
+msgstr "중지"
+
+#: src/malferma_libro/shortcuts.py:65
+msgid "Stop narration"
+msgstr "낭독 중지"
+
+#: src/malferma_libro/books.py:1279
+msgid "Supported formats: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, and CBZ"
+msgstr "지원 형식: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ"
+
+#: src/malferma_libro/books.py:649
+msgid "Symbolic links are not allowed in book archives"
+msgstr "책 압축 파일에는 심볼릭 링크를 사용할 수 없습니다"
+
+#: src/malferma_libro/app.py:1314 src/malferma_libro/appearance.py:21
+msgid "System"
+msgstr "시스템"
+
+#: src/malferma_libro/app.py:1384
+msgid "TTF and OTF fonts are saved for this reader only."
+msgstr "TTF 및 OTF 글꼴은 이 리더에서만 사용하도록 저장됩니다."
+
+#: src/malferma_libro/books.py:1298
+msgid "TXT files must use UTF-8 or Windows-1251 encoding"
+msgstr "TXT 파일은 UTF-8 또는 Windows-1251 인코딩을 사용해야 합니다"
+
+#: src/malferma_libro/app.py:1401
+msgid "Text contrast, %"
+msgstr "텍스트 대비(%)"
+
+#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1390
+msgid "Text size"
+msgstr "글자 크기"
+
+#: src/malferma_libro/speech.py:235
+msgid "Text to read aloud must be a string."
+msgstr "낭독할 텍스트는 문자열이어야 합니다."
+
+#: src/malferma_libro/cbz.py:405
+msgid "The CBZ archive contains no supported images."
+msgstr "CBZ 압축 파일에 지원되는 이미지가 없습니다."
+
+#: src/malferma_libro/books.py:186
+msgid "The CBZ archive exceeds the permitted size (512 MiB)"
+msgstr "CBZ 압축 파일이 허용 크기(512 MiB)를 초과합니다"
+
+#: src/malferma_libro/djvu.py:77
+msgid "The DjVu document structure is too complex"
+msgstr "DjVu 문서 구조가 너무 복잡합니다"
+
+#: src/malferma_libro/djvu.py:156
+msgid "The DjVu file exceeds the 64 MiB size limit"
+msgstr "DjVu 파일이 64 MiB 크기 제한을 초과합니다"
+
+#: src/malferma_libro/djvu.py:55
+msgid "The DjVu file is empty or exceeds the 64 MiB size limit"
+msgstr "DjVu 파일이 비어 있거나 64 MiB 크기 제한을 초과합니다"
+
+#: src/malferma_libro/djvu.py:65 src/malferma_libro/djvu.py:87 src/malferma_libro/djvu.py:93
+msgid "The DjVu file structure is damaged"
+msgstr "DjVu 파일 구조가 손상되었습니다"
+
+#: src/malferma_libro/djvu.py:284
+msgid "The DjVu must contain between 1 and {max_pages} pages"
+msgstr "DjVu 페이지 수는 1에서 {max_pages} 사이여야 합니다"
+
+#: src/malferma_libro/djvu.py:82
+msgid "The DjVu must contain no more than {max_pages} pages"
+msgstr "DjVu 페이지 수는 {max_pages} 이하여야 합니다"
+
+#: src/malferma_libro/djvu.py:184
+msgid "The DjVu page data exceeds the size limit"
+msgstr "DjVu 페이지 데이터가 크기 제한을 초과합니다"
+
+#: src/malferma_libro/djvu.py:110 src/malferma_libro/djvu.py:115
+msgid "The DjVu page directory is damaged"
+msgstr "DjVu 페이지 목록이 손상되었습니다"
+
+#: src/malferma_libro/djvu.py:181
+msgid "The DjVu page image exceeds the size limit"
+msgstr "DjVu 페이지 이미지가 크기 제한을 초과합니다"
+
+#: src/malferma_libro/djvu.py:129
+msgid "The DjVu page structure is damaged"
+msgstr "DjVu 페이지 구조가 손상되었습니다"
+
+#: src/malferma_libro/djvu.py:357
+msgid "The DjVu page width must be a positive integer"
+msgstr "DjVu 페이지 너비는 양의 정수여야 합니다"
+
+#: src/malferma_libro/djvu.py:244
+msgid "The DjVu processor produced an invalid page image"
+msgstr "DjVu 처리 프로그램이 잘못된 페이지 이미지를 생성했습니다"
+
+#: src/malferma_libro/books.py:861
+msgid "The EPUB chapter order refers to a missing file"
+msgstr "EPUB 장 순서가 없는 파일을 참조합니다"
+
+#: src/malferma_libro/books.py:778
+msgid "The EPUB contains no book description"
+msgstr "EPUB에 책 설명이 없습니다"
+
+#: src/malferma_libro/books.py:783
+msgid "The EPUB is missing metadata, a file manifest, or the chapter order"
+msgstr "EPUB에 메타데이터, 파일 목록 또는 장 순서가 없습니다"
+
+#: src/malferma_libro/books.py:1196
+msgid "The FB2 contains no readable text"
+msgstr "FB2에 읽을 수 있는 텍스트가 없습니다"
+
+#: src/malferma_libro/pdf.py:117
+msgid "The PDF author has disabled text extraction for this document"
+msgstr "PDF 작성자가 이 문서의 텍스트 추출을 금지했습니다"
+
+#: src/malferma_libro/pdf.py:72
+msgid "The PDF file is empty or exceeds the 64 MiB size limit"
+msgstr "PDF 파일이 비어 있거나 64 MiB 크기 제한을 초과합니다"
+
+#: src/malferma_libro/pdf.py:114
+msgid "The PDF is password protected. Open an unencrypted copy of the book."
+msgstr "PDF가 비밀번호로 보호되어 있습니다. 암호화되지 않은 책 사본을 여세요."
+
+#: src/malferma_libro/pdf.py:176
+msgid "The PDF must contain between 1 and {max_pages} pages"
+msgstr "PDF 페이지 수는 1에서 {max_pages} 사이여야 합니다"
+
+#: src/malferma_libro/pdf.py:120
+msgid "The PDF page data exceeds the size limit"
+msgstr "PDF 페이지 데이터가 크기 제한을 초과합니다"
+
+#: src/malferma_libro/pdf.py:307
+msgid "The PDF page image exceeds the size limit"
+msgstr "PDF 페이지 이미지가 크기 제한을 초과합니다"
+
+#: src/malferma_libro/pdf.py:264
+msgid "The PDF page width must be a positive integer"
+msgstr "PDF 페이지 너비는 양의 정수여야 합니다"
+
+#: src/malferma_libro/pdf.py:296
+msgid "The PDF processor did not produce a page image"
+msgstr "PDF 처리 프로그램이 페이지 이미지를 생성하지 않았습니다"
+
+#: src/malferma_libro/pdf.py:300
+msgid "The PDF processor produced an invalid image"
+msgstr "PDF 처리 프로그램이 잘못된 이미지를 생성했습니다"
+
+#: src/malferma_libro/voices.py:104 src/malferma_libro/voices.py:181 src/malferma_libro/voices.py:390 src/malferma_libro/voices.py:396 src/malferma_libro/voices.py:398 src/malferma_libro/voices.py:409 src/malferma_libro/voices.py:415 src/malferma_libro/voices.py:425 src/malferma_libro/voices.py:447 src/malferma_libro/voices.py:450 src/malferma_libro/voices.py:464 src/malferma_libro/voices.py:472 src/malferma_libro/voices.py:477 src/malferma_libro/voices.py:485 src/malferma_libro/voices.py:495
+msgid "The Piper voice files failed verification."
+msgstr "Piper 음성 파일 검증에 실패했습니다."
+
+#: src/malferma_libro/books.py:1300
+msgid "The TXT file contains binary data"
+msgstr "TXT 파일에 이진 데이터가 포함되어 있습니다"
+
+#: src/malferma_libro/opds.py:140
+msgid "The address contains invalid characters."
+msgstr "주소에 잘못된 문자가 포함되어 있습니다."
+
+#: src/malferma_libro/books.py:1289 src/malferma_libro/books.py:187 src/malferma_libro/markup.py:74 src/malferma_libro/markup.py:78
+msgid "The book exceeds the size limit (64 MiB)"
+msgstr "책이 크기 제한(64 MiB)을 초과합니다"
+
+#: src/malferma_libro/opds.py:729
+msgid "The book exceeds the size limit."
+msgstr "책이 크기 제한을 초과합니다."
+
+#: src/malferma_libro/library_ui.py:342
+msgid "The book is already in the library"
+msgstr "책이 이미 서재에 있습니다"
+
+#: src/malferma_libro/books.py:661
+msgid "The book is missing a file: {name}"
+msgstr "책에 파일이 없습니다: {name}"
+
+#: src/malferma_libro/app.py:886
+msgid "The book is ready to read in your library."
+msgstr "서재에서 책을 읽을 준비가 되었습니다."
+
+#: src/malferma_libro/storage.py:452 src/malferma_libro/storage.py:472
+msgid "The book list and settings were restored from the latest backup."
+msgstr "최신 백업에서 책 목록과 설정을 복원했습니다."
+
+#: src/malferma_libro/books.py:1112 src/malferma_libro/books.py:841 src/malferma_libro/markup.py:121 src/malferma_libro/markup.py:242 src/malferma_libro/markup.py:412 src/malferma_libro/markup.py:467
+msgid "The book text exceeds the size limit"
+msgstr "책 텍스트가 크기 제한을 초과합니다"
+
+#: src/malferma_libro/library_ui.py:343
+msgid "The book “{title}” has already been added. Your saved bookmarks and reading position will be used."
+msgstr "“{title}”은(는) 이미 추가되어 있습니다. 저장된 책갈피와 읽던 위치를 사용합니다."
+
+#: src/malferma_libro/bookmarks_ui.py:64
+msgid "The bookmark is no longer available."
+msgstr "이 책갈피는 더 이상 사용할 수 없습니다."
+
+#: src/malferma_libro/storage.py:281
+msgid "The catalog address must begin with http:// or https:// and contain no password."
+msgstr "카탈로그 주소는 http:// 또는 https://로 시작해야 하며 비밀번호를 포함할 수 없습니다."
+
+#: src/malferma_libro/opds.py:197 src/malferma_libro/opds.py:201 src/malferma_libro/opds.py:211 src/malferma_libro/opds.py:448 src/malferma_libro/opds.py:486
+msgid "The catalog is too large."
+msgstr "카탈로그가 너무 큽니다."
+
+#: src/malferma_libro/opds.py:625
+msgid "The catalogue requires additional search parameters."
+msgstr "이 카탈로그에는 추가 검색 매개변수가 필요합니다."
+
+#: src/malferma_libro/speech.py:128
+msgid "The chunk size must be positive."
+msgstr "청크 크기는 양수여야 합니다."
+
+#: src/malferma_libro/markup.py:373
+msgid "The file contains no readable text."
+msgstr "파일에 읽을 수 있는 텍스트가 없습니다."
+
+#: src/malferma_libro/djvu.py:62
+msgid "The file is not a DjVu document"
+msgstr "이 파일은 DjVu 문서가 아닙니다"
+
+#: src/malferma_libro/books.py:1058
+msgid "The file is not an FB2 book"
+msgstr "이 파일은 FB2 책이 아닙니다"
+
+#: src/malferma_libro/storage.py:449 src/malferma_libro/storage.py:464
+msgid "The library file is damaged. The original file was preserved: {preserved}"
+msgstr "서재 파일이 손상되었습니다. 원본 파일을 보존했습니다: {preserved}"
+
+#: src/malferma_libro/storage.py:290
+msgid "The library was created with a newer version of the application. Please update the application."
+msgstr "이 서재는 더 최신 버전의 앱에서 만들어졌습니다. 앱을 업데이트하세요."
+
+#: src/malferma_libro/markup.py:119
+msgid "The markup file contains binary data."
+msgstr "마크업 파일에 이진 데이터가 포함되어 있습니다."
+
+#: src/malferma_libro/books.py:466 src/malferma_libro/markup.py:43
+msgid "The markup file is too complex."
+msgstr "마크업 파일이 너무 복잡합니다."
+
+#: src/malferma_libro/bookmarks_ui.py:222
+msgid "The note is too long: maximum {limit} characters."
+msgstr "메모가 너무 깁니다. 최대 {limit}자입니다."
+
+#: src/malferma_libro/storage.py:210
+msgid "The position in the book must be a nonnegative integer."
+msgstr "책 안의 위치는 음이 아닌 정수여야 합니다."
+
+#: src/malferma_libro/app.py:1385
+msgid "The quick brown fox jumps over the lazy dog."
+msgstr "글꼴 미리 보기: 다람쥐 헌 쳇바퀴에 타고파."
+
+#: src/malferma_libro/storage.py:358
+msgid "The read-aloud language “{language}” is no longer supported. Automatic language detection has been selected."
+msgstr "“{language}” 낭독 언어는 더 이상 지원되지 않습니다. 자동 언어 감지로 변경했습니다."
+
+#: src/malferma_libro/opds.py:251 src/malferma_libro/opds.py:269
+msgid "The response exceeds the size limit."
+msgstr "응답이 크기 제한을 초과합니다."
+
+#: src/malferma_libro/opds.py:715
+msgid "The response format does not match the book format."
+msgstr "응답 형식이 책 형식과 일치하지 않습니다."
+
+#: src/malferma_libro/opds.py:282
+msgid "The server returned HTTP error {code}."
+msgstr "서버에서 HTTP 오류 {code}을(를) 반환했습니다."
+
+#: src/malferma_libro/opds.py:464
+msgid "The server returned a malformed XML catalog."
+msgstr "서버에서 잘못된 형식의 XML 카탈로그를 반환했습니다."
+
+#: src/malferma_libro/opds.py:739
+msgid "The server returned an empty file."
+msgstr "서버에서 빈 파일을 반환했습니다."
+
+#: src/malferma_libro/opds.py:324 src/malferma_libro/opds.py:331 src/malferma_libro/opds.py:713
+msgid "The server returned an unsupported file type."
+msgstr "서버에서 지원되지 않는 파일 형식을 반환했습니다."
+
+#: src/malferma_libro/opds.py:273 src/malferma_libro/opds.py:301 src/malferma_libro/opds.py:335 src/malferma_libro/opds.py:737 src/malferma_libro/opds.py:745
+msgid "The server sent an incomplete file."
+msgstr "서버에서 전송한 파일이 불완전합니다."
+
+#: src/malferma_libro/books.py:1220 src/malferma_libro/books.py:1284 src/malferma_libro/mobi.py:39
+msgid "The specified path is not a file"
+msgstr "지정된 경로는 파일이 아닙니다"
+
+#: src/malferma_libro/books.py:1303
+msgid "The text file is empty"
+msgstr "텍스트 파일이 비어 있습니다"
+
+#: src/malferma_libro/books.py:654
+msgid "The uncompressed book exceeds the size limit"
+msgstr "압축을 푼 책이 크기 제한을 초과합니다"
+
+#: src/malferma_libro/app.py:3030
+msgid "There are no books in this section."
+msgstr "이 구역에는 책이 없습니다."
+
+#: src/malferma_libro/mobi.py:51
+msgid "This MOBI book is protected by DRM."
+msgstr "이 MOBI 책은 DRM으로 보호되어 있습니다."
+
+#: src/malferma_libro/opds.py:690
+msgid "This book format is not supported."
+msgstr "이 책 형식은 지원하지 않습니다."
+
+#: src/malferma_libro/storage.py:1005
+msgid "This catalog has already been added."
+msgstr "이 카탈로그는 이미 추가되어 있습니다."
+
+#: src/malferma_libro/opds.py:551
+msgid "This catalogue does not offer OPDS search."
+msgstr "이 카탈로그는 OPDS 검색을 제공하지 않습니다."
+
+#: src/malferma_libro/mobi.py:44 src/malferma_libro/mobi.py:48
+msgid "This file is not a MOBI book."
+msgstr "이 파일은 MOBI 책이 아닙니다."
+
+#: src/malferma_libro/app.py:1860
+msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
+msgstr "이 페이지에는 낭독할 수 있는 텍스트가 없습니다. 스캔 이미지의 문자 인식은 아직 지원하지 않습니다."
+
+#: src/malferma_libro/app.py:2421 src/malferma_libro/app.py:2432
+msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
+msgstr "이 페이지에는 텍스트 레이어가 없습니다. 스캔 이미지를 볼 수 있지만 OCR은 아직 지원하지 않습니다."
+
+#: src/malferma_libro/keybindings_ui.py:169
+msgid "This shortcut is reserved by the system."
+msgstr "이 단축키는 시스템에서 예약되어 있습니다."
+
+#: src/malferma_libro/library_ui.py:42
+msgid "Title or author"
+msgstr "제목 또는 저자"
+
+#: src/malferma_libro/speech.py:251
+msgid "To play the read-aloud audio, install paplay or aplay."
+msgstr "낭독 음성을 재생하려면 paplay 또는 aplay를 설치하세요."
+
+#: src/malferma_libro/djvu.py:39
+msgid "To read DjVu, install the djvulibre-bin package: sudo apt install djvulibre-bin."
+msgstr "DjVu를 읽으려면 djvulibre-bin 패키지를 설치하세요: sudo apt install djvulibre-bin."
+
+#: src/malferma_libro/markup.py:418
+msgid "To read Markdown, install the python3-markdown-it package."
+msgstr "Markdown을 읽으려면 python3-markdown-it 패키지를 설치하세요."
+
+#: src/malferma_libro/pdf.py:45
+msgid "To read PDF, install the poppler-utils package: sudo apt install poppler-utils."
+msgstr "PDF를 읽으려면 poppler-utils 패키지를 설치하세요: sudo apt install poppler-utils."
+
+#: src/malferma_libro/speech.py:251
+msgid "To read aloud, install Piper by following the instructions in the user guide."
+msgstr "낭독 기능을 사용하려면 사용 설명서에 따라 Piper를 설치하세요."
+
+#: src/malferma_libro/books.py:631
+msgid "Too many files in the book archive"
+msgstr "책 압축 파일에 파일이 너무 많습니다"
+
+#: src/malferma_libro/app.py:1407
+msgid "Toolbar rotation direction"
+msgstr "도구 모음 회전 방향"
+
+#: src/malferma_libro/reader_preferences.py:89
+msgid "Top bar height, px"
+msgstr "상단 표시줄 높이(px)"
+
+#: src/malferma_libro/app.py:1857
+msgid "Try loading the page again."
+msgstr "페이지를 다시 불러오세요."
+
+#: src/malferma_libro/reader_preferences.py:20
+msgid "Two pages"
+msgstr "두 페이지"
+
+#: src/malferma_libro/library_ui.py:193
+msgid "Unknown author"
+msgstr "알 수 없는 저자"
+
+#: src/malferma_libro/storage.py:292
+msgid "Unknown library file version."
+msgstr "알 수 없는 서재 파일 버전입니다."
+
+#: src/malferma_libro/speech.py:237
+msgid "Unknown narration language: {language}."
+msgstr "알 수 없는 낭독 언어: {language}."
+
+#: src/malferma_libro/djvu.py:107
+msgid "Unsupported DjVu directory version"
+msgstr "지원되지 않는 DjVu 목록 버전입니다"
+
+#: src/malferma_libro/djvu.py:96
+msgid "Unsupported DjVu document structure"
+msgstr "지원되지 않는 DjVu 문서 구조입니다"
+
+#: src/malferma_libro/djvu.py:68
+msgid "Unsupported DjVu document type"
+msgstr "지원되지 않는 DjVu 문서 유형입니다"
+
+#: src/malferma_libro/books.py:864
+msgid "Unsupported EPUB chapter format: {media}"
+msgstr "지원되지 않는 EPUB 장 형식: {media}"
+
+#: src/malferma_libro/opds.py:515
+msgid "Untitled"
+msgstr "제목 없음"
+
+#: src/malferma_libro/keybindings_ui.py:171
+msgid "Use Ctrl, Alt or a function key."
+msgstr "Ctrl, Alt 또는 기능 키를 사용하세요."
+
+#: src/malferma_libro/reader_preferences.py:156
+msgid "Use theme background"
+msgstr "테마 배경 사용"
+
+#: src/malferma_libro/app.py:486 src/malferma_libro/app.py:663 src/malferma_libro/app.py:684 src/malferma_libro/shortcuts.py:43
+msgid "User guide"
+msgstr "사용 설명서"
+
+#: src/malferma_libro/narration_ui.py:47
+msgid "Voice"
+msgstr "음성"
+
+#: src/malferma_libro/narration_ui.py:126
+msgid "Voice installed"
+msgstr "음성 설치됨"
+
+#: src/malferma_libro/narration_ui.py:110 src/malferma_libro/narration_ui.py:121 src/malferma_libro/narration_ui.py:126
+msgid "Voice model not installed"
+msgstr "음성 모델이 설치되지 않았습니다"
+
+#: src/malferma_libro/narration_ui.py:185 src/malferma_libro/narration_ui.py:233
+msgid "Voice ready: {voice}"
+msgstr "음성 준비 완료: {voice}"
+
+#: src/malferma_libro/app.py:1857
+msgid "Wait for the page to load."
+msgstr "페이지가 불러와질 때까지 기다리세요."
+
+#: src/malferma_libro/task_ui.py:108 src/malferma_libro/task_ui.py:149
+msgid "Waiting for data…"
+msgstr "데이터 기다리는 중…"
+
+#: src/malferma_libro/app.py:1351
+msgid "Window appearance"
+msgstr "창 모양"
+
+#: src/malferma_libro/xmlutil.py:30
+msgid "XML nesting is too deep"
+msgstr "XML 중첩이 너무 깊습니다"
+
+#: src/malferma_libro/app.py:1309
+msgid "Your desktop environment controls system fonts, scaling, and window buttons. Widgets use libadwaita."
+msgstr "시스템 글꼴, 배율 및 창 버튼은 데스크톱 환경에서 설정합니다. 위젯은 libadwaita를 사용합니다."
+
+#: src/malferma_libro/library_ui.py:30
+msgid "Your library"
+msgstr "내 서재"
+
+#: src/malferma_libro/illustration_ui.py:340
+msgid "Zoom in"
+msgstr "확대"
+
+#: src/malferma_libro/illustration_ui.py:339
+msgid "Zoom out"
+msgstr "축소"
+
+#: src/malferma_libro/xmlutil.py:28
+msgid "too many XML elements"
+msgstr "XML 요소가 너무 많습니다"
+
+#: src/malferma_libro/books.py:864
+msgid "unspecified"
+msgstr "지정되지 않음"
+
+#: src/malferma_libro/helptext.py:41
+msgid "{APP_NAME} {__version__} — EPUB, MOBI, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ reader\n\nUsage: malferma-libro [OPTIONS] [--] [FILE ...]\n\n  -h, --help       Show this help without starting the graphical interface\n      --manual     Print the full manual for the locale (English fallback)\n      --manual=CODE Manual language: ru, en, de or uk\n      --license    Print the full GNU GPL v3 license text in the terminal\n      --version    Print application name and version\n      --           Treat all following arguments as filenames\n\nExamples:\n  malferma-libro \"Book with spaces.epub\" \"Another book.fb2\"\n  malferma-libro -- -book.txt\n  malferma-libro --manual\n  malferma-libro --manual=en\n\nThe manual is also available in the application menu, with F1 by default,\nand in man malferma-libro.\n"
+msgstr "{APP_NAME} {__version__} — EPUB, MOBI, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ 리더\n\n사용법: malferma-libro [OPTIONS] [--] [FILE ...]\n\n  -h, --help       그래픽 인터페이스를 시작하지 않고 도움말 표시\n      --manual     현재 언어의 전체 설명서 출력(없으면 영어 사용)\n      --manual=CODE 설명서 언어: ru, en, de 또는 uk\n      --license    터미널에 GNU GPL v3 라이선스 전문 출력\n      --version    앱 이름 및 버전 출력\n      --           이후의 모든 인수를 파일 이름으로 처리\n\n예시:\n  malferma-libro \"Book with spaces.epub\" \"Another book.fb2\"\n  malferma-libro -- -book.txt\n  malferma-libro --manual\n  malferma-libro --manual=en\n\n설명서는 앱 메뉴, 기본 단축키 F1,\n또는 man malferma-libro에서도 볼 수 있습니다。\n"
+
+#: src/malferma_libro/bookmarks_ui.py:195
+msgid "{count} of {limit} characters"
+msgstr "{count} / {limit}자"
+
+#: src/malferma_libro/books.py:239 src/malferma_libro/books.py:245 src/malferma_libro/markup.py:138
+msgid "{label}: DTD and XML entity declarations are not allowed"
+msgstr "{label}: DTD 및 XML 엔터티 선언은 허용되지 않습니다"
+
+#: src/malferma_libro/books.py:575
+msgid "{label}: DTD declarations are not allowed"
+msgstr "{label}: DTD 선언은 허용되지 않습니다"
+
+#: src/malferma_libro/books.py:586
+msgid "{label}: could not read the EPUB text"
+msgstr "{label}: EPUB 텍스트를 읽을 수 없습니다"
+
+#: src/malferma_libro/markup.py:117 src/malferma_libro/markup.py:371 src/malferma_libro/markup.py:465
+msgid "{label}: could not read the text."
+msgstr "{label}: 텍스트를 읽을 수 없습니다."
+
+#: src/malferma_libro/books.py:572
+msgid "{label}: entity declarations are not allowed"
+msgstr "{label}: 엔터티 선언은 허용되지 않습니다"
+
+#: src/malferma_libro/books.py:251
+msgid "{label}: malformed XML"
+msgstr "{label}: XML 형식이 잘못되었습니다"
+
+#: src/malferma_libro/books.py:233
+msgid "{label}: the XML exceeds the size limit"
+msgstr "{label}: XML이 크기 제한을 초과합니다"
+
+#: src/malferma_libro/app.py:2739 src/malferma_libro/library_ui.py:130 src/malferma_libro/library_ui.py:201
+msgid "{percent}% read"
+msgstr "{percent}% 읽음"
+
+#: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
+msgid "＋ Bookmark"
+msgstr "＋ 책갈피"

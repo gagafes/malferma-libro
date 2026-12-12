@@ -36,7 +36,7 @@ PROCESS_TIMEOUT = 30
 
 
 def _engine_help() -> str:
-    return _("Для чтения DjVu установите пакет djvulibre-bin: sudo apt install djvulibre-bin.")
+    return _("To read DjVu, install the djvulibre-bin package: sudo apt install djvulibre-bin.")
 
 
 class DjvuError(ValueError):
@@ -48,24 +48,24 @@ def _local_file(path: Path | str) -> tuple[Path, os.stat_result]:
         resolved = Path(path).expanduser().resolve(strict=True)
         details = resolved.stat()
     except (OSError, ValueError, RuntimeError) as exc:
-        raise DjvuError(_("Не удалось открыть файл DjVu")) from exc
+        raise DjvuError(_("Could not open the DjVu file")) from exc
     if not stat.S_ISREG(details.st_mode):
-        raise DjvuError(_("Выберите обычный файл DjVu"))
+        raise DjvuError(_("Select a regular DjVu file"))
     if not 0 < details.st_size <= MAX_FILE_BYTES:
-        raise DjvuError(_("Файл DjVu пуст или превышает допустимый размер 64 МиБ"))
+        raise DjvuError(_("The DjVu file is empty or exceeds the 64 MiB size limit"))
     return resolved, details
 
 
 def _validate_container(data: bytes) -> None:
     """Check IFF bounds and reject indirect or path-based component references."""
     if len(data) < 16 or data[:8] != b"AT&TFORM":
-        raise DjvuError(_("Файл не является документом DjVu"))
+        raise DjvuError(_("The file is not a DjVu document"))
     end = 12 + int.from_bytes(data[8:12], "big")
     if end < 16 or end > len(data) or len(data) - end > 1:
-        raise DjvuError(_("Повреждена структура файла DjVu"))
+        raise DjvuError(_("The DjVu file structure is damaged"))
     kind = data[12:16]
     if kind not in (b"DJVU", b"DJVM"):
-        raise DjvuError(_("Неподдерживаемый тип документа DjVu"))
+        raise DjvuError(_("Unsupported DjVu document type"))
     bundled = kind == b"DJVM"
     directories = 0
     pages = 0
@@ -74,49 +74,48 @@ def _validate_container(data: bytes) -> None:
     def walk(start: int, limit: int, form: bytes, depth: int = 0) -> None:
         nonlocal directories, pages, chunks
         if depth > 8:
-            raise DjvuError(_("Слишком сложная структура документа DjVu"))
+            raise DjvuError(_("The DjVu document structure is too complex"))
         has_info = False
         if form == b"DJVU":
             pages += 1
             if pages > MAX_PAGES:
-                raise DjvuError(_('В DjVu допускается не более {max_pages} страниц').format(max_pages=MAX_PAGES))
+                raise DjvuError(_("The DjVu must contain no more than {max_pages} pages").format(max_pages=MAX_PAGES))
         position = start
         while position < limit:
             chunks += 1
             if chunks > 200_000 or position + 8 > limit:
-                raise DjvuError(_("Повреждена структура файла DjVu"))
+                raise DjvuError(_("The DjVu file structure is damaged"))
             tag = data[position:position + 4]
             length = int.from_bytes(data[position + 4:position + 8], "big")
             body = position + 8
             tail = body + length
             if tail > limit:
-                raise DjvuError(_("Повреждена структура файла DjVu"))
+                raise DjvuError(_("The DjVu file structure is damaged"))
             if tag == b"FORM":
                 if length < 4 or data[body:body + 4] not in (b"DJVU", b"DJVI", b"THUM"):
-                    raise DjvuError(_("Неподдерживаемая структура документа DjVu"))
+                    raise DjvuError(_("Unsupported DjVu document structure"))
                 walk(body + 4, tail, data[body:body + 4], depth + 1)
             elif tag == b"DIRM":
                 directories += 1
                 if not bundled or depth != 0 or length < 3 or not data[body] & 0x80:
                     raise DjvuError(
-                        _("Многофайловый DjVu не поддерживается. Сначала объедините книгу "
-                        "в один файл командой djvmcvt -b.")
+                        _("Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b.")
                     )
                 count = int.from_bytes(data[body + 1:body + 3], "big")
                 version = data[body] & 0x7f
                 if version not in (0, 1):
-                    raise DjvuError(_("Неподдерживаемая версия каталога DjVu"))
+                    raise DjvuError(_("Unsupported DjVu directory version"))
                 stride = 7 if version == 0 else 4
                 if count < 1 or length < 3 + count * stride:
-                    raise DjvuError(_("Повреждён каталог страниц DjVu"))
+                    raise DjvuError(_("The DjVu page directory is damaged"))
                 for entry in range(count):
                     at = body + 3 + entry * stride
                     offset = int.from_bytes(data[at:at + 4], "big")
                     if offset < 16 or offset + 12 > end or data[offset:offset + 4] != b"FORM":
-                        raise DjvuError(_("Повреждён каталог страниц DjVu"))
+                        raise DjvuError(_("The DjVu page directory is damaged"))
             elif tag == b"INFO" and form == b"DJVU":
                 if length < 5 or not all(struct.unpack(">HH", data[body:body + 4])):
-                    raise DjvuError(_("Недопустимый размер страницы DjVu"))
+                    raise DjvuError(_("Invalid DjVu page dimensions"))
                 has_info = True
             elif tag == b"INCL":
                 reference = data[body:tail].rstrip(b"\x00")
@@ -124,14 +123,14 @@ def _validate_container(data: bytes) -> None:
                     not bundled or not reference or reference in (b".", b"..")
                     or any(character in reference for character in (b"/", b"\\", b":", b"\x00"))
                 ):
-                    raise DjvuError(_("DjVu с внешними файлами не поддерживается"))
+                    raise DjvuError(_("DjVu documents with external files are not supported"))
             position = tail + (length & 1)
         if position > limit + 1 or (form == b"DJVU" and not has_info):
-            raise DjvuError(_("Повреждена структура страницы DjVu"))
+            raise DjvuError(_("The DjVu page structure is damaged"))
 
     walk(16, end, kind)
     if (bundled and directories != 1) or not pages:
-        raise DjvuError(_("В DjVu не найден корректный каталог страниц"))
+        raise DjvuError(_("No valid page directory was found in the DjVu"))
 
 
 def _engine(name: str) -> str:
@@ -154,7 +153,7 @@ def _run(
         with source.open("rb") as stream:
             data = stream.read(MAX_FILE_BYTES + 1)
         if len(data) > MAX_FILE_BYTES:
-            raise DjvuError(_("Файл DjVu превышает допустимый размер 64 МиБ"))
+            raise DjvuError(_("The DjVu file exceeds the 64 MiB size limit"))
         _validate_container(data)
         environment = os.environ.copy()
         environment["LC_ALL"] = "C.UTF-8"
@@ -172,23 +171,23 @@ def _run(
                         cwd=directory, timeout=PROCESS_TIMEOUT, check=False, env=environment,
                     )
                 except subprocess.TimeoutExpired as exc:
-                    raise DjvuError(_("Обработка DjVu заняла слишком много времени")) from exc
+                    raise DjvuError(_("DjVu processing timed out")) from exc
                 except FileNotFoundError as exc:
                     raise DjvuError(_engine_help()) from exc
                 if result.returncode:
-                    raise DjvuError(_("Не удалось прочитать DjVu: файл повреждён или имеет неподдерживаемую структуру"))
+                    raise DjvuError(_("Could not read the DjVu: the file is damaged or has an unsupported structure"))
                 if rendered is not None:
                     if not rendered.is_file() or rendered.stat().st_size > limit:
-                        raise DjvuError(_("Изображение страницы DjVu превышает допустимый размер"))
+                        raise DjvuError(_("The DjVu page image exceeds the size limit"))
                     return rendered.read_bytes()
                 if stdout.tell() > limit:
-                    raise DjvuError(_("Данные страницы DjVu превышают допустимый размер"))
+                    raise DjvuError(_("The DjVu page data exceeds the size limit"))
                 stdout.seek(0)
                 return stdout.read(limit + 1)
     except DjvuError:
         raise
     except (OSError, ValueError, RuntimeError) as exc:
-        raise DjvuError(_("Не удалось обработать DjVu. ") + _engine_help()) from exc
+        raise DjvuError(_("Could not process the DjVu. ") + _engine_help()) from exc
 
 
 def _metadata_fields(data: bytes) -> dict[str, str]:
@@ -242,7 +241,7 @@ def _ppm_png(data: bytes) -> bytes:
         if len(data) - position != width * height * 3:
             raise ValueError("invalid PPM data size")
     except (ValueError, OverflowError) as exc:
-        raise DjvuError(_("Обработчик DjVu создал недопустимое изображение страницы")) from exc
+        raise DjvuError(_("The DjVu processor produced an invalid page image")) from exc
 
     def chunk(kind: bytes, body: bytes) -> bytes:
         return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
@@ -280,9 +279,9 @@ class DjvuDocument:
         try:
             self.page_count = int(count)
         except ValueError as exc:
-            raise DjvuError(_("Недопустимое количество страниц DjVu")) from exc
+            raise DjvuError(_("Invalid DjVu page count")) from exc
         if not 1 <= self.page_count <= MAX_PAGES:
-            raise DjvuError(_('В DjVu должно быть от 1 до {max_pages} страниц').format(max_pages=MAX_PAGES))
+            raise DjvuError(_("The DjVu must contain between 1 and {max_pages} pages").format(max_pages=MAX_PAGES))
         fields = _metadata_fields(
             _run(self.path, "djvused", ["-u", "-e", "select 1; print-meta"])
         )
@@ -293,7 +292,7 @@ class DjvuDocument:
         """Reuse metadata for the caller's identical managed copy without a CLI."""
         target, details = _local_file(path)
         if details.st_size != self._file_size:
-            raise DjvuError(_("Копирование DjVu не завершено: размер книги изменился"))
+            raise DjvuError(_("DjVu copying was not completed: the book's size changed"))
         relocated = object.__new__(type(self))
         relocated.path = target
         relocated._file_size = self._file_size
@@ -307,7 +306,7 @@ class DjvuDocument:
 
     def _check_index(self, index: int) -> None:
         if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < self.page_count:
-            raise DjvuError(_("Номер страницы DjVu вне допустимого диапазона"))
+            raise DjvuError(_("DjVu page number out of range"))
 
     def page_size(self, index: int) -> tuple[float, float]:
         self._check_index(index)
@@ -317,7 +316,7 @@ class DjvuDocument:
             result = _run(self.path, "djvused", ["-u", "-e", f"select {index + 1}; size"])
             match = re.search(rb"width\s*=\s*(\d+)\s+height\s*=\s*(\d+)", result)
             if not match or not all(0 < int(value) <= 65_535 for value in match.groups()):
-                raise DjvuError(_("Не удалось определить размер страницы DjVu"))
+                raise DjvuError(_("Could not determine the DjVu page dimensions"))
             size = tuple(float(value) for value in match.groups())
             rotation = re.search(rb"\brotation\s*=\s*(\d+)", result)
             if rotation and int(rotation.group(1)) % 2:
@@ -349,13 +348,13 @@ class DjvuDocument:
         try:
             scale = float(scale)
         except (TypeError, ValueError, OverflowError) as exc:
-            raise DjvuError(_("Недопустимый масштаб DjVu")) from exc
+            raise DjvuError(_("Invalid DjVu zoom")) from exc
         if not math.isfinite(scale) or scale <= 0:
-            raise DjvuError(_("Масштаб DjVu должен быть положительным числом"))
+            raise DjvuError(_("DjVu zoom must be a positive number"))
         if fit_width is not None and (
             isinstance(fit_width, bool) or not isinstance(fit_width, int) or fit_width < 1
         ):
-            raise DjvuError(_("Ширина страницы DjVu должна быть положительным целым числом"))
+            raise DjvuError(_("The DjVu page width must be a positive integer"))
         width, height = self.page_size(index)
         longest, shortest = max(width, height), min(width, height)
         ratio = shortest / longest
@@ -373,7 +372,7 @@ class DjvuDocument:
         try:
             target = Path(output).expanduser().resolve()
             if target == self.path:
-                raise DjvuError(_("Нельзя заменить файл книги изображением страницы"))
+                raise DjvuError(_("A page image cannot replace the book file"))
             ppm = _run(
                 self.path, "ddjvu",
                 ["-format=ppm", f"-page={index + 1}", f"-size={pixel_width}x{pixel_height}",
@@ -388,5 +387,5 @@ class DjvuDocument:
         except DjvuError:
             raise
         except (OSError, ValueError, RuntimeError) as exc:
-            raise DjvuError(_("Не удалось сохранить изображение страницы DjVu")) from exc
+            raise DjvuError(_("Could not save the DjVu page image")) from exc
         return target

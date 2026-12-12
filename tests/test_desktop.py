@@ -2,9 +2,9 @@
 
 from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
-from malferma_libro.desktop import file_uri_to_path, request_path, response_paths
+from malferma_libro.desktop import PortalFileChooser, file_uri_to_path, request_path, response_paths
 from malferma_libro.desktop_settings import (
     DesktopAppearance, portal_dark_preference, theme_dark_preference,
     uses_gnome_desktop_settings,
@@ -32,6 +32,35 @@ class FileSelectionTests(unittest.TestCase):
         self.assertEqual(response_paths(1, {"uris": ["file:///tmp/book.txt"]}), [])
         self.assertEqual(response_paths(True, {"uris": ["file:///tmp/book.txt"]}), [])
         self.assertEqual(response_paths(0, {"uris": "file:///tmp/book.txt"}), [])
+
+    def test_terminal_portal_responses_never_open_fallback(self):
+        for response, paths in ((0, [Path("/tmp/book.txt")]), (1, []), (2, [])):
+            with self.subTest(response=response):
+                on_files, fallback = Mock(), Mock()
+                chooser = PortalFileChooser(None, on_files, fallback)
+                chooser._opened = True
+                chooser._expected_path = "/test"
+                parameters = Mock()
+                parameters.unpack.return_value = (response, {"uris": ["file:///tmp/book.txt"]})
+                chooser._response(None, None, "/test", None, None, parameters)
+                self.assertFalse(chooser.active)
+                fallback.assert_not_called()
+                if paths:
+                    on_files.assert_called_once_with(paths)
+                else:
+                    on_files.assert_not_called()
+
+    def test_portal_fallback_is_only_used_before_acknowledgement(self):
+        for portal_path in (None, "/test"):
+            with self.subTest(portal_path=portal_path):
+                fallback = Mock()
+                chooser = PortalFileChooser(None, Mock(), fallback)
+                chooser._opened = True
+                chooser._request_path = portal_path
+                chooser._fail()
+                chooser._fail()
+                self.assertFalse(chooser.active)
+                self.assertEqual(fallback.call_count, int(portal_path is None))
 
     def test_selection_deduplicates_local_books(self):
         self.assertEqual(response_paths(0, {"uris": ["file:///tmp/book.txt",

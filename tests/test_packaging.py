@@ -213,8 +213,8 @@ class ReleaseBuildTests(unittest.TestCase):
     def test_python_distributions_include_runtime_and_source_inputs(self):
         self.put("MANIFEST.in", (BUILDER_PATH.parents[1] / "MANIFEST.in").read_text())
         self.put(".github/workflows/check.yml", "name: Source fixture\n")
-        self.put("po/en.po", 'msgid "Book"\nmsgstr "Book"\n')
-        self.put("src/malferma_libro/locale/en/LC_MESSAGES/malferma-libro.mo", "compiled catalog")
+        self.put("po/ru.po", 'msgid "Book"\nmsgstr "Книга"\n')
+        self.put("src/malferma_libro/locale/ru/LC_MESSAGES/malferma-libro.mo", "compiled catalog")
         self.put("src/malferma_libro/.env.local", "TOKEN=secret")
         self.put("src/malferma_libro/assets/notes.txt~", "personal editor backup")
         command = (
@@ -226,7 +226,7 @@ class ReleaseBuildTests(unittest.TestCase):
         with zipfile.ZipFile(next((self.root / "dist").glob("*.whl"))) as archive:
             names = archive.namelist()
             self.assertIn("malferma_libro/assets/docs/MANUAL.md", names)
-            self.assertIn("malferma_libro/locale/en/LC_MESSAGES/malferma-libro.mo", names)
+            self.assertIn("malferma_libro/locale/ru/LC_MESSAGES/malferma-libro.mo", names)
             self.assertFalse(any(".env" in name or name.endswith("~") for name in names))
             metadata = archive.read("malferma_libro-0.1.0.dist-info/METADATA").decode()
             # Setuptools versions differ in optional requirement whitespace.
@@ -239,7 +239,7 @@ class ReleaseBuildTests(unittest.TestCase):
         with tarfile.open(next((self.root / "dist").glob("*.tar.gz"))) as archive:
             names = {name.split("/", 1)[1] for name in archive.getnames() if "/" in name}
             self.assertFalse(any(".env" in name or name.endswith("~") for name in names))
-            for name in ("LICENSE", "Makefile", "packaging/build.py", "po/en.po",
+            for name in ("LICENSE", "Makefile", "packaging/build.py", "po/ru.po",
                          ".github/workflows/check.yml"):
                 self.assertIn(name, names)
 

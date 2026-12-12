@@ -1,4 +1,4 @@
-.TH MALFERMA-LIBRO 1 "2026-12-06" "Malferma Libro 0.5.0" "Benutzerbefehle"
+.TH MALFERMA-LIBRO 1 "2026-12-12" "Malferma Libro 0.6.0" "Benutzerbefehle"
 .SH BEZEICHNUNG
 malferma-libro \- GTK-Buchleseprogramm mit OPDS-Katalogen und Offline-Vorlesen
 .SH ÜBERSICHT
@@ -9,9 +9,12 @@ malferma-libro \- GTK-Buchleseprogramm mit OPDS-Katalogen und Offline-Vorlesen
 .SH BESCHREIBUNG
 Malferma Libro ist ein Leseprogramm für Debian 13 und Ubuntu 24.04
 mit GTK 4 und libadwaita.
-Es importiert EPUB, FB2, FB2.ZIP, TXT, HTML/XHTML, Markdown, PDF, DjVu und CBZ
+Es importiert EPUB, DRM-freie MOBI-Dateien, FB2, FB2.ZIP, TXT, HTML/XHTML, Markdown, PDF, DjVu und CBZ
 in eine lokale Bibliothek. HTML verwendet .html, .htm oder .xhtml,
 Markdown .md oder .markdown; DjVu kann auch die Endung .djv tragen.
+Für MOBI wird
+.B libmobi-tools
+verwendet.
 Lesepositionen, Lesezeichen und Einstellungen werden lokal gespeichert.
 PDF und DjVu behalten ihr Seitenlayout; CBZ zeigt Bildseiten aus einem ZIP-Archiv.
 Die übrigen Formate erscheinen als Text. Markdown verwendet CommonMark
@@ -28,7 +31,7 @@ Stelle innerhalb eines Kapitels. FB2-Anmerkungen bleiben über das
 Inhaltsverzeichnis erreichbar.
 HTML/XHTML und Markdown bilden jeweils ein Textkapitel; ihre Überschriften
 ergeben hierarchische Inhaltsverzeichniseinträge mit Zielen innerhalb dieses Kapitels.
-Direkte OPDS-Downloads unterstützen EPUB, FB2, TXT, PDF, DjVu, HTML/XHTML,
+Direkte OPDS-Downloads unterstützen EPUB, MOBI, FB2, TXT, PDF, DjVu, HTML/XHTML,
 Markdown und CBZ.
 .PP
 Das Fenster hat einen schmalen Rand und einen dezenten Schatten.
@@ -119,7 +122,7 @@ Die Anzeige am unteren Rand des Lesebereichs gilt für das gesamte Buch.
 Sie wird beim Scrollen und beim Wechseln der Leseposition aktualisiert.
 Umfasst der sichtbare Text mehrere Referenzseiten, zeigt sie einen Bereich
 wie Seiten 12–13 von 640.
-EPUB, FB2, TXT, HTML/XHTML und Markdown verwenden durchgehende Referenzseiten
+EPUB, MOBI, FB2, TXT, HTML/XHTML und Markdown verwenden durchgehende Referenzseiten
 mit je 1800 Unicode-Zeichen einschließlich Leerzeichen und Zeilenumbrüchen.
 Die Kapiteltexte werden unmittelbar hintereinander gezählt, ohne leere
 Seiten oder Auffüllen am Kapitelende. Schrift, Zeilenabstand und Fenstergröße

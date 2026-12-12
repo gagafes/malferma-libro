@@ -16,13 +16,13 @@ class SearchMixin:
         from .app import bind, button, label
 
         actions = Gtk.Box(spacing=2)
-        self.book_search_previous = button(_("Предыдущее совпадение"), lambda _b: self.find_text(True),
+        self.book_search_previous = button(_("Previous match"), lambda _b: self.find_text(True),
                                            compact=True, icon="go-up-symbolic")
-        self.book_search_next = button(_("Следующее совпадение"), lambda _b: self.find_text(),
+        self.book_search_next = button(_("Next match"), lambda _b: self.find_text(),
                                        compact=True, icon="go-down-symbolic")
-        self.book_search_return = button(_("Вернуться к месту до поиска"), self.return_to_search_origin,
+        self.book_search_return = button(_("Return to the position before searching"), self.return_to_search_origin,
                                          compact=True, icon="edit-undo-symbolic")
-        self.book_search_cancel = button(_("Отменить поиск"), self.cancel_book_search,
+        self.book_search_cancel = button(_("Cancel search"), self.cancel_book_search,
                                          compact=True, icon="process-stop-symbolic")
         for control in (self.book_search_previous, self.book_search_next, self.book_search_return,
                         self.book_search_cancel):
@@ -39,7 +39,7 @@ class SearchMixin:
         self.book_search_scroll.set_child(self.book_search_list)
         self.book_search_scroll.set_visible(False)
         container.append(self.book_search_scroll)
-        bind(self.reader_search, placeholder_text=_("Поиск по всей книге"))
+        bind(self.reader_search, placeholder_text=_("Search the whole book"))
         for control in (self.book_search_previous, self.book_search_next, self.book_search_return,
                         self.book_search_cancel):
             control.set_sensitive(False)
@@ -115,7 +115,7 @@ class SearchMixin:
 
         self._cancel_book_search_work()
         self._book_search_step_pending = 0
-        bind(self.book_search_status, label=_("Поиск отменён."))
+        bind(self.book_search_status, label=_("Search cancelled."))
 
     def search_changed(self, _entry=None):
         if self._book_search_resetting:
@@ -153,7 +153,7 @@ class SearchMixin:
         book, document, book_id = self.book, self.page_document, self.record["id"]
         token = self._book_search_token = OperationToken()
         self.book_search_cancel.set_sensitive(True)
-        bind(self.book_search_status, label=_("Поиск по книге…"))
+        bind(self.book_search_status, label=_("Searching the book…"))
 
         def relevant():
             return (not self._closing and self._book_search_serial == serial
@@ -176,17 +176,17 @@ class SearchMixin:
             self._book_search_token = self._book_search_future = None
             self.book_search_cancel.set_sensitive(False)
             self._book_search_step_pending = 0
-            bind(self.book_search_status, label=_("Не удалось выполнить поиск."))
+            bind(self.book_search_status, label=_("Could not perform the search."))
 
         def cancelled():
             if relevant():
                 self._book_search_token = self._book_search_future = None
                 self._book_search_step_pending = 0
                 self.book_search_cancel.set_sensitive(False)
-                bind(self.book_search_status, label=_("Поиск отменён."))
+                bind(self.book_search_status, label=_("Search cancelled."))
 
         self._book_search_future = self.run_task(
-            search, ready, _("Поиск по книге…"), relevant=relevant, on_error=failed,
+            search, ready, _("Searching the book…"), relevant=relevant, on_error=failed,
             token=token, retry=lambda: self.start_book_search(query), on_cancel=cancelled,
         )
 
@@ -213,11 +213,11 @@ class SearchMixin:
             row.set_child(margins(content, 6))
             self.book_search_list.append(row)
         self.book_search_scroll.set_visible(bool(report.matches))
-        status = (_("Показаны первые {count} совпадений. Уточните запрос.").format(count=len(report.matches))
-                  if report.truncated else _("Совпадений: {count}").format(count=len(report.matches))
-                  if report.matches else _("Ничего не найдено."))
+        status = (_("Showing the first {count} matches. Refine your search.").format(count=len(report.matches))
+                  if report.truncated else _("Matches: {count}").format(count=len(report.matches))
+                  if report.matches else _("No results found."))
         if report.failed_chapters:
-            status += "\n" + _("Не удалось прочитать текст на страницах: {count}.").format(count=len(report.failed_chapters))
+            status += "\n" + _("Could not read text on pages: {count}.").format(count=len(report.failed_chapters))
         bind(self.book_search_status, label=status)
         self.book_search_previous.set_sensitive(bool(report.matches))
         self.book_search_next.set_sensitive(bool(report.matches))
@@ -307,10 +307,10 @@ class SearchMixin:
         index = next((index for index, item in enumerate(matches)
                       if self._match_identity(item) == self._match_identity(match)), None)
         if index is not None:
-            bind(self.book_search_status, label=_("Результат {number} из {count}").format(number=index + 1, count=len(matches)))
+            bind(self.book_search_status, label=_("Result {number} of {count}").format(number=index + 1, count=len(matches)))
         query = self._book_search_query
-        self.set_status(_("Найдено в тексте страницы: {query}").format(query=query) if self.is_paged()
-                        else _("Найдено: {query}").format(query=query))
+        self.set_status(_("Found in the page's text: {query}").format(query=query) if self.is_paged()
+                        else _("Found: {query}").format(query=query))
 
     def after_book_search_page_ready(self):
         pending = self._book_search_pending

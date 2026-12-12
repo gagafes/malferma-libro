@@ -1,6 +1,6 @@
 PYTHON ?= /usr/bin/python3
 
-.PHONY: run test gui-test check translations translations-check deb source release
+.PHONY: run test gui-test check translations translations-check deb source portable release
 
 run:
 	PYTHONPATH=src $(PYTHON) -B -m malferma_libro
@@ -24,6 +24,9 @@ deb:
 
 source:
 	$(PYTHON) -B packaging/build.py source
+
+portable:
+	$(PYTHON) -B packaging/build_portable.py
 
 release:
 	$(PYTHON) -B packaging/build.py all

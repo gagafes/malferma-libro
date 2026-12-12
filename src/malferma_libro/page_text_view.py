@@ -1,0 +1,150 @@
+"""Use the same complete display lines for rendering and page turns."""
+
+import math
+
+from gi.repository import Gdk, Graphene, Gsk, Gtk
+
+
+def _gradient(stops):
+    result = []
+    for position, colour in stops:
+        stop = Gsk.ColorStop()
+        stop.offset = position
+        stop.color = colour
+        result.append(stop)
+    return result
+
+
+class PageTurn(Gtk.Widget):
+    """Clip the old page over the live destination and roll its edge away."""
+
+    def __init__(self, inset):
+        super().__init__(can_target=False, visible=False, hexpand=True, vexpand=True)
+        self.inset = inset
+        self.image = None
+        self.set_overflow(Gtk.Overflow.HIDDEN)
+
+    def begin(self, image, direction, paper):
+        self.image = image
+        self.direction = direction
+        self.progress = 0.0
+        self.fold, self.shadow = self.gradients(paper)
+        self.set_visible(True)
+        self.queue_draw()
+
+    def advance(self, progress):
+        self.progress = progress
+        self.queue_draw()
+
+    def clear(self):
+        self.set_visible(False)
+        self.image = None
+
+    @staticmethod
+    def gradients(paper):
+        base = Gdk.RGBA()
+        base.parse(paper)
+
+        def tint(amount, alpha=1.0):
+            colour = Gdk.RGBA()
+            for channel in ("red", "green", "blue"):
+                value = getattr(base, channel)
+                setattr(colour, channel, value * (1 - abs(amount)) + max(0, amount))
+            colour.alpha = alpha
+            return colour
+
+        fold = _gradient([(0, tint(-0.31)), (0.12, tint(-0.08)), (0.49, tint(0.06)),
+                          (0.88, tint(0.21)), (0.98, tint(0.35)), (1, tint(-0.14))])
+        shadow = _gradient([(0, tint(-1, 0.30)), (0.32, tint(-1, 0.12)), (1, tint(-1, 0))])
+        return fold, shadow
+
+    def do_snapshot(self, snapshot):
+        if self.image is None:
+            return
+        width, height = self.get_width(), self.get_height()
+        if self.progress <= 0:
+            self.image.snapshot(snapshot, width, height)
+            return
+        # The hinge is slightly diagonal in mid-turn and straight at rest.
+        # Only the clip and paper edge rotate. The type stays at native scale.
+        lift = math.sin(math.pi * self.progress)
+        sign = self.direction
+        edge = width * (1 - self.progress if sign > 0 else self.progress)
+        angle = sign * 2.4 * lift
+        depth = min(90, width * 0.10) * lift
+        extent = width + height
+
+        def hinge():
+            snapshot.translate(Graphene.Point().init(edge, height / 2))
+            snapshot.rotate(angle)
+
+        snapshot.save()
+        hinge()
+        left = -extent if sign > 0 else 0
+        snapshot.push_clip(Graphene.Rect().init(left, -extent, extent, 2 * extent))
+        snapshot.rotate(-angle)
+        snapshot.translate(Graphene.Point().init(-edge, -height / 2))
+        self.image.snapshot(snapshot, width, height)
+        snapshot.pop()
+        snapshot.restore()
+
+        # Leave the surrounding frame intact. The raised edge can extend
+        # slightly past the paper, but never into the toolbars.
+        inset = max(0, min(self.inset, height / 2) - 3 * lift)
+        snapshot.push_clip(Graphene.Rect().init(0, inset, width, height - 2 * inset))
+        snapshot.save()
+        hinge()
+        # Mirror the lighting for a backwards turn, keeping text unmirrored.
+        if sign < 0:
+            snapshot.scale(-1, 1)
+        for start, length, stops in ((-depth, depth, self.fold), (0, depth * 0.55, self.shadow)):
+            if length > 0.01:
+                snapshot.append_linear_gradient(
+                    Graphene.Rect().init(start, -height, length, 2 * height),
+                    Graphene.Point().init(start, 0), Graphene.Point().init(start + length, 0), stops)
+        snapshot.restore()
+        snapshot.pop()
+
+
+class PageTextView(Gtk.TextView):
+    whole_lines = False
+
+    def display_line_start(self, x, y):
+        _found, iterator, _trailing = self.get_iter_at_position(x, y)
+        if not self.starts_display_line(iterator):
+            self.backward_display_line_start(iterator)
+        return iterator
+
+    def page_lines(self):
+        """Return the visible text range and clip boundaries in buffer coordinates."""
+        visible = self.get_visible_rect()
+        top, bottom = visible.y, visible.y + visible.height
+        first = self.display_line_start(visible.x, top)
+        if visible.height <= 0:
+            return first, first, top, bottom
+        last = self.display_line_start(visible.x, bottom - 1)
+        first_position = self.get_iter_location(first)
+        last_position = self.get_iter_location(last)
+        if self.whole_lines:
+            # A single oversized line (for example an inline illustration)
+            # still needs a visible page and must allow a forward turn.
+            if first_position.y < top and first.compare(last) < 0:
+                top = min(bottom, first_position.y + first_position.height)
+                self.forward_display_line(first)
+            if last_position.y + last_position.height > bottom and first.compare(last) < 0:
+                return first, last, top, max(top, last_position.y)
+        if not self.forward_display_line(last):
+            last = self.get_buffer().get_end_iter()
+        return first, last, top, bottom
+
+    def do_snapshot(self, snapshot):
+        if not self.whole_lines:
+            Gtk.TextView.do_snapshot(self, snapshot)
+            return
+        _first, _last, top, bottom = self.page_lines()
+        _x, top = self.buffer_to_window_coords(Gtk.TextWindowType.WIDGET, 0, top)
+        _x, bottom = self.buffer_to_window_coords(Gtk.TextWindowType.WIDGET, 0, bottom)
+        clip = Graphene.Rect().init(0, top, self.get_width(), max(0, bottom - top))
+        snapshot.push_clip(clip)
+        Gtk.TextView.do_snapshot(self, snapshot)
+        snapshot.pop()

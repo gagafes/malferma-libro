@@ -1,0 +1,409 @@
+"""Saved reader layout and controls that can be hidden independently."""
+
+from gi.repository import Adw, Gdk, Gtk
+
+from .appearance import reading_palette
+from .live_i18n import localized as _
+from .page_text_view import PageTextView
+from .storage import PAGE_TURN_DURATIONS_US, PANEL_SIZE_LIMITS, READER_MARGIN_MAX
+
+
+AUTOMATIC_PAGE_OPTION = 2
+PAGE_TURN_MODES = tuple(PAGE_TURN_DURATIONS_US)
+PAGE_GUTTER = 14
+PAGE_PADDING = 12
+
+
+class ReaderPreferencesMixin:
+    @staticmethod
+    def page_layout_names():
+        return (_("One page"), _("Two pages"), _("Automatic page layout"))
+
+    def page_layout_selection(self):
+        settings = self.library.settings
+        return AUTOMATIC_PAGE_OPTION if settings["auto_page_layout"] else settings["pages_per_view"] - 1
+
+    def build_page_layout_menu(self):
+        from .app import accessible_label, margins, translated
+
+        caption = _("Pages side by side")
+        menu = translated(Gtk.MenuButton, icon_name="view-dual-symbolic", tooltip_text=caption)
+        accessible_label(menu, caption)
+        options = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self.page_layout_options = []
+        self._syncing_page_layout_menu = True
+        for index, name in enumerate(self.page_layout_names()):
+            option = translated(Gtk.CheckButton, label=name)
+            if self.page_layout_options:
+                option.set_group(self.page_layout_options[0])
+            self.page_layout_options.append(option)
+            option.set_active(index == self.page_layout_selection())
+            option.connect("toggled", self.choose_toolbar_page_layout, index, menu)
+            options.append(option)
+        self._syncing_page_layout_menu = False
+        menu.set_popover(Gtk.Popover(child=margins(options, 8)))
+        return menu
+
+    def choose_toolbar_page_layout(self, option, index, menu):
+        if option.get_active() and not self._syncing_page_layout_menu:
+            self.page_layout_selector.set_selected(index)
+            menu.popdown()
+            self.focus_reading_surface()
+
+    def sync_page_layout_menu(self):
+        self._syncing_page_layout_menu = True
+        try:
+            self.page_layout_options[self.page_layout_selection()].set_active(True)
+        finally:
+            self._syncing_page_layout_menu = False
+
+    def add_reader_layout_preferences(self, page, reading, row):
+        from .app import translated, translated_dropdown
+
+        settings = self.library.settings
+        self.page_layout_selector = translated_dropdown(self.page_layout_names())
+        self.page_layout_selector.set_selected(self.page_layout_selection())
+        self.auto_text_layout_switch = Gtk.Switch(active=settings["auto_text_layout"])
+        self.reader_margin = Gtk.SpinButton.new_with_range(0, READER_MARGIN_MAX, 1)
+        self.reader_margin.set_value(settings["reader_margin"])
+        self.reader_margin.set_sensitive(not settings["auto_text_layout"])
+        self.text_hyphenation_switch = Gtk.Switch(active=settings["text_hyphenation"])
+        row(reading, _("Pages side by side"), self.page_layout_selector,
+            _("Automatic mode adjusts the page count to the reading area."))
+        self.turn_animation_selector = translated_dropdown(
+            [_("Disabled"), _("Fast"), _("Smooth"), _("Slow")])
+        self.turn_animation_selector.set_selected(PAGE_TURN_MODES.index(settings["page_turn_animation"]))
+        row(reading, _("Page turn animation"), self.turn_animation_selector)
+        self.turn_animation_selector.connect("notify::selected", self.turn_animation_changed)
+        row(reading, _("Automatic page margins"), self.auto_text_layout_switch)
+        row(reading, _("Page margins, px"), self.reader_margin)
+        row(reading, _("Hyphenate long words"), self.text_hyphenation_switch)
+        self.page_layout_selector.connect("notify::selected", self.reader_layout_preferences_changed)
+        self.auto_text_layout_switch.connect("notify::active", self.reader_layout_preferences_changed)
+        self.reader_margin.connect("value-changed", self.reader_layout_preferences_changed)
+        self.text_hyphenation_switch.connect("notify::active", self.reader_layout_preferences_changed)
+
+        self.reader_element_switches = {}
+        self.reader_panel_sizes = {}
+        for title, size_key, size_label, elements in (
+            (_("Reading toolbar"), "reader_header_height", _("Top bar height, px"), (
+                ("open", _("Open file button")),
+                ("contents", _("Contents button")),
+                ("navigation", _("Previous and next buttons")),
+                ("title", _("Book title")),
+                ("search", _("Search button")),
+                ("bookmarks", _("Bookmarks")),
+                ("page_layout", _("Pages side by side")),
+                ("rotation", _("Page rotation button")),
+                ("appearance", _("Day / night mode")),
+                ("fullscreen", _("Fullscreen button")),
+            )),
+            (_("Contents sidebar"), "reader_sidebar_width", _("Sidebar width, px"), (
+                ("sidebar_title", _("Contents heading")),
+                ("sidebar_groups", _("Section headings")),
+                ("sidebar_notes", _("Notes")),
+            )),
+            (_("Reading bottom bar"), "reader_footer_height", _("Bottom bar height, px"), (
+                ("slider", _("Page slider")),
+                ("page_count", _("Page counter")),
+                ("percentage", _("Reading percentage")),
+                ("narration", _("Narration")),
+            )),
+        ):
+            group = translated(Adw.PreferencesGroup, title=title)
+            page.add(group)
+            minimum, maximum = PANEL_SIZE_LIMITS[size_key]
+            size = Gtk.SpinButton.new_with_range(minimum, maximum, 1)
+            size.set_value(settings[size_key])
+            row(group, size_label, size)
+            self.reader_panel_sizes[size_key] = size
+            size.connect("value-changed", self.reader_panel_size_changed, size_key)
+            for key, name in elements:
+                switch = Gtk.Switch(active=key not in settings["hidden_reader_elements"])
+                self.reader_element_switches[key] = switch
+                row(group, name, switch)
+                switch.connect("notify::active", self.reader_panel_preferences_changed)
+
+    def turn_animation_changed(self, selector, *_args):
+        index = selector.get_selected()
+        if self._syncing_preferences or not 0 <= index < len(PAGE_TURN_MODES):
+            return
+        mode = PAGE_TURN_MODES[index]
+        if mode != self.library.settings["page_turn_animation"] and self.save_settings({"page_turn_animation": mode}):
+            self.finish_page_transition()
+
+    def sync_reader_preference_controls(self):
+        settings = self.library.settings
+        self.page_layout_selector.set_selected(self.page_layout_selection())
+        self.turn_animation_selector.set_selected(PAGE_TURN_MODES.index(settings["page_turn_animation"]))
+        self.auto_text_layout_switch.set_active(settings["auto_text_layout"])
+        self.reader_margin.set_value(settings["reader_margin"])
+        self.text_hyphenation_switch.set_active(settings["text_hyphenation"])
+        self.sync_page_layout_menu()
+        for key, switch in self.reader_element_switches.items():
+            switch.set_active(key not in settings["hidden_reader_elements"])
+        for key, size in self.reader_panel_sizes.items():
+            size.set_value(settings[key])
+
+    def add_background_preferences(self, group, row):
+        from .app import accessible_label, button
+
+        self.background_controls = {}
+        for key, title in (("reader_page_color", _("Custom page color")),
+                           ("reader_surround_color", _("Background around the page"))):
+            control = Gtk.ColorButton(use_alpha=False)
+            accessible_label(control, title)
+            reset = button(_("Use theme background"), lambda _button, name=key: self.set_background(name, ""),
+                           compact=True, icon="edit-undo-symbolic")
+            fields = Gtk.Box(spacing=4)
+            fields.append(control)
+            fields.append(reset)
+            row(group, title, fields)
+            control.connect("color-set", self.background_changed, key)
+            self.background_controls[key] = (control, reset)
+
+    def background_changed(self, control, key):
+        rgba = control.get_rgba()
+        colour = "#" + "".join(f"{round(channel * 255):02x}" for channel in (rgba.red, rgba.green, rgba.blue))
+        self.set_background(key, colour)
+
+    def set_background(self, key, colour):
+        self.save_settings({key: colour})
+        self.refresh_reader_style()
+
+    def sync_background_controls(self, theme):
+        settings = self.library.settings
+        page, _text, surround = reading_palette(theme, 1.0, False, settings["reader_page_color"],
+                                                settings["reader_surround_color"])
+        for key, colour in (("reader_page_color", page), ("reader_surround_color", surround)):
+            control, reset = self.background_controls[key]
+            rgba = Gdk.RGBA()
+            rgba.parse(colour)
+            control.set_rgba(rgba)
+            reset.set_sensitive(bool(settings[key]))
+
+    def reader_panel_size_changed(self, control, key):
+        if not self._syncing_preferences and self.save_settings({key: control.get_value_as_int()}):
+            self.apply_reader_panel_sizes()
+            self.refresh_reader_style()
+
+    def panel_button_sizes(self):
+        settings = self.library.settings
+        # In a narrow window reserve space for all buttons, including
+        # window controls. The selected height still sets the bar height.
+        limit = 30 if self._compact_header else 40
+        return min(limit, settings["reader_header_height"] - 4), min(46, settings["reader_footer_height"] - 10)
+
+    def apply_reader_panel_sizes(self):
+        settings = self.library.settings
+        self.header.set_size_request(-1, settings["reader_header_height"])
+        self.reader_footer.set_size_request(-1, settings["reader_footer_height"])
+        top, bottom = self.panel_button_sizes()
+        for control in self.header_buttons:
+            control.set_size_request(top, top)
+        for control in (self.speech_play, self.speech_stop, self.speech_menu_button, self.auto_scroll_menu):
+            control.set_size_request(bottom, bottom)
+        width = settings["reader_sidebar_width"]
+        if width >= self.reader_split.get_min_sidebar_width():
+            self.reader_split.set_max_sidebar_width(width)
+            self.reader_split.set_min_sidebar_width(width)
+        else:
+            self.reader_split.set_min_sidebar_width(width)
+            self.reader_split.set_max_sidebar_width(width)
+
+    def reader_layout_preferences_changed(self, *_args):
+        selected = self.page_layout_selector.get_selected()
+        if self._syncing_preferences or selected > AUTOMATIC_PAGE_OPTION:
+            return
+        offset = self.current_offset() if self.book else 0
+        changes = {
+            "auto_page_layout": selected == AUTOMATIC_PAGE_OPTION,
+            "auto_text_layout": self.auto_text_layout_switch.get_active(),
+            "reader_margin": self.reader_margin.get_value_as_int(),
+            "text_hyphenation": self.text_hyphenation_switch.get_active(),
+        }
+        if selected < AUTOMATIC_PAGE_OPTION:
+            changes["pages_per_view"] = selected + 1
+        if not self.save_settings(changes):
+            return
+        self.sync_page_layout_menu()
+        self.refresh_reader_layout(offset)
+
+    def preferred_spread_size(self):
+        settings = self.library.settings
+        if not settings["auto_page_layout"]:
+            return settings["pages_per_view"]
+        width = self.reader_surface.get_width() - 3 * PAGE_GUTTER
+        minimum = 360 if self.is_paged() else max(320, settings["font_size"] * 21)
+        return 2 if width >= 2 * minimum else 1
+
+    def update_page_insets(self):
+        self.text_columns.set_margin_start(PAGE_GUTTER)
+        self.text_columns.set_margin_end(PAGE_GUTTER)
+        self.text_columns.set_margin_top(PAGE_GUTTER)
+        self.text_columns.set_margin_bottom(PAGE_GUTTER)
+
+    def refresh_reader_layout(self, offset):
+        previous = self.reading_spread_size()
+        self.apply_reader_layout()
+        if not self.book:
+            return
+        if not self.is_paged():
+            self.restore_position(offset)
+        elif previous != self.reading_spread_size():
+            size = self.reading_spread_size()
+            anchor = self._layout_page_anchor
+            first = anchor // size * size
+            if first != self.chapter_index:
+                self.display_chapter(first, offset, save=False, layout_anchor=anchor)
+            else:
+                self.render_document_page(offset, image_only=self._document_ready)
+        self.update_page_number()
+
+    def reader_panel_preferences_changed(self, *_args):
+        if self._syncing_preferences:
+            return
+        hidden = sorted(key for key, switch in self.reader_element_switches.items() if not switch.get_active())
+        if self.save_settings({"hidden_reader_elements": hidden}):
+            self.update_header()
+            self.toc.invalidate_headers()
+            self.toc.invalidate_filter()
+
+    def apply_reader_panels(self, reading):
+        hidden = self.library.settings["hidden_reader_elements"]
+        for key, widget in (
+            ("open", self.open_button), ("contents", self.toc_button),
+            ("navigation", self.previous_button), ("navigation", self.next_button),
+            ("title", self.reader_title), ("search", self.search_button),
+            ("bookmarks", self.bookmarks_button), ("appearance", self.day_night_button),
+            ("fullscreen", self.fullscreen_button),
+        ):
+            widget.set_visible(not reading or key not in hidden)
+        self.contents_heading.set_visible("sidebar_title" not in hidden)
+
+    def init_text_spread(self):
+        from .app import accessible_label
+
+        self.extra_text_columns = []
+        self.text_page_numbers = []
+        self._spread_column_positions = ()
+        self.text_columns = Gtk.Box(homogeneous=True, spacing=PAGE_GUTTER, vexpand=True, hexpand=True)
+        self.text_columns.set_direction(Gtk.TextDirection.LTR)
+        column, number = self.numbered_spread_page(self.reader_scroll)
+        self.text_columns.append(column)
+        self.text_page_numbers.append(number)
+        view = PageTextView(buffer=self.buffer, editable=False, cursor_visible=False,
+                            wrap_mode=Gtk.WrapMode.WORD_CHAR)
+        view.set_direction(Gtk.TextDirection.LTR)
+        view.add_css_class("reader-text")
+        accessible_label(view, _("Book page"))
+        self.install_link_handlers(view)
+        scroll = Gtk.ScrolledWindow(child=view, vexpand=True, hexpand=True, visible=False,
+                                    kinetic_scrolling=False)
+        scroll.add_css_class("text-page-scroll")
+        wheel = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
+        wheel.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        wheel.connect("scroll", self.scroll_from_text_column)
+        scroll.add_controller(wheel)
+        column, number = self.numbered_spread_page(scroll)
+        column.set_visible(False)
+        self.text_columns.append(column)
+        self.text_page_numbers.append(number)
+        self.extra_text_columns.append((scroll, view))
+        self.reader_hyphens_tag = self.buffer.create_tag("reader-hyphens")
+        self.apply_reader_layout()
+
+    def reader_turn_titles(self):
+        if self.reading_spread_size() > 1:
+            return _("Previous spread"), _("Next spread")
+        return _("Previous page"), _("Next page")
+
+    def apply_reader_layout(self):
+        from .app import accessible_label, bind
+
+        settings = self.library.settings
+        count = self._reading_spread_size = self.preferred_spread_size()
+        paged = self.is_paged()
+        self.sync_auto_scroll()
+        self.text_view.whole_lines = not paged
+        self.text_view.queue_draw()
+        for button, action, caption in zip((self.previous_button, self.next_button),
+                                           ("previous", "next"), self.reader_turn_titles()):
+            hint = self.shortcut_hint(action, caption)
+            bind(button, tooltip_text=hint)
+            accessible_label(button, hint)
+        self.reader_scroll.set_kinetic_scrolling(paged)
+        self.reader_scroll.set_policy(
+            # NEVER propagates the previous image width to the window
+            # before the new column size is known on a resize.
+            Gtk.PolicyType.AUTOMATIC if paged else Gtk.PolicyType.EXTERNAL,
+            Gtk.PolicyType.EXTERNAL,
+        )
+        if paged:
+            self.reader_scroll.remove_css_class("text-page-scroll")
+        else:
+            self.reader_scroll.add_css_class("text-page-scroll")
+        for index, (scroll, view) in enumerate(self.extra_text_columns, 1):
+            view.whole_lines = True
+            scroll.set_policy(Gtk.PolicyType.EXTERNAL, Gtk.PolicyType.EXTERNAL)
+            scroll.set_visible(not paged and index < count)
+            scroll.get_parent().set_visible(scroll.get_visible())
+            scroll.set_opacity(1)
+            scroll.set_can_target(True)
+        self.text_columns.add_css_class("reader-spread")
+        self.update_page_insets()
+        if hasattr(self, "reader_margin"):
+            self.reader_margin.set_sensitive(not settings["auto_text_layout"])
+        self.reader_hyphens_tag.set_property("insert-hyphens", settings["text_hyphenation"])
+        self._reader_layout_key = None
+        if hasattr(self, "_illustration_items"):
+            self.sync_illustration_columns()
+            self.schedule_illustration_scan()
+
+    def scroll_from_text_column(self, _controller, _dx, dy):
+        if dy:
+            self.move_reading_spread(1 if dy > 0 else -1)
+        return True
+
+    def sync_text_spread(self):
+        first = self.text_view
+        viewport = first.get_visible_rect()
+        if viewport.height <= 0:
+            return
+        active = [(scroller, view) for scroller, view in self.extra_text_columns if scroller.get_visible()]
+        if not active:
+            if self._spread_column_positions:
+                self._spread_column_positions = ()
+                self.update_page_number()
+            return
+        previous = first
+        positions = []
+        has_more = True
+        for scroller, view in active:
+            if has_more:
+                _first, iterator, _top, _bottom = previous.page_lines()
+                has_more = not iterator.is_end()
+            scroller.set_opacity(1 if has_more else 0)
+            scroller.set_can_target(has_more)
+            if has_more:
+                target = view.get_iter_location(iterator).y
+                adjustment = scroller.get_vadjustment()
+                top = view.get_visible_rect().y
+                adjustment.set_value(adjustment.get_value() + target - top)
+                positions.append(view.get_visible_rect().y)
+                previous = view
+        positions = tuple(positions)
+        if positions != self._spread_column_positions:
+            self._spread_column_positions = positions
+            self.update_page_number()
+
+    def reader_text_padding(self, width):
+        settings = self.library.settings
+        minimum = (min(36, max(8, round(width * 0.045)))
+                   if settings["auto_text_layout"] else settings["reader_margin"])
+        minimum = max(0, minimum - PAGE_PADDING)
+        minimum = min(minimum, max(0, (width - 100) // 2))
+        line_width = settings["reader_width"]
+        if settings["auto_text_layout"]:
+            line_width = min(line_width, settings["font_size"] * 36)
+        return max(minimum, (width - line_width) // 2)

@@ -1,4 +1,4 @@
-"""Stable whole-book reference pages, independent of chapter boundaries.
+"""Stable whole-book reference pages, including short and image-only sections.
 
 Reflowable text has no physical pages. Reference pages count Unicode code
 points in the immutable progress index, so font size, window size and scrolling
@@ -9,10 +9,7 @@ GTK text iterators do. Fixed-layout documents retain their real page numbers.
 from bisect import bisect_right
 from dataclasses import dataclass
 
-from .reading_state import ReadingProgressIndex
-
-
-REFERENCE_PAGE_CHARS = 1800
+from .reading_state import REFERENCE_PAGE_CHARS, ReadingProgressIndex
 
 
 @dataclass(frozen=True)
@@ -24,9 +21,16 @@ class PageSpan:
 
 def reference_page_position(index: ReadingProgressIndex, page: int) -> tuple[int, int]:
     """Translate a whole-book page to a chapter and a canonical text offset."""
-    offset = min(max(0, page - 1) * REFERENCE_PAGE_CHARS, max(0, index.total_chars - 1))
-    chapter = max(0, min(bisect_right(index.cumulative, offset) - 1, len(index.cumulative) - 2))
-    return chapter, offset - index.cumulative[chapter]
+    starts = index.reference_pages
+    if len(starts) < 2:
+        return 0, 0
+    position = min(max(0, page - 1), starts[-1] - 1)
+    chapter = bisect_right(starts, position) - 1
+    length = index.cumulative[chapter + 1] - index.cumulative[chapter]
+    offset = (position - starts[chapter]) * REFERENCE_PAGE_CHARS
+    if page > starts[-1]:
+        offset = max(0, length - 1)
+    return chapter, offset
 
 
 def reference_page_range(
@@ -47,11 +51,14 @@ def reference_page_range(
         page = max(1, min(chapter + 1, pages))
         return PageSpan(page, page, pages)
 
-    pages = max(1, (index.total_chars + REFERENCE_PAGE_CHARS - 1) // REFERENCE_PAGE_CHARS)
-    first_offset = index.read_characters(chapter, start)
-    first = min(pages, first_offset // REFERENCE_PAGE_CHARS + 1)
-    if end is None:
-        return PageSpan(first, first, pages)
-    end_offset = index.read_characters(chapter, end)
-    last = min(pages, (end_offset - 1) // REFERENCE_PAGE_CHARS + 1) if end_offset > first_offset else first
-    return PageSpan(first, last, pages)
+    starts = index.reference_pages
+    if len(starts) < 2:
+        return PageSpan(1, 1, 1)
+    chapter = max(0, min(chapter, len(starts) - 2))
+    length = index.cumulative[chapter + 1] - index.cumulative[chapter]
+    base = starts[chapter]
+    first = min(starts[chapter + 1], base + max(0, min(start, length)) // REFERENCE_PAGE_CHARS + 1)
+    last = first
+    if end is not None and min(end, length) > max(0, start):
+        last = max(first, base + (min(end, length) - 1) // REFERENCE_PAGE_CHARS + 1)
+    return PageSpan(first, last, starts[-1])
