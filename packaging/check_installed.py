@@ -126,9 +126,16 @@ def verify(profile: Path) -> None:
     require(not library.warnings, f"Loading the test library produced warnings: {library.warnings}")
     require(library.books == expected["books"], "Books, positions or bookmarks changed")
     expected_settings = storage.DEFAULT_SETTINGS | expected["settings"]
-    require(library.settings == expected_settings, "Reader settings changed")
     expected_catalogs = expected["catalogs"]
     previous_library = json.loads((root / "library.json").read_text(encoding="utf-8"))
+    # 0.5.0-4 persisted False even for untouched profiles. The documented
+    # one-time migration resumes the seeded book. All other fields must match.
+    migrated = (previous_library.get("resume_on_start_migrated") is not True
+                and previous_library.get("last_book_id")
+                and storage.DEFAULT_SETTINGS.get("reopen_last_book") is True)
+    if migrated:
+        expected_settings["reopen_last_book"] = True
+    require(library.settings == expected_settings, "Reader settings changed")
     # The same smoke check runs against the published package before the upgrade.
     for marker, name, url in getattr(storage, "BUILTIN_CATALOGS", ()):
         if previous_library.get(marker) is not True and not any(
@@ -141,6 +148,10 @@ def verify(profile: Path) -> None:
     content = load_book(Path(last["path"]))
     require(BOOK_TEXT.strip() == content.chapters[0].text.strip(),
             "The managed book no longer contains the original text")
+    if migrated:
+        library.update_settings({"reopen_last_book": False})
+        require(storage.Library(root).settings["reopen_last_book"] is False,
+                "Reader ignored opt-out after the one-time migration")
     print("Installed package preserved and reopened the seeded library.", flush=True)
 
 
@@ -195,6 +206,8 @@ def check(package_version: str, module) -> None:
     require(Gtk.get_major_version() == 4 and Adw.get_major_version() == 1,
             "The required GTK/libadwaita runtime could not be loaded")
     require(bool(markdown_it.MarkdownIt().render("**Installed**")), "Markdown runtime failed")
+    if (INSTALLED / "malferma_libro/mobi.py").is_file():
+        require(shutil.which("mobitool") is not None, "Missing MOBI helper")
     for command in ("pdftotext", "pdftoppm", "djvused", "ddjvu"):
         require(shutil.which(command) is not None, f"Missing document helper: {command}")
     with tempfile.TemporaryDirectory(prefix="malferma-installed-") as temporary:

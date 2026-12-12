@@ -5,6 +5,7 @@ from __future__ import annotations
 from gi.repository import Adw, Gdk, Gtk
 
 from .live_i18n import localized as _
+from .keyboard_navigation import FIXED_SHORTCUT_GROUPS, READING_NAVIGATION, available_navigation_shortcuts
 from .shortcuts import (
     SHORTCUTS, BindingError, default_binding, effective_binding,
     effective_bindings, find_conflict, validate_binding,
@@ -34,25 +35,28 @@ class KeybindingsMixin:
         self._shortcut_ui_closed = False
         self._shortcut_ui_syncing = False
         self.shortcut_rows = {}
+        self._fixed_navigation_rows = {}
         if isinstance(target, Adw.PreferencesWindow):
             self._shortcut_preferences_host = target
-            page = translated(Adw.PreferencesPage, title=_("Горячие клавиши"),
+            page = translated(Adw.PreferencesPage, title=_("Keyboard shortcuts"),
                               icon_name="preferences-desktop-keyboard-shortcuts-symbolic")
             target.add(page)
         else:
             page = target
             self._shortcut_preferences_host = None
         self.shortcut_preferences_page = page
-        options = translated(Adw.PreferencesGroup, title=_("Горячие клавиши"))
+        options = translated(Adw.PreferencesGroup, title=_("Keyboard shortcuts"))
         page.add(options)
-        mode_row = translated(Adw.ActionRow, title=_("Режим"))
-        self.shortcut_mode_selector = translated_dropdown([_("По умолчанию"), _("Пользовательские")])
+        mode_row = translated(Adw.ActionRow, title=_("Mode"))
+        self.shortcut_mode_selector = translated_dropdown([_("Default"), _("Custom")])
         self.shortcut_mode_selector.set_valign(Gtk.Align.CENTER)
-        accessible_label(self.shortcut_mode_selector, _("Режим"))
+        accessible_label(self.shortcut_mode_selector, _("Mode"))
         mode_row.add_suffix(self.shortcut_mode_selector)
         mode_row.set_activatable_widget(self.shortcut_mode_selector)
         options.add(mode_row)
-        self.shortcut_restore_all = button(_("Восстановить все сочетания"), self.reset_all_shortcuts)
+        self.shortcut_restore_all = button(_("Reset all shortcuts"), self.reset_all_shortcuts)
+        if self._shortcut_preferences_host is not None:
+            self.shortcut_restore_all.set_halign(Gtk.Align.START)
         options.add(self.shortcut_restore_all)
         groups = {}
         for shortcut in SHORTCUTS:
@@ -63,11 +67,11 @@ class KeybindingsMixin:
                 page.add(group)
             row = translated(Adw.ActionRow, title=_(shortcut.title))
             row.shortcut_action = shortcut.action
-            row.shortcut_label = translated(Gtk.ShortcutLabel, disabled_text=_("Отключено"))
+            row.shortcut_label = translated(Gtk.ShortcutLabel, disabled_text=_("Disabled"))
             row.shortcut_label.set_direction(Gtk.TextDirection.LTR)
             row.shortcut_label.set_valign(Gtk.Align.CENTER)
             row.add_suffix(row.shortcut_label)
-            row.edit_button = button(_("Изменить сочетание"),
+            row.edit_button = button(_("Change shortcut"),
                                      lambda _button, action=shortcut.action: self.show_shortcut_editor(action),
                                      compact=True, icon="document-edit-symbolic")
             row.edit_button.set_valign(Gtk.Align.CENTER)
@@ -75,6 +79,20 @@ class KeybindingsMixin:
             row.set_activatable_widget(row.edit_button)
             group.add(row)
             self.shortcut_rows[shortcut.action] = row
+        for title, shortcuts in FIXED_SHORTCUT_GROUPS:
+            group = groups.get(title)
+            if group is None:
+                group = translated(Adw.PreferencesGroup, title=_(title))
+                page.add(group)
+            for shortcut in shortcuts:
+                row = translated(Adw.ActionRow, title=_(shortcut.title), activatable=False)
+                key = Gtk.ShortcutLabel(accelerator=shortcut.accelerator)
+                key.set_direction(Gtk.TextDirection.LTR)
+                key.set_valign(Gtk.Align.CENTER)
+                row.add_suffix(key)
+                group.add(row)
+                if title == READING_NAVIGATION:
+                    self._fixed_navigation_rows[shortcut.action] = row
         self._shortcut_mode_handler = self.shortcut_mode_selector.connect(
             "notify::selected", self._shortcut_mode_changed)
         self.refresh_shortcut_ui()
@@ -93,6 +111,9 @@ class KeybindingsMixin:
                 except BindingError:
                     accelerator = ""
                 self.shortcut_rows[shortcut.action].shortcut_label.set_accelerator(accelerator)
+            available = available_navigation_shortcuts(settings)
+            for action, row in self._fixed_navigation_rows.items():
+                row.set_visible(action in available)
             self.shortcut_restore_all.set_sensitive(
                 settings["shortcut_mode"] != "default" or bool(settings["custom_shortcuts"]))
         finally:
@@ -145,10 +166,10 @@ class KeybindingsMixin:
     @staticmethod
     def _shortcut_binding_error(error):
         if error.code in {"reserved", "modifiers"}:
-            return _("Это сочетание зарезервировано системой.")
+            return _("This shortcut is reserved by the system.")
         if error.code in {"typing", "space"}:
-            return _("Используйте Ctrl, Alt или функциональную клавишу.")
-        return _("Некорректное сочетание клавиш.")
+            return _("Use Ctrl, Alt or a function key.")
+        return _("Invalid keyboard shortcut.")
 
     def _validate_shortcut_candidate(self, dialog):
         from .app import bind
@@ -165,7 +186,7 @@ class KeybindingsMixin:
         else:
             if conflict:
                 title = next(shortcut.title for shortcut in SHORTCUTS if shortcut.action == conflict)
-                message = _("Сочетание занято: {action}").format(action=_(title))
+                message = _("Shortcut already assigned: {action}").format(action=_(title))
             else:
                 dialog.candidate_valid = True
                 message = ""
@@ -205,10 +226,10 @@ class KeybindingsMixin:
         dialog.reset_to_default = False
         content = margins(dialog.get_content_area(), 16)
         content.set_spacing(12)
-        prompt = label(_("Нажмите новое сочетание клавиш."), wrap=True)
+        prompt = label(_("Press the new keyboard shortcut."), wrap=True)
         prompt.set_max_width_chars(45)
         content.append(prompt)
-        dialog.capture_label = translated(Gtk.ShortcutLabel, disabled_text=_("Отключено"))
+        dialog.capture_label = translated(Gtk.ShortcutLabel, disabled_text=_("Disabled"))
         dialog.capture_label.set_direction(Gtk.TextDirection.LTR)
         try:
             accelerator = self._binding_accelerator(dialog.candidate_binding)
@@ -218,17 +239,17 @@ class KeybindingsMixin:
         dialog.capture_area = Gtk.Button(child=dialog.capture_label)
         dialog.capture_area.set_margin_top(4)
         dialog.capture_area.set_margin_bottom(4)
-        accessible_label(dialog.capture_area, _("Нажмите новое сочетание клавиш."))
+        accessible_label(dialog.capture_area, _("Press the new keyboard shortcut."))
         content.append(dialog.capture_area)
         dialog.error_label = label("", "error", wrap=True)
         dialog.error_label.set_max_width_chars(45)
         dialog.error_label.set_visible(False)
         content.append(dialog.error_label)
-        dialog.reset_button = translated_dialog_button(dialog, _("По умолчанию"), _RESET_RESPONSE)
+        dialog.reset_button = translated_dialog_button(dialog, _("Default"), _RESET_RESPONSE)
         dialog.reset_button.set_sensitive(action in self.library.settings["custom_shortcuts"])
-        dialog.disable_button = translated_dialog_button(dialog, _("Отключить"), _DISABLE_RESPONSE)
-        translated_dialog_button(dialog, _("Отмена"), Gtk.ResponseType.CANCEL)
-        dialog.save_button = translated_dialog_button(dialog, _("Сохранить"), Gtk.ResponseType.ACCEPT)
+        dialog.disable_button = translated_dialog_button(dialog, _("Disable"), _DISABLE_RESPONSE)
+        translated_dialog_button(dialog, _("Cancel"), Gtk.ResponseType.CANCEL)
+        dialog.save_button = translated_dialog_button(dialog, _("Save"), Gtk.ResponseType.ACCEPT)
         dialog.save_button.add_css_class("suggested-action")
         dialog.save_button.set_sensitive(False)
         dialog.key_controller = Gtk.EventControllerKey()
@@ -292,7 +313,7 @@ class KeybindingsMixin:
             changes = {"custom_shortcuts": settings["custom_shortcuts"],
                        "shortcut_mode": self.library.settings["shortcut_mode"] if dialog.reset_to_default else "custom"}
             if not self._save_shortcut_preferences(changes):
-                bind(dialog.error_label, label=_("Не удалось сохранить библиотеку"))
+                bind(dialog.error_label, label=_("Could not save the library"))
                 dialog.error_label.set_visible(True)
                 return
         self._destroy_shortcut_dialog(dialog)

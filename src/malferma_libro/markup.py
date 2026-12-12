@@ -17,9 +17,10 @@ import re
 import stat
 import unicodedata
 import uuid
+from urllib.parse import unquote
 
 from .books import (
-    Book, BookError, Chapter, NavigationEntry, MAX_FILE_BYTES, MAX_TEXT_CHARS,
+    Book, BookError, BookLink, Chapter, NavigationEntry, web_link, MAX_FILE_BYTES, MAX_TEXT_CHARS,
     MAX_XML_DEPTH, MAX_XML_NODES, _TextHTML, _clean_positions,
     _title_kind, _SAFE_DOCTYPE,
 )
@@ -39,7 +40,7 @@ _TEXT_ENCODINGS = frozenset({"utf-8", "utf-16", "utf-16-le", "utf-16-be", "utf-3
 
 
 def _too_complex():
-    raise BookError(_("Файл разметки слишком сложный."))
+    raise BookError(_("The markup file is too complex."))
 
 
 class _CharsetHTML(HTMLParser):
@@ -70,14 +71,14 @@ def _read(path: Path, *, cancel=None) -> bytes:
             if not stat.S_ISREG(details.st_mode):
                 raise OSError("Not a regular file")
             if details.st_size > MAX_FILE_BYTES:
-                raise BookError(_("Книга превышает допустимый размер (64 МиБ)"))
+                raise BookError(_("The book exceeds the size limit (64 MiB)"))
             data = stream.read(MAX_FILE_BYTES + 1)
         check_cancel(cancel)
         if len(data) > MAX_FILE_BYTES:
-            raise BookError(_("Книга превышает допустимый размер (64 МиБ)"))
+            raise BookError(_("The book exceeds the size limit (64 MiB)"))
         return data
     except OSError as error:
-        raise BookError(_("Не удалось прочитать книгу: {exc}").format(exc=error)) from error
+        raise BookError(_("Could not read the book: {exc}").format(exc=error)) from error
 
 
 def _decode(data: bytes, label: str, *, html: bool) -> str:
@@ -113,11 +114,11 @@ def _decode(data: bytes, label: str, *, html: bool) -> str:
                 except UnicodeDecodeError:
                     text = data.decode("cp1251")
     except (UnicodeError, LookupError, AssertionError, ValueError) as error:
-        raise BookError(_("{label}: не удалось прочитать текст.").format(label=label)) from error
+        raise BookError(_("{label}: could not read the text.").format(label=label)) from error
     if "\0" in text:
-        raise BookError(_("Файл разметки содержит двоичные данные."))
+        raise BookError(_("The markup file contains binary data."))
     if len(text) > MAX_TEXT_CHARS:
-        raise BookError(_("Текст книги превышает допустимый размер"))
+        raise BookError(_("The book text exceeds the size limit"))
     return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
@@ -134,7 +135,7 @@ def _check_declarations(text: str, label: str, *, cancel=None) -> None:
             position = end + len(closing)
             continue
         if kind.upper() == "ENTITY" or (safe := _SAFE_TEXT_DOCTYPE.match(text, declaration.start())) is None:
-            raise BookError(_("{label}: объявления DTD и сущностей XML запрещены").format(label=label))
+            raise BookError(_("{label}: DTD and XML entity declarations are not allowed").format(label=label))
         position = safe.end()
 
 
@@ -238,7 +239,7 @@ class _MarkupHTML(_TextHTML):
     def _append(self, value):
         super()._append(value)
         if self.length > MAX_TEXT_CHARS:
-            raise BookError(_("Текст книги превышает допустимый размер"))
+            raise BookError(_("The book text exceeds the size limit"))
 
     def _finish_heading(self):
         if self.capture is None:
@@ -350,7 +351,7 @@ class _MarkupHTML(_TextHTML):
         self._finish_heading()
         if self.pre_start is not None:
             self.pre_spans.append((self.pre_start, self.length))
-        positions = self.positions | self.anchors
+        positions = self.positions | self.anchors | self.note_positions
         return _clean_protected("".join(self.parts), positions, self.pre_spans)
 
 
@@ -367,15 +368,26 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None) -> 
     except BookError:
         raise
     except (ValueError, RecursionError, AssertionError) as error:
-        raise BookError(_("{label}: не удалось прочитать текст.").format(label=path.name)) from error
+        raise BookError(_("{label}: could not read the text.").format(label=path.name)) from error
     if not rendered.strip():
-        raise BookError(_("Файл не содержит доступного текста."))
+        raise BookError(_("The file contains no readable text."))
     title = " ".join("".join(parser.title_parts).split())[:MAX_METADATA_CHARS]
     title = title or (parser.headings[0].title if parser.headings else path.stem)
     chapter_title = parser.headings[0].title if parser.headings else title
     kind = parser.root_kind or ("notes" if parser.note_text and not parser.main_text else "chapter")
     anchors = {key: offset for key, offset in positions.items() if isinstance(key, str)}
     chapter = Chapter(chapter_title, rendered, kind=kind, anchors=anchors)
+    for index, (href, _explicit) in enumerate(parser.note_links):
+        start = positions[("start", index)]
+        end = positions.get(("end", index), start)
+        if start >= end:
+            continue
+        if web_link(href):
+            chapter.links.append(BookLink(start, end, url=href))
+        elif href.startswith("#"):
+            target = unquote(href[1:])
+            if target in anchors:
+                chapter.links.append(BookLink(start, end, 0, anchors[target]))
     outline = [NavigationEntry(heading.title, 0, positions[heading.position], heading.level, heading.kind)
                for heading in parser.headings]
     if not outline:
@@ -391,20 +403,23 @@ def load_html(path: Path | str, *, cancel=None) -> Book:
 
 
 def load_markdown(path: Path | str, *, cancel=None) -> Book:
-    """Read standard CommonMark, with raw HTML disabled and no extensions."""
+    """Read CommonMark and pipe tables, with raw HTML disabled."""
     path = Path(path)
     text = _decode(_read(path, cancel=cancel), path.name, html=False)
     check_cancel(cancel)
     escaped_size = len(text) + 4 * text.count("&") + 3 * (text.count("<") + text.count(">")) + 5 * text.count('"')
     if escaped_size > MAX_TEXT_CHARS:
-        raise BookError(_("Текст книги превышает допустимый размер"))
+        raise BookError(_("The book text exceeds the size limit"))
     if text.count("\n") > MAX_XML_NODES:
         _too_complex()
     try:
         from markdown_it import MarkdownIt
     except ImportError as error:
-        raise BookError(_("Для чтения Markdown установите пакет python3-markdown-it.")) from error
-    parser = MarkdownIt("commonmark", {"html": False, "maxNesting": MAX_XML_DEPTH})
+        raise BookError(_("To read Markdown, install the python3-markdown-it package.")) from error
+    parser = MarkdownIt("commonmark", {"html": False, "maxNesting": MAX_XML_DEPTH}).enable("table")
+    # Keep one text line per row while preserving inline rendering and cell separators.
+    parser.renderer.rules["tr_open"] = lambda *_args: ""
+    parser.renderer.rules["tr_close"] = lambda *_args: "<br>"
     # Each parser instance has its own token sink and budget. Enforce it at
     # append time, including inline/image subparsers, before an adversarial
     # single paragraph can materialize millions of tokens or delimiter records.
@@ -447,7 +462,7 @@ def load_markdown(path: Path | str, *, cancel=None) -> Book:
     except (RecursionError, ValueError) as error:
         if isinstance(error, BookError):
             raise
-        raise BookError(_("{label}: не удалось прочитать текст.").format(label=path.name)) from error
+        raise BookError(_("{label}: could not read the text.").format(label=path.name)) from error
     if len(rendered) > MAX_TEXT_CHARS:
-        raise BookError(_("Текст книги превышает допустимый размер"))
+        raise BookError(_("The book text exceeds the size limit"))
     return _book_from_html(rendered, path, "Markdown", cancel=cancel)

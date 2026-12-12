@@ -14,18 +14,18 @@ import re
 import uuid
 from urllib.parse import unquote_to_bytes, urlsplit
 
-from .i18n import _
+from .i18n import _, N_
 
 
-BOOK_EXTENSIONS = ("epub", "fb2", "fb2.zip", "txt", "pdf", "djvu", "djv", "html", "htm", "xhtml", "md", "markdown", "cbz")
-BOOK_FILTER_NAME = "Книги (EPUB, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
+BOOK_EXTENSIONS = ("epub", "mobi", "fb2", "fb2.zip", "txt", "pdf", "djvu", "djv", "html", "htm", "xhtml", "md", "markdown", "cbz")
+BOOK_FILTER_NAME = N_("Books (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)")
 BOOK_FILTERS = (
     (BOOK_FILTER_NAME, tuple((0, "*." + extension) for item in BOOK_EXTENSIONS for extension in (item, item.upper()))),
 )
 
 
 def book_filter_name() -> str:
-    return _("Книги (EPUB, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)")
+    return _(BOOK_FILTER_NAME)
 
 
 def book_filters() -> tuple:
@@ -98,7 +98,7 @@ class PortalFileChooser:
 
     ``on_files`` receives ``list[Path]`` on successful local selection;
     ``fallback`` opens the caller's Gtk.FileChooserNative if the service is
-    unavailable or reports an error.  User cancellation never opens a second
+    unavailable before selection. A terminal response never opens a second
     dialog.  Both callbacks run on the GLib main loop.
     """
 
@@ -249,12 +249,12 @@ class PortalFileChooser:
                 "handle_token": self._glib.Variant("s", self._token),
                 "multiple": self._glib.Variant("b", True),
                 "modal": self._glib.Variant("b", True),
-                "accept_label": self._glib.Variant("s", _("Добавить")),
+                "accept_label": self._glib.Variant("s", _("Add")),
                 "filters": self._glib.Variant("a(sa(us))", book_filters()),
             }
             connection.call(
                 _PORTAL_NAME, _PORTAL_PATH, _CHOOSER_INTERFACE, "OpenFile",
-                self._glib.Variant("(ssa{sv})", (self._parent_handle, _("Открыть книги"), options)),
+                self._glib.Variant("(ssa{sv})", (self._parent_handle, _("Open books"), options)),
                 self._glib.VariantType.new("(o)"), self._gio.DBusCallFlags.NONE,
                 # Keep the short acknowledgement alive after window closure:
                 # older portals can ignore handle_token, so its actual path
@@ -300,22 +300,17 @@ class PortalFileChooser:
             self._fail()
 
     def _handle_response(self, parameters):
+        # Response ends the interaction even when the backend reports
+        # "other" (2) instead of "cancelled" (1).
+        self._finish()
         try:
             response, results = parameters.unpack()
-            if type(response) is not int or not isinstance(results, dict):
-                raise ValueError("Invalid FileChooser response")
-        except Exception:
-            self._fail()
+        except (TypeError, ValueError):
             return
-        if response == 0:
+        if isinstance(results, dict):
             paths = response_paths(response, results)
-            self._finish()
             if paths:
                 self.on_files(paths)
-        elif response == 1:
-            self._finish()
-        else:
-            self._fail()
 
     def _portal_expired(self):
         self._ack_timeout = None
@@ -383,5 +378,5 @@ class PortalFileChooser:
         self._finish()
         if path:
             self._close_request(path)
-        if not self._cancelled:
+        if not self._cancelled and self._request_path is None:
             self.fallback()

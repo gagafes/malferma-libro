@@ -59,14 +59,15 @@ class CoverUIMixin:
         if self._cover_cache is not None:
             self._cover_executor.submit(self._cover_cache.prune)
 
-    def cover_thumbnail(self, record=None):
+    def cover_thumbnail(self, record=None, *, compact=False):
         """Create one fixed-size placeholder; a mapped visible row loads lazily."""
         from gi.repository import Gio, Gtk
 
         stack = Gtk.Stack(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
         stack.set_hexpand(False)
         stack.set_vexpand(False)
-        stack.set_size_request(self.COVER_WIDTH, self.COVER_HEIGHT)
+        stack.cover_size = (44, 60) if compact else (self.COVER_WIDTH, self.COVER_HEIGHT)
+        stack.set_size_request(*stack.cover_size)
         stack.set_can_target(False)
         stack.set_focusable(False)
         icon = Gtk.Image.new_from_gicon(Gio.ThemedIcon.new_from_names([
@@ -76,7 +77,7 @@ class CoverUIMixin:
         icon.set_hexpand(True)
         icon.add_css_class("dim-label")
         placeholder = Gtk.Box(halign=Gtk.Align.FILL, valign=Gtk.Align.FILL)
-        placeholder.set_size_request(self.COVER_WIDTH, self.COVER_HEIGHT)
+        placeholder.set_size_request(*stack.cover_size)
         placeholder.set_halign(Gtk.Align.CENTER)
         placeholder.set_valign(Gtk.Align.CENTER)
         placeholder.append(icon)
@@ -113,15 +114,15 @@ class CoverUIMixin:
                                 path=str(record.get("path", "")), book_id=book_id)
         self._set_cover_request(widget, request)
         title = record.get("title", "")
-        widget.cover_caption = _("Обложка книги «{title}»").format(title=title)
+        widget.cover_caption = _("Cover of “{title}”").format(title=title)
         self._set_cover_accessibility(widget)
 
     def catalog_cover_widget(self, entry):
-        widget = self.cover_thumbnail()
+        widget = self.cover_thumbnail(compact=True)
         url = getattr(entry, "cover_url", None)
         if url:
             self._set_cover_request(widget, _CoverRequest(("remote", url), "opds:" + url, url=url))
-        widget.cover_caption = _("Обложка книги «{title}»").format(title=entry.title)
+        widget.cover_caption = _("Cover of “{title}”").format(title=entry.title)
         self._set_cover_accessibility(widget)
         return widget
 
@@ -131,7 +132,7 @@ class CoverUIMixin:
 
         caption = widget.cover_caption
         if not widget.cover_loaded:
-            unavailable = _("Обложка недоступна")
+            unavailable = _("Cover unavailable")
             caption = localized_join(" · ", (caption, unavailable)) if caption else unavailable
         accessible_label(widget, caption)
         bind(widget, tooltip_text=caption)
@@ -400,8 +401,8 @@ class CoverUIMixin:
 
         # Gtk.Picture otherwise requests the texture's physical width as its
         # natural logical width. Keep a 4x raster without growing the row.
-        ratio = min(self.COVER_WIDTH / thumbnail.get_width(),
-                    self.COVER_HEIGHT / thumbnail.get_height())
+        max_width, max_height = widget.cover_size
+        ratio = min(max_width / thumbnail.get_width(), max_height / thumbnail.get_height())
         width = max(1, round(thumbnail.get_width() * ratio))
         height = max(1, round(thumbnail.get_height() * ratio))
         texture = Gdk.Texture.new_for_pixbuf(thumbnail)

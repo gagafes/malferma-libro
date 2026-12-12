@@ -44,6 +44,8 @@ def page_layout(
     page_height: float,
     *,
     fit_width: int,
+    fit_height: int | None = None,
+    rotation: int = 0,
     zoom: float = 1.0,
     device_scale: float = 1.0,
 ) -> PageLayout:
@@ -66,6 +68,10 @@ def page_layout(
     height = _positive_number(page_height, "page_height")
     if isinstance(fit_width, bool) or not isinstance(fit_width, int) or fit_width <= 0:
         raise ValueError("fit_width must be a positive integer")
+    if fit_height is not None and (type(fit_height) is not int or fit_height <= 0):
+        raise ValueError("fit_height must be a positive integer")
+    if type(rotation) is not int or rotation not in (0, 90, 180, 270):
+        raise ValueError("rotation must be a multiple of 90 degrees from 0 to 270")
     reading_zoom = _positive_number(zoom, "zoom")
     density = _positive_number(device_scale, "device_scale")
     raster_scale = reading_zoom * density
@@ -76,17 +82,22 @@ def page_layout(
     # with an aspect ratio that overflows ordinary width/height multiplication.
     longest = max(width, height)
     normalized_width, normalized_height = width / longest, height / longest
-    try:
-        requested_width = fit_width * reading_zoom
-    except OverflowError:
-        requested_width = math.inf
-    desired_longest = (
-        requested_width / normalized_width if normalized_width > 0 else math.inf
-    )
-    logical_longest = min(MAX_LOGICAL_DIMENSION, desired_longest)
+    original_width = normalized_width
+    if rotation in (90, 270):
+        normalized_width, normalized_height = normalized_height, normalized_width
+    fitted_longest = fit_width / normalized_width if normalized_width else math.inf
+    if fit_height is not None and normalized_height:
+        fitted_longest = min(fitted_longest, fit_height / normalized_height)
+    logical_longest = min(MAX_LOGICAL_DIMENSION, fitted_longest * reading_zoom)
+    raster_width = fit_width
+    if fit_height is not None or rotation in (90, 270):
+        # Backends receive the original, unrotated width. Bound this request
+        # even when the source dimensions describe a very thin image.
+        bounded_longest = min(MAX_LOGICAL_DIMENSION, fitted_longest)
+        raster_width = max(1, round(bounded_longest * original_width))
     return PageLayout(
         logical_width=max(1, round(logical_longest * normalized_width)),
         logical_height=max(1, round(logical_longest * normalized_height)),
-        raster_fit_width=fit_width,
+        raster_fit_width=raster_width,
         raster_scale=raster_scale,
     )

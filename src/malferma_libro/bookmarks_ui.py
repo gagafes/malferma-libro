@@ -31,14 +31,14 @@ class BookmarkMixin:
     def _bookmark_caption(self, bookmark):
         chapter = bookmark["chapter"]
         if self.is_paged():
-            return _("Страница {page}").format(page=bookmark.get("page", chapter + 1))
+            return _("Page {page}").format(page=bookmark.get("page", chapter + 1))
         if 0 <= chapter < len(self.book.chapters):
             return self.book.chapters[chapter].title
-        return _("Закладка")
+        return _("Bookmark")
 
     def add_bookmark(self, _button=None):
         if not self.record or not self.book:
-            self.set_status(_("Сначала откройте книгу."))
+            self.set_status(_("Open a book first."))
             return
         offset = self.current_offset()
         chapter = self.book.chapters[self.chapter_index]
@@ -49,19 +49,19 @@ class BookmarkMixin:
                 selection = self.buffer.get_text(*bounds, False)
         excerpt = bookmark_excerpt(chapter.text, offset, paged=self.is_paged(), selection=selection)
         page = self.chapter_index + 1 if self.is_paged() else None
-        fallback = _("Страница {page}").format(page=page) if page is not None else chapter.title
+        fallback = _("Page {page}").format(page=page) if page is not None else chapter.title
         try:
             self.library.add_bookmark(self.record["id"], self.chapter_index, offset,
                                       excerpt or str(fallback), page=page)
         except (OSError, ValueError) as error:
-            self.show_error(_("Не удалось сохранить закладку"), error)
+            self.show_error(_("Could not save the bookmark"), error)
             return
         self.refresh_bookmarks()
-        self.set_status(_("Закладка добавлена."))
+        self.set_status(_("Bookmark added."))
 
     def _bookmark_unavailable(self):
         if not self._closing:
-            self.set_status(_("Закладка больше недоступна."))
+            self.set_status(_("The bookmark is no longer available."))
 
     def jump_to_bookmark(self, book_id, bookmark, popover=None):
         if self._bookmark_target(book_id, bookmark) is None:
@@ -82,7 +82,7 @@ class BookmarkMixin:
         try:
             self.library.remove_bookmark(book_id, index)
         except (OSError, ValueError) as error:
-            self.show_error(_("Не удалось удалить закладку"), error)
+            self.show_error(_("Could not remove the bookmark"), error)
             return
         for dialog, editor in tuple(getattr(self, "bookmark_note_dialogs", {}).items()):
             if editor.book_id == book_id and editor.bookmark is bookmark:
@@ -95,14 +95,14 @@ class BookmarkMixin:
 
         popover = Gtk.Popover()
         box = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8))
-        box.append(button(_("＋ Закладка"), self.add_bookmark))
+        box.append(button(_("＋ Bookmark"), self.add_bookmark))
         marks = self.record.get("bookmarks", []) if self.record else []
         if self.record:
             heading = label(self.record["title"], "heading", True)
             heading.set_max_width_chars(38)
             box.append(heading)
         if not marks:
-            box.append(label(_("Закладок пока нет."), wrap=True))
+            box.append(label(_("No bookmarks yet."), wrap=True))
         book_id = self.record["id"] if self.record else None
         for mark in marks:
             row = Gtk.Box(spacing=4)
@@ -121,7 +121,7 @@ class BookmarkMixin:
                 note.set_max_width_chars(36)
                 contents.append(note)
             jump.set_child(contents)
-            accessible_text = _("Открыть закладку: {chapter}. {excerpt}").format(
+            accessible_text = _("Open bookmark: {chapter}. {excerpt}").format(
                 chapter=caption, excerpt=mark["label"])
             if mark.get("note"):
                 accessible_text += "\n" + compact_snippet(mark["note"], limit=180)
@@ -129,10 +129,10 @@ class BookmarkMixin:
             jump.connect("clicked", lambda _button, item=mark, identifier=book_id:
                          self.jump_to_bookmark(identifier, item, popover))
             row.append(jump)
-            edit = button(_("Заметка к закладке"),
+            edit = button(_("Bookmark note"),
                           lambda _button, item=mark, identifier=book_id: self.edit_bookmark_note(identifier, item),
                           compact=True, icon="document-edit-symbolic")
-            remove = button(_("Удалить закладку"),
+            remove = button(_("Remove bookmark"),
                             lambda _button, item=mark, identifier=book_id: self.remove_bookmark(identifier, item),
                             compact=True, icon="user-trash-symbolic")
             for action in (edit, remove):
@@ -170,10 +170,10 @@ class BookmarkMixin:
                 return dialog
         self.bookmarks_button.get_popover().popdown()
         dialog = translated(Gtk.Dialog, transient_for=self, modal=True, destroy_with_parent=True,
-                            title=_("Заметка к закладке"), default_width=480, default_height=340,
+                            title=_("Bookmark note"), default_width=480, default_height=340,
                             use_header_bar=True)
-        bind(dialog.add_button(_("Отмена"), Gtk.ResponseType.CANCEL), label=_("Отмена"))
-        save = bind(dialog.add_button(_("Сохранить"), Gtk.ResponseType.ACCEPT), label=_("Сохранить"))
+        bind(dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL), label=_("Cancel"))
+        save = bind(dialog.add_button(_("Save"), Gtk.ResponseType.ACCEPT), label=_("Save"))
         save.add_css_class("suggested-action")
         dialog.set_default_response(Gtk.ResponseType.ACCEPT)
         content = margins(dialog.get_content_area())
@@ -184,7 +184,7 @@ class BookmarkMixin:
                             accepts_tab=False, left_margin=8, right_margin=8,
                             top_margin=8, bottom_margin=8, vexpand=True)
         view.add_css_class("reader-text")
-        accessible_label(view, _("Заметка к закладке"))
+        accessible_label(view, _("Bookmark note"))
         view.get_buffer().set_text(bookmark.get("note", ""))
         content.append(Gtk.ScrolledWindow(child=view, min_content_height=160, vexpand=True))
         counter = label("", "dim-label")
@@ -192,7 +192,7 @@ class BookmarkMixin:
 
         def changed(buffer):
             count = buffer.get_char_count()
-            bind(counter, label=_("{count} из {limit} символов").format(count=count, limit=NOTE_LIMIT))
+            bind(counter, label=_("{count} of {limit} characters").format(count=count, limit=NOTE_LIMIT))
             save.set_sensitive(count <= NOTE_LIMIT)
 
         view.get_buffer().connect("changed", changed)
@@ -219,12 +219,12 @@ class BookmarkMixin:
         buffer = editor.view.get_buffer()
         note = buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False)
         if len(note) > NOTE_LIMIT:
-            self.set_status(_("Заметка слишком длинная: максимум {limit} символов.").format(limit=NOTE_LIMIT))
+            self.set_status(_("The note is too long: maximum {limit} characters.").format(limit=NOTE_LIMIT))
             return
         try:
             self.library.edit_bookmark(editor.book_id, index, note)
         except (OSError, ValueError) as error:
-            self.show_error(_("Не удалось сохранить заметку"), error)
+            self.show_error(_("Could not save the note"), error)
             return
         self._close_bookmark_note_dialog(dialog)
         self.refresh_bookmarks()

@@ -1,6 +1,6 @@
 """Small, bounded ebook readers with no network access or executable content.
 
-EPUB, FB2, HTML and Markdown are converted to plain text. PDF, DjVu and CBZ pages retain their
+EPUB, MOBI, FB2, HTML and Markdown are converted to plain text. PDF, DjVu and CBZ pages retain their
 original layout and are rendered lazily, without executable content.
 """
 
@@ -75,6 +75,26 @@ class Footnote:
     text: str
 
 
+@dataclass(frozen=True)
+class BookLink:
+    start: int
+    end: int
+    chapter: int | None = None
+    offset: int = 0
+    url: str = ""
+
+
+def web_link(href: str) -> bool:
+    if len(href) > 8192 or any(c.isspace() or ord(c) < 32 for c in href):
+        return False
+    try:
+        parts = urlsplit(href)
+        return (parts.scheme in ("https", "http") and bool(parts.hostname)
+                and parts.username is None and "\\" not in parts.netloc)
+    except ValueError:
+        return False
+
+
 @dataclass
 class Chapter:
     title: str
@@ -84,6 +104,7 @@ class Chapter:
     anchors: dict[str, int] = field(default_factory=dict)
     images: list[InlineImage] = field(default_factory=list)
     footnotes: list[Footnote] = field(default_factory=list)
+    links: list[BookLink] = field(default_factory=list)
 
 
 @dataclass
@@ -106,6 +127,7 @@ class Book:
     outline: list[NavigationEntry] = field(default_factory=list)
     cover: CoverData | None = None
     cbz_document: CbzDocument | None = None
+    language: str = ""
 
     @property
     def page_document(self) -> PdfDocument | DjvuDocument | CbzDocument | None:
@@ -144,6 +166,11 @@ def _merge_image_only_chapters(chapters: list[Chapter], outline: list[Navigation
     kept = [chapters[index] for index in reading]
     for chapter, images in zip(kept, image_groups):
         chapter.images = images
+        chapter.links = [
+            link if link.chapter is None else BookLink(
+                link.start, link.end, new_indices[targets[link.chapter]], link.offset + deltas[link.chapter])
+            for link in chapter.links
+        ]
     navigation = [NavigationEntry(entry.title, new_indices[targets[entry.chapter]],
                                   entry.offset + deltas[entry.chapter], entry.level, entry.kind)
                   for entry in outline]
@@ -156,8 +183,8 @@ def file_size_limit(path: Path | str) -> int:
 
 
 def file_size_error(path: Path | str) -> str:
-    return (_("Архив CBZ превышает допустимый размер (512 МиБ)") if Path(path).suffix.casefold() == ".cbz"
-            else _("Книга превышает допустимый размер (64 МиБ)"))
+    return (_("The CBZ archive exceeds the permitted size (512 MiB)") if Path(path).suffix.casefold() == ".cbz"
+            else _("The book exceeds the size limit (64 MiB)"))
 
 
 def _local(tag: str) -> str:
@@ -203,25 +230,25 @@ def _xml_declarations(data: bytes) -> Iterator[tuple[re.Match[bytes], int]]:
 
 def _xml(data: bytes, label: str, *, allow_doctype: bool = False) -> ET.Element:
     if len(data) > MAX_ENTRY_BYTES:
-        raise BookError(_('{label}: XML превышает допустимый размер').format(label=label))
+        raise BookError(_("{label}: the XML exceeds the size limit").format(label=label))
     # Removing NULs also detects declarations in UTF-16/UTF-32 documents.
     declarations = data.replace(b"\x00", b"")
     for declaration, _end in _xml_declarations(declarations):
         kind = declaration.group("kind")
         if kind.upper() == b"ENTITY":
-            raise BookError(_('{label}: объявления DTD и сущностей XML запрещены').format(label=label))
+            raise BookError(_("{label}: DTD and XML entity declarations are not allowed").format(label=label))
         # Older EPUBs commonly declare the standard XHTML/NCX external DTD.
         # ElementTree does not fetch it. Permit only the declaration itself,
         # never an internal subset or an entity definition.
         safe_doctype = _SAFE_DOCTYPE.match(declarations, declaration.start())
         if not allow_doctype or safe_doctype is None:
-            raise BookError(_('{label}: объявления DTD и сущностей XML запрещены').format(label=label))
+            raise BookError(_("{label}: DTD and XML entity declarations are not allowed").format(label=label))
     try:
         root = parse_xml(data, max_nodes=MAX_XML_NODES, max_depth=MAX_XML_DEPTH)
     except XMLLimitError as exc:
         raise BookError(f"{label}: {exc}") from exc
     except (ET.ParseError, LookupError, ValueError) as exc:
-        raise BookError(_('{label}: повреждённый XML').format(label=label)) from exc
+        raise BookError(_("{label}: malformed XML").format(label=label)) from exc
     return root
 
 
@@ -436,7 +463,7 @@ class _TextHTML(HTMLParser):
         # EPUB text uses the same depth bound as its XML metadata. Without it,
         # mismatched closing tags repeatedly scan an unbounded element stack.
         if self.element_count > MAX_XML_NODES or len(self.elements) + len(self.hidden) >= MAX_XML_DEPTH:
-            raise BookError(_("Файл разметки слишком сложный."))
+            raise BookError(_("The markup file is too complex."))
         attributes = dict(attrs)
         self._image_start(tag, attributes)
         if self.hidden:
@@ -467,7 +494,7 @@ class _TextHTML(HTMLParser):
                 self.anchor_kinds[anchor] = kind
                 if tag not in self._void:
                     self.note_frames.setdefault(len(self.elements), []).append(("target", anchor))
-        if tag == "a" and self.image_base and (href := attributes.get("href")) and "#" in href:
+        if tag == "a" and (href := attributes.get("href")):
             tokens = (attributes.get("epub:type") or "").split() + (attributes.get("role") or "").split()
             index = len(self.note_links)
             self.note_links.append((href, bool({"noteref", "doc-noteref"}.intersection(tokens))))
@@ -542,10 +569,10 @@ def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLCont
     for declaration, end in _xml_declarations(declarations):
         kind = declaration.group("kind")
         if kind.upper() == b"ENTITY":
-            raise BookError(_('{label}: объявления сущностей запрещены').format(label=label))
+            raise BookError(_("{label}: entity declarations are not allowed").format(label=label))
         # HTML's ordinary <!DOCTYPE html> is harmless; internal subsets are not.
         if declarations.find(b"[", declaration.end(), end) >= 0:
-            raise BookError(_('{label}: объявления DTD запрещены').format(label=label))
+            raise BookError(_("{label}: DTD declarations are not allowed").format(label=label))
     try:
         if data.startswith((b"\xff\xfe", b"\xfe\xff")):
             value = data.decode("utf-16")
@@ -556,7 +583,7 @@ def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLCont
         parser.feed(value)
         parser.close()
     except (UnicodeError, LookupError, ValueError) as exc:
-        raise BookError(_('{label}: не удалось прочитать текст EPUB').format(label=label)) from exc
+        raise BookError(_("{label}: could not read the EPUB text").format(label=label)) from exc
     positions: dict[object, int] = dict(parser.anchors)
     positions.update(parser.note_positions)
     positions.update({("image", index): image.offset for index, image in enumerate(parser.images)})
@@ -596,12 +623,12 @@ class _Archive:
         except (OSError, ValueError, RuntimeError, zipfile.BadZipFile) as exc:
             if self._stream is not None:
                 self._stream.close()
-            raise BookError(_("Повреждённый ZIP-архив книги")) from exc
+            raise BookError(_("Damaged ZIP book archive")) from exc
         self.names: set[str] = set()
         try:
             entries = self.zip.infolist()
             if len(entries) > MAX_ZIP_ENTRIES:
-                raise BookError(_("Слишком много файлов в архиве книги"))
+                raise BookError(_("Too many files in the book archive"))
             total = 0
             for entry in entries:
                 name = entry.filename
@@ -610,35 +637,35 @@ class _Archive:
                     or any(part in {".", ".."} for part in name.rstrip("/").split("/"))
                     or re.match(r"^[A-Za-z]:", name)
                 ):
-                    raise BookError(_("Недопустимый путь в архиве книги"))
+                    raise BookError(_("Invalid path in the book archive"))
                 if name in self.names:
-                    raise BookError(_("Повторяющиеся имена файлов в архиве книги"))
+                    raise BookError(_("Duplicate filenames in the book archive"))
                 self.names.add(name)
                 if entry.flag_bits & 1:
-                    raise BookError(_("Зашифрованные архивы книг не поддерживаются"))
+                    raise BookError(_("Encrypted book archives are not supported"))
                 if entry.compress_type not in {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED}:
-                    raise BookError(_("Повреждённый ZIP-архив книги"))
+                    raise BookError(_("Damaged ZIP book archive"))
                 if stat.S_ISLNK(entry.external_attr >> 16):
-                    raise BookError(_("Символические ссылки в архиве книги запрещены"))
+                    raise BookError(_("Symbolic links are not allowed in book archives"))
                 if entry.file_size > MAX_ENTRY_BYTES:
-                    raise BookError(_("Файл внутри книги превышает допустимый размер"))
+                    raise BookError(_("A file inside the book exceeds the size limit"))
                 total += entry.file_size
                 if total > MAX_ZIP_BYTES:
-                    raise BookError(_("Распакованный размер книги превышает допустимый предел"))
+                    raise BookError(_("The uncompressed book exceeds the size limit"))
         except Exception:
             self.close()
             raise
 
-    def read(self, name: str) -> bytes:
+    def read(self, name: str, *, limit=MAX_ENTRY_BYTES) -> bytes:
         if name not in self.names or name.endswith("/"):
-            raise BookError(_('В книге отсутствует файл: {name}').format(name=name))
+            raise BookError(_("The book is missing a file: {name}").format(name=name))
         try:
             with self.zip.open(name) as stream:
-                data = stream.read(MAX_ENTRY_BYTES + 1)
+                data = stream.read(limit + 1)
         except (OSError, RuntimeError, zipfile.BadZipFile, NotImplementedError, zlib.error) as exc:
-            raise BookError(_('Не удалось распаковать файл книги: {name}').format(name=name)) from exc
-        if len(data) > MAX_ENTRY_BYTES:
-            raise BookError(_("Файл внутри книги превышает допустимый размер"))
+            raise BookError(_("Could not extract a file from the book: {name}").format(name=name)) from exc
+        if len(data) > limit:
+            raise BookError(_("A file inside the book exceeds the size limit"))
         return data
 
     def close(self) -> None:
@@ -650,15 +677,15 @@ def _reference(base: str, href: str) -> str:
     try:
         url = urlsplit(href)
         if url.scheme or url.netloc:
-            raise BookError(_("Внутренняя ссылка EPUB указывает за пределы книги"))
+            raise BookError(_("An internal EPUB link points outside the book"))
         path = unquote(url.path, errors="strict")
     except (UnicodeError, ValueError) as exc:
-        raise BookError(_("Повреждённая внутренняя ссылка EPUB")) from exc
+        raise BookError(_("Malformed internal EPUB link")) from exc
     if "\\" in path or "\x00" in path or path.startswith("/"):
-        raise BookError(_("Недопустимый путь во внутренней ссылке EPUB"))
+        raise BookError(_("Invalid path in an internal EPUB link"))
     result = posixpath.normpath(posixpath.join(posixpath.dirname(base), path)) if path else base
     if result == ".." or result.startswith("../") or result.startswith("/"):
-        raise BookError(_("Внутренняя ссылка EPUB выходит за пределы архива"))
+        raise BookError(_("An internal EPUB link points outside the archive"))
     return result
 
 
@@ -676,7 +703,7 @@ def _nav_link(base: str, href: str, title: str, level: int, kind: str = "") -> _
     try:
         fragment = unquote(urlsplit(href).fragment, errors="strict")
     except (UnicodeError, ValueError) as exc:
-        raise BookError(_("Повреждённая внутренняя ссылка EPUB")) from exc
+        raise BookError(_("Malformed internal EPUB link")) from exc
     return _NavLink(title, path, fragment, level, kind or _title_kind(title))
 
 
@@ -742,20 +769,21 @@ def _epub_titles(archive: _Archive, manifest: dict[str, tuple[str, str, str]], s
     return titles
 
 
-def _epub(path: Path, *, cancel=None) -> Book:
-    archive = _Archive(path)
+def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
+    archive = archive_type(path)
     try:
         container = _xml(archive.read("META-INF/container.xml"), "container.xml")
         rootfiles = [node for node in container.iter() if _local(node.tag) == "rootfile"]
         if not rootfiles or not rootfiles[0].get("full-path"):
-            raise BookError(_("EPUB не содержит описания книги"))
+            raise BookError(_("The EPUB contains no book description"))
         package_path = _reference("", rootfiles[0].attrib["full-path"])
         root = _xml(archive.read(package_path), package_path)
         metadata, manifest_node, spine = _child(root, "metadata"), _child(root, "manifest"), _child(root, "spine")
         if metadata is None or manifest_node is None or spine is None:
-            raise BookError(_("В EPUB отсутствуют метаданные, список файлов или порядок глав"))
+            raise BookError(_("The EPUB is missing metadata, a file manifest, or the chapter order"))
         title = next((_inline(node) for node in metadata if _local(node.tag) == "title" and _inline(node)), path.stem)
         author = ", ".join(_inline(node) for node in metadata if _local(node.tag) == "creator" and _inline(node))
+        language = _inline(_child(metadata, "language"))
         manifest: dict[str, tuple[str, str, str]] = {}
         manifest_ids: set[str] = set()
         for item in manifest_node:
@@ -763,7 +791,7 @@ def _epub(path: Path, *, cancel=None) -> Book:
                 continue
             item_id = item.attrib["id"]
             if item_id in manifest_ids:
-                raise BookError(_("Повторяющийся идентификатор в списке файлов EPUB"))
+                raise BookError(_("Duplicate ID in the EPUB file manifest"))
             manifest_ids.add(item_id)
             media = item.get("media-type", "")
             try:
@@ -810,8 +838,8 @@ def _epub(path: Path, *, cancel=None) -> Book:
                 return
             text_chars += len(content.text)
             if text_chars > MAX_TEXT_CHARS:
-                raise BookError(_("Текст книги превышает допустимый размер"))
-            chapter_title = titles.get(chapter_path) or content.heading or _("Глава {number}").format(
+                raise BookError(_("The book text exceeds the size limit"))
+            chapter_title = titles.get(chapter_path) or content.heading or _("Chapter {number}").format(
                 number=(text_chapters if content.text else len(chapters)) + 1)
             if content.text:
                 text_chapters += 1
@@ -830,10 +858,10 @@ def _epub(path: Path, *, cancel=None) -> Book:
                 continue
             item = manifest.get(itemref.get("idref", ""))
             if item is None:
-                raise BookError(_("Порядок глав EPUB ссылается на отсутствующий файл"))
+                raise BookError(_("The EPUB chapter order refers to a missing file"))
             chapter_path, media, _properties = item
             if media not in {"application/xhtml+xml", "text/html"}:
-                raise BookError(_("Неподдерживаемый формат главы EPUB: {media}").format(media=media or _("не указан")))
+                raise BookError(_("Unsupported EPUB chapter format: {media}").format(media=media or _("unspecified")))
             if chapter_path in processed_spine:
                 continue
             processed_spine.add(chapter_path)
@@ -856,7 +884,7 @@ def _epub(path: Path, *, cancel=None) -> Book:
                 if link.path in locations:
                     chapters[locations[link.path]].kind = "notes"
         if not chapters:
-            raise BookError(_("EPUB не содержит доступных текстовых глав"))
+            raise BookError(_("No chapters with text were found in the EPUB file"))
         supplementary: dict[str, _HTMLContent | None] = {}
         resolved_notes: dict[tuple[str, str], str] = {}
         for source_path, content in details.items():
@@ -864,12 +892,17 @@ def _epub(path: Path, *, cancel=None) -> Book:
             for start, end, href, explicit in content.note_links:
                 if start >= end:
                     continue
+                if web_link(href):
+                    chapter.links.append(BookLink(start, end, url=href))
+                    continue
                 try:
                     target_path = _reference(source_path, href)
                     fragment = unquote(urlsplit(href).fragment, errors="strict")
                 except (BookError, UnicodeError, ValueError):
                     continue
                 if not fragment:
+                    if target_path in locations:
+                        chapter.links.append(BookLink(start, end, locations[target_path]))
                     continue
                 target = details.get(target_path)
                 if target is None and explicit and available.get(target_path) in {"application/xhtml+xml", "text/html"}:
@@ -887,6 +920,8 @@ def _epub(path: Path, *, cancel=None) -> Book:
                 in_notes_chapter = target_index is not None and chapters[target_index].kind == "notes"
                 if not (explicit or target.kind == "notes" or in_notes_chapter
                         or target.anchor_kinds.get(fragment) == "notes"):
+                    if target_index is not None:
+                        chapter.links.append(BookLink(start, end, target_index, target.anchors[fragment]))
                     continue
                 key = (target_path, fragment)
                 if key not in resolved_notes:
@@ -930,7 +965,7 @@ def _epub(path: Path, *, cancel=None) -> Book:
         except Exception:
             # Optional artwork must never prevent opening a readable book.
             pass
-        return Book(title, author, chapters, "EPUB", outline=outline, cover=cover)
+        return Book(title, author, chapters, "EPUB", outline=outline, cover=cover, language=language)
     finally:
         archive.close()
 
@@ -976,9 +1011,9 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
         link = None
         if tag == "a" and references is not None:
             href = node.get("{http://www.w3.org/1999/xlink}href") or node.get("href", "")
-            if href.startswith("#"):
+            if href.startswith("#") or web_link(href):
                 link = len(links)
-                links.append(href[1:])
+                links.append(href)
                 positions[("link-start", link)] = length
         if node.text:
             append(node.text)
@@ -1020,7 +1055,7 @@ def _fb2_text(element: ET.Element) -> str:
 def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
     root = _xml(data, path.name)
     if _local(root.tag) != "FictionBook":
-        raise BookError(_("Файл не является книгой FB2"))
+        raise BookError(_("The file is not an FB2 book"))
     description = _child(root, "description")
     info = _child(description, "title-info") if description is not None else None
     title = _inline(_child(info, "book-title")) if info is not None else ""
@@ -1074,7 +1109,7 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
         nonlocal text_chars, text_chapters
         text_chars += len(chapter.text)
         if text_chars > MAX_TEXT_CHARS:
-            raise BookError(_("Текст книги превышает допустимый размер"))
+            raise BookError(_("The book text exceeds the size limit"))
         chapters.append(chapter)
         if chapter.text:
             text_chapters += 1
@@ -1104,7 +1139,7 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
             entry = NavigationEntry(chapter_title, chapter_index, level=max(0, level), kind=kind)
             outline.append(entry)
         for child in _children(node, "section"):
-            section(child, _("Раздел {number}").format(number=text_chapters + 1), level + 1, kind)
+            section(child, _("Section {number}").format(number=text_chapters + 1), level + 1, kind)
         if entry is not None and chapter_index == len(chapters):
             outline.remove(entry)
         elif entry is not None and not text and not images and node.get("id"):
@@ -1113,7 +1148,7 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
     for body in bodies:
         body_kind = _element_kind(body)
         if body_kind == "notes":
-            label = _inline(_child(body, "title")) or (_("Комментарии") if body.get("name", "").casefold() == "comments" else _("Примечания"))
+            label = _inline(_child(body, "title")) or (_("Comments") if body.get("name", "").casefold() == "comments" else _("Notes"))
             notes.append((body, label, 0))
         else:
             section(body, title or path.stem.removesuffix(".fb2"), -1, body_kind or "chapter")
@@ -1121,30 +1156,44 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
     # stable, including when a note section appears inside a main section.
     for node, note_title, level in notes:
         images = []
-        text, anchors, positions = _fb2_render(node, include_sections=True, image_loader=load_image, images=images, note_targets=note_targets)
+        references = []
+        text, anchors, positions = _fb2_render(node, include_sections=True, image_loader=load_image,
+                                               images=images, note_targets=note_targets, references=references)
         if not text and not images:
             continue
         chapter_index = append_chapter(Chapter(note_title, text, "notes", level, anchors, images))
+        pending_links.append((chapters[chapter_index], references))
         outline.append(NavigationEntry(note_title, chapter_index, level=level, kind="notes"))
         number = 0
         def note_entries(parent: ET.Element, depth: int) -> None:
             nonlocal number
             for child in _children(parent, "section"):
                 number += 1
-                label = _inline(_child(child, "title")) or child.get("id") or _("Примечание {number}").format(number=number)
+                label = _inline(_child(child, "title")) or child.get("id") or _("Note {number}").format(number=number)
                 outline.append(NavigationEntry(label, chapter_index, positions.get(id(child), 0), depth, "notes"))
                 note_entries(child, depth + 1)
         note_entries(node, level + 1)
+    destinations = {}
+    for index, chapter in enumerate(chapters):
+        for identifier, offset in chapter.anchors.items():
+            destinations.setdefault(identifier, (index, offset))
     for chapter, references in pending_links:
-        for start, end, identifier in references:
+        for start, end, href in references:
+            if start >= end:
+                continue
+            if web_link(href):
+                chapter.links.append(BookLink(start, end, url=href))
+                continue
             try:
-                identifier = unquote(identifier, errors="strict")
+                identifier = unquote(href[1:], errors="strict")
             except UnicodeError:
                 continue
-            if start < end and (note := note_targets.get(identifier)):
+            if note := note_targets.get(identifier):
                 chapter.footnotes.append(Footnote(start, end, note))
+            elif identifier in destinations:
+                chapter.links.append(BookLink(start, end, *destinations[identifier]))
     if not chapters:
-        raise BookError(_("FB2 не содержит доступного текста"))
+        raise BookError(_("The FB2 contains no readable text"))
     chapters, outline = _merge_image_only_chapters(chapters, outline)
     cover = None
     try:
@@ -1152,7 +1201,9 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
         cover = fb2_cover(root)
     except Exception:
         pass
-    return Book(title or path.stem.removesuffix(".fb2"), ", ".join(filter(None, authors)), chapters, "FB2", outline=outline, cover=cover)
+    language = _inline(_child(info, "lang")) if info is not None else ""
+    return Book(title or path.stem.removesuffix(".fb2"), ", ".join(filter(None, authors)), chapters,
+                "FB2", outline=outline, cover=cover, language=language)
 
 
 def load_book(path: Path | str, *, cancel=None) -> Book:
@@ -1166,7 +1217,7 @@ def load_book(path: Path | str, *, cancel=None) -> Book:
     try:
         size = path.stat().st_size
         if not path.is_file():
-            raise BookError(_("Указанный путь не является файлом"))
+            raise BookError(_("The specified path is not a file"))
         if size > file_size_limit(path):
             raise BookError(file_size_error(path))
         suffix = path.suffix.lower()
@@ -1180,7 +1231,7 @@ def load_book(path: Path | str, *, cancel=None) -> Book:
             return Book(
                 document.title,
                 document.author,
-                [Chapter(_("Страница {number}").format(number=index + 1), "") for index in range(document.page_count)],
+                [Chapter(_("Page {number}").format(number=index + 1), "") for index in range(document.page_count)],
                 "DJVU",
                 djvu_document=document,
             )
@@ -1194,12 +1245,15 @@ def load_book(path: Path | str, *, cancel=None) -> Book:
             return Book(
                 document.title,
                 document.author,
-                [Chapter(_("Страница {number}").format(number=index + 1), "") for index in range(document.page_count)],
+                [Chapter(_("Page {number}").format(number=index + 1), "") for index in range(document.page_count)],
                 "PDF",
                 document,
             )
         if suffix == ".epub":
             return _epub(path, cancel=cancel)
+        if suffix == ".mobi":
+            from .mobi import load_mobi
+            return load_mobi(path, cancel=cancel)
         if suffix in {".html", ".htm", ".xhtml"}:
             from .markup import load_html
             return load_html(path, cancel=cancel)
@@ -1217,22 +1271,22 @@ def load_book(path: Path | str, *, cancel=None) -> Book:
             try:
                 names = [name for name in archive.names if name.lower().endswith(".fb2")]
                 if len(names) != 1:
-                    raise BookError(_("Архив FB2 должен содержать ровно один файл .fb2"))
+                    raise BookError(_("An FB2 archive must contain exactly one .fb2 file"))
                 return _fb2(archive.read(names[0]), path, cancel=cancel)
             finally:
                 archive.close()
         if suffix not in {".fb2", ".txt"}:
-            raise BookError(_("Поддерживаются EPUB, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown и CBZ"))
+            raise BookError(_("Supported formats: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, and CBZ"))
         source_path = path.resolve(strict=True)
         with os.fdopen(os.open(source_path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb") as stream:
             details = os.fstat(stream.fileno())
             if not stat.S_ISREG(details.st_mode):
-                raise BookError(_("Указанный путь не является файлом"))
+                raise BookError(_("The specified path is not a file"))
             if details.st_size > MAX_FILE_BYTES:
                 raise BookError(file_size_error(path))
             data = stream.read(MAX_FILE_BYTES + 1)
         if len(data) > MAX_FILE_BYTES:
-            raise BookError(_("Книга превышает допустимый размер (64 МиБ)"))
+            raise BookError(_("The book exceeds the size limit (64 MiB)"))
         if suffix == ".fb2":
             return _fb2(data, path, cancel=cancel)
         try:
@@ -1241,14 +1295,14 @@ def load_book(path: Path | str, *, cancel=None) -> Book:
             try:
                 text = data.decode("cp1251")
             except UnicodeDecodeError as exc:
-                raise BookError(_("TXT должен быть в кодировке UTF-8 или Windows-1251")) from exc
+                raise BookError(_("TXT files must use UTF-8 or Windows-1251 encoding")) from exc
         if "\x00" in text:
-            raise BookError(_("TXT содержит двоичные данные"))
+            raise BookError(_("The TXT file contains binary data"))
         text = _clean_text(text)
         if not text:
-            raise BookError(_("Текстовый файл пуст"))
+            raise BookError(_("The text file is empty"))
         return Book(path.stem, "", [Chapter(path.stem, text)], "TXT")
     except BookError:
         raise
     except (OSError, zipfile.BadZipFile) as exc:
-        raise BookError(_('Не удалось прочитать книгу: {exc}').format(exc=exc)) from exc
+        raise BookError(_("Could not read the book: {exc}").format(exc=exc)) from exc

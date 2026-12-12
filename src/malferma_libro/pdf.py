@@ -42,7 +42,7 @@ _PAGE_ROTATION = re.compile(r"^Page(?:\s+\d+)?\s+rot:\s*(-?\d+)", re.MULTILINE)
 
 
 def _engine_help() -> str:
-    return _("Для чтения PDF установите пакет poppler-utils: sudo apt install poppler-utils.")
+    return _("To read PDF, install the poppler-utils package: sudo apt install poppler-utils.")
 
 
 class PdfError(ValueError):
@@ -65,11 +65,11 @@ def _local_file(path: Path | str) -> tuple[Path, os.stat_result]:
         resolved = Path(path).expanduser().resolve(strict=True)
         details = resolved.stat()
     except (OSError, ValueError, RuntimeError) as exc:
-        raise PdfError(_("Не удалось открыть файл PDF")) from exc
+        raise PdfError(_("Could not open the PDF file")) from exc
     if not stat.S_ISREG(details.st_mode):
-        raise PdfError(_("Выберите обычный файл PDF"))
+        raise PdfError(_("Select a regular PDF file"))
     if not 0 < details.st_size <= MAX_FILE_BYTES:
-        raise PdfError(_("Файл PDF пуст или превышает допустимый размер 64 МиБ"))
+        raise PdfError(_("The PDF file is empty or exceeds the 64 MiB size limit"))
     return resolved, details
 
 
@@ -101,23 +101,23 @@ def _run(name: str, arguments: list[str], *, limit: int = MAX_INFO_BYTES) -> byt
                 env=environment,
             )
         except subprocess.TimeoutExpired as exc:
-            raise PdfError(_("Обработка PDF заняла слишком много времени")) from exc
+            raise PdfError(_("PDF processing timed out")) from exc
         except FileNotFoundError as exc:
             raise PdfError(_engine_help()) from exc
         except OSError as exc:
-            raise PdfError(_("Не удалось запустить обработчик PDF. ") + _engine_help()) from exc
+            raise PdfError(_("Could not start the PDF processor. ") + _engine_help()) from exc
         if result.returncode:
             errors.seek(0)
             diagnostic = errors.read(8192).decode("utf-8", errors="replace")
             if "password" in diagnostic.lower():
                 raise PdfPasswordRequired(
-                    _("PDF защищён паролем. Откройте незашифрованную копию книги.")
+                    _("The PDF is password protected. Open an unencrypted copy of the book.")
                 )
             if "permission" in diagnostic.lower() or "copying of text" in diagnostic.lower():
-                raise PdfError(_("Автор PDF запретил извлечение текста из этого документа"))
-            raise PdfError(_("Не удалось прочитать PDF: файл повреждён или имеет неподдерживаемую структуру"))
+                raise PdfError(_("The PDF author has disabled text extraction for this document"))
+            raise PdfError(_("Could not read the PDF: the file is damaged or has an unsupported structure"))
         if output.tell() > limit:
-            raise PdfError(_("Данные страницы PDF превышают допустимый размер"))
+            raise PdfError(_("The PDF page data exceeds the size limit"))
         output.seek(0)
         return output.read(limit + 1)
 
@@ -125,13 +125,13 @@ def _run(name: str, arguments: list[str], *, limit: int = MAX_INFO_BYTES) -> byt
 def _size_from_info(info: str) -> tuple[float, float]:
     match = _PAGE_SIZE.search(info)
     if not match:
-        raise PdfError(_("Не удалось определить размер страницы PDF"))
+        raise PdfError(_("Could not determine the PDF page dimensions"))
     try:
         width, height = map(float, match.groups())
     except ValueError as exc:
-        raise PdfError(_("Недопустимый размер страницы PDF")) from exc
+        raise PdfError(_("Invalid PDF page dimensions")) from exc
     if not all(math.isfinite(value) and value > 0 for value in (width, height)):
-        raise PdfError(_("Недопустимый размер страницы PDF"))
+        raise PdfError(_("Invalid PDF page dimensions"))
     rotation = _PAGE_ROTATION.search(info)
     if rotation and int(rotation.group(1)) % 180:
         width, height = height, width
@@ -156,7 +156,7 @@ class PdfDocument:
             not isinstance(password, str) or "\x00" in password
             or len(os.fsencode(password)) > 127
         ):
-            raise PdfError(_("Недопустимый пароль PDF"))
+            raise PdfError(_("Invalid PDF password"))
         self._password = password
         self._sizes: dict[int, tuple[float, float]] = {}
         self._text: OrderedDict[int, str] = OrderedDict()
@@ -171,9 +171,9 @@ class PdfDocument:
         try:
             self.page_count = int(fields.get("Pages", "0"))
         except ValueError as exc:
-            raise PdfError(_("Недопустимое количество страниц PDF")) from exc
+            raise PdfError(_("Invalid PDF page count")) from exc
         if not 1 <= self.page_count <= MAX_PAGES:
-            raise PdfError(_('В PDF должно быть от 1 до {max_pages} страниц').format(max_pages=MAX_PAGES))
+            raise PdfError(_("The PDF must contain between 1 and {max_pages} pages").format(max_pages=MAX_PAGES))
         self.title = fields.get("Title", "").strip() or self.path.stem
         self.author = fields.get("Author", "").strip()
         self._sizes[0] = _size_from_info(info)
@@ -187,7 +187,7 @@ class PdfDocument:
         """
         target, details = _local_file(path)
         if details.st_size != self._file_size:
-            raise PdfError(_("Копирование PDF не завершено: размер книги изменился"))
+            raise PdfError(_("PDF copying was not completed: the book's size changed"))
         relocated = object.__new__(type(self))
         relocated.path = target
         relocated._file_size = self._file_size
@@ -213,7 +213,7 @@ class PdfDocument:
 
     def _check_index(self, index: int) -> None:
         if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < self.page_count:
-            raise PdfError(_("Номер страницы PDF вне допустимого диапазона"))
+            raise PdfError(_("PDF page number out of range"))
 
     def page_size(self, index: int) -> tuple[float, float]:
         """Return the displayed page width/height in points, including rotation."""
@@ -255,13 +255,13 @@ class PdfDocument:
         try:
             scale = float(scale)
         except (TypeError, ValueError, OverflowError) as exc:
-            raise PdfError(_("Недопустимый масштаб PDF")) from exc
+            raise PdfError(_("Invalid PDF zoom")) from exc
         if not math.isfinite(scale) or scale <= 0:
-            raise PdfError(_("Масштаб PDF должен быть положительным числом"))
+            raise PdfError(_("PDF zoom must be a positive number"))
         if fit_width is not None and (
             isinstance(fit_width, bool) or not isinstance(fit_width, int) or fit_width < 1
         ):
-            raise PdfError(_("Ширина страницы PDF должна быть положительным целым числом"))
+            raise PdfError(_("The PDF page width must be a positive integer"))
         width, height = self.page_size(index)
         longest, shortest = max(width, height), min(width, height)
         ratio = shortest / longest
@@ -281,7 +281,7 @@ class PdfDocument:
         try:
             target = Path(output).expanduser().resolve()
             if target == self.path:
-                raise PdfError(_("Нельзя заменить файл книги изображением страницы"))
+                raise PdfError(_("A page image cannot replace the book file"))
             with tempfile.TemporaryDirectory(prefix=".pdf-render-", dir=target.parent) as temporary:
                 prefix = Path(temporary) / "page"
                 page = str(index + 1)
@@ -293,23 +293,23 @@ class PdfDocument:
                 )
                 rendered = prefix.with_suffix(".png")
                 if not rendered.is_file() or not 24 <= rendered.stat().st_size <= MAX_PNG_BYTES:
-                    raise PdfError(_("Обработчик PDF не создал изображение страницы"))
+                    raise PdfError(_("The PDF processor did not produce a page image"))
                 with rendered.open("rb") as image:
                     header = image.read(24)
                 if header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
-                    raise PdfError(_("Обработчик PDF создал недопустимое изображение"))
+                    raise PdfError(_("The PDF processor produced an invalid image"))
                 pixel_width, pixel_height = struct.unpack(">II", header[16:24])
                 if not (
                     0 < pixel_width <= MAX_RENDER_DIMENSION
                     and 0 < pixel_height <= MAX_RENDER_DIMENSION
                     and pixel_width * pixel_height <= MAX_RENDER_PIXELS
                 ):
-                    raise PdfError(_("Изображение страницы PDF превышает допустимый размер"))
+                    raise PdfError(_("The PDF page image exceeds the size limit"))
                 rendered.replace(target)
         except PdfError:
             raise
         except (OSError, ValueError, RuntimeError) as exc:
-            raise PdfError(_("Не удалось сохранить изображение страницы PDF")) from exc
+            raise PdfError(_("Could not save the PDF page image")) from exc
         return target
 
 

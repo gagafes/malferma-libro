@@ -16,9 +16,14 @@ make check
 ```
 
 - Run `make gui-test` in a graphical session for GTK changes.
-- After editing `po/*.po`, run `make translations` to update the tracked MO files.
 - Keep the four user guides in sync with their copies in `src/malferma_libro/assets/docs/`. Update the man pages when CLI behavior changes.
 - Open a pull request against `main` with the change and its test results.
+
+## Translate the interface
+
+- Write source messages in English. Each other interface language has one `.po` file under `po/`, such as `de.po`, `uk.po` or `ru.po`. Put the translation in `msgstr`, keeping the English `msgid` and any placeholders intact.
+- Run `/usr/bin/python3 -B packaging/translations.py --extract` after changing source messages. It updates the shared `po/malferma-libro.pot` template and the language catalogs. Leave missing translations empty so the app displays the English source.
+- Run `make translations` to regenerate the `.mo` files shipped with the app, then `make translations-check` to verify them and see translation coverage.
 
 ## Build a release candidate
 
