@@ -108,6 +108,27 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.window.show_book(record, book)
         self.pump()
 
+    def test_reader_typography_and_wheel(self):
+        self.open_text_book()
+        w = self.window
+        before = w.font_size.get_value()
+        w.header_larger.emit("clicked")
+        self.assertGreater(w.font_size.get_value(), before)
+        w.header_smaller.emit("clicked")
+        self.assertEqual(before, w.font_size.get_value())
+        for widget in (w.font_size, w.indent_size, w.reader_margin, w.brightness, w.page_contrast):
+            for controller in widget.observe_controllers():
+                if isinstance(controller, self.Gtk.EventControllerScroll):
+                    self.assertEqual(controller.get_propagation_phase(), self.Gtk.PropagationPhase.NONE)
+        w.indent_size.set_value(30)
+        w.justify_switch.set_active(True)
+        self.pump()
+        tag = w._reader_direction_tags["ltr"]
+        self.assertEqual(tag.props.indent, 30)
+        self.assertEqual(tag.props.justification, self.Gtk.Justification.FILL)
+        w.set_book_direction(True)
+        self.assertEqual(w.toc.get_direction(), self.Gtk.TextDirection.RTL)
+
     def test_document_paintable_keeps_static_flags_and_logical_dimensions(self):
         from malferma_libro.app import DocumentPaintable
 

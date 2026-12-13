@@ -20,7 +20,7 @@ msgstr "Izvēlētajai valodai nav pieejama Piper balss."
 msgid "A Piper voice for “{language}” is not installed. Download the voice in settings."
 msgstr "Valodai “{language}” nav instalēta Piper balss. Lejupielādējiet balsi iestatījumos."
 
-#: src/malferma_libro/books.py:651 src/malferma_libro/books.py:668
+#: src/malferma_libro/books.py:674 src/malferma_libro/books.py:691
 msgid "A file inside the book exceeds the size limit"
 msgstr "Fails grāmatā pārsniedz atļauto izmēru"
 
@@ -36,7 +36,7 @@ msgstr "Par lietotni"
 msgid "Access denied. Check file permissions or choose another folder."
 msgstr "Piekļuve liegta. Pārbaudiet faila atļaujas vai izvēlieties citu mapi."
 
-#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1417 src/malferma_libro/app.py:613 src/malferma_libro/shortcuts.py:36
+#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1436 src/malferma_libro/app.py:613 src/malferma_libro/shortcuts.py:36
 msgid "Accessibility"
 msgstr "Piekļūstamība"
 
@@ -44,7 +44,7 @@ msgstr "Piekļūstamība"
 msgid "Action cancelled: {action}. Changes already made are preserved."
 msgstr "Darbība atcelta: {action}. Jau veiktās izmaiņas tiek saglabātas."
 
-#: src/malferma_libro/app.py:2911 src/malferma_libro/app.py:910 src/malferma_libro/desktop.py:252
+#: src/malferma_libro/app.py:2949 src/malferma_libro/app.py:910 src/malferma_libro/desktop.py:252
 msgid "Add"
 msgstr "Pievienot"
 
@@ -52,7 +52,7 @@ msgstr "Pievienot"
 msgid "Add Piper model"
 msgstr "Pievienot Piper modeli"
 
-#: src/malferma_libro/app.py:2817
+#: src/malferma_libro/app.py:2855
 msgid "Add Project Gutenberg"
 msgstr "Pievienot Project Gutenberg"
 
@@ -60,19 +60,19 @@ msgstr "Pievienot Project Gutenberg"
 msgid "Add a book or connect to an OPDS catalog."
 msgstr "Pievienojiet grāmatu vai izveidojiet savienojumu ar OPDS katalogu."
 
-#: src/malferma_libro/app.py:2757 src/malferma_libro/app.py:2890
+#: src/malferma_libro/app.py:2795 src/malferma_libro/app.py:2928
 msgid "Add a catalog"
 msgstr "Pievienojiet katalogu"
 
-#: src/malferma_libro/app.py:2909
+#: src/malferma_libro/app.py:2947
 msgid "Add an OPDS catalog"
 msgstr "Pievienot OPDS katalogu"
 
-#: src/malferma_libro/app.py:2813
+#: src/malferma_libro/app.py:2851
 msgid "Add catalog"
 msgstr "Pievienot katalogu"
 
-#: src/malferma_libro/app.py:1382 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
+#: src/malferma_libro/app.py:1401 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
 msgid "Add font…"
 msgstr "Pievienot fontu…"
 
@@ -100,11 +100,11 @@ msgstr "Adreses ar lietotājvārdu vai paroli netiek atbalstītas."
 msgid "All books"
 msgstr "Visas grāmatas"
 
-#: src/malferma_libro/app.py:3175
+#: src/malferma_libro/app.py:3213
 msgid "All catalogue results"
 msgstr "Visi kataloga rezultāti"
 
-#: src/malferma_libro/app.py:2780 src/malferma_libro/app.py:2896
+#: src/malferma_libro/app.py:2818 src/malferma_libro/app.py:2934
 msgid "All catalogues"
 msgstr "Visi katalogi"
 
@@ -112,7 +112,7 @@ msgstr "Visi katalogi"
 msgid "An EPUB, DRM-free MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown, and CBZ reader with a local library and OPDS catalogs."
 msgstr "EPUB, MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown un CBZ lasītājs ar vietējo bibliotēku un OPDS katalogiem."
 
-#: src/malferma_libro/books.py:1274
+#: src/malferma_libro/books.py:1309
 msgid "An FB2 archive must contain exactly one .fb2 file"
 msgstr "FB2 arhīvā jābūt tieši vienam .fb2 failam"
 
@@ -120,27 +120,27 @@ msgstr "FB2 arhīvā jābūt tieši vienam .fb2 failam"
 msgid "An OPDS catalog in Atom format was expected."
 msgstr "Tika gaidīts OPDS katalogs Atom formātā."
 
-#: src/malferma_libro/storage.py:450 src/malferma_libro/storage.py:470
+#: src/malferma_libro/storage.py:454 src/malferma_libro/storage.py:474
 msgid "An empty library was created. Book files remain in the books folder and can be imported again."
 msgstr "Izveidota tukša bibliotēka. Grāmatu faili ir saglabāti mapē books; tos var importēt vēlreiz."
 
-#: src/malferma_libro/books.py:688
+#: src/malferma_libro/books.py:711
 msgid "An internal EPUB link points outside the archive"
 msgstr "Iekšējā EPUB saite ved ārpus arhīva"
 
-#: src/malferma_libro/books.py:680
+#: src/malferma_libro/books.py:703
 msgid "An internal EPUB link points outside the book"
 msgstr "Iekšējā EPUB saite ved ārpus grāmatas"
 
-#: src/malferma_libro/app.py:1415 src/malferma_libro/app.py:2503
+#: src/malferma_libro/app.py:1434 src/malferma_libro/app.py:2541
 msgid "Applies to PDF, DjVu, and CBZ. The angle is saved for each document."
 msgstr "Attiecas uz PDF, DjVu un CBZ. Leņķis tiek saglabāts katram dokumentam atsevišķi."
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1429
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1448
 msgid "Apply"
 msgstr "Lietot"
 
-#: src/malferma_libro/app.py:1375
+#: src/malferma_libro/app.py:1394
 msgid "Auto-hide bars in windowed mode"
 msgstr "Automātiski paslēpt joslas loga režīmā"
 
@@ -168,11 +168,11 @@ msgstr "Automātisks lapu izkārtojums"
 msgid "Automatic page margins"
 msgstr "Automātiskas lapas piemales"
 
-#: src/malferma_libro/app.py:2759 src/malferma_libro/app.py:972
+#: src/malferma_libro/app.py:2797 src/malferma_libro/app.py:972
 msgid "Back"
 msgstr "Atpakaļ"
 
-#: src/malferma_libro/reader_preferences.py:153
+#: src/malferma_libro/reader_preferences.py:162
 msgid "Background around the page"
 msgstr "Fons ap lapu"
 
@@ -180,7 +180,7 @@ msgstr "Fons ap lapu"
 msgid "Background operations"
 msgstr "Notiekošās darbības"
 
-#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1427
+#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1446
 msgid "Bold text"
 msgstr "Treknraksts"
 
@@ -192,27 +192,27 @@ msgstr "Grāmata"
 msgid "Book actions"
 msgstr "Grāmatas darbības"
 
-#: src/malferma_libro/app.py:1379
+#: src/malferma_libro/app.py:1398
 msgid "Book font"
 msgstr "Grāmatas fonts"
 
-#: src/malferma_libro/storage.py:870
+#: src/malferma_libro/storage.py:874
 msgid "Book not found: {book_id}"
 msgstr "Grāmata nav atrasta: {book_id}"
 
-#: src/malferma_libro/app.py:2116
+#: src/malferma_libro/app.py:2140
 msgid "Book opened. Your reading position is saved automatically."
 msgstr "Grāmata ir atvērta. Lasīšanas vieta tiek saglabāta automātiski."
 
-#: src/malferma_libro/app.py:1056 src/malferma_libro/app.py:1125 src/malferma_libro/app.py:1126 src/malferma_libro/app.py:1355 src/malferma_libro/reader_preferences.py:303
+#: src/malferma_libro/app.py:1056 src/malferma_libro/app.py:1131 src/malferma_libro/app.py:1132 src/malferma_libro/app.py:1374 src/malferma_libro/reader_preferences.py:314
 msgid "Book page"
 msgstr "Grāmatas lappuse"
 
-#: src/malferma_libro/app.py:3177
+#: src/malferma_libro/app.py:3215
 msgid "Book search"
 msgstr "Grāmatu meklēšana"
 
-#: src/malferma_libro/reader_preferences.py:93
+#: src/malferma_libro/reader_preferences.py:100
 msgid "Book title"
 msgstr "Grāmatas nosaukums"
 
@@ -228,7 +228,7 @@ msgstr "Grāmatzīme ir pievienota."
 msgid "Bookmark note"
 msgstr "Piezīme pie grāmatzīmes"
 
-#: src/malferma_libro/app.py:1022 src/malferma_libro/app.py:1023 src/malferma_libro/reader_preferences.py:95
+#: src/malferma_libro/app.py:1022 src/malferma_libro/app.py:1023 src/malferma_libro/reader_preferences.py:102
 msgid "Bookmarks"
 msgstr "Grāmatzīmes"
 
@@ -240,7 +240,7 @@ msgstr "Grāmatas (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ
 msgid "Books: {count}"
 msgstr "Grāmatas: {count}"
 
-#: src/malferma_libro/reader_preferences.py:106
+#: src/malferma_libro/reader_preferences.py:113
 msgid "Bottom bar height, px"
 msgstr "Apakšējās joslas augstums, px"
 
@@ -252,7 +252,7 @@ msgstr "Pēc autora"
 msgid "By title"
 msgstr "Pēc nosaukuma"
 
-#: src/malferma_libro/app.py:2910 src/malferma_libro/app.py:2946 src/malferma_libro/app.py:911 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:247 src/malferma_libro/library_ui.py:344 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:2948 src/malferma_libro/app.py:2984 src/malferma_libro/app.py:911 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:247 src/malferma_libro/library_ui.py:344 src/malferma_libro/narration_ui.py:199
 msgid "Cancel"
 msgstr "Atcelt"
 
@@ -272,11 +272,11 @@ msgstr "Pieprasīta atcelšana"
 msgid "Catalog"
 msgstr "Katalogs"
 
-#: src/malferma_libro/app.py:3039
+#: src/malferma_libro/app.py:3077
 msgid "Catalog loaded. Entries: {count}."
 msgstr "Katalogs ir ielādēts. Ieraksti: {count}."
 
-#: src/malferma_libro/app.py:2991
+#: src/malferma_libro/app.py:3029
 msgid "Catalog removed from the list."
 msgstr "Katalogs ir noņemts no saraksta."
 
@@ -288,11 +288,11 @@ msgstr "Katalogs: {exc}."
 msgid "Catalogs with DTDs or XML entities are not supported."
 msgstr "Katalogi ar DTD vai XML entītijām netiek atbalstīti."
 
-#: src/malferma_libro/app.py:2951
+#: src/malferma_libro/app.py:2989
 msgid "Catalogue to remove"
 msgstr "Noņemamais katalogs"
 
-#: src/malferma_libro/app.py:2782
+#: src/malferma_libro/app.py:2820
 msgid "Catalogue to search"
 msgstr "Katalogs, kurā meklēt"
 
@@ -304,11 +304,11 @@ msgstr "Mainīt lasīšanas statusu"
 msgid "Change shortcut"
 msgstr "Mainīt taustiņu kombināciju"
 
-#: src/malferma_libro/books.py:842 src/malferma_libro/outline_ui.py:125
+#: src/malferma_libro/books.py:865 src/malferma_libro/outline_ui.py:139
 msgid "Chapter {number}"
 msgstr "Nodaļa {number}"
 
-#: src/malferma_libro/outline_ui.py:74
+#: src/malferma_libro/outline_ui.py:86
 msgid "Chapters"
 msgstr "Nodaļas"
 
@@ -320,7 +320,7 @@ msgstr "Pārbaudiet piekļuvi failam vai mapei un mēģiniet vēlreiz."
 msgid "Choose a book…"
 msgstr "Izvēlēties grāmatu…"
 
-#: src/malferma_libro/app.py:2795
+#: src/malferma_libro/app.py:2833
 msgid "Choose a catalogue or add your own network library."
 msgstr "Izvēlieties katalogu vai pievienojiet savu tīkla bibliotēku."
 
@@ -328,11 +328,11 @@ msgstr "Izvēlieties katalogu vai pievienojiet savu tīkla bibliotēku."
 msgid "Choose a local TTF or OTF file."
 msgstr "Izvēlieties lokālu TTF vai OTF datni."
 
-#: src/malferma_libro/app.py:1407
+#: src/malferma_libro/app.py:1426
 msgid "Clockwise"
 msgstr "Pulksteņrādītāja virzienā"
 
-#: src/malferma_libro/app.py:2263 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
+#: src/malferma_libro/app.py:2301 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
 msgid "Close"
 msgstr "Aizvērt"
 
@@ -344,7 +344,7 @@ msgstr "Aizvērt izvēlni, atcelt žestu vai iziet no pilnekrāna režīma"
 msgid "Close main window"
 msgstr "Aizvērt galveno logu"
 
-#: src/malferma_libro/books.py:1151
+#: src/malferma_libro/books.py:1186
 msgid "Comments"
 msgstr "Komentāri"
 
@@ -352,19 +352,19 @@ msgstr "Komentāri"
 msgid "Completed: {percent}%"
 msgstr "Pabeigts: {percent}%"
 
-#: src/malferma_libro/app.py:608 src/malferma_libro/app.py:963 src/malferma_libro/app.py:964 src/malferma_libro/outline_ui.py:36 src/malferma_libro/outline_ui.py:50 src/malferma_libro/shortcuts.py:61
+#: src/malferma_libro/app.py:608 src/malferma_libro/app.py:963 src/malferma_libro/app.py:964 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:61
 msgid "Contents"
 msgstr "Saturs"
 
-#: src/malferma_libro/reader_preferences.py:91
+#: src/malferma_libro/reader_preferences.py:98
 msgid "Contents button"
 msgstr "Satura rādītāja poga"
 
-#: src/malferma_libro/reader_preferences.py:102
+#: src/malferma_libro/reader_preferences.py:109
 msgid "Contents heading"
 msgstr "Satura rādītāja virsraksts"
 
-#: src/malferma_libro/reader_preferences.py:101
+#: src/malferma_libro/reader_preferences.py:108
 msgid "Contents sidebar"
 msgstr "Satura rādītāja sānjosla"
 
@@ -372,7 +372,7 @@ msgstr "Satura rādītāja sānjosla"
 msgid "Continue reading"
 msgstr "Turpināt lasīt"
 
-#: src/malferma_libro/app.py:1203
+#: src/malferma_libro/app.py:1216
 msgid "Copy"
 msgstr "Kopēt"
 
@@ -380,7 +380,7 @@ msgstr "Kopēt"
 msgid "Could not add font"
 msgstr "Neizdevās pievienot fontu"
 
-#: src/malferma_libro/app.py:2852 src/malferma_libro/app.py:2934
+#: src/malferma_libro/app.py:2890 src/malferma_libro/app.py:2972
 msgid "Could not add the catalog"
 msgstr "Neizdevās pievienot katalogu"
 
@@ -408,7 +408,7 @@ msgstr "Neizdevās noteikt PDF lappuses izmēru"
 msgid "Could not download the Piper voice."
 msgstr "Neizdevās lejupielādēt Piper balsi."
 
-#: src/malferma_libro/books.py:666
+#: src/malferma_libro/books.py:689
 msgid "Could not extract a file from the book: {name}"
 msgstr "Neizdevās izpakot failu no grāmatas arhīva: {name}"
 
@@ -416,7 +416,7 @@ msgstr "Neizdevās izpakot failu no grāmatas arhīva: {name}"
 msgid "Could not find an available filename."
 msgstr "Neizdevās atrast brīvu faila nosaukumu."
 
-#: src/malferma_libro/app.py:2447
+#: src/malferma_libro/app.py:2485
 msgid "Could not load page {page}"
 msgstr "Neizdevās ielādēt lappusi {page}"
 
@@ -428,7 +428,7 @@ msgstr "Neizdevās ielādēt lasītāja fontus."
 msgid "Could not load the Piper voice."
 msgstr "Neizdevās ielādēt Piper balsi."
 
-#: src/malferma_libro/app.py:2448
+#: src/malferma_libro/app.py:2486
 msgid "Could not load the page. Select “Retry” or choose another page."
 msgstr "Neizdevās ielādēt lappusi. Nospiediet „Mēģināt vēlreiz“ vai izvēlieties citu lappusi."
 
@@ -448,7 +448,7 @@ msgstr "Neizdevās atvērt bibliotēku"
 msgid "Could not open this MOBI book. The file may be damaged or protected by DRM."
 msgstr "Neizdevās atvērt šo MOBI grāmatu. Iespējams, datne ir bojāta vai aizsargāta ar DRM."
 
-#: src/malferma_libro/search_ui.py:179
+#: src/malferma_libro/search_ui.py:184
 msgid "Could not perform the search."
 msgstr "Neizdevās veikt meklēšanu."
 
@@ -468,7 +468,7 @@ msgstr "Neizdevās apstrādāt DjVu. "
 msgid "Could not read CBZ: the archive is damaged, unsupported, or exceeds the permitted limits."
 msgstr "Neizdevās nolasīt CBZ: arhīvs ir bojāts, netiek atbalstīts vai pārsniedz pieļaujamos ierobežojumus."
 
-#: src/malferma_libro/search_ui.py:220
+#: src/malferma_libro/search_ui.py:225
 msgid "Could not read text on pages: {count}."
 msgstr "Neizdevās nolasīt tekstu {count} lappusēs."
 
@@ -480,7 +480,7 @@ msgstr "Neizdevās nolasīt DjVu: fails ir bojāts vai tā struktūra netiek atb
 msgid "Could not read the PDF: the file is damaged or has an unsupported structure"
 msgstr "Neizdevās nolasīt PDF: fails ir bojāts vai tā struktūra netiek atbalstīta"
 
-#: src/malferma_libro/books.py:1308 src/malferma_libro/markup.py:81
+#: src/malferma_libro/books.py:1343 src/malferma_libro/markup.py:81
 msgid "Could not read the book: {exc}"
 msgstr "Neizdevās nolasīt grāmatu: {exc}"
 
@@ -504,7 +504,7 @@ msgstr "Neizdevās saņemt datus. Pārbaudiet savienojumu un kataloga adresi un 
 msgid "Could not retrieve data: {exc}"
 msgstr "Neizdevās saņemt datus: {exc}"
 
-#: src/malferma_libro/app.py:2384
+#: src/malferma_libro/app.py:2422
 msgid "Could not rotate the page"
 msgstr "Neizdevās pagriezt lapu"
 
@@ -528,11 +528,11 @@ msgstr "Neizdevās saglabāt Piper balsi."
 msgid "Could not save the bookmark"
 msgstr "Neizdevās saglabāt grāmatzīmi"
 
-#: src/malferma_libro/app.py:2972
+#: src/malferma_libro/app.py:3010
 msgid "Could not save the catalog list"
 msgstr "Neizdevās saglabāt katalogu sarakstu"
 
-#: src/malferma_libro/app.py:1973 src/malferma_libro/app.py:2010 src/malferma_libro/app.py:2068 src/malferma_libro/app.py:2517 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:234
+#: src/malferma_libro/app.py:1995 src/malferma_libro/app.py:2032 src/malferma_libro/app.py:2092 src/malferma_libro/app.py:2555 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:234
 msgid "Could not save the library"
 msgstr "Neizdevās saglabāt bibliotēku"
 
@@ -540,7 +540,7 @@ msgstr "Neizdevās saglabāt bibliotēku"
 msgid "Could not save the note"
 msgstr "Neizdevās saglabāt piezīmi"
 
-#: src/malferma_libro/app.py:2727
+#: src/malferma_libro/app.py:2765
 msgid "Could not save the reading position"
 msgstr "Neizdevās saglabāt lasīšanas vietu"
 
@@ -556,7 +556,7 @@ msgstr "Neizdevās palaist PDF apstrādes programmu. "
 msgid "Could not synthesize speech with Piper."
 msgstr "Neizdevās sintezēt runu ar Piper."
 
-#: src/malferma_libro/app.py:1407
+#: src/malferma_libro/app.py:1426
 msgid "Counterclockwise"
 msgstr "Pretēji pulksteņrādītāja virzienam"
 
@@ -568,7 +568,7 @@ msgstr "Grāmatas „{title}“ vāks"
 msgid "Cover unavailable"
 msgstr "Grāmatas vāks nav pieejams"
 
-#: src/malferma_libro/app.py:1414
+#: src/malferma_libro/app.py:1433
 msgid "Current document angle"
 msgstr "Pašreizējais dokumenta pagrieziena leņķis"
 
@@ -576,31 +576,31 @@ msgstr "Pašreizējais dokumenta pagrieziena leņķis"
 msgid "Custom"
 msgstr "Pielāgoti"
 
-#: src/malferma_libro/app.py:1385
+#: src/malferma_libro/app.py:1404
 msgid "Custom fonts"
 msgstr "Pielāgoti fonti"
 
-#: src/malferma_libro/reader_preferences.py:152
+#: src/malferma_libro/reader_preferences.py:161
 msgid "Custom page color"
 msgstr "Pielāgota lapas krāsa"
 
-#: src/malferma_libro/books.py:626 src/malferma_libro/books.py:647
+#: src/malferma_libro/books.py:649 src/malferma_libro/books.py:670
 msgid "Damaged ZIP book archive"
 msgstr "Bojāts grāmatas ZIP arhīvs"
 
-#: src/malferma_libro/app.py:1313
+#: src/malferma_libro/app.py:1326
 msgid "Dark"
 msgstr "Tumšs"
 
-#: src/malferma_libro/app.py:1358
+#: src/malferma_libro/app.py:1377
 msgid "Day"
 msgstr "Dienas"
 
-#: src/malferma_libro/reader_preferences.py:98 src/malferma_libro/shortcuts.py:48
+#: src/malferma_libro/reader_preferences.py:105 src/malferma_libro/shortcuts.py:48
 msgid "Day / night mode"
 msgstr "Dienas / nakts režīms"
 
-#: src/malferma_libro/app.py:1143 src/malferma_libro/app.py:614
+#: src/malferma_libro/app.py:1149 src/malferma_libro/app.py:1157 src/malferma_libro/app.py:614
 msgid "Decrease text size"
 msgstr "Samazināt tekstu"
 
@@ -612,7 +612,7 @@ msgstr "Samazināt teksta izmēru vai lapas mērogu"
 msgid "Default"
 msgstr "Noklusējuma"
 
-#: src/malferma_libro/app.py:1145 src/malferma_libro/app.py:615
+#: src/malferma_libro/app.py:1151 src/malferma_libro/app.py:615
 msgid "Default text size"
 msgstr "Noklusējuma teksta lielums"
 
@@ -624,11 +624,11 @@ msgstr "Dzēst grāmatu"
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "Vai dzēst grāmatas „{title}” bibliotēkas kopiju, tās grāmatzīmes un lasīšanas vietu?"
 
-#: src/malferma_libro/app.py:1437
+#: src/malferma_libro/app.py:1456
 msgid "Detect from chapter text"
 msgstr "Pēc nodaļas teksta"
 
-#: src/malferma_libro/app.py:1370
+#: src/malferma_libro/app.py:1389
 msgid "Dims the page colors; does not change monitor brightness."
 msgstr "Aptumšo lappuses krāsas; monitora spilgtums nemainās."
 
@@ -660,7 +660,7 @@ msgstr "DjVu apstrāde aizņēma pārāk ilgu laiku"
 msgid "DjVu zoom must be a positive number"
 msgstr "DjVu mērogam jābūt pozitīvam skaitlim"
 
-#: src/malferma_libro/app.py:1073 src/malferma_libro/app.py:1076
+#: src/malferma_libro/app.py:1079 src/malferma_libro/app.py:1082
 msgid "Document page"
 msgstr "Dokumenta lappuse"
 
@@ -668,11 +668,11 @@ msgstr "Dokumenta lappuse"
 msgid "Download voice"
 msgstr "Lejupielādēt balsi"
 
-#: src/malferma_libro/app.py:3089
+#: src/malferma_libro/app.py:3127
 msgid "Download {format}"
 msgstr "Lejupielādēt {format}"
 
-#: src/malferma_libro/app.py:3205
+#: src/malferma_libro/app.py:3243
 msgid "Downloading book…"
 msgstr "Lejupielādē grāmatu…"
 
@@ -680,11 +680,11 @@ msgstr "Lejupielādē grāmatu…"
 msgid "Downloading voice: {voice}"
 msgstr "Lejupielādē balsi: {voice}"
 
-#: src/malferma_libro/books.py:794
+#: src/malferma_libro/books.py:817
 msgid "Duplicate ID in the EPUB file manifest"
 msgstr "EPUB failu sarakstā atkārtojas identifikators"
 
-#: src/malferma_libro/books.py:642
+#: src/malferma_libro/books.py:665
 msgid "Duplicate filenames in the book archive"
 msgstr "Grāmatas arhīvā atkārtojas failu nosaukumi"
 
@@ -700,7 +700,7 @@ msgstr "Ieslēgt dienas režīmu"
 msgid "Enable night mode"
 msgstr "Ieslēgt nakts režīmu"
 
-#: src/malferma_libro/books.py:645
+#: src/malferma_libro/books.py:668
 msgid "Encrypted book archives are not supported"
 msgstr "Šifrēti grāmatu arhīvi netiek atbalstīti"
 
@@ -712,11 +712,11 @@ msgstr "Grāmatas beigas"
 msgid "End of chapter or page"
 msgstr "Nodaļas vai lapas beigas"
 
-#: src/malferma_libro/storage.py:1002
+#: src/malferma_libro/storage.py:1006
 msgid "Enter a catalog name."
 msgstr "Norādiet kataloga nosaukumu."
 
-#: src/malferma_libro/storage.py:266
+#: src/malferma_libro/storage.py:270
 msgid "Enter the full OPDS catalog address: https://example.org/opds."
 msgstr "Norādiet pilnu OPDS kataloga adresi: https://example.org/opds."
 
@@ -740,15 +740,19 @@ msgstr "Fails nav atrasts. Izvēlieties grāmatu vēlreiz vai pārbaudiet, vai d
 msgid "Finished"
 msgstr "Izlasīta"
 
-#: src/malferma_libro/app.py:1967
+#: src/malferma_libro/app.py:1989
 msgid "Finished reading the book aloud."
 msgstr "Grāmatas lasīšana balsī ir pabeigta."
+
+#: src/malferma_libro/reader_preferences.py:83
+msgid "First-line indent, px"
+msgstr "Pirmās rindas atkāpe, px"
 
 #: src/malferma_libro/app.py:995
 msgid "Fit to width"
 msgstr "Pielāgot platumam"
 
-#: src/malferma_libro/illustration_ui.py:341
+#: src/malferma_libro/illustration_ui.py:340
 msgid "Fit to window"
 msgstr "Ietilpināt logā"
 
@@ -756,11 +760,11 @@ msgstr "Ietilpināt logā"
 msgid "Fit whole page"
 msgstr "Ietilpināt visu lapu"
 
-#: src/malferma_libro/app.py:1313 src/malferma_libro/app.py:1358
+#: src/malferma_libro/app.py:1326 src/malferma_libro/app.py:1377
 msgid "Follow system"
 msgstr "Kā sistēmā"
 
-#: src/malferma_libro/app.py:1389
+#: src/malferma_libro/app.py:1408
 msgid "Font preview"
 msgstr "Fonta priekšskatījums"
 
@@ -768,7 +772,7 @@ msgstr "Fonta priekšskatījums"
 msgid "Font size"
 msgstr "Fonta izmērs"
 
-#: src/malferma_libro/app.py:2241 src/malferma_libro/app.py:2261
+#: src/malferma_libro/app.py:2279 src/malferma_libro/app.py:2299
 msgid "Footnote"
 msgstr "Zemsvītras piezīme"
 
@@ -776,19 +780,19 @@ msgstr "Zemsvītras piezīme"
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "Savai balsij izvēlieties .onnx datni, kurai tajā pašā mapē ir atbilstošā .onnx.json datne. Lietošanas noteikumus nosaka modeļa autors."
 
-#: src/malferma_libro/app.py:2924
+#: src/malferma_libro/app.py:2962
 msgid "For a local Calibre server: http://hostname:8080/opds"
 msgstr "Vietējam Calibre: http://адрес:8080/opds"
 
-#: src/malferma_libro/search_ui.py:312
+#: src/malferma_libro/search_ui.py:317
 msgid "Found in the page's text: {query}"
 msgstr "Atrasts lappuses tekstā: {query}"
 
-#: src/malferma_libro/search_ui.py:313
+#: src/malferma_libro/search_ui.py:318
 msgid "Found: {query}"
 msgstr "Atrasts: {query}"
 
-#: src/malferma_libro/reader_preferences.py:99
+#: src/malferma_libro/reader_preferences.py:106
 msgid "Fullscreen button"
 msgstr "Pilnekrāna poga"
 
@@ -800,27 +804,31 @@ msgstr "Pilnekrāna režīms"
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "Lai palaistu lietotni, nepieciešami GTK 4, libadwaita un PyGObject. Debian 13 sistēmā izpildiet:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nPalaidiet lietotni ar /usr/bin/python3.\nSīkāka informācija: {error}"
 
-#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1426
+#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1445
 msgid "High contrast"
 msgstr "Augsts kontrasts"
 
-#: src/malferma_libro/app.py:1425
+#: src/malferma_libro/app.py:1444
 msgid "Hold the right mouse button and move the mouse left or right to switch between chapters or pages."
 msgstr "Turiet nospiestu peles labo pogu un pārvietojiet peli pa kreisi vai pa labi, lai pārslēgtos starp nodaļām vai lappusēm."
 
-#: src/malferma_libro/reader_preferences.py:80
+#: src/malferma_libro/reader_preferences.py:87
 msgid "Hyphenate long words"
 msgstr "Dalīt garus vārdus pārnešanai jaunā rindā"
 
-#: src/malferma_libro/illustration_ui.py:111 src/malferma_libro/illustration_ui.py:320 src/malferma_libro/illustration_ui.py:326
+#: src/malferma_libro/search_ui.py:31
+msgid "Ignore diacritics"
+msgstr "Ignorēt diakritiskās zīmes"
+
+#: src/malferma_libro/illustration_ui.py:111 src/malferma_libro/illustration_ui.py:319 src/malferma_libro/illustration_ui.py:325
 msgid "Illustration"
 msgstr "Ilustrācija"
 
-#: src/malferma_libro/illustration_ui.py:139 src/malferma_libro/illustration_ui.py:140 src/malferma_libro/illustration_ui.py:288
+#: src/malferma_libro/illustration_ui.py:139 src/malferma_libro/illustration_ui.py:140 src/malferma_libro/illustration_ui.py:287
 msgid "Illustration unavailable"
 msgstr "Ilustrācija nav pieejama"
 
-#: src/malferma_libro/app.py:1394
+#: src/malferma_libro/app.py:1413
 msgid "In pixels; text is centered in wide windows."
 msgstr "Pikseļos; platā logā teksts tiek centrēts."
 
@@ -828,7 +836,7 @@ msgstr "Pikseļos; platā logā teksts tiek centrēts."
 msgid "In progress"
 msgstr "Lasu"
 
-#: src/malferma_libro/app.py:1147 src/malferma_libro/app.py:616
+#: src/malferma_libro/app.py:1153 src/malferma_libro/app.py:1159 src/malferma_libro/app.py:616
 msgid "Increase text size"
 msgstr "Palielināt tekstu"
 
@@ -836,11 +844,11 @@ msgstr "Palielināt tekstu"
 msgid "Increase text size or page zoom"
 msgstr "Palielināt teksta izmēru vai lapas mērogu"
 
-#: src/malferma_libro/app.py:1310
+#: src/malferma_libro/app.py:1323
 msgid "Interface"
 msgstr "Saskarne"
 
-#: src/malferma_libro/app.py:1352 src/malferma_libro/app.py:669
+#: src/malferma_libro/app.py:1371 src/malferma_libro/app.py:669
 msgid "Interface language"
 msgstr "Saskarnes valoda"
 
@@ -876,43 +884,43 @@ msgstr "Nederīga PDF parole"
 msgid "Invalid PDF zoom"
 msgstr "Nederīgs PDF mērogs"
 
-#: src/malferma_libro/storage.py:302
+#: src/malferma_libro/storage.py:306
 msgid "Invalid book ID."
 msgstr "Nederīgs grāmatas identifikators."
 
-#: src/malferma_libro/storage.py:299
+#: src/malferma_libro/storage.py:303
 msgid "Invalid book entry."
 msgstr "Nederīgs grāmatas ieraksts."
 
-#: src/malferma_libro/storage.py:294
+#: src/malferma_libro/storage.py:298
 msgid "Invalid book list."
 msgstr "Nederīgs grāmatu saraksts."
 
-#: src/malferma_libro/storage.py:223 src/malferma_libro/storage.py:305 src/malferma_libro/storage.py:591 src/malferma_libro/storage.py:593 src/malferma_libro/storage.py:653
+#: src/malferma_libro/storage.py:227 src/malferma_libro/storage.py:309 src/malferma_libro/storage.py:595 src/malferma_libro/storage.py:597 src/malferma_libro/storage.py:657
 msgid "Invalid book metadata."
 msgstr "Nederīga grāmatas informācija."
 
-#: src/malferma_libro/storage.py:307
+#: src/malferma_libro/storage.py:311
 msgid "Invalid book path."
 msgstr "Nederīgs ceļš uz grāmatu."
 
-#: src/malferma_libro/storage.py:311
+#: src/malferma_libro/storage.py:315
 msgid "Invalid bookmark list."
 msgstr "Nederīgs grāmatzīmju saraksts."
 
-#: src/malferma_libro/storage.py:315 src/malferma_libro/storage.py:930 src/malferma_libro/storage.py:966
+#: src/malferma_libro/storage.py:319 src/malferma_libro/storage.py:934 src/malferma_libro/storage.py:970
 msgid "Invalid bookmark."
 msgstr "Nederīga grāmatzīme."
 
-#: src/malferma_libro/storage.py:332
+#: src/malferma_libro/storage.py:336
 msgid "Invalid catalog list."
 msgstr "Nederīgs katalogu saraksts."
 
-#: src/malferma_libro/storage.py:335
+#: src/malferma_libro/storage.py:339
 msgid "Invalid catalog."
 msgstr "Nederīgs katalogs."
 
-#: src/malferma_libro/storage.py:109
+#: src/malferma_libro/storage.py:111
 msgid "Invalid font size."
 msgstr "Nederīgs fonta izmērs."
 
@@ -920,19 +928,19 @@ msgstr "Nederīgs fonta izmērs."
 msgid "Invalid keyboard shortcut."
 msgstr "Nederīga taustiņu kombinācija."
 
-#: src/malferma_libro/storage.py:287 src/malferma_libro/storage.py:351
+#: src/malferma_libro/storage.py:291 src/malferma_libro/storage.py:355
 msgid "Invalid library file."
 msgstr "Nederīgs bibliotēkas fails."
 
-#: src/malferma_libro/storage.py:329
+#: src/malferma_libro/storage.py:333
 msgid "Invalid library settings."
 msgstr "Nederīgi bibliotēkas iestatījumi."
 
-#: src/malferma_libro/books.py:685
+#: src/malferma_libro/books.py:708
 msgid "Invalid path in an internal EPUB link"
 msgstr "Nederīgs ceļš iekšējā EPUB saitē"
 
-#: src/malferma_libro/books.py:640
+#: src/malferma_libro/books.py:663
 msgid "Invalid path in the book archive"
 msgstr "Nederīgs ceļš grāmatas arhīvā"
 
@@ -940,11 +948,15 @@ msgstr "Nederīgs ceļš grāmatas arhīvā"
 msgid "Invalid server address."
 msgstr "Nederīga servera adrese."
 
-#: src/malferma_libro/app.py:1377
+#: src/malferma_libro/reader_preferences.py:84
+msgid "Justify text"
+msgstr "Līdzināt abas malas"
+
+#: src/malferma_libro/app.py:1396
 msgid "Keep bottom bar visible in fullscreen"
 msgstr "Rādīt apakšējo joslu pilnekrāna režīmā"
 
-#: src/malferma_libro/app.py:1376
+#: src/malferma_libro/app.py:1395
 msgid "Keep top bar visible in fullscreen"
 msgstr "Rādīt augšējo joslu pilnekrāna režīmā"
 
@@ -952,7 +964,7 @@ msgstr "Rādīt augšējo joslu pilnekrāna režīmā"
 msgid "Keyboard shortcuts"
 msgstr "Tastatūras saīsnes"
 
-#: src/malferma_libro/app.py:1441 src/malferma_libro/app.py:671 src/malferma_libro/app.py:672
+#: src/malferma_libro/app.py:1460 src/malferma_libro/app.py:671 src/malferma_libro/app.py:672
 msgid "Language"
 msgstr "Valoda"
 
@@ -964,11 +976,11 @@ msgstr "Bibliotēkas filtrs"
 msgid "Library sort order"
 msgstr "Bibliotēkas kārtošana"
 
-#: src/malferma_libro/app.py:1313
+#: src/malferma_libro/app.py:1326
 msgid "Light"
 msgstr "Gaišs"
 
-#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1428
+#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1447
 msgid "Line spacing"
 msgstr "Rindstarpa"
 
@@ -976,23 +988,23 @@ msgstr "Rindstarpa"
 msgid "Listen to sample"
 msgstr "Noklausīties paraugu"
 
-#: src/malferma_libro/app.py:3023
+#: src/malferma_libro/app.py:3061
 msgid "Loading catalog…"
 msgstr "Ielādē katalogu…"
 
-#: src/malferma_libro/app.py:2346
+#: src/malferma_libro/app.py:2384
 msgid "Loading page {page}"
 msgstr "Ielādē lappusi {page}"
 
-#: src/malferma_libro/app.py:2347 src/malferma_libro/app.py:2454
+#: src/malferma_libro/app.py:2385 src/malferma_libro/app.py:2492
 msgid "Loading page {page}…"
 msgstr "Ielādē lappusi {page}…"
 
-#: src/malferma_libro/app.py:1078
+#: src/malferma_libro/app.py:1084
 msgid "Loading page…"
 msgstr "Ielādē lappusi…"
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1429
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1448
 msgid "Low vision mode"
 msgstr "Režīms vājredzīgajiem"
 
@@ -1008,19 +1020,19 @@ msgstr "Lupas palielinājums"
 msgid "Main menu"
 msgstr "Galvenā izvēlne"
 
-#: src/malferma_libro/books.py:683 src/malferma_libro/books.py:706
+#: src/malferma_libro/books.py:706 src/malferma_libro/books.py:729
 msgid "Malformed internal EPUB link"
 msgstr "Bojāta iekšējā EPUB saite"
 
-#: src/malferma_libro/search_ui.py:217
+#: src/malferma_libro/search_ui.py:222
 msgid "Matches: {count}"
 msgstr "Atbilstības: {count}"
 
-#: src/malferma_libro/app.py:1393
+#: src/malferma_libro/app.py:1412
 msgid "Maximum text width"
 msgstr "Maksimālais teksta platums"
 
-#: src/malferma_libro/app.py:1378
+#: src/malferma_libro/app.py:1397
 msgid "Minimize to tray when closing the window"
 msgstr "Aizverot logu, minimizēt paziņojumu apgabalā"
 
@@ -1028,7 +1040,7 @@ msgstr "Aizverot logu, minimizēt paziņojumu apgabalā"
 msgid "Mode"
 msgstr "Režīms"
 
-#: src/malferma_libro/app.py:1430
+#: src/malferma_libro/app.py:1449
 msgid "Mouse gestures"
 msgstr "Peles žesti"
 
@@ -1036,7 +1048,7 @@ msgstr "Peles žesti"
 msgid "Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b."
 msgstr "Vairākfailu DjVu netiek atbalstīts. Vispirms apvienojiet grāmatu vienā failā ar komandu djvmcvt -b."
 
-#: src/malferma_libro/app.py:2799 src/malferma_libro/app.py:2800 src/malferma_libro/app.py:2802
+#: src/malferma_libro/app.py:2837 src/malferma_libro/app.py:2838 src/malferma_libro/app.py:2840
 msgid "My OPDS catalogues"
 msgstr "Mani OPDS katalogi"
 
@@ -1044,19 +1056,19 @@ msgstr "Mani OPDS katalogi"
 msgid "My books"
 msgstr "Manas grāmatas"
 
-#: src/malferma_libro/app.py:2916
+#: src/malferma_libro/app.py:2954
 msgid "My library"
 msgstr "Mana bibliotēka"
 
-#: src/malferma_libro/app.py:2915
+#: src/malferma_libro/app.py:2953
 msgid "Name"
 msgstr "Nosaukums"
 
-#: src/malferma_libro/app.py:1130 src/malferma_libro/app.py:1431 src/malferma_libro/app.py:1432 src/malferma_libro/reader_preferences.py:110
+#: src/malferma_libro/app.py:1136 src/malferma_libro/app.py:1450 src/malferma_libro/app.py:1451 src/malferma_libro/reader_preferences.py:117
 msgid "Narration"
 msgstr "Lasīšana balsī"
 
-#: src/malferma_libro/app.py:2768 src/malferma_libro/app.py:974
+#: src/malferma_libro/app.py:2806 src/malferma_libro/app.py:974
 msgid "Next"
 msgstr "Tālāk"
 
@@ -1072,7 +1084,7 @@ msgstr "Nākamā nodaļa, lapa vai atvērums"
 msgid "Next match"
 msgstr "Nākamā atbilstība"
 
-#: src/malferma_libro/reader_preferences.py:323
+#: src/malferma_libro/reader_preferences.py:334
 msgid "Next page"
 msgstr "Nākamā lappuse"
 
@@ -1084,15 +1096,15 @@ msgstr "Nākamā lapa vai atvērums"
 msgid "Next search result"
 msgstr "Nākamais meklēšanas rezultāts"
 
-#: src/malferma_libro/reader_preferences.py:322
+#: src/malferma_libro/reader_preferences.py:333
 msgid "Next spread"
 msgstr "Nākamais atvērums"
 
-#: src/malferma_libro/app.py:1358
+#: src/malferma_libro/app.py:1377
 msgid "Night"
 msgstr "Nakts"
 
-#: src/malferma_libro/outline_ui.py:51
+#: src/malferma_libro/outline_ui.py:63
 msgid "No book open"
 msgstr "Grāmata nav atvērta"
 
@@ -1104,15 +1116,15 @@ msgstr "Vēl nav grāmatzīmju."
 msgid "No catalog address was provided."
 msgstr "Nav norādīta kataloga adrese."
 
-#: src/malferma_libro/books.py:887
+#: src/malferma_libro/books.py:911
 msgid "No chapters with text were found in the EPUB file"
 msgstr "EPUB nesatur lasāmas teksta nodaļas"
 
-#: src/malferma_libro/app.py:3163 src/malferma_libro/library_ui.py:95 src/malferma_libro/search_ui.py:218
+#: src/malferma_libro/app.py:3201 src/malferma_libro/library_ui.py:95 src/malferma_libro/search_ui.py:223
 msgid "No results found."
 msgstr "Nekas nav atrasts."
 
-#: src/malferma_libro/app.py:3093
+#: src/malferma_libro/app.py:3131
 msgid "No supported direct download"
 msgstr "Nav atbalstītas tiešās lejupielādes"
 
@@ -1124,19 +1136,19 @@ msgstr "DjVu nav atrasts derīgs lappušu katalogs"
 msgid "Not started"
 msgstr "Nav sākta"
 
-#: src/malferma_libro/books.py:1172
+#: src/malferma_libro/books.py:1207
 msgid "Note {number}"
 msgstr "Piezīme {number}"
 
-#: src/malferma_libro/books.py:1151 src/malferma_libro/outline_ui.py:123 src/malferma_libro/outline_ui.py:70 src/malferma_libro/reader_preferences.py:104
+#: src/malferma_libro/books.py:1186 src/malferma_libro/outline_ui.py:137 src/malferma_libro/outline_ui.py:82 src/malferma_libro/reader_preferences.py:111
 msgid "Notes"
 msgstr "Piezīmes"
 
-#: src/malferma_libro/app.py:3028 src/malferma_libro/app.py:3029
+#: src/malferma_libro/app.py:3066 src/malferma_libro/app.py:3067
 msgid "OPDS catalog"
 msgstr "OPDS katalogs"
 
-#: src/malferma_libro/app.py:2918
+#: src/malferma_libro/app.py:2956
 msgid "OPDS catalog address"
 msgstr "OPDS kataloga adrese"
 
@@ -1144,11 +1156,11 @@ msgstr "OPDS kataloga adrese"
 msgid "One page"
 msgstr "Viena lapa"
 
-#: src/malferma_libro/app.py:2794
+#: src/malferma_libro/app.py:2832
 msgid "Online OPDS libraries"
 msgstr "OPDS tīkla bibliotēkas"
 
-#: src/malferma_libro/app.py:2762 src/malferma_libro/app.py:2986 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
+#: src/malferma_libro/app.py:2800 src/malferma_libro/app.py:3024 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
 msgid "Online libraries"
 msgstr "Tīkla bibliotēkas"
 
@@ -1160,11 +1172,11 @@ msgstr "Atļautas tikai HTTP un HTTPS adreses."
 msgid "Open"
 msgstr "Atvērt"
 
-#: src/malferma_libro/app.py:1855 src/malferma_libro/bookmarks_ui.py:41
+#: src/malferma_libro/app.py:1877 src/malferma_libro/bookmarks_ui.py:41
 msgid "Open a book first."
 msgstr "Vispirms atveriet grāmatu."
 
-#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:2041 src/malferma_libro/library_ui.py:296
+#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:2064 src/malferma_libro/library_ui.py:296
 msgid "Open a book from the library."
 msgstr "Atveriet grāmatu bibliotēkā."
 
@@ -1180,15 +1192,15 @@ msgstr "Atvērt grāmatzīmi: {chapter}. {excerpt}"
 msgid "Open books"
 msgstr "Atvērt grāmatas"
 
-#: src/malferma_libro/reader_preferences.py:90
+#: src/malferma_libro/reader_preferences.py:97
 msgid "Open file button"
 msgstr "Datnes atvēršanas poga"
 
-#: src/malferma_libro/app.py:3087
+#: src/malferma_libro/app.py:3125
 msgid "Open section"
 msgstr "Atvērt sadaļu"
 
-#: src/malferma_libro/app.py:1354
+#: src/malferma_libro/app.py:1373
 msgid "Open the last book at startup"
 msgstr "Palaižot atvērt pēdējo grāmatu"
 
@@ -1196,7 +1208,7 @@ msgstr "Palaižot atvērt pēdējo grāmatu"
 msgid "Opening book…"
 msgstr "Atver grāmatu…"
 
-#: src/malferma_libro/app.py:3299 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3337 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
 msgid "Open…"
 msgstr "Atvērt…"
 
@@ -1216,23 +1228,23 @@ msgstr "PDF apstrāde aizņēma pārāk ilgu laiku"
 msgid "PDF zoom must be a positive number"
 msgstr "PDF mērogam jābūt pozitīvam skaitlim"
 
-#: src/malferma_libro/app.py:1396
+#: src/malferma_libro/app.py:1415
 msgid "PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."
 msgstr "PDF, DjVu un CBZ saglabā sākotnējos fontus un krāsas; izmēru pielāgo, mainot mērogu."
 
-#: src/malferma_libro/app.py:1373
+#: src/malferma_libro/app.py:1392
 msgid "Page background"
 msgstr "Lappuses fons"
 
-#: src/malferma_libro/app.py:1395
+#: src/malferma_libro/app.py:1414
 msgid "Page brightness, %"
 msgstr "Lappuses spilgtums, %"
 
-#: src/malferma_libro/app.py:1356
+#: src/malferma_libro/app.py:1375
 msgid "Page colors and fonts are configured separately from the interface."
 msgstr "Lappuses krāsas un fontus iestata atsevišķi no saskarnes."
 
-#: src/malferma_libro/reader_preferences.py:108
+#: src/malferma_libro/reader_preferences.py:115
 msgid "Page counter"
 msgstr "Lapu skaitītājs"
 
@@ -1248,19 +1260,19 @@ msgstr "Lapas ietilpināšana"
 msgid "Page margins, px"
 msgstr "Lapas piemales, px"
 
-#: src/malferma_libro/app.py:1405
+#: src/malferma_libro/app.py:1424
 msgid "Page rotation"
 msgstr "Lapas pagriešana"
 
-#: src/malferma_libro/reader_preferences.py:97
+#: src/malferma_libro/reader_preferences.py:104
 msgid "Page rotation button"
 msgstr "Lapas pagriešanas poga"
 
-#: src/malferma_libro/reader_preferences.py:107
+#: src/malferma_libro/reader_preferences.py:114
 msgid "Page slider"
 msgstr "Lapu slīdnis"
 
-#: src/malferma_libro/app.py:1114 src/malferma_libro/app.py:1119
+#: src/malferma_libro/app.py:1120 src/malferma_libro/app.py:1125
 msgid "Page text · search and read aloud"
 msgstr "Lappuses teksts · meklēšana un lasīšana balsī"
 
@@ -1276,7 +1288,7 @@ msgstr "Vienu ekrānu uz augšu"
 msgid "Page zoom, %"
 msgstr "Lappuses mērogs, %"
 
-#: src/malferma_libro/books.py:1234 src/malferma_libro/books.py:1248 src/malferma_libro/cbz.py:508 src/malferma_libro/outline_ui.py:124 src/malferma_libro/outline_ui.py:90
+#: src/malferma_libro/books.py:1269 src/malferma_libro/books.py:1283 src/malferma_libro/cbz.py:508 src/malferma_libro/outline_ui.py:104 src/malferma_libro/outline_ui.py:138
 msgid "Page {number}"
 msgstr "Lappuse {number}"
 
@@ -1284,19 +1296,19 @@ msgstr "Lappuse {number}"
 msgid "Page {page}"
 msgstr "Lappuse {page}"
 
-#: src/malferma_libro/app.py:2423 src/malferma_libro/pagination.py:529
+#: src/malferma_libro/app.py:2461 src/malferma_libro/pagination.py:529
 msgid "Page {page} of {pages}"
 msgstr "Lappuse {page} no {pages}"
 
-#: src/malferma_libro/app.py:2743
+#: src/malferma_libro/app.py:2781
 msgid "Page {page} of {pages}  ·  {percent}% of the book"
 msgstr "Lappuse {page} no {pages}  ·  {percent}% grāmatas"
 
-#: src/malferma_libro/outline_ui.py:72 src/malferma_libro/pagination.py:121 src/malferma_libro/pagination.py:122
+#: src/malferma_libro/outline_ui.py:84 src/malferma_libro/pagination.py:121 src/malferma_libro/pagination.py:122
 msgid "Pages"
 msgstr "Lappuses"
 
-#: src/malferma_libro/reader_preferences.py:29 src/malferma_libro/reader_preferences.py:71 src/malferma_libro/reader_preferences.py:96
+#: src/malferma_libro/reader_preferences.py:103 src/malferma_libro/reader_preferences.py:29 src/malferma_libro/reader_preferences.py:71
 msgid "Pages side by side"
 msgstr "Lapas blakus"
 
@@ -1304,7 +1316,7 @@ msgstr "Lapas blakus"
 msgid "Pages {first}–{last} of {pages}"
 msgstr "Lappuses {first}–{last} no {pages}"
 
-#: src/malferma_libro/app.py:1900
+#: src/malferma_libro/app.py:1922
 msgid "Pause"
 msgstr "Pauzēt"
 
@@ -1312,7 +1324,7 @@ msgstr "Pauzēt"
 msgid "Pause auto-scroll"
 msgstr "Pauzēt automātisko ritināšanu"
 
-#: src/malferma_libro/app.py:1920 src/malferma_libro/narration_ui.py:62
+#: src/malferma_libro/app.py:1942 src/malferma_libro/narration_ui.py:62
 msgid "Piper installation"
 msgstr "Piper instalēšana"
 
@@ -1320,7 +1332,7 @@ msgstr "Piper instalēšana"
 msgid "Piper model (*.onnx)"
 msgstr "Piper modelis (*.onnx)"
 
-#: src/malferma_libro/app.py:1920
+#: src/malferma_libro/app.py:1942
 msgid "Piper voices"
 msgstr "Piper balsis"
 
@@ -1328,7 +1340,7 @@ msgstr "Piper balsis"
 msgid "Press the new keyboard shortcut."
 msgstr "Nospiediet jauno taustiņu kombināciju."
 
-#: src/malferma_libro/reader_preferences.py:92
+#: src/malferma_libro/reader_preferences.py:99
 msgid "Previous and next buttons"
 msgstr "Pogas “Atpakaļ” un “Uz priekšu”"
 
@@ -1344,7 +1356,7 @@ msgstr "Iepriekšējā nodaļa, lapa vai atvērums"
 msgid "Previous match"
 msgstr "Iepriekšējā atbilstība"
 
-#: src/malferma_libro/reader_preferences.py:323
+#: src/malferma_libro/reader_preferences.py:334
 msgid "Previous page"
 msgstr "Iepriekšējā lappuse"
 
@@ -1356,15 +1368,15 @@ msgstr "Iepriekšējā lapa vai atvērums"
 msgid "Previous search result"
 msgstr "Iepriekšējais meklēšanas rezultāts"
 
-#: src/malferma_libro/reader_preferences.py:322
+#: src/malferma_libro/reader_preferences.py:333
 msgid "Previous spread"
 msgstr "Iepriekšējais atvērums"
 
-#: src/malferma_libro/app.py:3299
+#: src/malferma_libro/app.py:3337
 msgid "Quit application"
 msgstr "Aizvērt lietotni"
 
-#: src/malferma_libro/app.py:1128 src/malferma_libro/app.py:1901
+#: src/malferma_libro/app.py:1134 src/malferma_libro/app.py:1923
 msgid "Read aloud"
 msgstr "Lasīt balsī"
 
@@ -1376,7 +1388,7 @@ msgstr "Lasīšana"
 msgid "Reading area magnifier"
 msgstr "Lasīšanas apgabala lupa"
 
-#: src/malferma_libro/reader_preferences.py:106
+#: src/malferma_libro/reader_preferences.py:113
 msgid "Reading bottom bar"
 msgstr "Lasīšanas skata apakšējā josla"
 
@@ -1384,7 +1396,7 @@ msgstr "Lasīšanas skata apakšējā josla"
 msgid "Reading navigation"
 msgstr "Navigācija lasīšanas laikā"
 
-#: src/malferma_libro/reader_preferences.py:109
+#: src/malferma_libro/reader_preferences.py:116
 msgid "Reading percentage"
 msgstr "Izlasīts procentos"
 
@@ -1392,7 +1404,7 @@ msgstr "Izlasīts procentos"
 msgid "Reading the MOBI book timed out."
 msgstr "Beidzās MOBI grāmatas lasīšanai atvēlētais laiks."
 
-#: src/malferma_libro/reader_preferences.py:89
+#: src/malferma_libro/reader_preferences.py:96
 msgid "Reading toolbar"
 msgstr "Lasīšanas rīkjosla"
 
@@ -1404,7 +1416,7 @@ msgstr "Nesenās"
 msgid "Reference pages for the whole book"
 msgstr "Visas grāmatas nosacītās lappuses"
 
-#: src/malferma_libro/app.py:1383
+#: src/malferma_libro/app.py:1402
 msgid "Remove added font"
 msgstr "Noņemt pievienoto fontu"
 
@@ -1412,11 +1424,11 @@ msgstr "Noņemt pievienoto fontu"
 msgid "Remove bookmark"
 msgstr "Noņemt grāmatzīmi"
 
-#: src/malferma_libro/app.py:2947
+#: src/malferma_libro/app.py:2985
 msgid "Remove catalogue"
 msgstr "Noņemt katalogu"
 
-#: src/malferma_libro/app.py:2814 src/malferma_libro/app.py:2945
+#: src/malferma_libro/app.py:2852 src/malferma_libro/app.py:2983
 msgid "Remove catalogue…"
 msgstr "Noņemt katalogu…"
 
@@ -1428,11 +1440,11 @@ msgstr "Atjaunot visas taustiņu kombinācijas"
 msgid "Reset text size or page zoom"
 msgstr "Atiestatīt teksta izmēru vai lapas mērogu"
 
-#: src/malferma_libro/search_ui.py:310
+#: src/malferma_libro/search_ui.py:315
 msgid "Result {number} of {count}"
 msgstr "Rezultāts {number} no {count}"
 
-#: src/malferma_libro/app.py:1900
+#: src/malferma_libro/app.py:1922
 msgid "Resume"
 msgstr "Turpināt"
 
@@ -1444,7 +1456,7 @@ msgstr "Mēģināt vēlreiz"
 msgid "Return to the position before searching"
 msgstr "Atgriezties vietā pirms meklēšanas"
 
-#: src/malferma_libro/app.py:1001 src/malferma_libro/app.py:2500
+#: src/malferma_libro/app.py:1001 src/malferma_libro/app.py:2538
 msgid "Rotate left"
 msgstr "Pagriezt pa kreisi"
 
@@ -1452,7 +1464,7 @@ msgstr "Pagriezt pa kreisi"
 msgid "Rotate page"
 msgstr "Pagriezt lapu"
 
-#: src/malferma_libro/app.py:1002 src/malferma_libro/app.py:2500
+#: src/malferma_libro/app.py:1002 src/malferma_libro/app.py:2538
 msgid "Rotate right"
 msgstr "Pagriezt pa labi"
 
@@ -1460,35 +1472,35 @@ msgstr "Pagriezt pa labi"
 msgid "Save"
 msgstr "Saglabāt"
 
-#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2776 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
+#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2814 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
 msgid "Search"
 msgstr "Meklēt"
 
-#: src/malferma_libro/app.py:2806 src/malferma_libro/app.py:2807
+#: src/malferma_libro/app.py:2844 src/malferma_libro/app.py:2845
 msgid "Search all catalogues"
 msgstr "Meklēt visos katalogos"
 
-#: src/malferma_libro/app.py:2428 src/malferma_libro/app.py:2439
+#: src/malferma_libro/app.py:2466 src/malferma_libro/app.py:2477
 msgid "Search and read aloud are available for the page's text."
 msgstr "Lappuses tekstā ir pieejama meklēšana un lasīšana balsī."
 
-#: src/malferma_libro/app.py:2772
+#: src/malferma_libro/app.py:2810
 msgid "Search books"
 msgstr "Meklēt grāmatas"
 
-#: src/malferma_libro/reader_preferences.py:94
+#: src/malferma_libro/reader_preferences.py:101
 msgid "Search button"
 msgstr "Meklēšanas poga"
 
-#: src/malferma_libro/app.py:3180 src/malferma_libro/search_ui.py:118 src/malferma_libro/search_ui.py:186
+#: src/malferma_libro/app.py:3218 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:191
 msgid "Search cancelled."
 msgstr "Meklēšana atcelta."
 
-#: src/malferma_libro/app.py:2808 src/malferma_libro/app.py:2809
+#: src/malferma_libro/app.py:2846 src/malferma_libro/app.py:2847
 msgid "Search one catalogue"
 msgstr "Meklēt vienā katalogā"
 
-#: src/malferma_libro/app.py:1015 src/malferma_libro/app.py:2079 src/malferma_libro/search_ui.py:42
+#: src/malferma_libro/app.py:1015 src/malferma_libro/app.py:2103 src/malferma_libro/search_ui.py:45
 msgid "Search the whole book"
 msgstr "Meklēt visā grāmatā"
 
@@ -1496,23 +1508,23 @@ msgstr "Meklēt visā grāmatā"
 msgid "Search within the book"
 msgstr "Meklēt grāmatā"
 
-#: src/malferma_libro/search_ui.py:156 src/malferma_libro/search_ui.py:189
+#: src/malferma_libro/search_ui.py:159 src/malferma_libro/search_ui.py:194
 msgid "Searching the book…"
 msgstr "Meklē grāmatā…"
 
-#: src/malferma_libro/app.py:3145
+#: src/malferma_libro/app.py:3183
 msgid "Searching…"
 msgstr "Notiek meklēšana…"
 
-#: src/malferma_libro/reader_preferences.py:103
+#: src/malferma_libro/reader_preferences.py:110
 msgid "Section headings"
 msgstr "Sadaļu virsraksti"
 
-#: src/malferma_libro/books.py:1142
+#: src/malferma_libro/books.py:1173
 msgid "Section {number}"
 msgstr "Sadaļa {number}"
 
-#: src/malferma_libro/storage.py:759 src/malferma_libro/storage.py:781
+#: src/malferma_libro/storage.py:763 src/malferma_libro/storage.py:785
 msgid "Select a book file."
 msgstr "Izvēlieties grāmatas failu."
 
@@ -1528,15 +1540,15 @@ msgstr "Izvēlieties parastu DjVu failu"
 msgid "Select a regular PDF file"
 msgstr "Izvēlieties parastu PDF failu"
 
-#: src/malferma_libro/app.py:1204
+#: src/malferma_libro/app.py:1217
 msgid "Select all"
 msgstr "Atlasīt visu"
 
-#: src/malferma_libro/app.py:1358
+#: src/malferma_libro/app.py:1377
 msgid "Sepia"
 msgstr "Sēpija"
 
-#: src/malferma_libro/app.py:1301 src/malferma_libro/app.py:1307 src/malferma_libro/app.py:485 src/malferma_libro/shortcuts.py:34
+#: src/malferma_libro/app.py:1314 src/malferma_libro/app.py:1320 src/malferma_libro/app.py:485 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "Iestatījumi"
 
@@ -1548,11 +1560,11 @@ msgstr "Taustiņu kombinācija jau piešķirta: {action}"
 msgid "Show and focus the top bar"
 msgstr "Parādīt augšējo joslu un pārvietot fokusu uz to"
 
-#: src/malferma_libro/search_ui.py:216
+#: src/malferma_libro/search_ui.py:221
 msgid "Showing the first {count} matches. Refine your search."
 msgstr "Parādītas pirmās {count} atbilstības. Precizējiet vaicājumu."
 
-#: src/malferma_libro/reader_preferences.py:101
+#: src/malferma_libro/reader_preferences.py:108
 msgid "Sidebar width, px"
 msgstr "Sānjoslas platums, px"
 
@@ -1568,7 +1580,7 @@ msgstr "Plūstoša"
 msgid "Some books could not be opened"
 msgstr "Dažas grāmatas neizdevās atvērt"
 
-#: src/malferma_libro/app.py:1442
+#: src/malferma_libro/app.py:1461
 msgid "Speed, %"
 msgstr "Ātrums, %"
 
@@ -1592,7 +1604,7 @@ msgstr "Nodaļas vai lapas sākums"
 msgid "Start, pause or resume narration"
 msgstr "Sākt, pauzēt vai atsākt lasīšanu balsī"
 
-#: src/malferma_libro/app.py:1129 src/malferma_libro/narration_ui.py:262
+#: src/malferma_libro/app.py:1135 src/malferma_libro/narration_ui.py:262
 msgid "Stop"
 msgstr "Apturēt"
 
@@ -1600,31 +1612,31 @@ msgstr "Apturēt"
 msgid "Stop narration"
 msgstr "Apturēt lasīšanu balsī"
 
-#: src/malferma_libro/books.py:1279
+#: src/malferma_libro/books.py:1314
 msgid "Supported formats: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, and CBZ"
 msgstr "Tiek atbalstīti EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown un CBZ"
 
-#: src/malferma_libro/books.py:649
+#: src/malferma_libro/books.py:672
 msgid "Symbolic links are not allowed in book archives"
 msgstr "Simboliskās saites grāmatas arhīvā nav atļautas"
 
-#: src/malferma_libro/app.py:1316 src/malferma_libro/appearance.py:21
+#: src/malferma_libro/app.py:1329 src/malferma_libro/appearance.py:21
 msgid "System"
 msgstr "Sistēmas"
 
-#: src/malferma_libro/app.py:1386
+#: src/malferma_libro/app.py:1405
 msgid "TTF and OTF fonts are saved for this reader only."
 msgstr "TTF un OTF fonti tiek saglabāti tikai šim lasītājam."
 
-#: src/malferma_libro/books.py:1298
+#: src/malferma_libro/books.py:1333
 msgid "TXT files must use UTF-8 or Windows-1251 encoding"
 msgstr "TXT kodējumam jābūt UTF-8 vai Windows-1251"
 
-#: src/malferma_libro/app.py:1403
+#: src/malferma_libro/app.py:1422
 msgid "Text contrast, %"
 msgstr "Teksta kontrasts, %"
 
-#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1392
+#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1411
 msgid "Text size"
 msgstr "Teksta izmērs"
 
@@ -1636,7 +1648,7 @@ msgstr "Lasīšanai balsī paredzētajam tekstam jābūt virknei."
 msgid "The CBZ archive contains no supported images."
 msgstr "CBZ arhīvā nav atbalstītu attēlu."
 
-#: src/malferma_libro/books.py:186
+#: src/malferma_libro/books.py:188
 msgid "The CBZ archive exceeds the permitted size (512 MiB)"
 msgstr "CBZ arhīvs pārsniedz pieļaujamo izmēru (512 MiB)"
 
@@ -1688,19 +1700,19 @@ msgstr "DjVu lappuses platumam jābūt pozitīvam veselam skaitlim"
 msgid "The DjVu processor produced an invalid page image"
 msgstr "DjVu apstrādes programma izveidoja nederīgu lappuses attēlu"
 
-#: src/malferma_libro/books.py:861
+#: src/malferma_libro/books.py:885
 msgid "The EPUB chapter order refers to a missing file"
 msgstr "EPUB nodaļu secība norāda uz trūkstošu failu"
 
-#: src/malferma_libro/books.py:778
+#: src/malferma_libro/books.py:801
 msgid "The EPUB contains no book description"
 msgstr "EPUB nesatur grāmatas aprakstu"
 
-#: src/malferma_libro/books.py:783
+#: src/malferma_libro/books.py:806
 msgid "The EPUB is missing metadata, a file manifest, or the chapter order"
 msgstr "EPUB trūkst metadatu, failu saraksta vai nodaļu secības"
 
-#: src/malferma_libro/books.py:1196
+#: src/malferma_libro/books.py:1231
 msgid "The FB2 contains no readable text"
 msgstr "FB2 nesatur lasāmu tekstu"
 
@@ -1744,7 +1756,7 @@ msgstr "PDF apstrādes programma izveidoja nederīgu attēlu"
 msgid "The Piper voice files failed verification."
 msgstr "Piper balss faili neizturēja pārbaudi."
 
-#: src/malferma_libro/books.py:1300
+#: src/malferma_libro/books.py:1335
 msgid "The TXT file contains binary data"
 msgstr "TXT satur binārus datus"
 
@@ -1752,7 +1764,7 @@ msgstr "TXT satur binārus datus"
 msgid "The address contains invalid characters."
 msgstr "Adrese satur neatļautas rakstzīmes."
 
-#: src/malferma_libro/books.py:1289 src/malferma_libro/books.py:187 src/malferma_libro/markup.py:74 src/malferma_libro/markup.py:78
+#: src/malferma_libro/books.py:1324 src/malferma_libro/books.py:189 src/malferma_libro/markup.py:74 src/malferma_libro/markup.py:78
 msgid "The book exceeds the size limit (64 MiB)"
 msgstr "Grāmata pārsniedz atļauto izmēru (64 MiB)"
 
@@ -1764,7 +1776,7 @@ msgstr "Grāmata pārsniedz atļauto izmēru."
 msgid "The book is already in the library"
 msgstr "Grāmata jau ir bibliotēkā"
 
-#: src/malferma_libro/books.py:661
+#: src/malferma_libro/books.py:684
 msgid "The book is missing a file: {name}"
 msgstr "Grāmatā trūkst faila: {name}"
 
@@ -1772,11 +1784,11 @@ msgstr "Grāmatā trūkst faila: {name}"
 msgid "The book is ready to read in your library."
 msgstr "Grāmata ir gatava lasīšanai bibliotēkā."
 
-#: src/malferma_libro/storage.py:452 src/malferma_libro/storage.py:472
+#: src/malferma_libro/storage.py:456 src/malferma_libro/storage.py:476
 msgid "The book list and settings were restored from the latest backup."
 msgstr "Grāmatu saraksts un iestatījumi ir atjaunoti no jaunākās rezerves kopijas."
 
-#: src/malferma_libro/books.py:1112 src/malferma_libro/books.py:841 src/malferma_libro/markup.py:121 src/malferma_libro/markup.py:242 src/malferma_libro/markup.py:412 src/malferma_libro/markup.py:467
+#: src/malferma_libro/books.py:1136 src/malferma_libro/books.py:864 src/malferma_libro/markup.py:121 src/malferma_libro/markup.py:242 src/malferma_libro/markup.py:415 src/malferma_libro/markup.py:470
 msgid "The book text exceeds the size limit"
 msgstr "Grāmatas teksts pārsniedz atļauto izmēru"
 
@@ -1788,7 +1800,7 @@ msgstr "Grāmata “{title}” jau ir pievienota. Tiks izmantotas saglabātās g
 msgid "The bookmark is no longer available."
 msgstr "Grāmatzīme vairs nav pieejama."
 
-#: src/malferma_libro/storage.py:281
+#: src/malferma_libro/storage.py:285
 msgid "The catalog address must begin with http:// or https:// and contain no password."
 msgstr "Kataloga adresei jāsākas ar http:// vai https://, un tā nedrīkst saturēt paroli."
 
@@ -1812,15 +1824,15 @@ msgstr "Datne nesatur lasāmu tekstu."
 msgid "The file is not a DjVu document"
 msgstr "Fails nav DjVu dokuments"
 
-#: src/malferma_libro/books.py:1058
+#: src/malferma_libro/books.py:1082
 msgid "The file is not an FB2 book"
 msgstr "Fails nav FB2 grāmata"
 
-#: src/malferma_libro/storage.py:449 src/malferma_libro/storage.py:464
+#: src/malferma_libro/storage.py:453 src/malferma_libro/storage.py:468
 msgid "The library file is damaged. The original file was preserved: {preserved}"
 msgstr "Bibliotēkas fails ir bojāts. Sākotnējais fails ir saglabāts: {preserved}"
 
-#: src/malferma_libro/storage.py:290
+#: src/malferma_libro/storage.py:294
 msgid "The library was created with a newer version of the application. Please update the application."
 msgstr "Bibliotēka ir izveidota ar jaunāku lietotnes versiju. Atjauniniet lietotni."
 
@@ -1828,7 +1840,7 @@ msgstr "Bibliotēka ir izveidota ar jaunāku lietotnes versiju. Atjauniniet liet
 msgid "The markup file contains binary data."
 msgstr "Marķējuma datne satur binārus datus."
 
-#: src/malferma_libro/books.py:466 src/malferma_libro/markup.py:43
+#: src/malferma_libro/books.py:469 src/malferma_libro/markup.py:43
 msgid "The markup file is too complex."
 msgstr "Marķējuma datne ir pārāk sarežģīta."
 
@@ -1836,15 +1848,15 @@ msgstr "Marķējuma datne ir pārāk sarežģīta."
 msgid "The note is too long: maximum {limit} characters."
 msgstr "Piezīme ir pārāk gara: ne vairāk kā {limit} rakstzīmes."
 
-#: src/malferma_libro/storage.py:210
+#: src/malferma_libro/storage.py:214
 msgid "The position in the book must be a nonnegative integer."
 msgstr "Vietai grāmatā jābūt nenegatīvam veselam skaitlim."
 
-#: src/malferma_libro/app.py:1387
+#: src/malferma_libro/app.py:1406
 msgid "The quick brown fox jumps over the lazy dog."
 msgstr "Ātrā brūnā lapsa pārlec pāri slinkajam sunim."
 
-#: src/malferma_libro/storage.py:358
+#: src/malferma_libro/storage.py:362
 msgid "The read-aloud language “{language}” is no longer supported. Automatic language detection has been selected."
 msgstr "Lasīšanas balsī valoda “{language}” vairs netiek atbalstīta. Izvēlēta automātiska valodas noteikšana."
 
@@ -1876,19 +1888,19 @@ msgstr "Serveris atgrieza neatbalstīta tipa failu."
 msgid "The server sent an incomplete file."
 msgstr "Serveris nosūtīja nepilnu failu."
 
-#: src/malferma_libro/books.py:1220 src/malferma_libro/books.py:1284 src/malferma_libro/mobi.py:39
+#: src/malferma_libro/books.py:1255 src/malferma_libro/books.py:1319 src/malferma_libro/mobi.py:39
 msgid "The specified path is not a file"
 msgstr "Norādītais ceļš nav fails"
 
-#: src/malferma_libro/books.py:1303
+#: src/malferma_libro/books.py:1338
 msgid "The text file is empty"
 msgstr "Teksta fails ir tukšs"
 
-#: src/malferma_libro/books.py:654
+#: src/malferma_libro/books.py:677
 msgid "The uncompressed book exceeds the size limit"
 msgstr "Atpakotās grāmatas izmērs pārsniedz atļauto robežu"
 
-#: src/malferma_libro/app.py:3038
+#: src/malferma_libro/app.py:3076
 msgid "There are no books in this section."
 msgstr "Šajā sadaļā nav grāmatu."
 
@@ -1900,7 +1912,7 @@ msgstr "Šī MOBI grāmata ir aizsargāta ar DRM."
 msgid "This book format is not supported."
 msgstr "Šis grāmatas formāts netiek atbalstīts."
 
-#: src/malferma_libro/storage.py:1005
+#: src/malferma_libro/storage.py:1009
 msgid "This catalog has already been added."
 msgstr "Šis katalogs jau ir pievienots."
 
@@ -1912,11 +1924,11 @@ msgstr "Katalogs nepiedāvā OPDS meklēšanu."
 msgid "This file is not a MOBI book."
 msgstr "Šī datne nav MOBI grāmata."
 
-#: src/malferma_libro/app.py:1868
+#: src/malferma_libro/app.py:1890
 msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
 msgstr "Šajā lappusē nav lasīšanai balsī pieejama teksta. Skenējumu teksta atpazīšana vēl netiek atbalstīta."
 
-#: src/malferma_libro/app.py:2429 src/malferma_libro/app.py:2440
+#: src/malferma_libro/app.py:2467 src/malferma_libro/app.py:2478
 msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 msgstr "Lappusei nav teksta slāņa. Skenējumu var apskatīt; OCR vēl netiek atbalstīts."
 
@@ -1936,7 +1948,7 @@ msgstr "Lai atskaņotu lasījumu balsī, instalējiet paplay vai aplay."
 msgid "To read DjVu, install the djvulibre-bin package: sudo apt install djvulibre-bin."
 msgstr "Lai lasītu DjVu, instalējiet pakotni djvulibre-bin: sudo apt install djvulibre-bin."
 
-#: src/malferma_libro/markup.py:418
+#: src/malferma_libro/markup.py:421
 msgid "To read Markdown, install the python3-markdown-it package."
 msgstr "Lai lasītu Markdown, instalējiet pakotni python3-markdown-it."
 
@@ -1948,19 +1960,19 @@ msgstr "Lai lasītu PDF, instalējiet pakotni poppler-utils: sudo apt install po
 msgid "To read aloud, install Piper by following the instructions in the user guide."
 msgstr "Lai lasītu balsī, instalējiet Piper saskaņā ar lietotāja rokasgrāmatā sniegtajiem norādījumiem."
 
-#: src/malferma_libro/books.py:631
+#: src/malferma_libro/books.py:654
 msgid "Too many files in the book archive"
 msgstr "Grāmatas arhīvā ir pārāk daudz failu"
 
-#: src/malferma_libro/app.py:1409
+#: src/malferma_libro/app.py:1428
 msgid "Toolbar rotation direction"
 msgstr "Rīkjoslas pogas pagrieziena virziens"
 
-#: src/malferma_libro/reader_preferences.py:89
+#: src/malferma_libro/reader_preferences.py:96
 msgid "Top bar height, px"
 msgstr "Augšējās joslas augstums, px"
 
-#: src/malferma_libro/app.py:1865
+#: src/malferma_libro/app.py:1887
 msgid "Try loading the page again."
 msgstr "Mēģiniet ielādēt lappusi vēlreiz."
 
@@ -1972,7 +1984,7 @@ msgstr "Divas lapas"
 msgid "Unknown author"
 msgstr "Autors nav norādīts"
 
-#: src/malferma_libro/storage.py:292
+#: src/malferma_libro/storage.py:296
 msgid "Unknown library file version."
 msgstr "Nezināma bibliotēkas faila versija."
 
@@ -1992,7 +2004,7 @@ msgstr "Neatbalstīta DjVu dokumenta struktūra"
 msgid "Unsupported DjVu document type"
 msgstr "Neatbalstīts DjVu dokumenta tips"
 
-#: src/malferma_libro/books.py:864
+#: src/malferma_libro/books.py:888
 msgid "Unsupported EPUB chapter format: {media}"
 msgstr "Neatbalstīts EPUB nodaļas formāts: {media}"
 
@@ -2004,7 +2016,7 @@ msgstr "Bez nosaukuma"
 msgid "Use Ctrl, Alt or a function key."
 msgstr "Izmantojiet Ctrl, Alt vai funkciju taustiņu."
 
-#: src/malferma_libro/reader_preferences.py:156
+#: src/malferma_libro/reader_preferences.py:165
 msgid "Use theme background"
 msgstr "Izmantot motīva fonu"
 
@@ -2028,7 +2040,7 @@ msgstr "Balss modelis nav instalēts"
 msgid "Voice ready: {voice}"
 msgstr "Balss ir gatava: {voice}"
 
-#: src/malferma_libro/app.py:1865
+#: src/malferma_libro/app.py:1887
 msgid "Wait for the page to load."
 msgstr "Uzgaidiet, līdz lappuse tiek ielādēta."
 
@@ -2036,7 +2048,7 @@ msgstr "Uzgaidiet, līdz lappuse tiek ielādēta."
 msgid "Waiting for data…"
 msgstr "Gaida datus…"
 
-#: src/malferma_libro/app.py:1353
+#: src/malferma_libro/app.py:1372
 msgid "Window appearance"
 msgstr "Loga noformējums"
 
@@ -2044,7 +2056,7 @@ msgstr "Loga noformējums"
 msgid "XML nesting is too deep"
 msgstr "pārāk liels XML ligzdojuma dziļums"
 
-#: src/malferma_libro/app.py:1311
+#: src/malferma_libro/app.py:1324
 msgid "Your desktop environment controls system fonts, scaling, and window buttons. Widgets use libadwaita."
 msgstr "Sistēmas fontus, mērogu un loga pogas nosaka darbvirsmas vide. Vadīklas izmanto libadwaita."
 
@@ -2052,11 +2064,11 @@ msgstr "Sistēmas fontus, mērogu un loga pogas nosaka darbvirsmas vide. Vadīkl
 msgid "Your library"
 msgstr "Jūsu bibliotēka"
 
-#: src/malferma_libro/illustration_ui.py:340
+#: src/malferma_libro/illustration_ui.py:339
 msgid "Zoom in"
 msgstr "Tuvināt"
 
-#: src/malferma_libro/illustration_ui.py:339
+#: src/malferma_libro/illustration_ui.py:338
 msgid "Zoom out"
 msgstr "Tālināt"
 
@@ -2064,7 +2076,7 @@ msgstr "Tālināt"
 msgid "too many XML elements"
 msgstr "pārāk daudz XML elementu"
 
-#: src/malferma_libro/books.py:864
+#: src/malferma_libro/books.py:888
 msgid "unspecified"
 msgstr "nav norādīts"
 
@@ -2076,35 +2088,35 @@ msgstr "{APP_NAME} {__version__} — EPUB, MOBI, FB2, TXT, HTML/XHTML, Markdown,
 msgid "{count} of {limit} characters"
 msgstr "{count} no {limit} rakstzīmēm"
 
-#: src/malferma_libro/books.py:239 src/malferma_libro/books.py:245 src/malferma_libro/markup.py:138
+#: src/malferma_libro/books.py:241 src/malferma_libro/books.py:247 src/malferma_libro/markup.py:138
 msgid "{label}: DTD and XML entity declarations are not allowed"
 msgstr "{label}: DTD un XML entītiju deklarācijas nav atļautas"
 
-#: src/malferma_libro/books.py:575
+#: src/malferma_libro/books.py:597
 msgid "{label}: DTD declarations are not allowed"
 msgstr "{label}: DTD deklarācijas nav atļautas"
 
-#: src/malferma_libro/books.py:586
+#: src/malferma_libro/books.py:608
 msgid "{label}: could not read the EPUB text"
 msgstr "{label}: neizdevās nolasīt EPUB tekstu"
 
-#: src/malferma_libro/markup.py:117 src/malferma_libro/markup.py:371 src/malferma_libro/markup.py:465
+#: src/malferma_libro/markup.py:117 src/malferma_libro/markup.py:371 src/malferma_libro/markup.py:468
 msgid "{label}: could not read the text."
 msgstr "{label}: neizdevās nolasīt tekstu."
 
-#: src/malferma_libro/books.py:572
+#: src/malferma_libro/books.py:594
 msgid "{label}: entity declarations are not allowed"
 msgstr "{label}: entītiju deklarācijas nav atļautas"
 
-#: src/malferma_libro/books.py:251
+#: src/malferma_libro/books.py:253
 msgid "{label}: malformed XML"
 msgstr "{label}: bojāts XML"
 
-#: src/malferma_libro/books.py:233
+#: src/malferma_libro/books.py:235
 msgid "{label}: the XML exceeds the size limit"
 msgstr "{label}: XML pārsniedz atļauto izmēru"
 
-#: src/malferma_libro/app.py:2747 src/malferma_libro/library_ui.py:130 src/malferma_libro/library_ui.py:201
+#: src/malferma_libro/app.py:2785 src/malferma_libro/library_ui.py:130 src/malferma_libro/library_ui.py:201
 msgid "{percent}% read"
 msgstr "Izlasīti {percent}%"
 

@@ -76,6 +76,8 @@ DEFAULT_SETTINGS = {
     "auto_text_layout": False,
     "text_hyphenation": False,
     "reader_margin": 20,
+    "paragraph_indent": 0,
+    "justify_text": False,
     "hidden_reader_elements": [],
     "reader_header_height": 32,
     "reader_sidebar_width": 176,
@@ -134,7 +136,9 @@ def _normalize_settings(settings: dict[str, Any]) -> dict[str, Any]:
         settings["font_family"] = DEFAULT_SETTINGS["font_family"]
     width = settings["reader_width"]
     settings["reader_width"] = max(READER_WIDTH_MIN, min(READER_WIDTH_MAX, width)) if type(width) is int else DEFAULT_SETTINGS["reader_width"]
-    for key in ("high_contrast", "bold_text", "mouse_gestures", "reopen_last_book", "auto_hide_header", "auto_hide_footer", "close_to_tray"):
+    indent = settings["paragraph_indent"]
+    settings["paragraph_indent"] = min(120, max(0, indent)) if type(indent) is int else 0
+    for key in ("justify_text", "high_contrast", "bold_text", "mouse_gestures", "reopen_last_book", "auto_hide_header", "auto_hide_footer", "close_to_tray"):
         if type(settings[key]) is not bool:
             settings[key] = DEFAULT_SETTINGS[key]
     pages = settings["pages_per_view"]

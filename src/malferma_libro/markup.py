@@ -22,7 +22,7 @@ from urllib.parse import unquote
 from .books import (
     Book, BookError, BookLink, Chapter, NavigationEntry, web_link, MAX_FILE_BYTES, MAX_TEXT_CHARS,
     MAX_XML_DEPTH, MAX_XML_NODES, _TextHTML, _clean_positions,
-    _title_kind, _SAFE_DOCTYPE,
+    _title_kind, _SAFE_DOCTYPE, heading_ranges,
 )
 from .i18n import _
 from .tasks import check_cancel
@@ -253,7 +253,7 @@ class _MarkupHTML(_TextHTML):
             if not anchor:
                 slug = re.sub(r"[^\w\s-]", "", unicodedata.normalize("NFKC", title).casefold())
                 slug = re.sub(r"\s+", "-", slug).strip("-") or "section"
-                base, number = slug, self.slug_counts.get(slug, 1)
+                base, number = slug, self.slug_counts.get(slug, 0)
                 while slug in self.anchors:
                     number += 1
                     slug = base + "-" + str(number)
@@ -376,7 +376,8 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None) -> 
     chapter_title = parser.headings[0].title if parser.headings else title
     kind = parser.root_kind or ("notes" if parser.note_text and not parser.main_text else "chapter")
     anchors = {key: offset for key, offset in positions.items() if isinstance(key, str)}
-    chapter = Chapter(chapter_title, rendered, kind=kind, anchors=anchors)
+    chapter = Chapter(chapter_title, rendered, kind=kind, anchors=anchors,
+                      headings=heading_ranges(rendered, positions, parser.heading_levels))
     for index, (href, _explicit) in enumerate(parser.note_links):
         start = positions[("start", index)]
         end = positions.get(("end", index), start)
@@ -386,6 +387,8 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None) -> 
             chapter.links.append(BookLink(start, end, url=href))
         elif href.startswith("#"):
             target = unquote(href[1:])
+            if format_name == "Markdown" and target not in anchors:
+                target = unicodedata.normalize("NFKC", target).casefold().replace(" ", "-")
             if target in anchors:
                 chapter.links.append(BookLink(start, end, 0, anchors[target]))
     outline = [NavigationEntry(heading.title, 0, positions[heading.position], heading.level, heading.kind)
@@ -465,4 +468,26 @@ def load_markdown(path: Path | str, *, cancel=None) -> Book:
         raise BookError(_("{label}: could not read the text.").format(label=path.name)) from error
     if len(rendered) > MAX_TEXT_CHARS:
         raise BookError(_("The book text exceeds the size limit"))
+    # Expand a standalone [TOC] paragraph once, leaving code blocks untouched.
+    marker = re.search(r"<p>\[(?:toc)\]</p>", rendered, re.IGNORECASE)
+    if marker:
+        from html import escape
+        from urllib.parse import quote
+
+        preview = _book_from_html(rendered, path, "Markdown", cancel=cancel)
+        anchors = {offset: name for name, offset in preview.chapters[0].anchors.items()}
+        rows = []
+        size = len(rendered)
+        for item in preview.outline:
+            check_cancel(cancel)
+            if item.offset not in anchors:
+                continue
+            slug = quote(anchors[item.offset], safe="")
+            line = f'<a href="#{slug}">{escape(item.title)}</a><br>'
+            size += len(line)
+            if size > MAX_TEXT_CHARS:
+                _too_complex()
+            rows.append(line)
+        if rows:
+            rendered = rendered[:marker.start()] + "<p>" + "".join(rows) + "</p>" + rendered[marker.end():]
     return _book_from_html(rendered, path, "Markdown", cancel=cancel)

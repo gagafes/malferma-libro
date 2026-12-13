@@ -13,7 +13,7 @@ class SearchMixin:
     def build_book_search_controls(self, container):
         # Import widget helpers lazily: app imports this mixin before defining
         # its widgets, while this method runs only after module initialization.
-        from .app import bind, button, label
+        from .app import bind, button, label, translated
 
         actions = Gtk.Box(spacing=2)
         self.book_search_previous = button(_("Previous match"), lambda _b: self.find_text(True),
@@ -28,6 +28,9 @@ class SearchMixin:
                         self.book_search_cancel):
             actions.append(control)
         container.append(actions)
+        self.ignore_diacritics = translated(Gtk.CheckButton, label=_("Ignore diacritics"))
+        self.ignore_diacritics.connect("toggled", lambda _button: self.start_book_search())
+        container.append(self.ignore_diacritics)
         self.book_search_status = label("", "dim-label", True)
         self.book_search_status.set_max_width_chars(44)
         container.append(self.book_search_status)
@@ -159,8 +162,10 @@ class SearchMixin:
             return (not self._closing and self._book_search_serial == serial
                     and self.book is book and self.record is not None and self.record["id"] == book_id)
 
+        ignore_marks = self.ignore_diacritics.get_active()
+
         def search():
-            return search_book(book, query, document=document,
+            return search_book(book, query, document=document, ignore_diacritics=ignore_marks,
                                cancelled=token.check, progress=token.progress)
 
         def ready(report):

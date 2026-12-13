@@ -55,7 +55,7 @@ from .appearance import contrasting_text, font_css, reading_palette, reader_them
 from .desktop import BOOK_EXTENSIONS, BOOK_FILTER_NAME, PortalFileChooser
 from .desktop_settings import DesktopAppearance
 from .speech import SpeechReader
-from .textlayout import paragraph_runs
+from .textlayout import paragraph_runs, document_is_rtl
 from .pdf import PdfError
 from .djvu import DjvuError
 from .cbz import CbzError
@@ -496,7 +496,7 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
             self.next_button, self.link_back, self.link_forward, self.document_retry, self.page_rotation_button, self.catalog_back,
             self.catalog_next, self.search_button, self.reader_tools_button, self.bookmarks_button,
             self.day_night_button, self.fullscreen_button, self.accessibility_button, self.page_layout_button,
-            self.operation_button, self.main_menu_button,
+            self.operation_button, self.main_menu_button, self.header_smaller, self.header_larger,
         )
         for control in self.header_buttons:
             control.add_css_class("compact-toolbar-button")
@@ -1058,12 +1058,18 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         self.buffer = self.text_view.get_buffer()
         self.footnote_tag = self.buffer.create_tag("footnote", underline=Pango.Underline.SINGLE)
         self.install_link_handlers(self.text_view)
+        self._reader_prefix_length = 0
         self._reader_direction_tags = {
             "ltr": self.buffer.create_tag("reader-ltr", direction=Gtk.TextDirection.LTR,
                                           justification=Gtk.Justification.LEFT),
             "rtl": self.buffer.create_tag("reader-rtl", direction=Gtk.TextDirection.RTL,
                                           justification=Gtk.Justification.RIGHT),
         }
+        self.heading_tags = tuple(
+            self.buffer.create_tag(f"heading-{level}", scale=scale, weight=Pango.Weight.MEDIUM,
+                                   indent=0, pixels_above_lines=8, pixels_below_lines=6)
+            for level, scale in enumerate((1.45, 1.30, 1.20, 1.13, 1.08, 1.04), 1)
+        )
         self.search_tag = self.buffer.create_tag("search", background="#f3d775", foreground="#222222")
         self.speech_tag = self.buffer.create_tag("speech", background="#d4e4b8", foreground="#202820")
         self.reader_scroll = Gtk.ScrolledWindow(has_frame=False)
@@ -1148,8 +1154,13 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
                                          compact=True, icon="zoom-in-symbolic")
         for control in (self.text_size_decrease, self.text_size_reset, self.text_size_increase):
             self.text_size_actions.append(control)
-        # A single size group is placed in the accessibility menu below.
-        # Avoid separate toolbar and narrow-window copies of the same actions.
+        self.header_smaller = button(_("Decrease text size"), lambda _: self.adjust_text_size(-1),
+                                     compact=True, icon="zoom-out-symbolic")
+        self.header_larger = button(_("Increase text size"), lambda _: self.adjust_text_size(1),
+                                    compact=True, icon="zoom-in-symbolic")
+        for control in (self.header_smaller, self.header_larger):
+            control.set_focus_on_click(False)
+            self.reader_actions.append(control)
         self.reader_actions.append(self.reader_tools_button)
         self.reader_actions.append(self.bookmarks_button)
         compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 680sp"))
@@ -1196,6 +1207,8 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         opened = self.book is not None
         self.text_size_decrease.set_sensitive(opened and value > adjustment.get_lower())
         self.text_size_increase.set_sensitive(opened and value < adjustment.get_upper())
+        self.header_smaller.set_sensitive(self.text_size_decrease.get_sensitive())
+        self.header_larger.set_sensitive(self.text_size_increase.get_sensitive())
         self.text_size_reset.set_sensitive(opened and value != (100 if self.is_paged() else 20))
 
     def install_mouse_gestures(self):
@@ -1324,6 +1337,12 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         self.close_to_tray_switch.connect("notify::active", self.tray_preference_changed)
 
         def row(group, title, widget, subtitle=None):
+            # Leave wheel and touchpad scrolling to the preferences viewport.
+            # Drag, click, keyboard and accessibility actions remain native.
+            if isinstance(widget, (Gtk.Scale, Gtk.SpinButton, Gtk.DropDown)):
+                for controller in widget.observe_controllers():
+                    if isinstance(controller, Gtk.EventControllerScroll):
+                        controller.set_propagation_phase(Gtk.PropagationPhase.NONE)
             widget.set_valign(Gtk.Align.CENTER)
             accessible_label(widget, title)
             if isinstance(widget, (Gtk.DropDown, Gtk.Scale)):
@@ -1539,7 +1558,7 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         offset = self.current_offset() if self.book else None
         selectors = (
             self.interface_language_selector, self.interface_selector, self.page_layout_selector,
-            self.theme_selector, self.font_selector, self.document_fit, self.rotation_direction, self.document_rotation,
+            self.turn_animation_selector, self.theme_selector, self.font_selector, self.document_fit, self.rotation_direction, self.document_rotation,
             self.speech_language, self.catalog_selector, self.catalog_search_scope,
             self.library_filter, self.library_sort,
             self.shortcut_mode_selector,
@@ -1567,6 +1586,9 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
                 if parent is self:
                     window.set_direction(direction)
             _translations.refresh(rtl=rtl)
+            if self.book:
+                self.set_book_direction(document_is_rtl(self.book))
+                self.rebuild_outline()
             self.refresh_task_translations()
             for widget, index in selected:
                 widget.set_selected(index)
@@ -2013,6 +2035,7 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
 
     def clear_open_book(self):
         self.record = self.book = self.page_document = None
+        self.set_book_direction(False)
         self.reset_link_history()
         self.chapter_index = 0
         self._reader_visible_anchor = None
@@ -2060,6 +2083,7 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         self._document_ready = False
         was_paged = self.is_paged()
         self.record, self.book = record, book
+        self.set_book_direction(document_is_rtl(book))
         self.reset_link_history()
         self._reading_progress_index = ReadingProgressIndex.from_book(book)
         try:
@@ -2117,18 +2141,23 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
 
     def reader_iter_at_offset(self, offset, *, after_images=False):
         """Translate stable book positions to the buffer's image-anchor positions."""
+        if offset == 0 and not after_images:
+            return self.buffer.get_start_iter()
         return self.buffer.get_iter_at_offset(
-            self._reader_image_offsets.to_buffer(offset, after_images=after_images))
+            self._reader_prefix_length + self._reader_image_offsets.to_buffer(offset, after_images=after_images))
 
     def reader_text_offset(self, iterator):
         """Keep image anchors out of bookmarks, search, speech and page numbers."""
-        return self._reader_image_offsets.to_text(iterator.get_offset())
+        return self._reader_image_offsets.to_text(iterator.get_offset() - self._reader_prefix_length)
 
-    def set_reader_text(self, text):
+    def set_reader_text(self, text, chapter=None):
         """Style paragraphs without adding controls or changing text offsets."""
         self.clear_chapter_illustrations()
-        self.buffer.set_text(text)
         self._reader_image_offsets = TextImageOffsets(len(text), ())
+        prefix = chapter.display_title + "\n" if chapter and chapter.display_title else ""
+        self._reader_prefix_length = len(prefix)
+        text = prefix + text
+        self.buffer.set_text(text)
         language = self.book.language[:64].strip().replace("_", "-") if self.book else ""
         if re.fullmatch(r"[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*", language):
             self.reader_hyphens_tag.set_property("language", language)
@@ -2141,6 +2170,15 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
                 self.buffer.get_iter_at_offset(start),
                 self.buffer.get_iter_at_offset(end),
             )
+
+        if prefix:
+            self.buffer.apply_tag(self.heading_tags[min(5, max(0, chapter.level))],
+                                  self.buffer.get_start_iter(), self.buffer.get_iter_at_offset(len(prefix) - 1))
+        if chapter:
+            for start, end, level in chapter.headings:
+                self.buffer.apply_tag(self.heading_tags[level - 1],
+                                      self.reader_iter_at_offset(start, after_images=True),
+                                      self.reader_iter_at_offset(end))
 
     def display_chapter(self, index, offset=0, save=True, autoplay=False, *, layout_anchor=None, auto_scroll=False):
         if not auto_scroll:
@@ -2171,7 +2209,7 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
             self.update_page_number()
             return
         self._restoring = True
-        self.set_reader_text(chapter.text)
+        self.set_reader_text(chapter.text, chapter)
         self.set_chapter_illustrations(chapter.images)
         for note in (*chapter.footnotes, *chapter.links):
             self.buffer.apply_tag(self.footnote_tag, self.reader_iter_at_offset(note.start, after_images=True),

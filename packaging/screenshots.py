@@ -35,7 +35,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SKOVORODA_SCENE = "skovoroda-dark"
-SCENES = ("reading-light", "reading-dark", "library-light", SKOVORODA_SCENE)
+CHECKS = ("markdown", "fb2-dark", "rtl", "search", "preferences")
+SCENES = ("reading-light", "reading-dark", "library-light", SKOVORODA_SCENE, *CHECKS)
 WIDTH, HEIGHT = 1440, 1000
 POEM_SOURCE = "https://uk.wikisource.org/wiki/Сторінка:Леся_Українка._На_крилах_пісень._1892.pdf/28"
 POEM = """Ні долі ні волі у ме́не нема
@@ -259,6 +260,57 @@ def _wait(GLib, condition, message, timeout=15):
         raise RuntimeError(message)
 
 
+def _check_fixture(root, scene):
+    from malferma_libro.books import load_book
+    from malferma_libro.storage import Library
+
+    library = Library()
+    prose = ("Ранним утром город ещё спал. Свет падал на крыши домов, "
+             "и на пустой площади открывали первое кафе. " * 4)
+    if scene == "fb2-dark":
+        path = root / "Morning.fb2"
+        content = ('<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">'
+                   '<body><section><title><p>Утро в городе</p></title>'
+                   + f"<p>{prose}</p>" * 10 + "</section></body></FictionBook>")
+    else:
+        path = root / "Morning.md"
+        if scene == "rtl":
+            content = "# الصباح في المدينة\n\n## الفصل الأول\n\n" + (
+                "كانت المدينة هادئة في الصباح الباكر. أشرقت الشمس وفتحت المقاهي أبوابها. " * 5 + "\n\n") * 8
+        else:
+            content = ("[TOC]\n\n# Город\n\n## Утро\n\nCafé, café, CAFÉ.\n\n"
+                       + prose + "\n\n## Утро\n\n" + (prose + "\n\n") * 8)
+    path.write_text(content, encoding="utf-8")
+    book = load_book(path)
+    return library, library.import_book(path, book), book
+
+
+def _check_wheel(window, GLib, Gtk, GdkX11):
+    window.show_preferences()
+    target = window.preferences_window
+    _pump(GLib, 0.6)
+    scale = window.page_contrast
+    scroll = scale.get_ancestor(Gtk.ScrolledWindow)
+    adjustment = scroll.get_vadjustment()
+    valid, bounds = scale.compute_bounds(scroll)
+    assert valid
+    adjustment.set_value(adjustment.get_value() + bounds.get_y() - scroll.get_height() / 3)
+    _pump(GLib, 0.4)
+    valid, bounds = scale.compute_bounds(target)
+    assert valid and 0 < bounds.get_y() < target.get_height()
+    before = adjustment.get_value()
+    value = scale.get_value()
+    xid = GdkX11.X11Surface.get_xid(target.get_surface())
+    subprocess.run(["xdotool", "mousemove", "--window", str(xid),
+                    str(int(bounds.get_x() + bounds.get_width()/2)),
+                    str(int(bounds.get_y() + bounds.get_height()/2)), "click", "5"],
+                   check=True, timeout=5)
+    _pump(GLib, 0.5)
+    assert scale.get_value() == value, "Wheel changed contrast"
+    assert adjustment.get_value() > before, "Preferences did not scroll"
+    return target
+
+
 def _capture(scene: str, output: Path) -> dict:
     import gi
 
@@ -277,6 +329,11 @@ def _capture(scene: str, output: Path) -> dict:
     skovoroda = scene == SKOVORODA_SCENE
     language = "uk" if skovoroda else "en"
     library, record, book = _skovoroda_library(root) if skovoroda else _fixture_library(root)
+    if scene in CHECKS:
+        language = "ru"
+        library, record, book = _check_fixture(root, scene)
+        library.settings.update({"paragraph_indent": 28, "justify_text": scene != "rtl",
+                                 "auto_page_layout": False, "pages_per_view": 1})
     theme = "dark" if scene.endswith("dark") else "light"
     library.settings.update({"interface_language": language, "theme": theme,
                              "interface_theme": theme, "auto_hide_header": False})
@@ -288,11 +345,29 @@ def _capture(scene: str, output: Path) -> dict:
     application.register(None)
     window = ReaderWindow(application)
     try:
-        window.set_default_size(WIDTH, HEIGHT)
+        window.set_default_size(900 if scene == "markdown" else WIDTH, HEIGHT)
         window.present()
         _pump(GLib, 0.3)
         window.show_book(record, book)
-        if skovoroda:
+        target = window
+        if scene in CHECKS:
+            window.reader_split.set_show_sidebar(True)
+            _pump(GLib, 0.6)
+            if scene == "preferences":
+                target = _check_wheel(window, GLib, Gtk, GdkX11)
+            elif scene == "search":
+                window.open_search()
+                window.ignore_diacritics.set_active(True)
+                window.reader_search.set_text("cafe")
+                _wait(GLib, lambda: len(window._book_search_report.matches) == 3, "Missing accents")
+            elif scene == "markdown":
+                window.header_larger.emit("clicked")
+                assert len(book.outline) == 3
+            elif scene == "rtl":
+                assert window.toc.get_direction() == Gtk.TextDirection.RTL
+            elif scene == "fb2-dark":
+                assert window.buffer.get_start_iter().has_tag(window.heading_tags[0])
+        elif skovoroda:
             window.reader_split.set_show_sidebar(True)
             _wait(GLib, lambda: window.text_view.get_mapped() and window.buffer.get_char_count() > 0,
                   "The demonstration prose did not finish loading")
@@ -309,14 +384,17 @@ def _capture(scene: str, output: Path) -> dict:
                   "The demonstration illustration did not finish loading")
         if window._status_toast is not None:
             window._status_toast.dismiss()
-        window.set_focus(None)
+        if scene != "search":
+            window.set_focus(None)
         _pump(GLib, 0.7)
         # GTK's X11 client-side decorations can subtract their shadow extents
         # from the default content size. Keep the native allocation intact.
-        window_width, window_height = window.get_width(), window.get_height()
-        if not (1200 <= window_width <= WIDTH and 800 <= window_height <= HEIGHT):
+        window_width, window_height = target.get_width(), target.get_height()
+        if scene not in CHECKS and not (1200 <= window_width <= WIDTH and 800 <= window_height <= HEIGHT):
             raise RuntimeError(f"Unexpected window dimensions: {window_width}×{window_height}")
-        xid = GdkX11.X11Surface.get_xid(window.get_surface())
+        xid = GdkX11.X11Surface.get_xid(target.get_surface())
+        if scene == "search":
+            xid = "root"
         subprocess.run(["import", "-window", str(xid), "-strip", str(output)],
                        check=True, timeout=30)
         data = output.read_bytes()
@@ -353,6 +431,7 @@ def main() -> int:
     if shutil.which("import") is None:
         parser.error("ImageMagick's import command is required (Debian package: imagemagick)")
     captures = []
+    failed = []
     for scene in SCENES:
         with tempfile.TemporaryDirectory(prefix="malferma-screenshot-") as temporary:
             root = Path(temporary)
@@ -374,7 +453,8 @@ def main() -> int:
                                     env=environment, capture_output=True, text=True, timeout=60)
             if result.returncode:
                 sys.stderr.write(result.stdout + result.stderr)
-                return result.returncode
+                failed.append(scene)
+                continue
             captures.append(json.loads(result.stdout.strip().splitlines()[-1]))
             print(f"Captured {scene}.png", flush=True)
     manifest = {"capture_method": "Unaltered native X11 window captured with ImageMagick import",
@@ -388,7 +468,7 @@ def main() -> int:
                             "demo_license": "GPL-3.0-or-later"}}
     (output / "capture-manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return 0
+    return int(bool(failed))
 
 
 if __name__ == "__main__":

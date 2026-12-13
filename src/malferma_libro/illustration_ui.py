@@ -146,15 +146,14 @@ class IllustrationUIMixin:
             self.paint_inline_picture(item, control, picture, placeholder, texture)
 
     def set_chapter_illustrations(self, images):
-        text_length = len(self.buffer.get_text(self.buffer.get_start_iter(),
-                                              self.buffer.get_end_iter(), True))
+        text_length = self._reader_image_offsets.text_length
         references = sorted((image for image in images
                              if 0 <= image.offset <= text_length), key=lambda image: image.offset)
         references = references[:2048]
         self._reader_image_offsets = TextImageOffsets(text_length,
                                                      [image.offset for image in references])
         for index, reference in enumerate(references):
-            offset = reference.offset + index
+            offset = self._reader_prefix_length + reference.offset + index
             anchor = self.buffer.create_child_anchor(self.buffer.get_iter_at_offset(offset))
             control, picture, placeholder = self.illustration_widgets(reference)
             item = _InlineWidget(reference, anchor, control, picture, placeholder)

@@ -2,6 +2,8 @@ name: Capture screenshots
 
 on:
   workflow_dispatch:
+  push:
+    branches: [testing/0.6.1]
 
 permissions:
   contents: read
@@ -17,10 +19,11 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends git ca-certificates python3 python3-gi python3-cairo \
             python3-markdown-it python3-defusedxml gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 \
-            gir1.2-gdkpixbuf-2.0 librsvg2-common adwaita-icon-theme xvfb xauth dbus-x11 imagemagick fonts-noto-core
+            gir1.2-gdkpixbuf-2.0 librsvg2-common adwaita-icon-theme xvfb xauth dbus-x11 imagemagick fonts-noto-core xdotool make
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - run: make translations
       - name: Check native interface on Debian 13
         env:
           GSK_RENDERER: cairo
@@ -29,14 +32,16 @@ jobs:
           PYTHONPATH: src
         run: xvfb-run -a --server-args='-screen 0 1920x1200x24' dbus-run-session -- /usr/bin/python3 -B packaging/check_gui.py --pattern test_gui_ui.py
       - name: Capture actual application windows
+        if: always()
         env:
           GSK_RENDERER: cairo
           GDK_BACKEND: x11
           GTK_A11Y: none
           PYTHONPATH: src
-        run: xvfb-run -a --server-args='-screen 0 1920x1200x24' dbus-run-session -- /usr/bin/python3 -B packaging/screenshots.py --output docs/screenshots
+        run: xvfb-run -a --server-args='-screen 0 1920x1200x24' dbus-run-session -- /usr/bin/python3 -B packaging/screenshots.py --output visual-checks
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
         with:
           name: malferma-libro-screenshots
-          path: docs/screenshots/
+          path: visual-checks/
           if-no-files-found: error

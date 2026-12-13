@@ -57,3 +57,19 @@ def paragraph_runs(text: str) -> Iterator[tuple[int, int, str]]:
         offset = end
     if offset:
         yield run_start, offset, previous
+
+
+def document_is_rtl(book):
+    """Sample several chapters so a Latin cover does not decide the layout."""
+    language = (book.language or "").lower().replace("_", "-").split("-")[0]
+    if language in {"ar", "fa", "he", "iw", "ur", "yi", "ps", "dv", "syr", "ug", "sd"}:
+        return True
+    rtl = ltr = 0
+    for chapter in book.chapters[:16]:
+        for char in chapter.text[:2048]:
+            direction = unicodedata.bidirectional(char)
+            rtl += direction in {"R", "AL"}
+            ltr += direction == "L"
+        if rtl + ltr >= 8192:
+            break
+    return rtl > ltr

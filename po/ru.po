@@ -20,7 +20,7 @@ msgstr "Голос Piper для выбранного языка недоступ
 msgid "A Piper voice for “{language}” is not installed. Download the voice in settings."
 msgstr "Голос Piper «{language}» не установлен. Загрузите голос в настройках."
 
-#: src/malferma_libro/books.py:651 src/malferma_libro/books.py:668
+#: src/malferma_libro/books.py:674 src/malferma_libro/books.py:691
 msgid "A file inside the book exceeds the size limit"
 msgstr "Файл внутри книги превышает допустимый размер"
 
@@ -36,7 +36,7 @@ msgstr "О приложении"
 msgid "Access denied. Check file permissions or choose another folder."
 msgstr "Нет доступа. Проверьте права на файл или выберите другой каталог."
 
-#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1417 src/malferma_libro/app.py:613 src/malferma_libro/shortcuts.py:36
+#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1436 src/malferma_libro/app.py:613 src/malferma_libro/shortcuts.py:36
 msgid "Accessibility"
 msgstr "Специальные возможности"
 
@@ -44,7 +44,7 @@ msgstr "Специальные возможности"
 msgid "Action cancelled: {action}. Changes already made are preserved."
 msgstr "Действие отменено: {action}. Уже выполненные изменения сохраняются."
 
-#: src/malferma_libro/app.py:2911 src/malferma_libro/app.py:910 src/malferma_libro/desktop.py:252
+#: src/malferma_libro/app.py:2949 src/malferma_libro/app.py:910 src/malferma_libro/desktop.py:252
 msgid "Add"
 msgstr "Добавить"
 
@@ -52,7 +52,7 @@ msgstr "Добавить"
 msgid "Add Piper model"
 msgstr "Добавить модель Piper"
 
-#: src/malferma_libro/app.py:2817
+#: src/malferma_libro/app.py:2855
 msgid "Add Project Gutenberg"
 msgstr "Добавить Project Gutenberg"
 
@@ -60,19 +60,19 @@ msgstr "Добавить Project Gutenberg"
 msgid "Add a book or connect to an OPDS catalog."
 msgstr "Добавьте книгу или подключите OPDS-каталог."
 
-#: src/malferma_libro/app.py:2757 src/malferma_libro/app.py:2890
+#: src/malferma_libro/app.py:2795 src/malferma_libro/app.py:2928
 msgid "Add a catalog"
 msgstr "Добавьте каталог"
 
-#: src/malferma_libro/app.py:2909
+#: src/malferma_libro/app.py:2947
 msgid "Add an OPDS catalog"
 msgstr "Добавить OPDS-каталог"
 
-#: src/malferma_libro/app.py:2813
+#: src/malferma_libro/app.py:2851
 msgid "Add catalog"
 msgstr "Добавить каталог"
 
-#: src/malferma_libro/app.py:1382 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
+#: src/malferma_libro/app.py:1401 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
 msgid "Add font…"
 msgstr "Добавить шрифт…"
 
@@ -100,11 +100,11 @@ msgstr "Адреса с логином или паролем не поддерж
 msgid "All books"
 msgstr "Все книги"
 
-#: src/malferma_libro/app.py:3175
+#: src/malferma_libro/app.py:3213
 msgid "All catalogue results"
 msgstr "Все результаты каталога"
 
-#: src/malferma_libro/app.py:2780 src/malferma_libro/app.py:2896
+#: src/malferma_libro/app.py:2818 src/malferma_libro/app.py:2934
 msgid "All catalogues"
 msgstr "Все каталоги"
 
@@ -112,7 +112,7 @@ msgstr "Все каталоги"
 msgid "An EPUB, DRM-free MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown, and CBZ reader with a local library and OPDS catalogs."
 msgstr "Читалка EPUB, MOBI без DRM, FB2, TXT, PDF, DjVu, HTML, Markdown и CBZ с локальной библиотекой и каталогами OPDS."
 
-#: src/malferma_libro/books.py:1274
+#: src/malferma_libro/books.py:1309
 msgid "An FB2 archive must contain exactly one .fb2 file"
 msgstr "Архив FB2 должен содержать ровно один файл .fb2"
 
@@ -120,27 +120,27 @@ msgstr "Архив FB2 должен содержать ровно один фа�
 msgid "An OPDS catalog in Atom format was expected."
 msgstr "Ожидался OPDS-каталог в формате Atom."
 
-#: src/malferma_libro/storage.py:450 src/malferma_libro/storage.py:470
+#: src/malferma_libro/storage.py:454 src/malferma_libro/storage.py:474
 msgid "An empty library was created. Book files remain in the books folder and can be imported again."
 msgstr "Создана пустая библиотека. Файлы книг сохранены в папке books; их можно импортировать снова."
 
-#: src/malferma_libro/books.py:688
+#: src/malferma_libro/books.py:711
 msgid "An internal EPUB link points outside the archive"
 msgstr "Внутренняя ссылка EPUB выходит за пределы архива"
 
-#: src/malferma_libro/books.py:680
+#: src/malferma_libro/books.py:703
 msgid "An internal EPUB link points outside the book"
 msgstr "Внутренняя ссылка EPUB указывает за пределы книги"
 
-#: src/malferma_libro/app.py:1415 src/malferma_libro/app.py:2503
+#: src/malferma_libro/app.py:1434 src/malferma_libro/app.py:2541
 msgid "Applies to PDF, DjVu, and CBZ. The angle is saved for each document."
 msgstr "Для PDF, DjVu и CBZ. Угол запоминается отдельно для каждого документа."
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1429
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1448
 msgid "Apply"
 msgstr "Применить"
 
-#: src/malferma_libro/app.py:1375
+#: src/malferma_libro/app.py:1394
 msgid "Auto-hide bars in windowed mode"
 msgstr "Автоматически скрывать панели в оконном режиме"
 
@@ -168,11 +168,11 @@ msgstr "Автоматическая компоновка"
 msgid "Automatic page margins"
 msgstr "Автоматические поля страницы"
 
-#: src/malferma_libro/app.py:2759 src/malferma_libro/app.py:972
+#: src/malferma_libro/app.py:2797 src/malferma_libro/app.py:972
 msgid "Back"
 msgstr "Назад"
 
-#: src/malferma_libro/reader_preferences.py:153
+#: src/malferma_libro/reader_preferences.py:162
 msgid "Background around the page"
 msgstr "Фон вокруг страницы"
 
@@ -180,7 +180,7 @@ msgstr "Фон вокруг страницы"
 msgid "Background operations"
 msgstr "Выполняемые действия"
 
-#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1427
+#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1446
 msgid "Bold text"
 msgstr "Полужирный текст"
 
@@ -192,27 +192,27 @@ msgstr "Книга"
 msgid "Book actions"
 msgstr "Действия с книгой"
 
-#: src/malferma_libro/app.py:1379
+#: src/malferma_libro/app.py:1398
 msgid "Book font"
 msgstr "Шрифт книги"
 
-#: src/malferma_libro/storage.py:870
+#: src/malferma_libro/storage.py:874
 msgid "Book not found: {book_id}"
 msgstr "Книга не найдена: {book_id}"
 
-#: src/malferma_libro/app.py:2116
+#: src/malferma_libro/app.py:2140
 msgid "Book opened. Your reading position is saved automatically."
 msgstr "Книга открыта. Позиция чтения сохраняется автоматически."
 
-#: src/malferma_libro/app.py:1056 src/malferma_libro/app.py:1125 src/malferma_libro/app.py:1126 src/malferma_libro/app.py:1355 src/malferma_libro/reader_preferences.py:303
+#: src/malferma_libro/app.py:1056 src/malferma_libro/app.py:1131 src/malferma_libro/app.py:1132 src/malferma_libro/app.py:1374 src/malferma_libro/reader_preferences.py:314
 msgid "Book page"
 msgstr "Страница книги"
 
-#: src/malferma_libro/app.py:3177
+#: src/malferma_libro/app.py:3215
 msgid "Book search"
 msgstr "Поиск книг"
 
-#: src/malferma_libro/reader_preferences.py:93
+#: src/malferma_libro/reader_preferences.py:100
 msgid "Book title"
 msgstr "Название книги"
 
@@ -228,7 +228,7 @@ msgstr "Закладка добавлена."
 msgid "Bookmark note"
 msgstr "Заметка к закладке"
 
-#: src/malferma_libro/app.py:1022 src/malferma_libro/app.py:1023 src/malferma_libro/reader_preferences.py:95
+#: src/malferma_libro/app.py:1022 src/malferma_libro/app.py:1023 src/malferma_libro/reader_preferences.py:102
 msgid "Bookmarks"
 msgstr "Закладки"
 
@@ -240,7 +240,7 @@ msgstr "Книги (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CB
 msgid "Books: {count}"
 msgstr "Всего книг: {count}"
 
-#: src/malferma_libro/reader_preferences.py:106
+#: src/malferma_libro/reader_preferences.py:113
 msgid "Bottom bar height, px"
 msgstr "Высота нижней панели, пикс."
 
@@ -252,7 +252,7 @@ msgstr "По автору"
 msgid "By title"
 msgstr "По названию"
 
-#: src/malferma_libro/app.py:2910 src/malferma_libro/app.py:2946 src/malferma_libro/app.py:911 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:247 src/malferma_libro/library_ui.py:344 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:2948 src/malferma_libro/app.py:2984 src/malferma_libro/app.py:911 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:247 src/malferma_libro/library_ui.py:344 src/malferma_libro/narration_ui.py:199
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -272,11 +272,11 @@ msgstr "Отмена запрошена"
 msgid "Catalog"
 msgstr "Каталог"
 
-#: src/malferma_libro/app.py:3039
+#: src/malferma_libro/app.py:3077
 msgid "Catalog loaded. Entries: {count}."
 msgstr "Каталог загружен. Записей: {count}."
 
-#: src/malferma_libro/app.py:2991
+#: src/malferma_libro/app.py:3029
 msgid "Catalog removed from the list."
 msgstr "Каталог удалён из списка."
 
@@ -288,11 +288,11 @@ msgstr "Каталог: {exc}."
 msgid "Catalogs with DTDs or XML entities are not supported."
 msgstr "Каталоги с DTD или XML-сущностями не поддерживаются."
 
-#: src/malferma_libro/app.py:2951
+#: src/malferma_libro/app.py:2989
 msgid "Catalogue to remove"
 msgstr "Каталог для удаления"
 
-#: src/malferma_libro/app.py:2782
+#: src/malferma_libro/app.py:2820
 msgid "Catalogue to search"
 msgstr "Каталог для поиска"
 
@@ -304,11 +304,11 @@ msgstr "Изменить статус чтения"
 msgid "Change shortcut"
 msgstr "Изменить сочетание"
 
-#: src/malferma_libro/books.py:842 src/malferma_libro/outline_ui.py:125
+#: src/malferma_libro/books.py:865 src/malferma_libro/outline_ui.py:139
 msgid "Chapter {number}"
 msgstr "Глава {number}"
 
-#: src/malferma_libro/outline_ui.py:74
+#: src/malferma_libro/outline_ui.py:86
 msgid "Chapters"
 msgstr "Главы"
 
@@ -320,7 +320,7 @@ msgstr "Проверьте доступ к файлу или каталогу и
 msgid "Choose a book…"
 msgstr "Выбрать книгу…"
 
-#: src/malferma_libro/app.py:2795
+#: src/malferma_libro/app.py:2833
 msgid "Choose a catalogue or add your own network library."
 msgstr "Выберите каталог или добавьте свою сетевую библиотеку."
 
@@ -328,11 +328,11 @@ msgstr "Выберите каталог или добавьте свою сет�
 msgid "Choose a local TTF or OTF file."
 msgstr "Выберите локальный файл TTF или OTF."
 
-#: src/malferma_libro/app.py:1407
+#: src/malferma_libro/app.py:1426
 msgid "Clockwise"
 msgstr "По часовой стрелке"
 
-#: src/malferma_libro/app.py:2263 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
+#: src/malferma_libro/app.py:2301 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
 msgid "Close"
 msgstr "Закрыть"
 
@@ -344,7 +344,7 @@ msgstr "Закрыть меню, отменить жест или выйти и�
 msgid "Close main window"
 msgstr "Закрыть главное окно"
 
-#: src/malferma_libro/books.py:1151
+#: src/malferma_libro/books.py:1186
 msgid "Comments"
 msgstr "Комментарии"
 
@@ -352,19 +352,19 @@ msgstr "Комментарии"
 msgid "Completed: {percent}%"
 msgstr "Выполнено: {percent}%"
 
-#: src/malferma_libro/app.py:608 src/malferma_libro/app.py:963 src/malferma_libro/app.py:964 src/malferma_libro/outline_ui.py:36 src/malferma_libro/outline_ui.py:50 src/malferma_libro/shortcuts.py:61
+#: src/malferma_libro/app.py:608 src/malferma_libro/app.py:963 src/malferma_libro/app.py:964 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:61
 msgid "Contents"
 msgstr "Оглавление"
 
-#: src/malferma_libro/reader_preferences.py:91
+#: src/malferma_libro/reader_preferences.py:98
 msgid "Contents button"
 msgstr "Кнопка оглавления"
 
-#: src/malferma_libro/reader_preferences.py:102
+#: src/malferma_libro/reader_preferences.py:109
 msgid "Contents heading"
 msgstr "Заголовок оглавления"
 
-#: src/malferma_libro/reader_preferences.py:101
+#: src/malferma_libro/reader_preferences.py:108
 msgid "Contents sidebar"
 msgstr "Боковая панель оглавления"
 
@@ -372,7 +372,7 @@ msgstr "Боковая панель оглавления"
 msgid "Continue reading"
 msgstr "Продолжить чтение"
 
-#: src/malferma_libro/app.py:1203
+#: src/malferma_libro/app.py:1216
 msgid "Copy"
 msgstr "Копировать"
 
@@ -380,7 +380,7 @@ msgstr "Копировать"
 msgid "Could not add font"
 msgstr "Не удалось добавить шрифт"
 
-#: src/malferma_libro/app.py:2852 src/malferma_libro/app.py:2934
+#: src/malferma_libro/app.py:2890 src/malferma_libro/app.py:2972
 msgid "Could not add the catalog"
 msgstr "Не удалось добавить каталог"
 
@@ -408,7 +408,7 @@ msgstr "Не удалось определить размер страницы P
 msgid "Could not download the Piper voice."
 msgstr "Не удалось скачать голос Piper."
 
-#: src/malferma_libro/books.py:666
+#: src/malferma_libro/books.py:689
 msgid "Could not extract a file from the book: {name}"
 msgstr "Не удалось распаковать файл книги: {name}"
 
@@ -416,7 +416,7 @@ msgstr "Не удалось распаковать файл книги: {name}"
 msgid "Could not find an available filename."
 msgstr "Не удалось подобрать свободное имя файла."
 
-#: src/malferma_libro/app.py:2447
+#: src/malferma_libro/app.py:2485
 msgid "Could not load page {page}"
 msgstr "Не удалось загрузить страницу {page}"
 
@@ -428,7 +428,7 @@ msgstr "Не удалось подключить шрифты."
 msgid "Could not load the Piper voice."
 msgstr "Не удалось загрузить голос Piper."
 
-#: src/malferma_libro/app.py:2448
+#: src/malferma_libro/app.py:2486
 msgid "Could not load the page. Select “Retry” or choose another page."
 msgstr "Не удалось загрузить страницу. Нажмите «Повторить» или выберите другую страницу."
 
@@ -448,7 +448,7 @@ msgstr "Не удалось открыть библиотеку"
 msgid "Could not open this MOBI book. The file may be damaged or protected by DRM."
 msgstr "Не удалось открыть книгу MOBI. Файл может быть повреждён или защищён DRM."
 
-#: src/malferma_libro/search_ui.py:179
+#: src/malferma_libro/search_ui.py:184
 msgid "Could not perform the search."
 msgstr "Не удалось выполнить поиск."
 
@@ -468,7 +468,7 @@ msgstr "Не удалось обработать DjVu. "
 msgid "Could not read CBZ: the archive is damaged, unsupported, or exceeds the permitted limits."
 msgstr "Не удалось прочитать CBZ: архив повреждён, не поддерживается или превышает допустимые ограничения."
 
-#: src/malferma_libro/search_ui.py:220
+#: src/malferma_libro/search_ui.py:225
 msgid "Could not read text on pages: {count}."
 msgstr "Не удалось прочитать текст на страницах: {count}."
 
@@ -480,7 +480,7 @@ msgstr "Не удалось прочитать DjVu: файл повреждён
 msgid "Could not read the PDF: the file is damaged or has an unsupported structure"
 msgstr "Не удалось прочитать PDF: файл повреждён или имеет неподдерживаемую структуру"
 
-#: src/malferma_libro/books.py:1308 src/malferma_libro/markup.py:81
+#: src/malferma_libro/books.py:1343 src/malferma_libro/markup.py:81
 msgid "Could not read the book: {exc}"
 msgstr "Не удалось прочитать книгу: {exc}"
 
@@ -504,7 +504,7 @@ msgstr "Не удалось получить данные. Проверьте с
 msgid "Could not retrieve data: {exc}"
 msgstr "Не удалось получить данные: {exc}"
 
-#: src/malferma_libro/app.py:2384
+#: src/malferma_libro/app.py:2422
 msgid "Could not rotate the page"
 msgstr "Не удалось повернуть страницу"
 
@@ -528,11 +528,11 @@ msgstr "Не удалось сохранить голос Piper."
 msgid "Could not save the bookmark"
 msgstr "Не удалось сохранить закладку"
 
-#: src/malferma_libro/app.py:2972
+#: src/malferma_libro/app.py:3010
 msgid "Could not save the catalog list"
 msgstr "Не удалось сохранить список каталогов"
 
-#: src/malferma_libro/app.py:1973 src/malferma_libro/app.py:2010 src/malferma_libro/app.py:2068 src/malferma_libro/app.py:2517 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:234
+#: src/malferma_libro/app.py:1995 src/malferma_libro/app.py:2032 src/malferma_libro/app.py:2092 src/malferma_libro/app.py:2555 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:234
 msgid "Could not save the library"
 msgstr "Не удалось сохранить библиотеку"
 
@@ -540,7 +540,7 @@ msgstr "Не удалось сохранить библиотеку"
 msgid "Could not save the note"
 msgstr "Не удалось сохранить заметку"
 
-#: src/malferma_libro/app.py:2727
+#: src/malferma_libro/app.py:2765
 msgid "Could not save the reading position"
 msgstr "Не удалось сохранить место чтения"
 
@@ -556,7 +556,7 @@ msgstr "Не удалось запустить обработчик PDF. "
 msgid "Could not synthesize speech with Piper."
 msgstr "Не удалось синтезировать речь Piper."
 
-#: src/malferma_libro/app.py:1407
+#: src/malferma_libro/app.py:1426
 msgid "Counterclockwise"
 msgstr "Против часовой стрелки"
 
@@ -568,7 +568,7 @@ msgstr "Обложка книги «{title}»"
 msgid "Cover unavailable"
 msgstr "Обложка недоступна"
 
-#: src/malferma_libro/app.py:1414
+#: src/malferma_libro/app.py:1433
 msgid "Current document angle"
 msgstr "Угол поворота открытого документа"
 
@@ -576,31 +576,31 @@ msgstr "Угол поворота открытого документа"
 msgid "Custom"
 msgstr "Пользовательские"
 
-#: src/malferma_libro/app.py:1385
+#: src/malferma_libro/app.py:1404
 msgid "Custom fonts"
 msgstr "Свои шрифты"
 
-#: src/malferma_libro/reader_preferences.py:152
+#: src/malferma_libro/reader_preferences.py:161
 msgid "Custom page color"
 msgstr "Свой цвет страницы"
 
-#: src/malferma_libro/books.py:626 src/malferma_libro/books.py:647
+#: src/malferma_libro/books.py:649 src/malferma_libro/books.py:670
 msgid "Damaged ZIP book archive"
 msgstr "Повреждённый ZIP-архив книги"
 
-#: src/malferma_libro/app.py:1313
+#: src/malferma_libro/app.py:1326
 msgid "Dark"
 msgstr "Тёмный"
 
-#: src/malferma_libro/app.py:1358
+#: src/malferma_libro/app.py:1377
 msgid "Day"
 msgstr "Дневной"
 
-#: src/malferma_libro/reader_preferences.py:98 src/malferma_libro/shortcuts.py:48
+#: src/malferma_libro/reader_preferences.py:105 src/malferma_libro/shortcuts.py:48
 msgid "Day / night mode"
 msgstr "Дневной / ночной режим"
 
-#: src/malferma_libro/app.py:1143 src/malferma_libro/app.py:614
+#: src/malferma_libro/app.py:1149 src/malferma_libro/app.py:1157 src/malferma_libro/app.py:614
 msgid "Decrease text size"
 msgstr "Уменьшить текст"
 
@@ -612,7 +612,7 @@ msgstr "Уменьшить текст или масштаб страницы"
 msgid "Default"
 msgstr "По умолчанию"
 
-#: src/malferma_libro/app.py:1145 src/malferma_libro/app.py:615
+#: src/malferma_libro/app.py:1151 src/malferma_libro/app.py:615
 msgid "Default text size"
 msgstr "Стандартный размер текста"
 
@@ -624,11 +624,11 @@ msgstr "Удалить книгу"
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "Удалить библиотечную копию «{title}», её закладки и место чтения?"
 
-#: src/malferma_libro/app.py:1437
+#: src/malferma_libro/app.py:1456
 msgid "Detect from chapter text"
 msgstr "По тексту главы"
 
-#: src/malferma_libro/app.py:1370
+#: src/malferma_libro/app.py:1389
 msgid "Dims the page colors; does not change monitor brightness."
 msgstr "Приглушение цветов страницы; яркость монитора не меняется."
 
@@ -660,7 +660,7 @@ msgstr "Обработка DjVu заняла слишком много врем�
 msgid "DjVu zoom must be a positive number"
 msgstr "Масштаб DjVu должен быть положительным числом"
 
-#: src/malferma_libro/app.py:1073 src/malferma_libro/app.py:1076
+#: src/malferma_libro/app.py:1079 src/malferma_libro/app.py:1082
 msgid "Document page"
 msgstr "Страница документа"
 
@@ -668,11 +668,11 @@ msgstr "Страница документа"
 msgid "Download voice"
 msgstr "Загрузить голос"
 
-#: src/malferma_libro/app.py:3089
+#: src/malferma_libro/app.py:3127
 msgid "Download {format}"
 msgstr "Скачать {format}"
 
-#: src/malferma_libro/app.py:3205
+#: src/malferma_libro/app.py:3243
 msgid "Downloading book…"
 msgstr "Скачивание книги…"
 
@@ -680,11 +680,11 @@ msgstr "Скачивание книги…"
 msgid "Downloading voice: {voice}"
 msgstr "Загрузка голоса: {voice}"
 
-#: src/malferma_libro/books.py:794
+#: src/malferma_libro/books.py:817
 msgid "Duplicate ID in the EPUB file manifest"
 msgstr "Повторяющийся идентификатор в списке файлов EPUB"
 
-#: src/malferma_libro/books.py:642
+#: src/malferma_libro/books.py:665
 msgid "Duplicate filenames in the book archive"
 msgstr "Повторяющиеся имена файлов в архиве книги"
 
@@ -700,7 +700,7 @@ msgstr "Включить дневной режим"
 msgid "Enable night mode"
 msgstr "Включить ночной режим"
 
-#: src/malferma_libro/books.py:645
+#: src/malferma_libro/books.py:668
 msgid "Encrypted book archives are not supported"
 msgstr "Зашифрованные архивы книг не поддерживаются"
 
@@ -712,11 +712,11 @@ msgstr "Конец книги"
 msgid "End of chapter or page"
 msgstr "Конец главы или страницы"
 
-#: src/malferma_libro/storage.py:1002
+#: src/malferma_libro/storage.py:1006
 msgid "Enter a catalog name."
 msgstr "Укажите название каталога."
 
-#: src/malferma_libro/storage.py:266
+#: src/malferma_libro/storage.py:270
 msgid "Enter the full OPDS catalog address: https://example.org/opds."
 msgstr "Укажите полный адрес OPDS-каталога: https://example.org/opds."
 
@@ -740,15 +740,19 @@ msgstr "Файл не найден. Выберите книгу снова ил�
 msgid "Finished"
 msgstr "Прочитано"
 
-#: src/malferma_libro/app.py:1967
+#: src/malferma_libro/app.py:1989
 msgid "Finished reading the book aloud."
 msgstr "Озвучка книги завершена."
+
+#: src/malferma_libro/reader_preferences.py:83
+msgid "First-line indent, px"
+msgstr "Абзацный отступ, пикс."
 
 #: src/malferma_libro/app.py:995
 msgid "Fit to width"
 msgstr "Вписать по ширине"
 
-#: src/malferma_libro/illustration_ui.py:341
+#: src/malferma_libro/illustration_ui.py:340
 msgid "Fit to window"
 msgstr "По размеру окна"
 
@@ -756,11 +760,11 @@ msgstr "По размеру окна"
 msgid "Fit whole page"
 msgstr "Вписать страницу целиком"
 
-#: src/malferma_libro/app.py:1313 src/malferma_libro/app.py:1358
+#: src/malferma_libro/app.py:1326 src/malferma_libro/app.py:1377
 msgid "Follow system"
 msgstr "Как в системе"
 
-#: src/malferma_libro/app.py:1389
+#: src/malferma_libro/app.py:1408
 msgid "Font preview"
 msgstr "Предпросмотр шрифта"
 
@@ -768,7 +772,7 @@ msgstr "Предпросмотр шрифта"
 msgid "Font size"
 msgstr "Размер шрифта"
 
-#: src/malferma_libro/app.py:2241 src/malferma_libro/app.py:2261
+#: src/malferma_libro/app.py:2279 src/malferma_libro/app.py:2299
 msgid "Footnote"
 msgstr "Сноска"
 
@@ -776,19 +780,19 @@ msgstr "Сноска"
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "Для своего голоса выберите файл .onnx с соседним .onnx.json. Условия использования задаёт автор модели."
 
-#: src/malferma_libro/app.py:2924
+#: src/malferma_libro/app.py:2962
 msgid "For a local Calibre server: http://hostname:8080/opds"
 msgstr "Для локального Calibre: http://адрес:8080/opds"
 
-#: src/malferma_libro/search_ui.py:312
+#: src/malferma_libro/search_ui.py:317
 msgid "Found in the page's text: {query}"
 msgstr "Найдено в тексте страницы: {query}"
 
-#: src/malferma_libro/search_ui.py:313
+#: src/malferma_libro/search_ui.py:318
 msgid "Found: {query}"
 msgstr "Найдено: {query}"
 
-#: src/malferma_libro/reader_preferences.py:99
+#: src/malferma_libro/reader_preferences.py:106
 msgid "Fullscreen button"
 msgstr "Кнопка полноэкранного режима"
 
@@ -800,27 +804,31 @@ msgstr "Полноэкранный режим"
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "Для запуска нужны GTK 4, libadwaita и PyGObject. На Debian 13 выполните:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nЗапускайте приложение через /usr/bin/python3.\nПодробности: {error}"
 
-#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1426
+#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1445
 msgid "High contrast"
 msgstr "Высокая контрастность"
 
-#: src/malferma_libro/app.py:1425
+#: src/malferma_libro/app.py:1444
 msgid "Hold the right mouse button and move the mouse left or right to switch between chapters or pages."
 msgstr "Удерживайте правую кнопку мыши и проведите влево или вправо для перехода между главами или страницами."
 
-#: src/malferma_libro/reader_preferences.py:80
+#: src/malferma_libro/reader_preferences.py:87
 msgid "Hyphenate long words"
 msgstr "Переносить длинные слова"
 
-#: src/malferma_libro/illustration_ui.py:111 src/malferma_libro/illustration_ui.py:320 src/malferma_libro/illustration_ui.py:326
+#: src/malferma_libro/search_ui.py:31
+msgid "Ignore diacritics"
+msgstr "Не учитывать диакритические знаки"
+
+#: src/malferma_libro/illustration_ui.py:111 src/malferma_libro/illustration_ui.py:319 src/malferma_libro/illustration_ui.py:325
 msgid "Illustration"
 msgstr "Иллюстрация"
 
-#: src/malferma_libro/illustration_ui.py:139 src/malferma_libro/illustration_ui.py:140 src/malferma_libro/illustration_ui.py:288
+#: src/malferma_libro/illustration_ui.py:139 src/malferma_libro/illustration_ui.py:140 src/malferma_libro/illustration_ui.py:287
 msgid "Illustration unavailable"
 msgstr "Иллюстрация недоступна"
 
-#: src/malferma_libro/app.py:1394
+#: src/malferma_libro/app.py:1413
 msgid "In pixels; text is centered in wide windows."
 msgstr "В пикселях; на широком окне текст располагается по центру."
 
@@ -828,7 +836,7 @@ msgstr "В пикселях; на широком окне текст распо�
 msgid "In progress"
 msgstr "Читаю"
 
-#: src/malferma_libro/app.py:1147 src/malferma_libro/app.py:616
+#: src/malferma_libro/app.py:1153 src/malferma_libro/app.py:1159 src/malferma_libro/app.py:616
 msgid "Increase text size"
 msgstr "Увеличить текст"
 
@@ -836,11 +844,11 @@ msgstr "Увеличить текст"
 msgid "Increase text size or page zoom"
 msgstr "Увеличить текст или масштаб страницы"
 
-#: src/malferma_libro/app.py:1310
+#: src/malferma_libro/app.py:1323
 msgid "Interface"
 msgstr "Интерфейс"
 
-#: src/malferma_libro/app.py:1352 src/malferma_libro/app.py:669
+#: src/malferma_libro/app.py:1371 src/malferma_libro/app.py:669
 msgid "Interface language"
 msgstr "Язык интерфейса"
 
@@ -876,43 +884,43 @@ msgstr "Недопустимый пароль PDF"
 msgid "Invalid PDF zoom"
 msgstr "Недопустимый масштаб PDF"
 
-#: src/malferma_libro/storage.py:302
+#: src/malferma_libro/storage.py:306
 msgid "Invalid book ID."
 msgstr "Некорректный идентификатор книги."
 
-#: src/malferma_libro/storage.py:299
+#: src/malferma_libro/storage.py:303
 msgid "Invalid book entry."
 msgstr "Некорректная запись книги."
 
-#: src/malferma_libro/storage.py:294
+#: src/malferma_libro/storage.py:298
 msgid "Invalid book list."
 msgstr "Некорректный список книг."
 
-#: src/malferma_libro/storage.py:223 src/malferma_libro/storage.py:305 src/malferma_libro/storage.py:591 src/malferma_libro/storage.py:593 src/malferma_libro/storage.py:653
+#: src/malferma_libro/storage.py:227 src/malferma_libro/storage.py:309 src/malferma_libro/storage.py:595 src/malferma_libro/storage.py:597 src/malferma_libro/storage.py:657
 msgid "Invalid book metadata."
 msgstr "Некорректные сведения о книге."
 
-#: src/malferma_libro/storage.py:307
+#: src/malferma_libro/storage.py:311
 msgid "Invalid book path."
 msgstr "Некорректный путь к книге."
 
-#: src/malferma_libro/storage.py:311
+#: src/malferma_libro/storage.py:315
 msgid "Invalid bookmark list."
 msgstr "Некорректный список закладок."
 
-#: src/malferma_libro/storage.py:315 src/malferma_libro/storage.py:930 src/malferma_libro/storage.py:966
+#: src/malferma_libro/storage.py:319 src/malferma_libro/storage.py:934 src/malferma_libro/storage.py:970
 msgid "Invalid bookmark."
 msgstr "Некорректная закладка."
 
-#: src/malferma_libro/storage.py:332
+#: src/malferma_libro/storage.py:336
 msgid "Invalid catalog list."
 msgstr "Некорректный список каталогов."
 
-#: src/malferma_libro/storage.py:335
+#: src/malferma_libro/storage.py:339
 msgid "Invalid catalog."
 msgstr "Некорректный каталог."
 
-#: src/malferma_libro/storage.py:109
+#: src/malferma_libro/storage.py:111
 msgid "Invalid font size."
 msgstr "Некорректный размер шрифта."
 
@@ -920,19 +928,19 @@ msgstr "Некорректный размер шрифта."
 msgid "Invalid keyboard shortcut."
 msgstr "Некорректное сочетание клавиш."
 
-#: src/malferma_libro/storage.py:287 src/malferma_libro/storage.py:351
+#: src/malferma_libro/storage.py:291 src/malferma_libro/storage.py:355
 msgid "Invalid library file."
 msgstr "Некорректный файл библиотеки."
 
-#: src/malferma_libro/storage.py:329
+#: src/malferma_libro/storage.py:333
 msgid "Invalid library settings."
 msgstr "Некорректные настройки библиотеки."
 
-#: src/malferma_libro/books.py:685
+#: src/malferma_libro/books.py:708
 msgid "Invalid path in an internal EPUB link"
 msgstr "Недопустимый путь во внутренней ссылке EPUB"
 
-#: src/malferma_libro/books.py:640
+#: src/malferma_libro/books.py:663
 msgid "Invalid path in the book archive"
 msgstr "Недопустимый путь в архиве книги"
 
@@ -940,11 +948,15 @@ msgstr "Недопустимый путь в архиве книги"
 msgid "Invalid server address."
 msgstr "Неверный адрес сервера."
 
-#: src/malferma_libro/app.py:1377
+#: src/malferma_libro/reader_preferences.py:84
+msgid "Justify text"
+msgstr "Выравнивание по ширине"
+
+#: src/malferma_libro/app.py:1396
 msgid "Keep bottom bar visible in fullscreen"
 msgstr "Закрепить нижнюю панель в полноэкранном режиме"
 
-#: src/malferma_libro/app.py:1376
+#: src/malferma_libro/app.py:1395
 msgid "Keep top bar visible in fullscreen"
 msgstr "Закрепить верхнюю панель в полноэкранном режиме"
 
@@ -952,7 +964,7 @@ msgstr "Закрепить верхнюю панель в полноэкранн
 msgid "Keyboard shortcuts"
 msgstr "Горячие клавиши"
 
-#: src/malferma_libro/app.py:1441 src/malferma_libro/app.py:671 src/malferma_libro/app.py:672
+#: src/malferma_libro/app.py:1460 src/malferma_libro/app.py:671 src/malferma_libro/app.py:672
 msgid "Language"
 msgstr "Язык"
 
@@ -964,11 +976,11 @@ msgstr "Фильтр библиотеки"
 msgid "Library sort order"
 msgstr "Сортировка библиотеки"
 
-#: src/malferma_libro/app.py:1313
+#: src/malferma_libro/app.py:1326
 msgid "Light"
 msgstr "Светлый"
 
-#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1428
+#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1447
 msgid "Line spacing"
 msgstr "Межстрочный интервал"
 
@@ -976,23 +988,23 @@ msgstr "Межстрочный интервал"
 msgid "Listen to sample"
 msgstr "Прослушать образец"
 
-#: src/malferma_libro/app.py:3023
+#: src/malferma_libro/app.py:3061
 msgid "Loading catalog…"
 msgstr "Загрузка каталога…"
 
-#: src/malferma_libro/app.py:2346
+#: src/malferma_libro/app.py:2384
 msgid "Loading page {page}"
 msgstr "Загрузка страницы {page}"
 
-#: src/malferma_libro/app.py:2347 src/malferma_libro/app.py:2454
+#: src/malferma_libro/app.py:2385 src/malferma_libro/app.py:2492
 msgid "Loading page {page}…"
 msgstr "Загрузка страницы {page}…"
 
-#: src/malferma_libro/app.py:1078
+#: src/malferma_libro/app.py:1084
 msgid "Loading page…"
 msgstr "Загрузка страницы…"
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1429
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1448
 msgid "Low vision mode"
 msgstr "Режим для слабовидящих"
 
@@ -1008,19 +1020,19 @@ msgstr "Увеличение лупы"
 msgid "Main menu"
 msgstr "Главное меню"
 
-#: src/malferma_libro/books.py:683 src/malferma_libro/books.py:706
+#: src/malferma_libro/books.py:706 src/malferma_libro/books.py:729
 msgid "Malformed internal EPUB link"
 msgstr "Повреждённая внутренняя ссылка EPUB"
 
-#: src/malferma_libro/search_ui.py:217
+#: src/malferma_libro/search_ui.py:222
 msgid "Matches: {count}"
 msgstr "Совпадений: {count}"
 
-#: src/malferma_libro/app.py:1393
+#: src/malferma_libro/app.py:1412
 msgid "Maximum text width"
 msgstr "Максимальная ширина текста"
 
-#: src/malferma_libro/app.py:1378
+#: src/malferma_libro/app.py:1397
 msgid "Minimize to tray when closing the window"
 msgstr "Сворачивать в трей при закрытии окна"
 
@@ -1028,7 +1040,7 @@ msgstr "Сворачивать в трей при закрытии окна"
 msgid "Mode"
 msgstr "Режим"
 
-#: src/malferma_libro/app.py:1430
+#: src/malferma_libro/app.py:1449
 msgid "Mouse gestures"
 msgstr "Жесты мышью"
 
@@ -1036,7 +1048,7 @@ msgstr "Жесты мышью"
 msgid "Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b."
 msgstr "Многофайловый DjVu не поддерживается. Сначала объедините книгу в один файл командой djvmcvt -b."
 
-#: src/malferma_libro/app.py:2799 src/malferma_libro/app.py:2800 src/malferma_libro/app.py:2802
+#: src/malferma_libro/app.py:2837 src/malferma_libro/app.py:2838 src/malferma_libro/app.py:2840
 msgid "My OPDS catalogues"
 msgstr "Мои OPDS-каталоги"
 
@@ -1044,19 +1056,19 @@ msgstr "Мои OPDS-каталоги"
 msgid "My books"
 msgstr "Мои книги"
 
-#: src/malferma_libro/app.py:2916
+#: src/malferma_libro/app.py:2954
 msgid "My library"
 msgstr "Моя библиотека"
 
-#: src/malferma_libro/app.py:2915
+#: src/malferma_libro/app.py:2953
 msgid "Name"
 msgstr "Название"
 
-#: src/malferma_libro/app.py:1130 src/malferma_libro/app.py:1431 src/malferma_libro/app.py:1432 src/malferma_libro/reader_preferences.py:110
+#: src/malferma_libro/app.py:1136 src/malferma_libro/app.py:1450 src/malferma_libro/app.py:1451 src/malferma_libro/reader_preferences.py:117
 msgid "Narration"
 msgstr "Озвучка"
 
-#: src/malferma_libro/app.py:2768 src/malferma_libro/app.py:974
+#: src/malferma_libro/app.py:2806 src/malferma_libro/app.py:974
 msgid "Next"
 msgstr "Далее"
 
@@ -1072,7 +1084,7 @@ msgstr "Следующая глава, страница или разворот"
 msgid "Next match"
 msgstr "Следующее совпадение"
 
-#: src/malferma_libro/reader_preferences.py:323
+#: src/malferma_libro/reader_preferences.py:334
 msgid "Next page"
 msgstr "Следующая страница"
 
@@ -1084,15 +1096,15 @@ msgstr "Следующая страница или разворот"
 msgid "Next search result"
 msgstr "Следующий результат поиска"
 
-#: src/malferma_libro/reader_preferences.py:322
+#: src/malferma_libro/reader_preferences.py:333
 msgid "Next spread"
 msgstr "Следующий разворот"
 
-#: src/malferma_libro/app.py:1358
+#: src/malferma_libro/app.py:1377
 msgid "Night"
 msgstr "Ночной"
 
-#: src/malferma_libro/outline_ui.py:51
+#: src/malferma_libro/outline_ui.py:63
 msgid "No book open"
 msgstr "Книга не открыта"
 
@@ -1104,15 +1116,15 @@ msgstr "Закладок пока нет."
 msgid "No catalog address was provided."
 msgstr "Не указан адрес каталога."
 
-#: src/malferma_libro/books.py:887
+#: src/malferma_libro/books.py:911
 msgid "No chapters with text were found in the EPUB file"
 msgstr "В файле EPUB не найдено глав с текстом"
 
-#: src/malferma_libro/app.py:3163 src/malferma_libro/library_ui.py:95 src/malferma_libro/search_ui.py:218
+#: src/malferma_libro/app.py:3201 src/malferma_libro/library_ui.py:95 src/malferma_libro/search_ui.py:223
 msgid "No results found."
 msgstr "Ничего не найдено."
 
-#: src/malferma_libro/app.py:3093
+#: src/malferma_libro/app.py:3131
 msgid "No supported direct download"
 msgstr "Нет поддерживаемой прямой загрузки"
 
@@ -1124,19 +1136,19 @@ msgstr "В DjVu не найден корректный каталог стран
 msgid "Not started"
 msgstr "Не начато"
 
-#: src/malferma_libro/books.py:1172
+#: src/malferma_libro/books.py:1207
 msgid "Note {number}"
 msgstr "Примечание {number}"
 
-#: src/malferma_libro/books.py:1151 src/malferma_libro/outline_ui.py:123 src/malferma_libro/outline_ui.py:70 src/malferma_libro/reader_preferences.py:104
+#: src/malferma_libro/books.py:1186 src/malferma_libro/outline_ui.py:137 src/malferma_libro/outline_ui.py:82 src/malferma_libro/reader_preferences.py:111
 msgid "Notes"
 msgstr "Примечания"
 
-#: src/malferma_libro/app.py:3028 src/malferma_libro/app.py:3029
+#: src/malferma_libro/app.py:3066 src/malferma_libro/app.py:3067
 msgid "OPDS catalog"
 msgstr "OPDS-каталог"
 
-#: src/malferma_libro/app.py:2918
+#: src/malferma_libro/app.py:2956
 msgid "OPDS catalog address"
 msgstr "Адрес OPDS-каталога"
 
@@ -1144,11 +1156,11 @@ msgstr "Адрес OPDS-каталога"
 msgid "One page"
 msgstr "Одна страница"
 
-#: src/malferma_libro/app.py:2794
+#: src/malferma_libro/app.py:2832
 msgid "Online OPDS libraries"
 msgstr "Сетевые библиотеки OPDS"
 
-#: src/malferma_libro/app.py:2762 src/malferma_libro/app.py:2986 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
+#: src/malferma_libro/app.py:2800 src/malferma_libro/app.py:3024 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
 msgid "Online libraries"
 msgstr "Сетевые библиотеки"
 
@@ -1160,11 +1172,11 @@ msgstr "Допустимы только адреса HTTP и HTTPS."
 msgid "Open"
 msgstr "Открыть"
 
-#: src/malferma_libro/app.py:1855 src/malferma_libro/bookmarks_ui.py:41
+#: src/malferma_libro/app.py:1877 src/malferma_libro/bookmarks_ui.py:41
 msgid "Open a book first."
 msgstr "Сначала откройте книгу."
 
-#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:2041 src/malferma_libro/library_ui.py:296
+#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:2064 src/malferma_libro/library_ui.py:296
 msgid "Open a book from the library."
 msgstr "Откройте книгу в библиотеке."
 
@@ -1180,15 +1192,15 @@ msgstr "Открыть закладку: {chapter}. {excerpt}"
 msgid "Open books"
 msgstr "Открыть книги"
 
-#: src/malferma_libro/reader_preferences.py:90
+#: src/malferma_libro/reader_preferences.py:97
 msgid "Open file button"
 msgstr "Кнопка открытия файла"
 
-#: src/malferma_libro/app.py:3087
+#: src/malferma_libro/app.py:3125
 msgid "Open section"
 msgstr "Открыть раздел"
 
-#: src/malferma_libro/app.py:1354
+#: src/malferma_libro/app.py:1373
 msgid "Open the last book at startup"
 msgstr "Открывать последнюю книгу при запуске"
 
@@ -1196,7 +1208,7 @@ msgstr "Открывать последнюю книгу при запуске"
 msgid "Opening book…"
 msgstr "Открытие книги…"
 
-#: src/malferma_libro/app.py:3299 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3337 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
 msgid "Open…"
 msgstr "Открыть…"
 
@@ -1216,23 +1228,23 @@ msgstr "Обработка PDF заняла слишком много време
 msgid "PDF zoom must be a positive number"
 msgstr "Масштаб PDF должен быть положительным числом"
 
-#: src/malferma_libro/app.py:1396
+#: src/malferma_libro/app.py:1415
 msgid "PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."
 msgstr "PDF, DjVu и CBZ сохраняют исходные шрифты и цвета; размер меняется масштабом."
 
-#: src/malferma_libro/app.py:1373
+#: src/malferma_libro/app.py:1392
 msgid "Page background"
 msgstr "Фон страницы"
 
-#: src/malferma_libro/app.py:1395
+#: src/malferma_libro/app.py:1414
 msgid "Page brightness, %"
 msgstr "Яркость страницы, %"
 
-#: src/malferma_libro/app.py:1356
+#: src/malferma_libro/app.py:1375
 msgid "Page colors and fonts are configured separately from the interface."
 msgstr "Цвета и шрифты страницы настраиваются отдельно от интерфейса."
 
-#: src/malferma_libro/reader_preferences.py:108
+#: src/malferma_libro/reader_preferences.py:115
 msgid "Page counter"
 msgstr "Счётчик страниц"
 
@@ -1248,19 +1260,19 @@ msgstr "Вписывание страницы"
 msgid "Page margins, px"
 msgstr "Поля страницы, пикс."
 
-#: src/malferma_libro/app.py:1405
+#: src/malferma_libro/app.py:1424
 msgid "Page rotation"
 msgstr "Поворот страниц"
 
-#: src/malferma_libro/reader_preferences.py:97
+#: src/malferma_libro/reader_preferences.py:104
 msgid "Page rotation button"
 msgstr "Кнопка поворота страницы"
 
-#: src/malferma_libro/reader_preferences.py:107
+#: src/malferma_libro/reader_preferences.py:114
 msgid "Page slider"
 msgstr "Ползунок страниц"
 
-#: src/malferma_libro/app.py:1114 src/malferma_libro/app.py:1119
+#: src/malferma_libro/app.py:1120 src/malferma_libro/app.py:1125
 msgid "Page text · search and read aloud"
 msgstr "Текст страницы · поиск и озвучка"
 
@@ -1276,7 +1288,7 @@ msgstr "На экран вверх"
 msgid "Page zoom, %"
 msgstr "Масштаб страницы, %"
 
-#: src/malferma_libro/books.py:1234 src/malferma_libro/books.py:1248 src/malferma_libro/cbz.py:508 src/malferma_libro/outline_ui.py:124 src/malferma_libro/outline_ui.py:90
+#: src/malferma_libro/books.py:1269 src/malferma_libro/books.py:1283 src/malferma_libro/cbz.py:508 src/malferma_libro/outline_ui.py:104 src/malferma_libro/outline_ui.py:138
 msgid "Page {number}"
 msgstr "Страница {number}"
 
@@ -1284,19 +1296,19 @@ msgstr "Страница {number}"
 msgid "Page {page}"
 msgstr "Страница {page}"
 
-#: src/malferma_libro/app.py:2423 src/malferma_libro/pagination.py:529
+#: src/malferma_libro/app.py:2461 src/malferma_libro/pagination.py:529
 msgid "Page {page} of {pages}"
 msgstr "Страница {page} из {pages}"
 
-#: src/malferma_libro/app.py:2743
+#: src/malferma_libro/app.py:2781
 msgid "Page {page} of {pages}  ·  {percent}% of the book"
 msgstr "Страница {page} из {pages}  ·  {percent}% книги"
 
-#: src/malferma_libro/outline_ui.py:72 src/malferma_libro/pagination.py:121 src/malferma_libro/pagination.py:122
+#: src/malferma_libro/outline_ui.py:84 src/malferma_libro/pagination.py:121 src/malferma_libro/pagination.py:122
 msgid "Pages"
 msgstr "Страницы"
 
-#: src/malferma_libro/reader_preferences.py:29 src/malferma_libro/reader_preferences.py:71 src/malferma_libro/reader_preferences.py:96
+#: src/malferma_libro/reader_preferences.py:103 src/malferma_libro/reader_preferences.py:29 src/malferma_libro/reader_preferences.py:71
 msgid "Pages side by side"
 msgstr "Страницы рядом"
 
@@ -1304,7 +1316,7 @@ msgstr "Страницы рядом"
 msgid "Pages {first}–{last} of {pages}"
 msgstr "Страницы {first}–{last} из {pages}"
 
-#: src/malferma_libro/app.py:1900
+#: src/malferma_libro/app.py:1922
 msgid "Pause"
 msgstr "Пауза"
 
@@ -1312,7 +1324,7 @@ msgstr "Пауза"
 msgid "Pause auto-scroll"
 msgstr "Приостановить автопрокрутку"
 
-#: src/malferma_libro/app.py:1920 src/malferma_libro/narration_ui.py:62
+#: src/malferma_libro/app.py:1942 src/malferma_libro/narration_ui.py:62
 msgid "Piper installation"
 msgstr "Установка Piper"
 
@@ -1320,7 +1332,7 @@ msgstr "Установка Piper"
 msgid "Piper model (*.onnx)"
 msgstr "Модель Piper (*.onnx)"
 
-#: src/malferma_libro/app.py:1920
+#: src/malferma_libro/app.py:1942
 msgid "Piper voices"
 msgstr "Голоса Piper"
 
@@ -1328,7 +1340,7 @@ msgstr "Голоса Piper"
 msgid "Press the new keyboard shortcut."
 msgstr "Нажмите новое сочетание клавиш."
 
-#: src/malferma_libro/reader_preferences.py:92
+#: src/malferma_libro/reader_preferences.py:99
 msgid "Previous and next buttons"
 msgstr "Кнопки «Назад» и «Вперёд»"
 
@@ -1344,7 +1356,7 @@ msgstr "Предыдущая глава, страница или разворо�
 msgid "Previous match"
 msgstr "Предыдущее совпадение"
 
-#: src/malferma_libro/reader_preferences.py:323
+#: src/malferma_libro/reader_preferences.py:334
 msgid "Previous page"
 msgstr "Предыдущая страница"
 
@@ -1356,15 +1368,15 @@ msgstr "Предыдущая страница или разворот"
 msgid "Previous search result"
 msgstr "Предыдущий результат поиска"
 
-#: src/malferma_libro/reader_preferences.py:322
+#: src/malferma_libro/reader_preferences.py:333
 msgid "Previous spread"
 msgstr "Предыдущий разворот"
 
-#: src/malferma_libro/app.py:3299
+#: src/malferma_libro/app.py:3337
 msgid "Quit application"
 msgstr "Закрыть приложение"
 
-#: src/malferma_libro/app.py:1128 src/malferma_libro/app.py:1901
+#: src/malferma_libro/app.py:1134 src/malferma_libro/app.py:1923
 msgid "Read aloud"
 msgstr "Озвучить"
 
@@ -1376,7 +1388,7 @@ msgstr "Чтение"
 msgid "Reading area magnifier"
 msgstr "Лупа области чтения"
 
-#: src/malferma_libro/reader_preferences.py:106
+#: src/malferma_libro/reader_preferences.py:113
 msgid "Reading bottom bar"
 msgstr "Нижняя панель чтения"
 
@@ -1384,7 +1396,7 @@ msgstr "Нижняя панель чтения"
 msgid "Reading navigation"
 msgstr "Навигация при чтении"
 
-#: src/malferma_libro/reader_preferences.py:109
+#: src/malferma_libro/reader_preferences.py:116
 msgid "Reading percentage"
 msgstr "Процент прочитанного"
 
@@ -1392,7 +1404,7 @@ msgstr "Процент прочитанного"
 msgid "Reading the MOBI book timed out."
 msgstr "Превышено время открытия книги MOBI."
 
-#: src/malferma_libro/reader_preferences.py:89
+#: src/malferma_libro/reader_preferences.py:96
 msgid "Reading toolbar"
 msgstr "Верхняя панель чтения"
 
@@ -1404,7 +1416,7 @@ msgstr "Недавние"
 msgid "Reference pages for the whole book"
 msgstr "Условные страницы всей книги"
 
-#: src/malferma_libro/app.py:1383
+#: src/malferma_libro/app.py:1402
 msgid "Remove added font"
 msgstr "Удалить добавленный шрифт"
 
@@ -1412,11 +1424,11 @@ msgstr "Удалить добавленный шрифт"
 msgid "Remove bookmark"
 msgstr "Удалить закладку"
 
-#: src/malferma_libro/app.py:2947
+#: src/malferma_libro/app.py:2985
 msgid "Remove catalogue"
 msgstr "Удалить каталог"
 
-#: src/malferma_libro/app.py:2814 src/malferma_libro/app.py:2945
+#: src/malferma_libro/app.py:2852 src/malferma_libro/app.py:2983
 msgid "Remove catalogue…"
 msgstr "Удалить каталог…"
 
@@ -1428,11 +1440,11 @@ msgstr "Восстановить все сочетания"
 msgid "Reset text size or page zoom"
 msgstr "Сбросить размер текста или масштаб страницы"
 
-#: src/malferma_libro/search_ui.py:310
+#: src/malferma_libro/search_ui.py:315
 msgid "Result {number} of {count}"
 msgstr "Результат {number} из {count}"
 
-#: src/malferma_libro/app.py:1900
+#: src/malferma_libro/app.py:1922
 msgid "Resume"
 msgstr "Продолжить"
 
@@ -1444,7 +1456,7 @@ msgstr "Повторить"
 msgid "Return to the position before searching"
 msgstr "Вернуться к месту до поиска"
 
-#: src/malferma_libro/app.py:1001 src/malferma_libro/app.py:2500
+#: src/malferma_libro/app.py:1001 src/malferma_libro/app.py:2538
 msgid "Rotate left"
 msgstr "Повернуть влево"
 
@@ -1452,7 +1464,7 @@ msgstr "Повернуть влево"
 msgid "Rotate page"
 msgstr "Повернуть страницу"
 
-#: src/malferma_libro/app.py:1002 src/malferma_libro/app.py:2500
+#: src/malferma_libro/app.py:1002 src/malferma_libro/app.py:2538
 msgid "Rotate right"
 msgstr "Повернуть вправо"
 
@@ -1460,35 +1472,35 @@ msgstr "Повернуть вправо"
 msgid "Save"
 msgstr "Сохранить"
 
-#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2776 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
+#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2814 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
 msgid "Search"
 msgstr "Найти"
 
-#: src/malferma_libro/app.py:2806 src/malferma_libro/app.py:2807
+#: src/malferma_libro/app.py:2844 src/malferma_libro/app.py:2845
 msgid "Search all catalogues"
 msgstr "Поиск по всем каталогам"
 
-#: src/malferma_libro/app.py:2428 src/malferma_libro/app.py:2439
+#: src/malferma_libro/app.py:2466 src/malferma_libro/app.py:2477
 msgid "Search and read aloud are available for the page's text."
 msgstr "Поиск и озвучка доступны в тексте страницы."
 
-#: src/malferma_libro/app.py:2772
+#: src/malferma_libro/app.py:2810
 msgid "Search books"
 msgstr "Поиск книг"
 
-#: src/malferma_libro/reader_preferences.py:94
+#: src/malferma_libro/reader_preferences.py:101
 msgid "Search button"
 msgstr "Кнопка поиска"
 
-#: src/malferma_libro/app.py:3180 src/malferma_libro/search_ui.py:118 src/malferma_libro/search_ui.py:186
+#: src/malferma_libro/app.py:3218 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:191
 msgid "Search cancelled."
 msgstr "Поиск отменён."
 
-#: src/malferma_libro/app.py:2808 src/malferma_libro/app.py:2809
+#: src/malferma_libro/app.py:2846 src/malferma_libro/app.py:2847
 msgid "Search one catalogue"
 msgstr "Поиск по одному каталогу"
 
-#: src/malferma_libro/app.py:1015 src/malferma_libro/app.py:2079 src/malferma_libro/search_ui.py:42
+#: src/malferma_libro/app.py:1015 src/malferma_libro/app.py:2103 src/malferma_libro/search_ui.py:45
 msgid "Search the whole book"
 msgstr "Поиск по всей книге"
 
@@ -1496,23 +1508,23 @@ msgstr "Поиск по всей книге"
 msgid "Search within the book"
 msgstr "Поиск по книге"
 
-#: src/malferma_libro/search_ui.py:156 src/malferma_libro/search_ui.py:189
+#: src/malferma_libro/search_ui.py:159 src/malferma_libro/search_ui.py:194
 msgid "Searching the book…"
 msgstr "Поиск по книге…"
 
-#: src/malferma_libro/app.py:3145
+#: src/malferma_libro/app.py:3183
 msgid "Searching…"
 msgstr "Идёт поиск…"
 
-#: src/malferma_libro/reader_preferences.py:103
+#: src/malferma_libro/reader_preferences.py:110
 msgid "Section headings"
 msgstr "Заголовки групп"
 
-#: src/malferma_libro/books.py:1142
+#: src/malferma_libro/books.py:1173
 msgid "Section {number}"
 msgstr "Раздел {number}"
 
-#: src/malferma_libro/storage.py:759 src/malferma_libro/storage.py:781
+#: src/malferma_libro/storage.py:763 src/malferma_libro/storage.py:785
 msgid "Select a book file."
 msgstr "Выберите файл книги."
 
@@ -1528,15 +1540,15 @@ msgstr "Выберите обычный файл DjVu"
 msgid "Select a regular PDF file"
 msgstr "Выберите обычный файл PDF"
 
-#: src/malferma_libro/app.py:1204
+#: src/malferma_libro/app.py:1217
 msgid "Select all"
 msgstr "Выделить всё"
 
-#: src/malferma_libro/app.py:1358
+#: src/malferma_libro/app.py:1377
 msgid "Sepia"
 msgstr "Сепия"
 
-#: src/malferma_libro/app.py:1301 src/malferma_libro/app.py:1307 src/malferma_libro/app.py:485 src/malferma_libro/shortcuts.py:34
+#: src/malferma_libro/app.py:1314 src/malferma_libro/app.py:1320 src/malferma_libro/app.py:485 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "Настройки"
 
@@ -1548,11 +1560,11 @@ msgstr "Сочетание занято: {action}"
 msgid "Show and focus the top bar"
 msgstr "Показать верхнюю панель и перейти к её кнопкам"
 
-#: src/malferma_libro/search_ui.py:216
+#: src/malferma_libro/search_ui.py:221
 msgid "Showing the first {count} matches. Refine your search."
 msgstr "Показаны первые {count} совпадений. Уточните запрос."
 
-#: src/malferma_libro/reader_preferences.py:101
+#: src/malferma_libro/reader_preferences.py:108
 msgid "Sidebar width, px"
 msgstr "Ширина боковой панели, пикс."
 
@@ -1568,7 +1580,7 @@ msgstr "Плавная"
 msgid "Some books could not be opened"
 msgstr "Некоторые книги не удалось открыть"
 
-#: src/malferma_libro/app.py:1442
+#: src/malferma_libro/app.py:1461
 msgid "Speed, %"
 msgstr "Скорость, %"
 
@@ -1592,7 +1604,7 @@ msgstr "Начало главы или страницы"
 msgid "Start, pause or resume narration"
 msgstr "Начать, приостановить или продолжить озвучку"
 
-#: src/malferma_libro/app.py:1129 src/malferma_libro/narration_ui.py:262
+#: src/malferma_libro/app.py:1135 src/malferma_libro/narration_ui.py:262
 msgid "Stop"
 msgstr "Стоп"
 
@@ -1600,31 +1612,31 @@ msgstr "Стоп"
 msgid "Stop narration"
 msgstr "Остановить озвучку"
 
-#: src/malferma_libro/books.py:1279
+#: src/malferma_libro/books.py:1314
 msgid "Supported formats: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, and CBZ"
 msgstr "Поддерживаются EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown и CBZ"
 
-#: src/malferma_libro/books.py:649
+#: src/malferma_libro/books.py:672
 msgid "Symbolic links are not allowed in book archives"
 msgstr "Символические ссылки в архиве книги запрещены"
 
-#: src/malferma_libro/app.py:1316 src/malferma_libro/appearance.py:21
+#: src/malferma_libro/app.py:1329 src/malferma_libro/appearance.py:21
 msgid "System"
 msgstr "Системный"
 
-#: src/malferma_libro/app.py:1386
+#: src/malferma_libro/app.py:1405
 msgid "TTF and OTF fonts are saved for this reader only."
 msgstr "Шрифты TTF и OTF сохраняются только для этой читалки."
 
-#: src/malferma_libro/books.py:1298
+#: src/malferma_libro/books.py:1333
 msgid "TXT files must use UTF-8 or Windows-1251 encoding"
 msgstr "TXT должен быть в кодировке UTF-8 или Windows-1251"
 
-#: src/malferma_libro/app.py:1403
+#: src/malferma_libro/app.py:1422
 msgid "Text contrast, %"
 msgstr "Контраст текста, %"
 
-#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1392
+#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1411
 msgid "Text size"
 msgstr "Размер текста"
 
@@ -1636,7 +1648,7 @@ msgstr "Текст озвучки должен быть строкой."
 msgid "The CBZ archive contains no supported images."
 msgstr "В архиве CBZ нет поддерживаемых изображений."
 
-#: src/malferma_libro/books.py:186
+#: src/malferma_libro/books.py:188
 msgid "The CBZ archive exceeds the permitted size (512 MiB)"
 msgstr "Архив CBZ превышает допустимый размер (512 МиБ)"
 
@@ -1688,19 +1700,19 @@ msgstr "Ширина страницы DjVu должна быть положит�
 msgid "The DjVu processor produced an invalid page image"
 msgstr "Обработчик DjVu создал недопустимое изображение страницы"
 
-#: src/malferma_libro/books.py:861
+#: src/malferma_libro/books.py:885
 msgid "The EPUB chapter order refers to a missing file"
 msgstr "Порядок глав EPUB ссылается на отсутствующий файл"
 
-#: src/malferma_libro/books.py:778
+#: src/malferma_libro/books.py:801
 msgid "The EPUB contains no book description"
 msgstr "EPUB не содержит описания книги"
 
-#: src/malferma_libro/books.py:783
+#: src/malferma_libro/books.py:806
 msgid "The EPUB is missing metadata, a file manifest, or the chapter order"
 msgstr "В EPUB отсутствуют метаданные, список файлов или порядок глав"
 
-#: src/malferma_libro/books.py:1196
+#: src/malferma_libro/books.py:1231
 msgid "The FB2 contains no readable text"
 msgstr "FB2 не содержит доступного текста"
 
@@ -1744,7 +1756,7 @@ msgstr "Обработчик PDF создал недопустимое изоб�
 msgid "The Piper voice files failed verification."
 msgstr "Файлы голоса Piper не прошли проверку."
 
-#: src/malferma_libro/books.py:1300
+#: src/malferma_libro/books.py:1335
 msgid "The TXT file contains binary data"
 msgstr "TXT содержит двоичные данные"
 
@@ -1752,7 +1764,7 @@ msgstr "TXT содержит двоичные данные"
 msgid "The address contains invalid characters."
 msgstr "Адрес содержит недопустимые символы."
 
-#: src/malferma_libro/books.py:1289 src/malferma_libro/books.py:187 src/malferma_libro/markup.py:74 src/malferma_libro/markup.py:78
+#: src/malferma_libro/books.py:1324 src/malferma_libro/books.py:189 src/malferma_libro/markup.py:74 src/malferma_libro/markup.py:78
 msgid "The book exceeds the size limit (64 MiB)"
 msgstr "Книга превышает допустимый размер (64 МиБ)"
 
@@ -1764,7 +1776,7 @@ msgstr "Книга превышает допустимый размер."
 msgid "The book is already in the library"
 msgstr "Книга уже в библиотеке"
 
-#: src/malferma_libro/books.py:661
+#: src/malferma_libro/books.py:684
 msgid "The book is missing a file: {name}"
 msgstr "В книге отсутствует файл: {name}"
 
@@ -1772,11 +1784,11 @@ msgstr "В книге отсутствует файл: {name}"
 msgid "The book is ready to read in your library."
 msgstr "Книга готова к чтению в библиотеке."
 
-#: src/malferma_libro/storage.py:452 src/malferma_libro/storage.py:472
+#: src/malferma_libro/storage.py:456 src/malferma_libro/storage.py:476
 msgid "The book list and settings were restored from the latest backup."
 msgstr "Список книг и настройки восстановлены из последней резервной копии."
 
-#: src/malferma_libro/books.py:1112 src/malferma_libro/books.py:841 src/malferma_libro/markup.py:121 src/malferma_libro/markup.py:242 src/malferma_libro/markup.py:412 src/malferma_libro/markup.py:467
+#: src/malferma_libro/books.py:1136 src/malferma_libro/books.py:864 src/malferma_libro/markup.py:121 src/malferma_libro/markup.py:242 src/malferma_libro/markup.py:415 src/malferma_libro/markup.py:470
 msgid "The book text exceeds the size limit"
 msgstr "Текст книги превышает допустимый размер"
 
@@ -1788,7 +1800,7 @@ msgstr "Книга «{title}» уже добавлена. Сохранённые
 msgid "The bookmark is no longer available."
 msgstr "Закладка больше недоступна."
 
-#: src/malferma_libro/storage.py:281
+#: src/malferma_libro/storage.py:285
 msgid "The catalog address must begin with http:// or https:// and contain no password."
 msgstr "Адрес каталога должен начинаться с http:// или https:// и не содержать пароль."
 
@@ -1812,15 +1824,15 @@ msgstr "Файл не содержит доступного текста."
 msgid "The file is not a DjVu document"
 msgstr "Файл не является документом DjVu"
 
-#: src/malferma_libro/books.py:1058
+#: src/malferma_libro/books.py:1082
 msgid "The file is not an FB2 book"
 msgstr "Файл не является книгой FB2"
 
-#: src/malferma_libro/storage.py:449 src/malferma_libro/storage.py:464
+#: src/malferma_libro/storage.py:453 src/malferma_libro/storage.py:468
 msgid "The library file is damaged. The original file was preserved: {preserved}"
 msgstr "Файл библиотеки повреждён. Исходный файл сохранён: {preserved}"
 
-#: src/malferma_libro/storage.py:290
+#: src/malferma_libro/storage.py:294
 msgid "The library was created with a newer version of the application. Please update the application."
 msgstr "Библиотека создана более новой версией программы. Обновите приложение."
 
@@ -1828,7 +1840,7 @@ msgstr "Библиотека создана более новой версией
 msgid "The markup file contains binary data."
 msgstr "Файл разметки содержит двоичные данные."
 
-#: src/malferma_libro/books.py:466 src/malferma_libro/markup.py:43
+#: src/malferma_libro/books.py:469 src/malferma_libro/markup.py:43
 msgid "The markup file is too complex."
 msgstr "Файл разметки слишком сложный."
 
@@ -1836,15 +1848,15 @@ msgstr "Файл разметки слишком сложный."
 msgid "The note is too long: maximum {limit} characters."
 msgstr "Заметка слишком длинная: максимум {limit} символов."
 
-#: src/malferma_libro/storage.py:210
+#: src/malferma_libro/storage.py:214
 msgid "The position in the book must be a nonnegative integer."
 msgstr "Положение в книге должно быть целым неотрицательным числом."
 
-#: src/malferma_libro/app.py:1387
+#: src/malferma_libro/app.py:1406
 msgid "The quick brown fox jumps over the lazy dog."
 msgstr "Съешь ещё этих мягких французских булок, да выпей чаю."
 
-#: src/malferma_libro/storage.py:358
+#: src/malferma_libro/storage.py:362
 msgid "The read-aloud language “{language}” is no longer supported. Automatic language detection has been selected."
 msgstr "Язык озвучки «{language}» больше не поддерживается. Выбрано автоматическое определение языка."
 
@@ -1876,19 +1888,19 @@ msgstr "Сервер вернул файл неподдерживаемого т
 msgid "The server sent an incomplete file."
 msgstr "Сервер передал неполный файл."
 
-#: src/malferma_libro/books.py:1220 src/malferma_libro/books.py:1284 src/malferma_libro/mobi.py:39
+#: src/malferma_libro/books.py:1255 src/malferma_libro/books.py:1319 src/malferma_libro/mobi.py:39
 msgid "The specified path is not a file"
 msgstr "Указанный путь не является файлом"
 
-#: src/malferma_libro/books.py:1303
+#: src/malferma_libro/books.py:1338
 msgid "The text file is empty"
 msgstr "Текстовый файл пуст"
 
-#: src/malferma_libro/books.py:654
+#: src/malferma_libro/books.py:677
 msgid "The uncompressed book exceeds the size limit"
 msgstr "Распакованный размер книги превышает допустимый предел"
 
-#: src/malferma_libro/app.py:3038
+#: src/malferma_libro/app.py:3076
 msgid "There are no books in this section."
 msgstr "В этом разделе книг нет."
 
@@ -1900,7 +1912,7 @@ msgstr "Эта книга MOBI защищена DRM."
 msgid "This book format is not supported."
 msgstr "Этот формат книги не поддерживается."
 
-#: src/malferma_libro/storage.py:1005
+#: src/malferma_libro/storage.py:1009
 msgid "This catalog has already been added."
 msgstr "Этот каталог уже добавлен."
 
@@ -1912,11 +1924,11 @@ msgstr "Каталог не предоставляет поиск OPDS."
 msgid "This file is not a MOBI book."
 msgstr "Этот файл не является книгой MOBI."
 
-#: src/malferma_libro/app.py:1868
+#: src/malferma_libro/app.py:1890
 msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
 msgstr "На этой странице нет доступного текста для озвучки. Распознавание сканов пока не поддерживается."
 
-#: src/malferma_libro/app.py:2429 src/malferma_libro/app.py:2440
+#: src/malferma_libro/app.py:2467 src/malferma_libro/app.py:2478
 msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 msgstr "Страница без текстового слоя. Скан доступен для просмотра; OCR пока не поддерживается."
 
@@ -1936,7 +1948,7 @@ msgstr "Для воспроизведения озвучки установит�
 msgid "To read DjVu, install the djvulibre-bin package: sudo apt install djvulibre-bin."
 msgstr "Для чтения DjVu установите пакет djvulibre-bin: sudo apt install djvulibre-bin."
 
-#: src/malferma_libro/markup.py:418
+#: src/malferma_libro/markup.py:421
 msgid "To read Markdown, install the python3-markdown-it package."
 msgstr "Для чтения Markdown установите пакет python3-markdown-it."
 
@@ -1948,19 +1960,19 @@ msgstr "Для чтения PDF установите пакет poppler-utils: s
 msgid "To read aloud, install Piper by following the instructions in the user guide."
 msgstr "Для озвучки установите Piper по инструкции в руководстве пользователя."
 
-#: src/malferma_libro/books.py:631
+#: src/malferma_libro/books.py:654
 msgid "Too many files in the book archive"
 msgstr "Слишком много файлов в архиве книги"
 
-#: src/malferma_libro/app.py:1409
+#: src/malferma_libro/app.py:1428
 msgid "Toolbar rotation direction"
 msgstr "Направление поворота кнопкой"
 
-#: src/malferma_libro/reader_preferences.py:89
+#: src/malferma_libro/reader_preferences.py:96
 msgid "Top bar height, px"
 msgstr "Высота верхней панели, пикс."
 
-#: src/malferma_libro/app.py:1865
+#: src/malferma_libro/app.py:1887
 msgid "Try loading the page again."
 msgstr "Повторите загрузку страницы."
 
@@ -1972,7 +1984,7 @@ msgstr "Две страницы"
 msgid "Unknown author"
 msgstr "Автор не указан"
 
-#: src/malferma_libro/storage.py:292
+#: src/malferma_libro/storage.py:296
 msgid "Unknown library file version."
 msgstr "Неизвестная версия файла библиотеки."
 
@@ -1992,7 +2004,7 @@ msgstr "Неподдерживаемая структура документа D
 msgid "Unsupported DjVu document type"
 msgstr "Неподдерживаемый тип документа DjVu"
 
-#: src/malferma_libro/books.py:864
+#: src/malferma_libro/books.py:888
 msgid "Unsupported EPUB chapter format: {media}"
 msgstr "Неподдерживаемый формат главы EPUB: {media}"
 
@@ -2004,7 +2016,7 @@ msgstr "Без названия"
 msgid "Use Ctrl, Alt or a function key."
 msgstr "Используйте Ctrl, Alt или функциональную клавишу."
 
-#: src/malferma_libro/reader_preferences.py:156
+#: src/malferma_libro/reader_preferences.py:165
 msgid "Use theme background"
 msgstr "Вернуть цвет темы"
 
@@ -2028,7 +2040,7 @@ msgstr "Модель голоса не установлена"
 msgid "Voice ready: {voice}"
 msgstr "Голос готов: {voice}"
 
-#: src/malferma_libro/app.py:1865
+#: src/malferma_libro/app.py:1887
 msgid "Wait for the page to load."
 msgstr "Дождитесь загрузки страницы."
 
@@ -2036,7 +2048,7 @@ msgstr "Дождитесь загрузки страницы."
 msgid "Waiting for data…"
 msgstr "Ожидание данных…"
 
-#: src/malferma_libro/app.py:1353
+#: src/malferma_libro/app.py:1372
 msgid "Window appearance"
 msgstr "Оформление окна"
 
@@ -2044,7 +2056,7 @@ msgstr "Оформление окна"
 msgid "XML nesting is too deep"
 msgstr "слишком большая вложенность XML"
 
-#: src/malferma_libro/app.py:1311
+#: src/malferma_libro/app.py:1324
 msgid "Your desktop environment controls system fonts, scaling, and window buttons. Widgets use libadwaita."
 msgstr "Системные шрифты, масштаб и оконные кнопки задаёт рабочая среда. Виджеты используют libadwaita."
 
@@ -2052,11 +2064,11 @@ msgstr "Системные шрифты, масштаб и оконные кно
 msgid "Your library"
 msgstr "Моя библиотека"
 
-#: src/malferma_libro/illustration_ui.py:340
+#: src/malferma_libro/illustration_ui.py:339
 msgid "Zoom in"
 msgstr "Увеличить"
 
-#: src/malferma_libro/illustration_ui.py:339
+#: src/malferma_libro/illustration_ui.py:338
 msgid "Zoom out"
 msgstr "Уменьшить"
 
@@ -2064,7 +2076,7 @@ msgstr "Уменьшить"
 msgid "too many XML elements"
 msgstr "слишком много элементов XML"
 
-#: src/malferma_libro/books.py:864
+#: src/malferma_libro/books.py:888
 msgid "unspecified"
 msgstr "не указан"
 
@@ -2076,35 +2088,35 @@ msgstr "{APP_NAME} {__version__} — читалка EPUB, MOBI, FB2, TXT, HTML/X
 msgid "{count} of {limit} characters"
 msgstr "{count} из {limit} символов"
 
-#: src/malferma_libro/books.py:239 src/malferma_libro/books.py:245 src/malferma_libro/markup.py:138
+#: src/malferma_libro/books.py:241 src/malferma_libro/books.py:247 src/malferma_libro/markup.py:138
 msgid "{label}: DTD and XML entity declarations are not allowed"
 msgstr "{label}: объявления DTD и сущностей XML запрещены"
 
-#: src/malferma_libro/books.py:575
+#: src/malferma_libro/books.py:597
 msgid "{label}: DTD declarations are not allowed"
 msgstr "{label}: объявления DTD запрещены"
 
-#: src/malferma_libro/books.py:586
+#: src/malferma_libro/books.py:608
 msgid "{label}: could not read the EPUB text"
 msgstr "{label}: не удалось прочитать текст EPUB"
 
-#: src/malferma_libro/markup.py:117 src/malferma_libro/markup.py:371 src/malferma_libro/markup.py:465
+#: src/malferma_libro/markup.py:117 src/malferma_libro/markup.py:371 src/malferma_libro/markup.py:468
 msgid "{label}: could not read the text."
 msgstr "{label}: не удалось прочитать текст."
 
-#: src/malferma_libro/books.py:572
+#: src/malferma_libro/books.py:594
 msgid "{label}: entity declarations are not allowed"
 msgstr "{label}: объявления сущностей запрещены"
 
-#: src/malferma_libro/books.py:251
+#: src/malferma_libro/books.py:253
 msgid "{label}: malformed XML"
 msgstr "{label}: повреждённый XML"
 
-#: src/malferma_libro/books.py:233
+#: src/malferma_libro/books.py:235
 msgid "{label}: the XML exceeds the size limit"
 msgstr "{label}: XML превышает допустимый размер"
 
-#: src/malferma_libro/app.py:2747 src/malferma_libro/library_ui.py:130 src/malferma_libro/library_ui.py:201
+#: src/malferma_libro/app.py:2785 src/malferma_libro/library_ui.py:130 src/malferma_libro/library_ui.py:201
 msgid "{percent}% read"
 msgstr "{percent}% прочитано"
 

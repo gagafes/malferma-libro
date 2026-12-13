@@ -105,6 +105,8 @@ class Chapter:
     images: list[InlineImage] = field(default_factory=list)
     footnotes: list[Footnote] = field(default_factory=list)
     links: list[BookLink] = field(default_factory=list)
+    headings: list[tuple[int, int, int]] = field(default_factory=list)
+    display_title: str = ""
 
 
 @dataclass
@@ -408,6 +410,7 @@ class _TextHTML(HTMLParser):
         self.parts: list[str] = []
         self.hidden: list[str] = []
         self.heading_parts: list[str] = []
+        self.heading_levels: list[int] = []
         self.heading = ""
         self.heading_tag: str | None = None
         self.pre_depth = 0
@@ -500,6 +503,21 @@ class _TextHTML(HTMLParser):
             self.note_links.append((href, bool({"noteref", "doc-noteref"}.intersection(tokens))))
             self.note_positions[("start", index)] = self.length
             self.note_frames.setdefault(len(self.elements), []).append(("end", index))
+        level = tag[1:] if tag in {"h1", "h2", "h3", "h4", "h5", "h6"} else None
+        if not level and attributes.get("role") == "heading":
+            level = attributes.get("aria-level") or "2"
+        if not level and tag in {"p", "div"}:
+            style = re.search(r"(?:^|\s)(?:h|heading)[_-]?([1-6])(?=\s|$)",
+                              attributes.get("class") or "", re.IGNORECASE)
+            if style:
+                level = style.group(1)
+            elif tag == "p" and "title" in (attributes.get("epub:type") or "").split():
+                level = "2"
+        if level and tag not in self._void:
+            index = len(self.heading_levels)
+            self.heading_levels.append(int(level) if level in {"1", "2", "3", "4", "5", "6"} else 2)
+            self.note_positions[("heading-start", index)] = self.length
+            self.note_frames.setdefault(len(self.elements), []).append(("heading-end", index))
         if tag in {"h1", "h2", "h3", "h4", "h5", "h6"} and not self.heading:
             self.heading_tag = tag
             self.heading_parts = []
@@ -562,6 +580,19 @@ class _HTMLContent:
     images: list[_ImageReference] = field(default_factory=list)
     note_links: list[tuple[int, int, str, bool]] = field(default_factory=list)
     note_ends: dict[str, int] = field(default_factory=dict)
+    headings: list[tuple[int, int, int]] = field(default_factory=list)
+
+
+def heading_ranges(text, positions, levels):
+    result = []
+    for index, level in enumerate(levels):
+        start = positions[("heading-start", index)]
+        end = positions.get(("heading-end", index), start)
+        while end > start and text[end - 1].isspace():
+            end -= 1
+        if start < end:
+            result.append((start, end, level))
+    return result
 
 
 def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLContent:
@@ -596,7 +627,8 @@ def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLCont
              for i, (href, explicit) in enumerate(parser.note_links) if ("end", i) in mapped]
     ends = {key[1]: offset for key, offset in mapped.items()
             if isinstance(key, tuple) and key[0] == "target"}
-    return _HTMLContent(text, parser.heading, anchors, parser.anchor_kinds, kind, images, links, ends)
+    return _HTMLContent(text, parser.heading, anchors, parser.anchor_kinds, kind, images, links, ends,
+                        heading_ranges(text, mapped, parser.heading_levels))
 
 
 def _html(data: bytes, label: str) -> tuple[str, str]:
@@ -848,7 +880,8 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
             title_kind = _title_kind(chapter_title) if first_link is None or not first_link.fragment or content.anchors.get(first_link.fragment, 0) == 0 else ""
             kind = content.kind or _title_kind(content.heading) or title_kind or "chapter"
             levels = [link.level for link in document_links]
-            chapters.append(Chapter(chapter_title, content.text, kind, min(levels, default=0), content.anchors, images))
+            chapters.append(Chapter(chapter_title, content.text, kind, min(levels, default=0), content.anchors, images,
+                                    headings=content.headings))
             locations.setdefault(chapter_path, len(chapters) - 1)
             details[chapter_path] = content
 
@@ -1119,7 +1152,10 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
     note_targets: dict[str, str] = {}
 
     def section(node: ET.Element, default_title: str, level: int, inherited: str = "chapter") -> None:
-        source_title = _inline(_child(node, "title"))
+        title_element = _child(node, "title")
+        source_title = _inline(title_element)
+        if title_element is not None and _children(title_element, "p"):
+            source_title = " ".join(filter(None, map(_inline, _children(title_element, "p"))))
         chapter_title = source_title or default_title
         kind = _element_kind(node) or _title_kind(source_title) or inherited
         if kind == "notes":
@@ -1131,7 +1167,11 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
         chapter_index = len(chapters)
         entry = None
         if text or images:
-            chapter = Chapter(chapter_title, text, kind, max(0, level), anchors, images)
+            # Keep titles outside the canonical body: existing FB2 bookmarks,
+            # links, narration and reading positions count body characters.
+            heading = source_title if source_title != text.partition("\n")[0] else ""
+            chapter = Chapter(chapter_title, text, kind, max(0, level), anchors, images,
+                              display_title=heading)
             append_chapter(chapter)
             if references:
                 pending_links.append((chapter, references))
@@ -1142,8 +1182,12 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
             section(child, _("Section {number}").format(number=text_chapters + 1), level + 1, kind)
         if entry is not None and chapter_index == len(chapters):
             outline.remove(entry)
-        elif entry is not None and not text and not images and node.get("id"):
-            chapters[chapter_index].anchors.setdefault(node.attrib["id"], 0)
+        elif entry is not None and not text and not images:
+            first = chapters[chapter_index]
+            if node.get("id"):
+                first.anchors.setdefault(node.attrib["id"], 0)
+            if source_title and source_title != first.display_title:
+                first.display_title = (source_title + "\n" + first.display_title).rstrip()
 
     for body in bodies:
         body_kind = _element_kind(body)

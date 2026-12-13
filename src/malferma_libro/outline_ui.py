@@ -15,6 +15,18 @@ from .live_i18n import localized as _
 class OutlineMixin:
     """Present real chapter/section titles and keep notes in a separate group."""
 
+    def set_book_direction(self, rtl):
+        direction = Gtk.TextDirection.RTL if rtl else Gtk.TextDirection.LTR
+        self.reader_split.set_direction(direction)
+        self.reader_split.set_sidebar_position(Gtk.PackType.START)
+        self.reader_split.get_sidebar().set_direction(direction)
+        self.toc.set_direction(direction)
+        self.contents_heading.set_direction(direction)
+        self.contents_heading.set_xalign(1 if rtl else 0)
+        self.text_columns.set_direction(direction)
+        for view in (self.text_view, *(view for _scroll, view in self.extra_text_columns)):
+            view.set_direction(direction)
+
     def build_sidebar(self):
         from .app import accessible_label, label
 
@@ -73,6 +85,8 @@ class OutlineMixin:
         else:
             title = _("Chapters")
         heading = label(title, "caption-heading", wrap=True)
+        heading.set_direction(self.toc.get_direction())
+        heading.set_xalign(1 if self.toc.get_direction() == Gtk.TextDirection.RTL else 0)
         heading.add_css_class("dim-label")
         heading.set_margin_start(12)
         heading.set_margin_end(8)
@@ -206,7 +220,10 @@ class OutlineMixin:
         row.outline_level = item.level
         row.outline_kind = item.kind
         row.outline_group = "notes" if item.notes else "pages" if self.is_paged() else "chapters"
+        direction = self.toc.get_direction()
+        row.set_direction(direction)
         content = Gtk.Box(spacing=7)
+        content.set_direction(direction)
         content.set_margin_start(10 + min(item.level, 3) * 10)
         content.set_margin_end(8)
         content.set_margin_top(6)
@@ -225,6 +242,8 @@ class OutlineMixin:
         icon.set_margin_top(2)
         content.append(icon)
         title_label = label(item.title, wrap=True)
+        title_label.set_direction(direction)
+        title_label.set_xalign(1 if direction == Gtk.TextDirection.RTL else 0)
         title_label.set_lines(3)
         title_label.set_max_width_chars(22)
         title_label.set_ellipsize(Pango.EllipsizeMode.END)
@@ -269,6 +288,11 @@ class OutlineMixin:
                 or self._closing or self.book is None
                 or row.outline_generation != self._outline_generation):
             return
-        self.display_chapter(row.chapter_index, row.outline_offset)
+        # Markdown/HTML headings share one chapter. Navigate in the live
+        # buffer instead of replacing its text and invalidating the layout.
+        if self.book.format in {"Markdown", "HTML"} and row.chapter_index == self.chapter_index:
+            self.jump_to_link(row.chapter_index, row.outline_offset)
+        else:
+            self.display_chapter(row.chapter_index, row.outline_offset)
         if self.reader_split.get_collapsed():
             self.reader_split.set_show_sidebar(False)

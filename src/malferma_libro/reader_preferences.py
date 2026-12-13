@@ -77,6 +77,13 @@ class ReaderPreferencesMixin:
         self.turn_animation_selector.connect("notify::selected", self.turn_animation_changed)
         row(reading, _("Automatic page margins"), self.auto_text_layout_switch)
         row(reading, _("Page margins, px"), self.reader_margin)
+        self.indent_size = Gtk.SpinButton.new_with_range(0, 120, 1)
+        self.indent_size.set_value(settings["paragraph_indent"])
+        self.justify_switch = Gtk.Switch(active=settings["justify_text"])
+        row(reading, _("First-line indent, px"), self.indent_size)
+        row(reading, _("Justify text"), self.justify_switch)
+        self.indent_size.connect("value-changed", self.reader_layout_preferences_changed)
+        self.justify_switch.connect("notify::active", self.reader_layout_preferences_changed)
         row(reading, _("Hyphenate long words"), self.text_hyphenation_switch)
         self.page_layout_selector.connect("notify::selected", self.reader_layout_preferences_changed)
         self.auto_text_layout_switch.connect("notify::active", self.reader_layout_preferences_changed)
@@ -138,6 +145,8 @@ class ReaderPreferencesMixin:
         self.turn_animation_selector.set_selected(PAGE_TURN_MODES.index(settings["page_turn_animation"]))
         self.auto_text_layout_switch.set_active(settings["auto_text_layout"])
         self.reader_margin.set_value(settings["reader_margin"])
+        self.indent_size.set_value(settings["paragraph_indent"])
+        self.justify_switch.set_active(settings["justify_text"])
         self.text_hyphenation_switch.set_active(settings["text_hyphenation"])
         self.sync_page_layout_menu()
         for key, switch in self.reader_element_switches.items():
@@ -224,6 +233,8 @@ class ReaderPreferencesMixin:
             "auto_page_layout": selected == AUTOMATIC_PAGE_OPTION,
             "auto_text_layout": self.auto_text_layout_switch.get_active(),
             "reader_margin": self.reader_margin.get_value_as_int(),
+            "paragraph_indent": self.indent_size.get_value_as_int(),
+            "justify_text": self.justify_switch.get_active(),
             "text_hyphenation": self.text_hyphenation_switch.get_active(),
         }
         if selected < AUTOMATIC_PAGE_OPTION:
@@ -358,6 +369,10 @@ class ReaderPreferencesMixin:
         self.update_page_insets()
         if hasattr(self, "reader_margin"):
             self.reader_margin.set_sensitive(not settings["auto_text_layout"])
+        for key, tag in self._reader_direction_tags.items():
+            alignment = Gtk.Justification.RIGHT if key == "rtl" else Gtk.Justification.LEFT
+            tag.set_property("justification", Gtk.Justification.FILL if settings["justify_text"] and not paged else alignment)
+            tag.set_property("indent", 0 if paged else settings["paragraph_indent"])
         self.reader_hyphens_tag.set_property("insert-hyphens", settings["text_hyphenation"])
         self._reader_layout_key = None
         if hasattr(self, "_illustration_items"):
