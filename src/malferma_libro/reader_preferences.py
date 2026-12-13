@@ -369,8 +369,9 @@ class ReaderPreferencesMixin:
         self.update_page_insets()
         if hasattr(self, "reader_margin"):
             self.reader_margin.set_sensitive(not settings["auto_text_layout"])
-        for key, tag in self._reader_direction_tags.items():
-            alignment = Gtk.Justification.RIGHT if key == "rtl" else Gtk.Justification.LEFT
+        # GTK mirrors LEFT (start) automatically for RTL paragraphs.
+        for tag in self._reader_direction_tags.values():
+            alignment = Gtk.Justification.LEFT
             tag.set_property("justification", Gtk.Justification.FILL if settings["justify_text"] and not paged else alignment)
             tag.set_property("indent", 0 if paged else settings["paragraph_indent"])
         self.reader_hyphens_tag.set_property("insert-hyphens", settings["text_hyphenation"])

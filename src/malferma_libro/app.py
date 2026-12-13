@@ -1063,7 +1063,7 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
             "ltr": self.buffer.create_tag("reader-ltr", direction=Gtk.TextDirection.LTR,
                                           justification=Gtk.Justification.LEFT),
             "rtl": self.buffer.create_tag("reader-rtl", direction=Gtk.TextDirection.RTL,
-                                          justification=Gtk.Justification.RIGHT),
+                                          justification=Gtk.Justification.LEFT),
         }
         self.heading_tags = tuple(
             self.buffer.create_tag(f"heading-{level}", scale=scale, weight=Pango.Weight.MEDIUM,

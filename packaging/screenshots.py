@@ -279,7 +279,7 @@ def _check_fixture(root, scene):
                 "كانت المدينة هادئة في الصباح الباكر. أشرقت الشمس وفتحت المقاهي أبوابها. " * 5 + "\n\n") * 8
         else:
             content = ("[TOC]\n\n# Город\n\n## Утро\n\nCafé, café, CAFÉ.\n\n"
-                       + prose + "\n\n## Утро\n\n" + (prose + "\n\n") * 8)
+                       + prose * 4 + "\n\n## Утро\n\n" + (prose + "\n\n") * 8)
     path.write_text(content, encoding="utf-8")
     book = load_book(path)
     return library, library.import_book(path, book), book
@@ -345,7 +345,7 @@ def _capture(scene: str, output: Path) -> dict:
     application.register(None)
     window = ReaderWindow(application)
     try:
-        window.set_default_size(900 if scene == "markdown" else WIDTH, HEIGHT)
+        window.set_default_size(1120 if scene == "markdown" else WIDTH, HEIGHT)
         window.present()
         _pump(GLib, 0.3)
         window.show_book(record, book)
@@ -363,6 +363,16 @@ def _capture(scene: str, output: Path) -> dict:
             elif scene == "markdown":
                 window.header_larger.emit("clicked")
                 assert len(book.outline) == 3
+                _pump(GLib, 0.6)
+                row = window.toc.get_row_at_index(2)
+                assert row.outline_offset == book.outline[2].offset
+                window.toc.emit("row-activated", row)
+                _pump(GLib, 0.8)
+                assert window.current_offset() > 0, "Second duplicate heading did not navigate"
+                window.toc.emit("row-activated", window.toc.get_row_at_index(0))
+                _pump(GLib, 0.7)
+                if window.reader_split.get_collapsed():
+                    window.reader_split.set_show_sidebar(False)
             elif scene == "rtl":
                 assert window.toc.get_direction() == Gtk.TextDirection.RTL
             elif scene == "fb2-dark":
@@ -376,7 +386,7 @@ def _capture(scene: str, output: Path) -> dict:
             window.refresh_library()
             def covers_ready():
                 visible = [widget for widget in window._cover_targets if widget.get_mapped()]
-                return len(visible) >= 4 and all(widget.cover_loaded for widget in visible)
+                return len(visible) >= 3 and all(widget.cover_loaded for widget in visible)
 
             _wait(GLib, covers_ready, "Visible covers did not finish loading")
         else:
