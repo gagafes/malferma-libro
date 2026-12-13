@@ -35,7 +35,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SKOVORODA_SCENE = "skovoroda-dark"
-CHECKS = ("markdown", "fb2-dark", "rtl", "search", "preferences")
+CHECKS = ("markdown", "fb2-dark", "rtl", "search", "preferences", "compact", "hidpi-dark")
 SCENES = ("reading-light", "reading-dark", "library-light", SKOVORODA_SCENE, *CHECKS)
 WIDTH, HEIGHT = 1440, 1000
 POEM_SOURCE = "https://uk.wikisource.org/wiki/Сторінка:Леся_Українка._На_крилах_пісень._1892.pdf/28"
@@ -345,7 +345,9 @@ def _capture(scene: str, output: Path) -> dict:
     application.register(None)
     window = ReaderWindow(application)
     try:
-        window.set_default_size(1120 if scene == "markdown" else WIDTH, HEIGHT)
+        compact = scene in ("compact", "hidpi-dark")
+        window.set_default_size(900 if compact else 1120 if scene == "markdown" else WIDTH,
+                                570 if compact else HEIGHT)
         window.present()
         _pump(GLib, 0.3)
         window.show_book(record, book)
@@ -411,7 +413,12 @@ def _capture(scene: str, output: Path) -> dict:
         if data[:8] != b"\x89PNG\r\n\x1a\n":
             raise RuntimeError("The native screenshot was not saved as PNG")
         width, height = struct.unpack(">II", data[16:24])
-        return {"file": output.name, "scene": scene, "width": width, "height": height,
+        scale = window.get_scale_factor()
+        if compact:
+            assert scale == (2 if scene == "hidpi-dark" else 1)
+            assert width <= 1920 and height <= 1200
+            assert window.text_view.get_mapped()
+        return {"scale": scale, "file": output.name, "scene": scene, "width": width, "height": height,
                 "window_width": window_width, "window_height": window_height,
                 "sha256": hashlib.sha256(data).hexdigest(),
                 "captured_at": datetime.now(timezone.utc).isoformat(),
@@ -455,6 +462,7 @@ def main() -> int:
                                 "GSETTINGS_BACKEND": "memory", "GTK_CSD": "1",
                                 "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "LANGUAGE": "en"})
             environment.pop("GTK_THEME", None)
+            environment["GDK_SCALE"] = "2" if scene == "hidpi-dark" else "1"
             (root / "runtime").mkdir(mode=0o700)
             # Scene is one of the literal SCENES names and is passed without a shell.
             result = subprocess.run(  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-tainted-env-args.dangerous-subprocess-use-tainted-env-args
@@ -468,7 +476,7 @@ def main() -> int:
             captures.append(json.loads(result.stdout.strip().splitlines()[-1]))
             print(f"Captured {scene}.png", flush=True)
     manifest = {"capture_method": "Unaltered native X11 window captured with ImageMagick import",
-                "scale": 1, "screenshots": captures,
+                "screenshots": captures,
                 "content": {"poem": "Леся Українка. Надія (1880), original Ukrainian text",
                             "poem_source": POEM_SOURCE,
                             "poem_license": "Public domain (author died in 1913)",
