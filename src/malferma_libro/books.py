@@ -83,6 +83,7 @@ class BookLink:
     chapter: int | None = None
     offset: int = 0
     url: str = ""
+    show_contents: bool = False
 
 
 def web_link(href: str) -> bool:

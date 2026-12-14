@@ -334,6 +334,23 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(window.library_content.get_visible_child_name(), "books")
         self.assertEqual(arriving.last_opened_book()["bookmarks"][0]["note"], "Keep this note")
 
+    def test_markdown_contents_link_opens_outline_without_changing_text(self):
+        from malferma_libro.markup import load_markdown
+
+        path = self.root / "contents.md"
+        path.write_text("[TOC]\n\n# First\n\nSome text.\n\n# Second\n\nAnother passage.",
+                        encoding="utf-8")
+        book = load_markdown(path)
+        window = self.window
+        window.page_layout_selector.set_selected(0)
+        window.show_book(self.library.import_book(path, book), book)
+        self.pump()
+        window.reader_split.set_show_sidebar(False)
+        content = window.text_view.get_buffer()
+        self.assertTrue(window.show_footnote_at(content.get_iter_at_offset(1)))
+        self.assertTrue(window.reader_split.get_show_sidebar())
+        self.assertTrue(book.chapters[0].text.startswith("[TOC]"))
+
     def test_reading_recovers_position_on_startup_or_explicit_action(self):
         window = self.window
         self.open_text_book(repetitions=2000)
@@ -897,6 +914,43 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(window.catalog_search_scope.get_selected(), 2)
         self.assertAlmostEqual(adjust.get_value(), 210, delta=1)
         self.assertFalse(window.catalog_back.get_sensitive())
+
+    def test_catalogue_back_finishes_rendering_retained_search_rows(self):
+        from malferma_libro.opds import CatalogEntry, CatalogPage
+
+        window = self.window
+        with patch.object(window, "restore_catalog"):
+            window.navigate_section("catalogs")
+        self.pump()
+        source = self.library.catalogs[0]["url"]
+        window._catalog_search_sources = {source}
+        original = window.catalog_list
+        entries = self.Gtk.ListBox()
+        original.append(entries)
+        items = [CatalogEntry(str(index), "", "", None, []) for index in range(12)]
+        callbacks = []
+        with patch.object(self.GLib, "idle_add", side_effect=lambda callback: callbacks.append(callback)):
+            with patch.object(self.GLib, "get_monotonic_time", side_effect=iter([0, 4000])):
+                window.append_catalog_entries(entries, items, source_url=source)
+        self.assertEqual(len(list(direct_children(entries))), 1)
+        self.assertEqual(len(callbacks), 1)
+        detail = "https://example.org/details"
+        window.open_catalog(detail, source_url=source, prepared=CatalogPage("Details", [], None, None))
+        window.catalog_go_back(None)
+        self.assertIs(window.catalog_list, original)
+        while callbacks[0]():
+            pass
+        self.assertEqual(len(list(direct_children(entries))), len(items))
+
+    def test_catalogue_search_scope_survives_removing_a_different_catalogue(self):
+        window = self.window
+        self.assertGreaterEqual(len(self.library.catalogs), 2)
+        window.catalog_search_scope.set_selected(2)
+        chosen = self.library.catalogs[1]["url"]
+        window.delete_catalog_url(self.library.catalogs[0]["url"])
+        index = window.catalog_search_scope.get_selected()
+        self.assertNotEqual(index, 0)
+        self.assertEqual(self.library.catalogs[index - 1]["url"], chosen)
 
     def test_fast_opds_result_downloads_and_opens_while_another_source_waits(self):
         self._opds_result_downloads_and_opens(1)

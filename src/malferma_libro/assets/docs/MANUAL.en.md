@@ -123,7 +123,7 @@ reaching the end of the book does not change this status automatically.
 
 Use − and + on the reading toolbar to resize text. Page settings include first-line indentation in pixels and text justification. Right-to-left books show the contents on the right.
 
-Markdown headings form the outline. Add [TOC] as a separate paragraph to show it in the document too. Enable “Ignore diacritics” in book search to find café by typing cafe.
+Markdown headings form the outline. Add [TOC] as a separate paragraph to open the outline from the text. Enable “Ignore diacritics” in book search to find café by typing cafe.
 
 Choose a book in the library. The application restores its chapter and
 reading position. Your position is saved automatically as you read,

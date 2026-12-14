@@ -1,3 +1,4 @@
+import errno
 import io
 from pathlib import Path
 import tarfile
@@ -99,6 +100,17 @@ class LibraryBackupTests(unittest.TestCase):
         with self.assertRaises(TaskCancelled):
             restore_library(self.target, self.archive, cancel=token)
         self.assertEqual(list(self.target.books_dir.iterdir()), [])
+
+    def test_export_without_hardlink_support_still_never_replaces_existing_archive(self):
+        unsupported = OSError(errno.EOPNOTSUPP, "filesystem has no hardlinks")
+        with patch("malferma_libro.library_backup.os.link", side_effect=unsupported):
+            self.assertEqual(export_library(self.source, self.archive), 1)
+            before = self.archive.read_bytes()
+            with self.assertRaises(FileExistsError):
+                export_library(self.source, self.archive)
+            self.assertEqual(self.archive.read_bytes(), before)
+        self.assertEqual(restore_library(self.target, self.archive), 1)
+        self.assertEqual(list(self.root.glob(".malferma-backup-*")), [])
 
     def test_existing_unindexed_book_file_blocks_restore(self):
         export_library(self.source, self.archive)

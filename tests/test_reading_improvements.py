@@ -14,14 +14,28 @@ class ReadingImprovements(unittest.TestCase):
     def test_markdown_duplicate_targets(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "book.md"
-            path.write_text("[TOC]\n\n# Глава\n\nТекст\n\nГлава\n-----\n\n```\n# Code\n```", encoding="utf-8")
+            path.write_text("[TOC]\n\n# Глава\n\nТекст\n\nГлава\n-----\n\n"
+                            "[Вторая](#глава-1)\n\n```\n[TOC]\n```", encoding="utf-8")
             book = load_markdown(path)
         chapter = book.chapters[0]
+        self.assertEqual(chapter.text, "[TOC]\n\nГлава\n\nТекст\n\nГлава\n\nВторая\n\n[TOC]\n")
         self.assertEqual([entry.title for entry in book.outline], ["Глава", "Глава"])
         targets = [entry.offset for entry in book.outline]
         self.assertLess(*targets)
-        self.assertEqual([link.offset for link in chapter.links], targets)
         self.assertEqual([chapter.text[i:i + 5] for i in targets], ["Глава"] * 2)
+        contents, jump = chapter.links
+        self.assertTrue(contents.show_contents)
+        self.assertEqual(chapter.text[contents.start:contents.end], "[TOC]")
+        self.assertEqual(jump.offset, targets[1])
+
+    def test_markdown_preserves_published_duplicate_links(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "book.md"
+            path.write_text("[Alias](#section-1) [Second](#section-2) [Third](#section-3)\n\n"
+                            "# Section\n\nOne\n\n# Section\n\nTwo\n\n# Section\n\nThree", encoding="utf-8")
+            book = load_markdown(path)
+        _, second, third = [item.offset for item in book.outline]
+        self.assertEqual([link.offset for link in book.chapters[0].links], [second, second, third])
 
     def test_heading_ranges(self):
         result = _html_details(b'<h1>Title</h1><p>Body</p><h2>A <i>chapter</i></h2>'

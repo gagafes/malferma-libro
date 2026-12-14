@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import ctypes
+import errno
 import hashlib
 import io
 import json
@@ -28,6 +30,8 @@ _MAX_MANIFEST = 16 * 1024 * 1024
 _MAX_BOOKS = 10_000
 _BLOCK = tarfile.BLOCKSIZE
 _CHUNK = 1024 * 1024
+_AT_FDCWD = -100
+_RENAME_NOREPLACE = 1
 _OPEN_REGULAR = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW
 _BOOK_NAME = re.compile(r"[0-9a-f]{64}\.(?:epub|mobi|fb2(?:\.zip)?|txt|pdf|djvu?|html?|xhtml|md|markdown|cbz)")
 _BOOK_FIELDS = (
@@ -77,6 +81,26 @@ class _ExportReader:
         return data
 
 
+def _publish_archive(source, destination):
+    try:
+        os.link(source, destination)
+        return
+    except OSError as error:
+        # FAT/exFAT and some mounted filesystems do not support hard links.
+        if error.errno not in {errno.EOPNOTSUPP, errno.EPERM, errno.ENOSYS}:
+            raise
+        rename = getattr(ctypes.CDLL(None, use_errno=True), "renameat2", None)
+        if rename is None:
+            raise
+
+    # Atomic same-directory rename, without ever replacing the user's file.
+    rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+    rename.restype = ctypes.c_int
+    if rename(_AT_FDCWD, os.fsencode(source), _AT_FDCWD, os.fsencode(destination), _RENAME_NOREPLACE) != 0:
+        problem = ctypes.get_errno()
+        raise OSError(problem, os.strerror(problem), destination)
+
+
 def export_library(library, destination, *, cancel=None):
     """Write a standard uncompressed TAR, without overwriting an existing file."""
     check_cancel(cancel)
@@ -122,7 +146,7 @@ def export_library(library, destination, *, cancel=None):
             output.flush()
             os.fsync(output.fileno())
         check_cancel(cancel)
-        os.link(temp, destination)
+        _publish_archive(temp, destination)
         _sync_directory(destination.parent)
         return len(records)
     finally:

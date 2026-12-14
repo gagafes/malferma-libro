@@ -348,6 +348,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self._catalog_search_sources = set()
         self._catalog_search_query = ""
         self._catalog_search_scope_url = None
+        self._catalog_scope_urls = (None,)
         self.page_document = None
         self._document_serial = 0
         self._document_ready = False
@@ -2338,7 +2339,10 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         tip = None
         if iterator is not None:
             link = self.link_at(self.reader_text_offset(iterator))
-            tip = (link.url or self.book.chapters[link.chapter].title) if link else str(_("Footnote"))
+            if link and link.show_contents:
+                tip = str(_("Contents"))
+            else:
+                tip = (link.url or self.book.chapters[link.chapter].title) if link else str(_("Footnote"))
         if tip != view.get_tooltip_text():
             view.set_cursor_from_name("pointer" if tip else "text")
             view.set_tooltip_text(tip)
@@ -2353,7 +2357,9 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             link = self.link_at(offset)
             if link is None or self._restoring:
                 return False
-            if link.url:
+            if link.show_contents:
+                self.reader_split.set_show_sidebar(True)
+            elif link.url:
                 Gtk.show_uri(self, link.url, Gdk.CURRENT_TIME)
             else:
                 self.jump_to_link(link.chapter, link.offset)
@@ -3038,8 +3044,13 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             (index for index, item in enumerate(self.library.catalogs) if item["url"] == selected_url), 0,
         ))
         self.sync_catalog_sidebar_selection()
+        old_scope = self.catalog_search_scope.get_selected()
+        old_url = self._catalog_scope_urls[old_scope] if old_scope < len(self._catalog_scope_urls) else None
+        self._catalog_scope_urls = (None, *(item["url"] for item in self.library.catalogs))
         self.catalog_search_scope.set_model(translated_strings([_("All catalogues"), *names]))
-        self.catalog_search_scope.set_selected(0)
+        self.catalog_search_scope.set_selected(
+            self._catalog_scope_urls.index(old_url) if old_url in self._catalog_scope_urls else 0
+        )
 
     def open_catalog_search(self, scope):
         self.catalog_search_scope.set_selected(scope)
@@ -3197,9 +3208,15 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
     def append_catalog_entries(self, target, entries, source_url=None, *, on_done=None):
         serial = self._catalog_serial
         pending = iter(entries)
+        owner = self.catalog_list if source_url is not None else None
 
         def populate():
-            if self._closing or serial != self._catalog_serial:
+            if self._closing:
+                return GLib.SOURCE_REMOVE
+            if serial != self._catalog_serial and not (
+                owner is not None and target.is_ancestor(owner)
+                and (owner is self.catalog_list or any(view.results is owner for view in self.catalog_history))
+            ):
                 return GLib.SOURCE_REMOVE
             deadline = GLib.get_monotonic_time() + 4000
             for entry in pending:

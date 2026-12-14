@@ -144,7 +144,7 @@ automatisch.
 
 Mit − und + in der Leseleiste ändern Sie die Schriftgröße. In den Seiteneinstellungen können Sie den Erstzeileneinzug in Pixeln festlegen und Blocksatz aktivieren. Bei Büchern mit Leserichtung von rechts nach links erscheint das Inhaltsverzeichnis rechts.
 
-Markdown-Überschriften bilden das Inhaltsverzeichnis. Mit [TOC] als eigenem Absatz fügen Sie es auch in den Text ein. Wenn Sie bei der Suche diakritische Zeichen ignorieren, findet cafe auch café.
+Markdown-Überschriften bilden das Inhaltsverzeichnis. Mit [TOC] als eigenem Absatz öffnen Sie das Inhaltsverzeichnis aus dem Text. Wenn Sie bei der Suche diakritische Zeichen ignorieren, findet cafe auch café.
 
 Wählen Sie ein Buch in der Bibliothek. Die Anwendung stellt Kapitel und
 Leseposition wieder her. Die Position wird beim Lesen, beim Wechseln und

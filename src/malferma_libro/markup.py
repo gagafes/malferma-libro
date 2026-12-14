@@ -235,6 +235,7 @@ class _MarkupHTML(_TextHTML):
         self.in_title = False
         self.authors = []
         self.slug_counts = {}
+        self.heading_aliases = {}
 
     def _append(self, value):
         super()._append(value)
@@ -253,11 +254,13 @@ class _MarkupHTML(_TextHTML):
             if not anchor:
                 slug = re.sub(r"[^\w\s-]", "", unicodedata.normalize("NFKC", title).casefold())
                 slug = re.sub(r"\s+", "-", slug).strip("-") or "section"
-                base, number = slug, self.slug_counts.get(slug, 0)
+                base, number = slug, self.slug_counts.get(slug, 1)
                 while slug in self.anchors:
                     number += 1
                     slug = base + "-" + str(number)
                 self.slug_counts[base] = number
+                if number == 2:
+                    self.heading_aliases[base + "-1"] = slug
                 self.anchors[slug] = self.positions[position]
                 self.anchor_kinds[slug] = kind
         self.capture = None
@@ -355,7 +358,7 @@ class _MarkupHTML(_TextHTML):
         return _clean_protected("".join(self.parts), positions, self.pre_spans)
 
 
-def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None) -> Book:
+def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, contents_target=None) -> Book:
     check_cancel(cancel)
     _check_declarations(text, path.name, cancel=cancel)
     parser = _MarkupHTML(cancel=cancel)
@@ -383,12 +386,16 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None) -> 
         end = positions.get(("end", index), start)
         if start >= end:
             continue
-        if web_link(href):
+        if href == contents_target and parser.headings:
+            chapter.links.append(BookLink(start, end, show_contents=True))
+        elif web_link(href):
             chapter.links.append(BookLink(start, end, url=href))
         elif href.startswith("#"):
             target = unquote(href[1:])
             if format_name == "Markdown" and target not in anchors:
                 target = unicodedata.normalize("NFKC", target).casefold().replace(" ", "-")
+                if target not in anchors:
+                    target = parser.heading_aliases.get(target, target)
             if target in anchors:
                 chapter.links.append(BookLink(start, end, 0, anchors[target]))
     outline = [NavigationEntry(heading.title, 0, positions[heading.position], heading.level, heading.kind)
@@ -468,26 +475,16 @@ def load_markdown(path: Path | str, *, cancel=None) -> Book:
         raise BookError(_("{label}: could not read the text.").format(label=path.name)) from error
     if len(rendered) > MAX_TEXT_CHARS:
         raise BookError(_("The book text exceeds the size limit"))
-    # Expand a standalone [TOC] paragraph once, leaving code blocks untouched.
-    marker = re.search(r"<p>\[(?:toc)\]</p>", rendered, re.IGNORECASE)
+    # Keep the canonical text identical to previous releases so every stored
+    # position after [TOC] still points to the same part of the book.
+    contents_target = None
+    marker = re.search(r"<p>(\[toc\])</p>", rendered, re.IGNORECASE)
     if marker:
-        from html import escape
-        from urllib.parse import quote
-
-        preview = _book_from_html(rendered, path, "Markdown", cancel=cancel)
-        anchors = {offset: name for name, offset in preview.chapters[0].anchors.items()}
-        rows = []
-        size = len(rendered)
-        for item in preview.outline:
-            check_cancel(cancel)
-            if item.offset not in anchors:
-                continue
-            slug = quote(anchors[item.offset], safe="")
-            line = f'<a href="#{slug}">{escape(item.title)}</a><br>'
-            size += len(line)
-            if size > MAX_TEXT_CHARS:
-                _too_complex()
-            rows.append(line)
-        if rows:
-            rendered = rendered[:marker.start()] + "<p>" + "".join(rows) + "</p>" + rendered[marker.end():]
-    return _book_from_html(rendered, path, "Markdown", cancel=cancel)
+        contents_target = "#malferma-inline-contents"
+        if contents_target not in rendered:
+            start, end = marker.span(1)
+            rendered = (rendered[:start] + f'<a href="{contents_target}">' + rendered[start:end]
+                        + "</a>" + rendered[end:])
+        else:
+            contents_target = None
+    return _book_from_html(rendered, path, "Markdown", cancel=cancel, contents_target=contents_target)
