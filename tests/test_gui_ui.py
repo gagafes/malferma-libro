@@ -911,6 +911,90 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(window.visible_text_offsets()[0], first)
         self.assertEqual(self.library.settings["pages_per_view"], 1)
 
+    def test_epub_heading_moves_with_body_on_page_and_spread(self):
+        from malferma_libro.books import load_book
+        from test_books import write_epub
+
+        path = write_epub(self.root / "headings.epub", overrides={"OPS/chapter.xhtml": (
+            "<html><body>" + "<p>Ordinary short paragraph.</p>" * 8
+            + "<h2>Section heading</h2><h3>Section subtitle</h3>"
+            + "<p>First line of the section. " + "More body text. " * 120 + "</p></body></html>"
+        )})
+        book = load_book(path)
+        chapter = book.chapters[0]
+        self.assertEqual(len(chapter.headings), 2)
+        heading = chapter.headings[0][0]
+        subtitle = chapter.headings[1][0]
+        body = chapter.text.index("First line of the section.")
+        window = self.window
+        window.set_default_size(1200, 740)
+        window.show_book(self.library.import_book(path, book), book)
+        view = window.text_view
+        for layout in (0, 1):
+            with self.subTest(layout=layout):
+                window.page_layout_options[layout].set_active(True)
+                self.pump(0.5)
+                position = view.get_iter_location(window.reader_iter_at_offset(body))
+                rectangle = view.get_visible_rect()
+                # Target the middle of the first body line. Both headings fit
+                # on the old page, but the first body line does not.
+                height = window.get_height() + position.y + position.height // 2 - rectangle.y - rectangle.height
+                window.set_default_size(1200, height)
+                self.pump(0.5)
+                rectangle = view.get_visible_rect()
+                end_y = rectangle.y + rectangle.height
+                heading_rect = view.get_iter_location(window.reader_iter_at_offset(subtitle))
+                position = view.get_iter_location(window.reader_iter_at_offset(body))
+                self.assertLessEqual(heading_rect.y + heading_rect.height, end_y)
+                self.assertLess(end_y, position.y + position.height)
+                self.assertEqual(window.visible_text_offsets(view), (0, heading))
+                _start, _stop, _top, clip_bottom = view.page_lines()
+                self.assertEqual(clip_bottom, view.get_iter_location(window.reader_iter_at_offset(heading)).y)
+
+                if layout == 0:
+                    window.toggle_auto_scroll()
+                    self.assertGreater(window.visible_text_offsets(view)[1], heading)
+                    window.pause_auto_scroll()
+                    self.assertEqual(window.visible_text_offsets(view), (0, heading))
+                    window.move_reading_spread(1)
+                    self.pump(0.6)
+                    next_page = view
+                else:
+                    next_page = window.extra_text_columns[0][1]
+                start, stop = window.visible_text_offsets(next_page)
+                self.assertEqual(start, heading)
+                self.assertGreater(stop, body)
+                if layout == 0:
+                    window.move_reading_spread(-1)
+                    self.pump(0.6)
+                    self.assertEqual(window.visible_text_offsets(view), (0, heading))
+
+    def test_oversized_epub_heading_does_not_leave_a_blank_page(self):
+        from malferma_libro.books import load_book
+        from test_books import write_epub
+
+        path = write_epub(self.root / "large-heading.epub", overrides={"OPS/chapter.xhtml": (
+            "<html><body><p>Previous paragraph.</p><h2>" + "Long chapter heading " * 120
+            + "</h2><p>Start of the body. " + "More text. " * 180 + "</p></body></html>"
+        )})
+        book = load_book(path)
+        chapter = book.chapters[0]
+        heading, heading_end, _level = chapter.headings[0]
+        window = self.window
+        window.set_default_size(1100, 650)
+        window.show_book(self.library.import_book(path, book), book)
+        window.page_layout_options[0].set_active(True)
+        self.pump(0.7)
+        start, stop = window.visible_text_offsets()
+        self.assertEqual(start, 0)
+        self.assertLess(heading, stop)
+        self.assertLess(stop, heading_end)
+        window.move_reading_spread(1)
+        self.pump(0.6)
+        start, end = window.visible_text_offsets()
+        self.assertEqual(start, stop)
+        self.assertGreater(end, start)
+
     def test_document_page_spread_stops_at_end_of_document(self):
         from malferma_libro.books import load_book
         from test_formats import png

@@ -34,7 +34,7 @@ from .task_ui import TaskMixin
 from .bookmarks_ui import BookmarkMixin
 from .accessibility_ui import AccessibilityMixin
 from .pagination import PageNumberMixin
-from .page_text_view import PageTextView
+from .page_text_view import HEADING_KEEP_TAG, PageTextView
 from .reader_preferences import PAGE_GUTTER, PAGE_PADDING, ReaderPreferencesMixin
 from .outline_ui import OutlineMixin
 from .cover_ui import CoverUIMixin
@@ -55,7 +55,7 @@ from .appearance import contrasting_text, font_css, reading_palette, reader_them
 from .desktop import BOOK_EXTENSIONS, BOOK_FILTER_NAME, PortalFileChooser
 from .desktop_settings import DesktopAppearance
 from .speech import SpeechReader
-from .textlayout import paragraph_runs, document_is_rtl
+from .textlayout import document_is_rtl, heading_keep_ranges, paragraph_runs
 from .pdf import PdfError
 from .djvu import DjvuError
 from .cbz import CbzError
@@ -1076,6 +1076,7 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         for kind in ("verse", "stanza"):
             self.literary_tags[kind].set_property("insert-hyphens", False)
         self._verse_separator_tag = self.buffer.create_tag("literary-verse-separator", invisible=True)
+        self.heading_keep_tag = self.buffer.create_tag(HEADING_KEEP_TAG)
         self.heading_tags = tuple(
             self.buffer.create_tag(f"heading-{level}", scale=scale, weight=Pango.Weight.MEDIUM,
                                    indent=0, pixels_above_lines=8, pixels_below_lines=6)
@@ -2182,7 +2183,9 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
                 self.buffer.get_iter_at_offset(end),
             )
 
+        headings = []
         if prefix:
+            headings.append((0, len(prefix) - 1))
             self.buffer.apply_tag(self.heading_tags[min(5, max(0, chapter.level))],
                                   self.buffer.get_start_iter(), self.buffer.get_iter_at_offset(len(prefix) - 1))
         if chapter:
@@ -2200,9 +2203,13 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
                                               self.reader_iter_at_offset(offset, after_images=True),
                                               self.reader_iter_at_offset(offset + 1))
             for start, end, level in chapter.headings:
+                headings.append((len(prefix) + start, len(prefix) + end))
                 self.buffer.apply_tag(self.heading_tags[level - 1],
                                       self.reader_iter_at_offset(start, after_images=True),
                                       self.reader_iter_at_offset(end))
+        for start, end in heading_keep_ranges(text, headings):
+            self.buffer.apply_tag(self.heading_keep_tag,
+                                  self.buffer.get_iter_at_offset(start), self.buffer.get_iter_at_offset(end))
 
     def display_chapter(self, index, offset=0, save=True, autoplay=False, *, layout_anchor=None, auto_scroll=False):
         if not auto_scroll:

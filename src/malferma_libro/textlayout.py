@@ -59,6 +59,24 @@ def paragraph_runs(text: str) -> Iterator[tuple[int, int, str]]:
         yield run_start, offset, previous
 
 
+def heading_keep_ranges(text: str, headings: list[tuple[int, int]]) -> Iterator[tuple[int, int]]:
+    """Mark consecutive headings and the first character of their body text."""
+    if not headings:
+        return
+    nonspace = re.compile(r"\S")
+    first, end = headings[0]
+    for start, stop in headings[1:]:
+        if start > end:
+            body = nonspace.search(text, end, start)
+            if body is not None:
+                yield first, body.end()
+                first = start
+        end = max(end, stop)
+    body = nonspace.search(text, end)
+    if body is not None:
+        yield first, body.end()
+
+
 def document_is_rtl(book):
     """Sample several chapters so a Latin cover does not decide the layout."""
     language = (book.language or "").lower().replace("_", "-").split("-")[0]

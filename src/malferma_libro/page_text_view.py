@@ -5,6 +5,9 @@ import math
 from gi.repository import Gdk, Graphene, Gsk, Gtk
 
 
+HEADING_KEEP_TAG = "reader-heading-with-body"
+
+
 def _gradient(stops):
     result = []
     for position, colour in stops:
@@ -108,6 +111,7 @@ class PageTurn(Gtk.Widget):
 
 class PageTextView(Gtk.TextView):
     whole_lines = False
+    continuous_scroll = False
 
     def display_line_start(self, x, y):
         _found, iterator, _trailing = self.get_iter_at_position(x, y)
@@ -132,10 +136,35 @@ class PageTextView(Gtk.TextView):
                 top = min(bottom, first_position.y + first_position.height)
                 self.forward_display_line(first)
             if last_position.y + last_position.height > bottom and first.compare(last) < 0:
-                return first, last, top, max(top, last_position.y)
-        if not self.forward_display_line(last):
+                bottom = max(top, last_position.y)
+            elif not self.forward_display_line(last):
+                last = self.get_buffer().get_end_iter()
+            if not self.continuous_scroll:
+                group = self.heading_before_break(first, last, visible.height)
+                if group is not None:
+                    return first, group, top, max(top, self.get_iter_location(group).y)
+        elif not self.forward_display_line(last):
             last = self.get_buffer().get_end_iter()
         return first, last, top, bottom
+
+    def heading_before_break(self, first, stop, page_height):
+        """Move a split heading and its first body line, but never empty a page."""
+        tag = self.get_buffer().get_tag_table().lookup(HEADING_KEEP_TAG)
+        if tag is None or not stop.has_tag(tag) or stop.starts_tag(tag):
+            return None
+        heading = stop.copy()
+        heading.backward_to_tag_toggle(tag)
+        if not self.starts_display_line(heading):
+            self.backward_display_line_start(heading)
+        if heading.compare(first) <= 0:
+            return None
+        body = stop.copy()
+        body.forward_to_tag_toggle(tag)
+        body.backward_char()
+        line = self.get_iter_location(body)
+        if line.y + line.height - self.get_iter_location(heading).y > page_height:
+            return None
+        return heading
 
     def do_snapshot(self, snapshot):
         if not self.whole_lines:

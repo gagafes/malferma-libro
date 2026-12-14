@@ -62,6 +62,8 @@ class AutoScrollMixin:
         self.focus_reading_surface()
         bind(self.auto_scroll_toggle, label=_("Pause auto-scroll"))
         self.auto_scroll_menu.set_icon_name("media-playback-pause-symbolic")
+        self.text_view.continuous_scroll = True
+        self.text_view.queue_draw()
         self._auto_scroll_tick = self.reader_scroll.add_tick_callback(self.advance_auto_scroll)
 
     def pause_auto_scroll(self):
@@ -71,6 +73,8 @@ class AutoScrollMixin:
             return
         self.reader_scroll.remove_tick_callback(self._auto_scroll_tick)
         self._auto_scroll_tick = self._auto_scroll_time = None
+        self.text_view.continuous_scroll = False
+        self.text_view.queue_draw()
         bind(self.auto_scroll_toggle, label=_("Start auto-scroll"))
         self.auto_scroll_menu.set_icon_name("go-down-symbolic")
 
