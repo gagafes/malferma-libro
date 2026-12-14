@@ -327,6 +327,7 @@ class ReaderPreferencesMixin:
         wheel.connect("scroll", self.scroll_from_text_column)
         scroll.add_controller(wheel)
         column, number = self.numbered_spread_page(scroll)
+        column.add_css_class("text-paper")
         column.set_visible(False)
         self.text_columns.append(column)
         self.text_page_numbers.append(number)
@@ -360,15 +361,19 @@ class ReaderPreferencesMixin:
             Gtk.PolicyType.AUTOMATIC if paged else Gtk.PolicyType.EXTERNAL,
             Gtk.PolicyType.EXTERNAL,
         )
+        paper = self.reader_scroll.get_parent()
         if paged:
             self.reader_scroll.remove_css_class("text-page-scroll")
+            paper.remove_css_class("text-paper")
         else:
             self.reader_scroll.add_css_class("text-page-scroll")
+            paper.add_css_class("text-paper")
         for index, (scroll, view) in enumerate(self.extra_text_columns, 1):
             view.whole_lines = True
             scroll.set_policy(Gtk.PolicyType.EXTERNAL, Gtk.PolicyType.EXTERNAL)
             scroll.set_visible(not paged and index < count)
             scroll.get_parent().set_visible(scroll.get_visible())
+            scroll.get_parent().set_opacity(1)
             scroll.set_opacity(1)
             scroll.set_can_target(True)
         self.text_columns.add_css_class("reader-spread")
@@ -409,7 +414,9 @@ class ReaderPreferencesMixin:
             if has_more:
                 _first, iterator, _top, _bottom = previous.page_lines()
                 has_more = not iterator.is_end()
-            scroller.set_opacity(1 if has_more else 0)
+            opacity = 1 if has_more else 0
+            scroller.get_parent().set_opacity(opacity)
+            scroller.set_opacity(opacity)
             scroller.set_can_target(has_more)
             if has_more:
                 target = view.get_iter_location(iterator).y

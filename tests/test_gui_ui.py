@@ -947,7 +947,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertAlmostEqual(page[0] * 2 + page[2], window.reader_surface.get_width(), delta=2)
         self.assertAlmostEqual(page[1], page[0], delta=1)
         self.assertAlmostEqual(page[3] + 2 * page[1], window.reader_surface.get_height(), delta=2)
-        self.assertGreater(window.reader_scroll.get_style_context().get_border().top, 0)
+        self.assertGreater(window.reader_scroll.get_parent().get_style_context().get_border().top, 0)
         padding = window.reader_scroll.get_style_context().get_padding()
         self.assertEqual(padding.top, padding.bottom)
         self.assertGreater(padding.left, 0)
@@ -1282,6 +1282,28 @@ class ReaderInterfaceTests(unittest.TestCase):
                 self.assertAlmostEqual(footer[0], page[0], delta=1)
                 self.assertAlmostEqual(footer[0] + footer[2], page[0] + page[2], delta=1)
                 self.assertTrue(window.page_scale.get_mapped())
+
+    def test_page_number_is_inside_the_same_frame_as_the_text(self):
+        window = self.window
+        self.open_text_book(repetitions=800)
+        window.set_default_size(1200, 740)
+        window.page_layout_selector.set_selected(1)
+        self.pump(0.7)
+        for scroll, number in zip(
+                (window.reader_scroll, window.extra_text_columns[0][0]),
+                window.text_page_numbers):
+            with self.subTest(page=number.get_text()):
+                sheet = scroll.get_parent()
+                self.assertIs(number.get_parent(), sheet)
+                sheet_border = sheet.get_style_context().get_border()
+                self.assertGreater(sheet_border.bottom, 0)
+                self.assertEqual(sheet_border.top, sheet_border.bottom)
+                self.assertEqual(sheet_border.left, sheet_border.right)
+                self.assertEqual(scroll.get_style_context().get_border().bottom, 0)
+                body = widget_geometry(scroll, sheet)["bounds"]
+                folio = widget_geometry(number, sheet)["bounds"]
+                self.assertAlmostEqual(body[0], folio[0], delta=1)
+                self.assertAlmostEqual(body[2], folio[2], delta=1)
 
     def test_title_and_reading_progress_are_on_separate_bars(self):
         window = self.window
