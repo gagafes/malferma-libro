@@ -27,6 +27,7 @@ from .storage import (
 from .gestures import GestureNavigation
 from .document_layout import page_layout
 from .document_position import DocumentPosition
+from .library_backup_ui import LibraryBackupMixin
 from .library_ui import LibraryMixin
 from .auto_scroll_ui import AutoScrollMixin
 from .search_ui import SearchMixin
@@ -288,7 +289,7 @@ class _CatalogueView:
     scroll: float
 
 
-class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, BookmarkMixin,
+class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, BookmarkMixin,
                    AccessibilityMixin, PageNumberMixin, OutlineMixin, CoverUIMixin, KeybindingsMixin, NarrationMixin,
                    KeyboardNavigationMixin, IllustrationUIMixin, ReaderPreferencesMixin,
                    FontPreferencesMixin, Adw.ApplicationWindow):
@@ -481,7 +482,9 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         about_action = Gio.SimpleAction.new("about", None)
         about_action.connect("activate", self.show_about)
         self.add_action(about_action)
-        for name, callback in (("manual", self.show_manual), ("shortcuts", self.show_shortcuts)):
+        for name, callback in (("manual", self.show_manual), ("shortcuts", self.show_shortcuts),
+                               ("backup-library", self.choose_backup_destination),
+                               ("restore-library", self.choose_backup_source)):
             action = Gio.SimpleAction.new(name, None)
             action.connect("activate", callback)
             self.add_action(action)
@@ -495,6 +498,10 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
             (_("My books"), "win.library"),
             (_("Reading"), "win.reader"),
             (_("Online libraries"), "win.catalogs"),
+        )))
+        menu.append_section(None, translated_menu((
+            (_("Back up library"), "win.backup-library"),
+            (_("Restore library from backup"), "win.restore-library"),
         )))
         menu.append_section(None, translated_menu((
             (_("Settings"), "win.preferences"),

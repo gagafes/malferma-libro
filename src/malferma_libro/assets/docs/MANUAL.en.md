@@ -578,6 +578,12 @@ selected in a single invocation.
 
 ## Data storage and backups
 
+Choose **Back up library** in the main menu. One `.tar` file contains your
+imported books, bookmarks, notes, and reading positions. On another computer,
+choose **Restore library from backup** and select that file. Restore is only
+available in an empty library. Preferences, imported fonts, and Piper voices
+are not included.
+
 New installations store data in `~/.local/share/malferma-libro/`, or
 `$XDG_DATA_HOME/malferma-libro/` when XDG_DATA_HOME is absolute.
 User books are not automatically moved or deleted.

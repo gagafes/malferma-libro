@@ -8,7 +8,7 @@ msgstr "Project-Id-Version: Malferma Libro 0.6.0\nLanguage: ro\nMIME-Version: 1.
 msgid " · Found: {count}"
 msgstr " · Găsite: {count}"
 
-#: src/malferma_libro/app.py:1007
+#: src/malferma_libro/app.py:1014
 msgid "100% uses the selected page fit"
 msgstr "La 100% se aplică modul de încadrare selectat"
 
@@ -28,7 +28,7 @@ msgstr "Un fișier din carte depășește dimensiunea permisă"
 msgid "A page image cannot replace the book file"
 msgstr "Fișierul cărții nu poate fi înlocuit cu imaginea unei pagini"
 
-#: src/malferma_libro/app.py:503
+#: src/malferma_libro/app.py:510
 msgid "About"
 msgstr "Despre aplicație"
 
@@ -36,7 +36,7 @@ msgstr "Despre aplicație"
 msgid "Access denied. Check file permissions or choose another folder."
 msgstr "Acces refuzat. Verificați permisiunile fișierului sau alegeți alt dosar."
 
-#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1471 src/malferma_libro/app.py:628 src/malferma_libro/shortcuts.py:36
+#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1478 src/malferma_libro/app.py:635 src/malferma_libro/shortcuts.py:36
 msgid "Accessibility"
 msgstr "Accesibilitate"
 
@@ -44,7 +44,7 @@ msgstr "Accesibilitate"
 msgid "Action cancelled: {action}. Changes already made are preserved."
 msgstr "Operație anulată: {action}. Modificările deja efectuate sunt păstrate."
 
-#: src/malferma_libro/app.py:3049 src/malferma_libro/app.py:927 src/malferma_libro/desktop.py:252
+#: src/malferma_libro/app.py:3056 src/malferma_libro/app.py:934 src/malferma_libro/desktop.py:252
 msgid "Add"
 msgstr "Adăugați"
 
@@ -52,31 +52,31 @@ msgstr "Adăugați"
 msgid "Add Piper model"
 msgstr "Adaugă model Piper"
 
-#: src/malferma_libro/app.py:2922
+#: src/malferma_libro/app.py:2929
 msgid "Add Project Gutenberg"
 msgstr "Adaugă Project Gutenberg"
 
-#: src/malferma_libro/app.py:467
+#: src/malferma_libro/app.py:468
 msgid "Add a book or connect to an OPDS catalog."
 msgstr "Adăugați o carte sau conectați un catalog OPDS."
 
-#: src/malferma_libro/app.py:2863 src/malferma_libro/app.py:3028
+#: src/malferma_libro/app.py:2870 src/malferma_libro/app.py:3035
 msgid "Add a catalog"
 msgstr "Adăugați un catalog"
 
-#: src/malferma_libro/app.py:3047
+#: src/malferma_libro/app.py:3054
 msgid "Add an OPDS catalog"
 msgstr "Adăugați un catalog OPDS"
 
-#: src/malferma_libro/app.py:2918
+#: src/malferma_libro/app.py:2925
 msgid "Add catalog"
 msgstr "Adăugați un catalog"
 
-#: src/malferma_libro/app.py:1436 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
+#: src/malferma_libro/app.py:1443 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
 msgid "Add font…"
 msgstr "Adăugați un font…"
 
-#: src/malferma_libro/app.py:3265
+#: src/malferma_libro/app.py:3272
 msgid "Add to My Books"
 msgstr "Adaugă la cărțile mele"
 
@@ -88,7 +88,7 @@ msgstr "Adaugă voce…"
 msgid "Add your own Piper model for this language."
 msgstr "Pentru această limbă, adăugați propriul model Piper."
 
-#: src/malferma_libro/app.py:973
+#: src/malferma_libro/app.py:980
 msgid "Adding books: {count}…"
 msgstr "Se adaugă cărți: {count}…"
 
@@ -104,15 +104,15 @@ msgstr "Adresele cu nume de utilizator sau parolă nu sunt acceptate."
 msgid "All books"
 msgstr "Toate cărțile"
 
-#: src/malferma_libro/app.py:3378 src/malferma_libro/app.py:3385
+#: src/malferma_libro/app.py:3385 src/malferma_libro/app.py:3392
 msgid "All catalogue results"
 msgstr "Toate rezultatele din catalog"
 
-#: src/malferma_libro/app.py:2886 src/malferma_libro/app.py:3034
+#: src/malferma_libro/app.py:2893 src/malferma_libro/app.py:3041
 msgid "All catalogues"
 msgstr "Toate cataloagele"
 
-#: src/malferma_libro/app.py:669
+#: src/malferma_libro/app.py:676
 msgid "An EPUB, DRM-free MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown, and CBZ reader with a local library and OPDS catalogs."
 msgstr "Cititor EPUB, MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown și CBZ cu bibliotecă locală și cataloage OPDS."
 
@@ -136,19 +136,19 @@ msgstr "Legătura internă EPUB depășește limitele arhivei"
 msgid "An internal EPUB link points outside the book"
 msgstr "Legătura internă EPUB indică în afara cărții"
 
-#: src/malferma_libro/app.py:1469 src/malferma_libro/app.py:2596
+#: src/malferma_libro/app.py:1476 src/malferma_libro/app.py:2603
 msgid "Applies to PDF, DjVu, and CBZ. The angle is saved for each document."
 msgstr "Se aplică fișierelor PDF, DjVu și CBZ. Unghiul se salvează pentru fiecare document."
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1483
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1490
 msgid "Apply"
 msgstr "Aplicați"
 
-#: src/malferma_libro/app.py:1429
+#: src/malferma_libro/app.py:1436
 msgid "Auto-hide bars in windowed mode"
 msgstr "Ascunde automat barele în modul fereastră"
 
-#: src/malferma_libro/app.py:624 src/malferma_libro/auto_scroll_ui.py:15 src/malferma_libro/auto_scroll_ui.py:16 src/malferma_libro/shortcuts.py:60
+#: src/malferma_libro/app.py:631 src/malferma_libro/auto_scroll_ui.py:15 src/malferma_libro/auto_scroll_ui.py:16 src/malferma_libro/shortcuts.py:60
 msgid "Auto-scroll"
 msgstr "Derulare automată"
 
@@ -172,9 +172,13 @@ msgstr "Aranjare automată a paginilor"
 msgid "Automatic page margins"
 msgstr "Margini automate ale paginii"
 
-#: src/malferma_libro/app.py:2865 src/malferma_libro/app.py:989
+#: src/malferma_libro/app.py:2872 src/malferma_libro/app.py:996
 msgid "Back"
 msgstr "Înapoi"
+
+#: src/malferma_libro/app.py:503 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:59
+msgid "Back up library"
+msgstr "Creează o copie de siguranță a bibliotecii"
 
 #: src/malferma_libro/reader_preferences.py:165
 msgid "Background around the page"
@@ -184,7 +188,7 @@ msgstr "Fundalul din jurul paginii"
 msgid "Background operations"
 msgstr "Operații în curs"
 
-#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1481
+#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1488
 msgid "Bold text"
 msgstr "Text aldin"
 
@@ -196,7 +200,7 @@ msgstr "Carte"
 msgid "Book actions"
 msgstr "Acțiuni pentru carte"
 
-#: src/malferma_libro/app.py:1433
+#: src/malferma_libro/app.py:1440
 msgid "Book font"
 msgstr "Fontul cărții"
 
@@ -204,15 +208,15 @@ msgstr "Fontul cărții"
 msgid "Book not found: {book_id}"
 msgstr "Cartea nu a fost găsită: {book_id}"
 
-#: src/malferma_libro/app.py:2176
+#: src/malferma_libro/app.py:2183
 msgid "Book opened. Your reading position is saved automatically."
 msgstr "Cartea este deschisă. Poziția de lectură se salvează automat."
 
-#: src/malferma_libro/app.py:1073 src/malferma_libro/app.py:1166 src/malferma_libro/app.py:1167 src/malferma_libro/app.py:1409 src/malferma_libro/reader_preferences.py:320
+#: src/malferma_libro/app.py:1080 src/malferma_libro/app.py:1173 src/malferma_libro/app.py:1174 src/malferma_libro/app.py:1416 src/malferma_libro/reader_preferences.py:320
 msgid "Book page"
 msgstr "Pagina cărții"
 
-#: src/malferma_libro/app.py:3387
+#: src/malferma_libro/app.py:3394
 msgid "Book search"
 msgstr "Căutare de cărți"
 
@@ -232,7 +236,7 @@ msgstr "Semn de carte adăugat."
 msgid "Bookmark note"
 msgstr "Notă la semnul de carte"
 
-#: src/malferma_libro/app.py:1039 src/malferma_libro/app.py:1040 src/malferma_libro/reader_preferences.py:105
+#: src/malferma_libro/app.py:1046 src/malferma_libro/app.py:1047 src/malferma_libro/reader_preferences.py:105
 msgid "Bookmarks"
 msgstr "Semne de carte"
 
@@ -256,7 +260,7 @@ msgstr "După autor"
 msgid "By title"
 msgstr "După titlu"
 
-#: src/malferma_libro/app.py:3048 src/malferma_libro/app.py:3084 src/malferma_libro/app.py:928 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:255 src/malferma_libro/library_ui.py:352 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3055 src/malferma_libro/app.py:3091 src/malferma_libro/app.py:935 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:255 src/malferma_libro/library_ui.py:352 src/malferma_libro/narration_ui.py:199
 msgid "Cancel"
 msgstr "Anulați"
 
@@ -276,11 +280,11 @@ msgstr "Anulare solicitată"
 msgid "Catalog"
 msgstr "Catalog"
 
-#: src/malferma_libro/app.py:3188
+#: src/malferma_libro/app.py:3195
 msgid "Catalog loaded. Entries: {count}."
 msgstr "Catalog încărcat. Înregistrări: {count}."
 
-#: src/malferma_libro/app.py:3134
+#: src/malferma_libro/app.py:3141
 msgid "Catalog removed from the list."
 msgstr "Catalogul a fost eliminat din listă."
 
@@ -292,11 +296,11 @@ msgstr "Catalog: {exc}."
 msgid "Catalogs with DTDs or XML entities are not supported."
 msgstr "Cataloagele cu DTD sau entități XML nu sunt acceptate."
 
-#: src/malferma_libro/app.py:3089
+#: src/malferma_libro/app.py:3096
 msgid "Catalogue to remove"
 msgstr "Catalog de eliminat"
 
-#: src/malferma_libro/app.py:2888
+#: src/malferma_libro/app.py:2895
 msgid "Catalogue to search"
 msgstr "Catalog în care se caută"
 
@@ -324,7 +328,7 @@ msgstr "Verificați accesul la fișier sau dosar și încercați din nou."
 msgid "Choose a book…"
 msgstr "Alege o carte…"
 
-#: src/malferma_libro/app.py:2900
+#: src/malferma_libro/app.py:2907
 msgid "Choose a catalogue or add your own network library."
 msgstr "Alegeți un catalog sau adăugați propria bibliotecă online."
 
@@ -332,11 +336,11 @@ msgstr "Alegeți un catalog sau adăugați propria bibliotecă online."
 msgid "Choose a local TTF or OTF file."
 msgstr "Alegeți un fișier TTF sau OTF local."
 
-#: src/malferma_libro/app.py:1461
+#: src/malferma_libro/app.py:1468
 msgid "Clockwise"
 msgstr "În sensul acelor de ceasornic"
 
-#: src/malferma_libro/app.py:2356 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
+#: src/malferma_libro/app.py:2363 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
 msgid "Close"
 msgstr "Închide"
 
@@ -356,7 +360,7 @@ msgstr "Comentarii"
 msgid "Completed: {percent}%"
 msgstr "Finalizat: {percent}%"
 
-#: src/malferma_libro/app.py:623 src/malferma_libro/app.py:980 src/malferma_libro/app.py:981 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:61
+#: src/malferma_libro/app.py:630 src/malferma_libro/app.py:987 src/malferma_libro/app.py:988 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:61
 msgid "Contents"
 msgstr "Cuprins"
 
@@ -376,7 +380,7 @@ msgstr "Bara laterală cu cuprinsul"
 msgid "Continue reading"
 msgstr "Continuați lectura"
 
-#: src/malferma_libro/app.py:1251
+#: src/malferma_libro/app.py:1258
 msgid "Copy"
 msgstr "Copiază"
 
@@ -384,11 +388,11 @@ msgstr "Copiază"
 msgid "Could not add font"
 msgstr "Fontul nu a putut fi adăugat"
 
-#: src/malferma_libro/app.py:2990 src/malferma_libro/app.py:3072
+#: src/malferma_libro/app.py:2997 src/malferma_libro/app.py:3079
 msgid "Could not add the catalog"
 msgstr "Catalogul nu a putut fi adăugat"
 
-#: src/malferma_libro/app.py:721
+#: src/malferma_libro/app.py:728
 msgid "Could not complete the action"
 msgstr "Acțiunea nu a putut fi efectuată"
 
@@ -420,7 +424,7 @@ msgstr "Nu s-a putut extrage un fișier din carte: {name}"
 msgid "Could not find an available filename."
 msgstr "Nu s-a putut găsi un nume de fișier disponibil."
 
-#: src/malferma_libro/app.py:2540
+#: src/malferma_libro/app.py:2547
 msgid "Could not load page {page}"
 msgstr "Pagina {page} nu a putut fi încărcată"
 
@@ -432,7 +436,7 @@ msgstr "Fonturile cititorului nu au putut fi încărcate."
 msgid "Could not load the Piper voice."
 msgstr "Nu s-a putut încărca vocea Piper."
 
-#: src/malferma_libro/app.py:2541
+#: src/malferma_libro/app.py:2548
 msgid "Could not load the page. Select “Retry” or choose another page."
 msgstr "Pagina nu a putut fi încărcată. Apăsați „Reîncercați” sau alegeți altă pagină."
 
@@ -444,7 +448,7 @@ msgstr "Fișierul DjVu nu a putut fi deschis"
 msgid "Could not open the PDF file"
 msgstr "Fișierul PDF nu a putut fi deschis"
 
-#: src/malferma_libro/app.py:262
+#: src/malferma_libro/app.py:263
 msgid "Could not open the library"
 msgstr "Biblioteca nu a putut fi deschisă"
 
@@ -508,7 +512,7 @@ msgstr "Datele nu au putut fi preluate. Verificați conexiunea și adresa catalo
 msgid "Could not retrieve data: {exc}"
 msgstr "Datele nu au putut fi obținute: {exc}"
 
-#: src/malferma_libro/app.py:2477
+#: src/malferma_libro/app.py:2484
 msgid "Could not rotate the page"
 msgstr "Pagina nu a putut fi rotită"
 
@@ -532,11 +536,11 @@ msgstr "Nu s-a putut salva vocea Piper."
 msgid "Could not save the bookmark"
 msgstr "Semnul de carte nu a putut fi salvat"
 
-#: src/malferma_libro/app.py:3110
+#: src/malferma_libro/app.py:3117
 msgid "Could not save the catalog list"
 msgstr "Lista cataloagelor nu a putut fi salvată"
 
-#: src/malferma_libro/app.py:2031 src/malferma_libro/app.py:2068 src/malferma_libro/app.py:2128 src/malferma_libro/app.py:2610 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:242
+#: src/malferma_libro/app.py:2038 src/malferma_libro/app.py:2075 src/malferma_libro/app.py:2135 src/malferma_libro/app.py:2617 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:242
 msgid "Could not save the library"
 msgstr "Biblioteca nu a putut fi salvată"
 
@@ -544,7 +548,7 @@ msgstr "Biblioteca nu a putut fi salvată"
 msgid "Could not save the note"
 msgstr "Nota nu a putut fi salvată"
 
-#: src/malferma_libro/app.py:2833
+#: src/malferma_libro/app.py:2840
 msgid "Could not save the reading position"
 msgstr "Poziția de lectură nu a putut fi salvată"
 
@@ -560,7 +564,7 @@ msgstr "Procesorul PDF nu a putut fi pornit. "
 msgid "Could not synthesize speech with Piper."
 msgstr "Nu s-a putut sintetiza vorbirea cu Piper."
 
-#: src/malferma_libro/app.py:1461
+#: src/malferma_libro/app.py:1468
 msgid "Counterclockwise"
 msgstr "În sens invers acelor de ceasornic"
 
@@ -572,7 +576,7 @@ msgstr "Coperta cărții „{title}”"
 msgid "Cover unavailable"
 msgstr "Copertă indisponibilă"
 
-#: src/malferma_libro/app.py:1468
+#: src/malferma_libro/app.py:1475
 msgid "Current document angle"
 msgstr "Unghiul actual al documentului"
 
@@ -580,7 +584,7 @@ msgstr "Unghiul actual al documentului"
 msgid "Custom"
 msgstr "Personalizate"
 
-#: src/malferma_libro/app.py:1439
+#: src/malferma_libro/app.py:1446
 msgid "Custom fonts"
 msgstr "Fonturi personalizate"
 
@@ -592,11 +596,11 @@ msgstr "Culoare personalizată a paginii"
 msgid "Damaged ZIP book archive"
 msgstr "Arhivă ZIP a cărții deteriorată"
 
-#: src/malferma_libro/app.py:1361
+#: src/malferma_libro/app.py:1368
 msgid "Dark"
 msgstr "Întunecat"
 
-#: src/malferma_libro/app.py:1412
+#: src/malferma_libro/app.py:1419
 msgid "Day"
 msgstr "Zi"
 
@@ -604,7 +608,7 @@ msgstr "Zi"
 msgid "Day / night mode"
 msgstr "Mod zi / noapte"
 
-#: src/malferma_libro/app.py:1184 src/malferma_libro/app.py:1192 src/malferma_libro/app.py:629
+#: src/malferma_libro/app.py:1191 src/malferma_libro/app.py:1199 src/malferma_libro/app.py:636
 msgid "Decrease text size"
 msgstr "Micșorează textul"
 
@@ -616,7 +620,7 @@ msgstr "Micșorați textul sau nivelul de zoom al paginii"
 msgid "Default"
 msgstr "În mod implicit"
 
-#: src/malferma_libro/app.py:1186 src/malferma_libro/app.py:630
+#: src/malferma_libro/app.py:1193 src/malferma_libro/app.py:637
 msgid "Default text size"
 msgstr "Dimensiunea implicită a textului"
 
@@ -628,11 +632,11 @@ msgstr "Șterge cartea"
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "Ștergi copia din bibliotecă a cărții „{title}”, semnele de carte și poziția de lectură?"
 
-#: src/malferma_libro/app.py:1491
+#: src/malferma_libro/app.py:1498
 msgid "Detect from chapter text"
 msgstr "După textul capitolului"
 
-#: src/malferma_libro/app.py:1424
+#: src/malferma_libro/app.py:1431
 msgid "Dims the page colors; does not change monitor brightness."
 msgstr "Atenuează culorile paginii; luminozitatea monitorului nu se schimbă."
 
@@ -664,11 +668,11 @@ msgstr "Procesarea documentului DjVu a durat prea mult"
 msgid "DjVu zoom must be a positive number"
 msgstr "Factorul de scalare DjVu trebuie să fie un număr pozitiv"
 
-#: src/malferma_libro/app.py:1108 src/malferma_libro/app.py:1111
+#: src/malferma_libro/app.py:1115 src/malferma_libro/app.py:1118
 msgid "Document page"
 msgstr "Pagina documentului"
 
-#: src/malferma_libro/app.py:3266
+#: src/malferma_libro/app.py:3273
 msgid "Download and read"
 msgstr "Descarcă și citește"
 
@@ -676,11 +680,11 @@ msgstr "Descarcă și citește"
 msgid "Download voice"
 msgstr "Descarcă voce"
 
-#: src/malferma_libro/app.py:3268
+#: src/malferma_libro/app.py:3275
 msgid "Download {format}"
 msgstr "Descărcați {format}"
 
-#: src/malferma_libro/app.py:3404
+#: src/malferma_libro/app.py:3411
 msgid "Downloading book…"
 msgstr "Se descarcă cartea…"
 
@@ -700,11 +704,11 @@ msgstr "Nume de fișiere duplicate în arhiva cărții"
 msgid "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Books are copied to the local library."
 msgstr "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Cărțile sunt copiate în biblioteca locală."
 
-#: src/malferma_libro/app.py:577
+#: src/malferma_libro/app.py:584
 msgid "Enable day mode"
 msgstr "Activează modul de zi"
 
-#: src/malferma_libro/app.py:577
+#: src/malferma_libro/app.py:584
 msgid "Enable night mode"
 msgstr "Activează modul de noapte"
 
@@ -732,7 +736,7 @@ msgstr "Specificați adresa completă a catalogului OPDS: https://example.org/op
 msgid "Exit code {code}"
 msgstr "Cod de ieșire {code}"
 
-#: src/malferma_libro/app.py:558 src/malferma_libro/app.py:617
+#: src/malferma_libro/app.py:565 src/malferma_libro/app.py:624
 msgid "Exit fullscreen mode"
 msgstr "Ieșire din modul ecran complet"
 
@@ -740,7 +744,7 @@ msgstr "Ieșire din modul ecran complet"
 msgid "Fast"
 msgstr "Rapidă"
 
-#: src/malferma_libro/app.py:3254 src/malferma_libro/task_ui.py:217
+#: src/malferma_libro/app.py:3261 src/malferma_libro/task_ui.py:217
 msgid "File format"
 msgstr "Formatul fișierului"
 
@@ -752,7 +756,7 @@ msgstr "Fișierul nu a fost găsit. Selectați din nou cartea sau verificați da
 msgid "Finished"
 msgstr "Citită"
 
-#: src/malferma_libro/app.py:2025
+#: src/malferma_libro/app.py:2032
 msgid "Finished reading the book aloud."
 msgstr "Citirea cu voce tare a cărții s-a încheiat."
 
@@ -760,7 +764,7 @@ msgstr "Citirea cu voce tare a cărții s-a încheiat."
 msgid "First-line indent, px"
 msgstr "Indentarea primului rând, px"
 
-#: src/malferma_libro/app.py:1012
+#: src/malferma_libro/app.py:1019
 msgid "Fit to width"
 msgstr "Potrivire la lățime"
 
@@ -768,23 +772,23 @@ msgstr "Potrivire la lățime"
 msgid "Fit to window"
 msgstr "Potrivește în fereastră"
 
-#: src/malferma_libro/app.py:1012
+#: src/malferma_libro/app.py:1019
 msgid "Fit whole page"
 msgstr "Încadrare pagină întreagă"
 
-#: src/malferma_libro/app.py:1361 src/malferma_libro/app.py:1412
+#: src/malferma_libro/app.py:1368 src/malferma_libro/app.py:1419
 msgid "Follow system"
 msgstr "Ca în sistem"
 
-#: src/malferma_libro/app.py:1443
+#: src/malferma_libro/app.py:1450
 msgid "Font preview"
 msgstr "Previzualizarea fontului"
 
-#: src/malferma_libro/app.py:999
+#: src/malferma_libro/app.py:1006
 msgid "Font size"
 msgstr "Dimensiunea fontului"
 
-#: src/malferma_libro/app.py:2334 src/malferma_libro/app.py:2354
+#: src/malferma_libro/app.py:2341 src/malferma_libro/app.py:2361
 msgid "Footnote"
 msgstr "Notă de subsol"
 
@@ -792,7 +796,7 @@ msgstr "Notă de subsol"
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "Pentru o voce proprie, alegeți fișierul .onnx cu fișierul .onnx.json corespunzător în același dosar. Condițiile de utilizare sunt stabilite de autorul modelului."
 
-#: src/malferma_libro/app.py:3062
+#: src/malferma_libro/app.py:3069
 msgid "For a local Calibre server: http://hostname:8080/opds"
 msgstr "Pentru Calibre local: http://адрес:8080/opds"
 
@@ -808,7 +812,7 @@ msgstr "Găsit: {query}"
 msgid "Fullscreen button"
 msgstr "Buton pentru ecran complet"
 
-#: src/malferma_libro/app.py:462 src/malferma_libro/app.py:558 src/malferma_libro/app.py:618 src/malferma_libro/shortcuts.py:41
+#: src/malferma_libro/app.py:463 src/malferma_libro/app.py:565 src/malferma_libro/app.py:625 src/malferma_libro/shortcuts.py:41
 msgid "Fullscreen mode"
 msgstr "Mod ecran complet"
 
@@ -816,11 +820,11 @@ msgstr "Mod ecran complet"
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "Pentru pornire sunt necesare GTK 4, libadwaita și PyGObject. Pe Debian 13, executați:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nPorniți aplicația cu /usr/bin/python3.\nDetalii: {error}"
 
-#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1480
+#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1487
 msgid "High contrast"
 msgstr "Contrast ridicat"
 
-#: src/malferma_libro/app.py:1479
+#: src/malferma_libro/app.py:1486
 msgid "Hold the right mouse button and move the mouse left or right to switch between chapters or pages."
 msgstr "Țineți apăsat butonul din dreapta al mouse-ului și deplasați mouse-ul spre stânga sau spre dreapta pentru a trece între capitole sau pagini."
 
@@ -840,7 +844,7 @@ msgstr "Ilustrație"
 msgid "Illustration unavailable"
 msgstr "Ilustrație indisponibilă"
 
-#: src/malferma_libro/app.py:1448
+#: src/malferma_libro/app.py:1455
 msgid "In pixels; text is centered in wide windows."
 msgstr "În pixeli; în ferestrele late, textul este centrat."
 
@@ -848,7 +852,7 @@ msgstr "În pixeli; în ferestrele late, textul este centrat."
 msgid "In progress"
 msgstr "Citesc"
 
-#: src/malferma_libro/app.py:1188 src/malferma_libro/app.py:1194 src/malferma_libro/app.py:631
+#: src/malferma_libro/app.py:1195 src/malferma_libro/app.py:1201 src/malferma_libro/app.py:638
 msgid "Increase text size"
 msgstr "Mărește textul"
 
@@ -856,11 +860,11 @@ msgstr "Mărește textul"
 msgid "Increase text size or page zoom"
 msgstr "Măriți textul sau nivelul de zoom al paginii"
 
-#: src/malferma_libro/app.py:1358
+#: src/malferma_libro/app.py:1365
 msgid "Interface"
 msgstr "Interfață"
 
-#: src/malferma_libro/app.py:1406 src/malferma_libro/app.py:684
+#: src/malferma_libro/app.py:1413 src/malferma_libro/app.py:691
 msgid "Interface language"
 msgstr "Limba interfeței"
 
@@ -940,7 +944,7 @@ msgstr "Dimensiune de font nevalidă."
 msgid "Invalid keyboard shortcut."
 msgstr "Scurtătură de tastatură nevalidă."
 
-#: src/malferma_libro/storage.py:291 src/malferma_libro/storage.py:355
+#: src/malferma_libro/library_backup.py:42 src/malferma_libro/library_backup_ui.py:50 src/malferma_libro/storage.py:291 src/malferma_libro/storage.py:355
 msgid "Invalid library file."
 msgstr "Fișier de bibliotecă nevalid."
 
@@ -964,35 +968,43 @@ msgstr "Adresa serverului este nevalidă."
 msgid "Justify text"
 msgstr "Aliniere la ambele margini"
 
-#: src/malferma_libro/app.py:1431
+#: src/malferma_libro/app.py:1438
 msgid "Keep bottom bar visible in fullscreen"
 msgstr "Păstrați bara de jos vizibilă pe ecran complet"
 
-#: src/malferma_libro/app.py:1430
+#: src/malferma_libro/app.py:1437
 msgid "Keep top bar visible in fullscreen"
 msgstr "Păstrați bara de sus vizibilă pe ecran complet"
 
-#: src/malferma_libro/app.py:502 src/malferma_libro/app.py:764 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcuts.py:44
+#: src/malferma_libro/app.py:509 src/malferma_libro/app.py:771 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcuts.py:44
 msgid "Keyboard shortcuts"
 msgstr "Scurtături de tastatură"
 
-#: src/malferma_libro/app.py:1495 src/malferma_libro/app.py:686 src/malferma_libro/app.py:687
+#: src/malferma_libro/app.py:1502 src/malferma_libro/app.py:693 src/malferma_libro/app.py:694
 msgid "Language"
 msgstr "Limbă"
+
+#: src/malferma_libro/library_backup_ui.py:72
+msgid "Library backup saved."
+msgstr "Copia de siguranță a bibliotecii a fost salvată."
 
 #: src/malferma_libro/library_ui.py:55 src/malferma_libro/library_ui.py:57 src/malferma_libro/library_ui.py:64 src/malferma_libro/library_ui.py:66
 msgid "Library filter"
 msgstr "Filtrul bibliotecii"
 
+#: src/malferma_libro/library_backup_ui.py:70
+msgid "Library restored."
+msgstr "Biblioteca a fost restaurată."
+
 #: src/malferma_libro/library_ui.py:56 src/malferma_libro/library_ui.py:58
 msgid "Library sort order"
 msgstr "Sortarea bibliotecii"
 
-#: src/malferma_libro/app.py:1361
+#: src/malferma_libro/app.py:1368
 msgid "Light"
 msgstr "Luminos"
 
-#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1482
+#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1489
 msgid "Line spacing"
 msgstr "Spațierea rândurilor"
 
@@ -1000,23 +1012,23 @@ msgstr "Spațierea rândurilor"
 msgid "Listen to sample"
 msgstr "Ascultă o mostră"
 
-#: src/malferma_libro/app.py:3171
+#: src/malferma_libro/app.py:3178
 msgid "Loading catalog…"
 msgstr "Se încarcă catalogul…"
 
-#: src/malferma_libro/app.py:2439
+#: src/malferma_libro/app.py:2446
 msgid "Loading page {page}"
 msgstr "Se încarcă pagina {page}"
 
-#: src/malferma_libro/app.py:2440 src/malferma_libro/app.py:2547
+#: src/malferma_libro/app.py:2447 src/malferma_libro/app.py:2554
 msgid "Loading page {page}…"
 msgstr "Se încarcă pagina {page}…"
 
-#: src/malferma_libro/app.py:1113
+#: src/malferma_libro/app.py:1120
 msgid "Loading page…"
 msgstr "Se încarcă pagina…"
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1483
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1490
 msgid "Low vision mode"
 msgstr "Mod pentru persoane cu vedere slabă"
 
@@ -1028,7 +1040,7 @@ msgstr "Pentru cărțile MOBI este necesar libmobi-tools."
 msgid "Magnifier zoom"
 msgstr "Mărirea lupei"
 
-#: src/malferma_libro/app.py:505 src/malferma_libro/app.py:506 src/malferma_libro/shortcuts.py:26
+#: src/malferma_libro/app.py:512 src/malferma_libro/app.py:513 src/malferma_libro/shortcuts.py:26
 msgid "Main menu"
 msgstr "Meniul principal"
 
@@ -1040,11 +1052,11 @@ msgstr "Legătură internă EPUB deteriorată"
 msgid "Matches: {count}"
 msgstr "Potriviri: {count}"
 
-#: src/malferma_libro/app.py:1447
+#: src/malferma_libro/app.py:1454
 msgid "Maximum text width"
 msgstr "Lățimea maximă a textului"
 
-#: src/malferma_libro/app.py:1432
+#: src/malferma_libro/app.py:1439
 msgid "Minimize to tray when closing the window"
 msgstr "Minimizează în zona de notificare la închiderea ferestrei"
 
@@ -1052,7 +1064,7 @@ msgstr "Minimizează în zona de notificare la închiderea ferestrei"
 msgid "Mode"
 msgstr "Mod"
 
-#: src/malferma_libro/app.py:1484
+#: src/malferma_libro/app.py:1491
 msgid "Mouse gestures"
 msgstr "Gesturi cu mouse-ul"
 
@@ -1060,31 +1072,31 @@ msgstr "Gesturi cu mouse-ul"
 msgid "Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b."
 msgstr "Documentele DjVu cu mai multe fișiere nu sunt acceptate. Mai întâi combinați cartea într-un singur fișier cu comanda djvmcvt -b."
 
-#: src/malferma_libro/app.py:2904 src/malferma_libro/app.py:2905 src/malferma_libro/app.py:2907
+#: src/malferma_libro/app.py:2911 src/malferma_libro/app.py:2912 src/malferma_libro/app.py:2914
 msgid "My OPDS catalogues"
 msgstr "Cataloagele mele OPDS"
 
-#: src/malferma_libro/app.py:419 src/malferma_libro/app.py:441 src/malferma_libro/app.py:495 src/malferma_libro/shortcuts.py:38
+#: src/malferma_libro/app.py:420 src/malferma_libro/app.py:442 src/malferma_libro/app.py:498 src/malferma_libro/shortcuts.py:38
 msgid "My books"
 msgstr "Cărțile mele"
 
-#: src/malferma_libro/app.py:3054
+#: src/malferma_libro/app.py:3061
 msgid "My library"
 msgstr "Biblioteca mea"
 
-#: src/malferma_libro/app.py:3053
+#: src/malferma_libro/app.py:3060
 msgid "Name"
 msgstr "Nume"
 
-#: src/malferma_libro/app.py:1171 src/malferma_libro/app.py:1485 src/malferma_libro/app.py:1486 src/malferma_libro/reader_preferences.py:120
+#: src/malferma_libro/app.py:1178 src/malferma_libro/app.py:1492 src/malferma_libro/app.py:1493 src/malferma_libro/reader_preferences.py:120
 msgid "Narration"
 msgstr "Citire cu voce tare"
 
-#: src/malferma_libro/app.py:2874 src/malferma_libro/app.py:991
+#: src/malferma_libro/app.py:2881 src/malferma_libro/app.py:998
 msgid "Next"
 msgstr "Înainte"
 
-#: src/malferma_libro/app.py:984
+#: src/malferma_libro/app.py:991
 msgid "Next chapter"
 msgstr "Capitolul următor"
 
@@ -1112,7 +1124,7 @@ msgstr "Rezultatul următor"
 msgid "Next spread"
 msgstr "Perechea de pagini următoare"
 
-#: src/malferma_libro/app.py:1412
+#: src/malferma_libro/app.py:1419
 msgid "Night"
 msgstr "Noapte"
 
@@ -1132,11 +1144,11 @@ msgstr "Adresa catalogului nu este specificată."
 msgid "No chapters with text were found in the EPUB file"
 msgstr "Fișierul EPUB nu conține capitole cu text accesibil"
 
-#: src/malferma_libro/app.py:3364 src/malferma_libro/library_ui.py:101 src/malferma_libro/search_ui.py:223
+#: src/malferma_libro/app.py:3371 src/malferma_libro/library_ui.py:101 src/malferma_libro/search_ui.py:223
 msgid "No results found."
 msgstr "Nu s-a găsit nimic."
 
-#: src/malferma_libro/app.py:3242
+#: src/malferma_libro/app.py:3249
 msgid "No supported direct download"
 msgstr "Nicio descărcare directă acceptată"
 
@@ -1156,11 +1168,11 @@ msgstr "Notă {number}"
 msgid "Notes"
 msgstr "Note"
 
-#: src/malferma_libro/app.py:3176 src/malferma_libro/app.py:3177
+#: src/malferma_libro/app.py:3183 src/malferma_libro/app.py:3184
 msgid "OPDS catalog"
 msgstr "Catalog OPDS"
 
-#: src/malferma_libro/app.py:3056
+#: src/malferma_libro/app.py:3063
 msgid "OPDS catalog address"
 msgstr "Adresa catalogului OPDS"
 
@@ -1168,11 +1180,11 @@ msgstr "Adresa catalogului OPDS"
 msgid "One page"
 msgstr "O pagină"
 
-#: src/malferma_libro/app.py:2899
+#: src/malferma_libro/app.py:2906
 msgid "Online OPDS libraries"
 msgstr "Biblioteci online OPDS"
 
-#: src/malferma_libro/app.py:2868 src/malferma_libro/app.py:3124 src/malferma_libro/app.py:422 src/malferma_libro/app.py:443 src/malferma_libro/app.py:497 src/malferma_libro/shortcuts.py:40
+#: src/malferma_libro/app.py:2875 src/malferma_libro/app.py:3131 src/malferma_libro/app.py:423 src/malferma_libro/app.py:444 src/malferma_libro/app.py:500 src/malferma_libro/shortcuts.py:40
 msgid "Online libraries"
 msgstr "Biblioteci online"
 
@@ -1180,15 +1192,15 @@ msgstr "Biblioteci online"
 msgid "Only HTTP and HTTPS addresses are allowed."
 msgstr "Sunt permise numai adrese HTTP și HTTPS."
 
-#: src/malferma_libro/library_ui.py:353
+#: src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:353
 msgid "Open"
 msgstr "Deschideți"
 
-#: src/malferma_libro/app.py:1913 src/malferma_libro/bookmarks_ui.py:41
+#: src/malferma_libro/app.py:1920 src/malferma_libro/bookmarks_ui.py:41
 msgid "Open a book first."
 msgstr "Mai întâi deschideți o carte."
 
-#: src/malferma_libro/app.py:1041 src/malferma_libro/app.py:2100 src/malferma_libro/library_ui.py:304
+#: src/malferma_libro/app.py:1048 src/malferma_libro/app.py:2107 src/malferma_libro/library_ui.py:304
 msgid "Open a book from the library."
 msgstr "Deschideți o carte din bibliotecă."
 
@@ -1200,7 +1212,7 @@ msgstr "Deschideți o carte sau conectați un catalog OPDS în fila „Bibliotec
 msgid "Open bookmark: {chapter}. {excerpt}"
 msgstr "Deschide semnul de carte: {chapter}. {excerpt}"
 
-#: src/malferma_libro/app.py:621 src/malferma_libro/app.py:923 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
+#: src/malferma_libro/app.py:628 src/malferma_libro/app.py:930 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
 msgid "Open books"
 msgstr "Deschideți cărți"
 
@@ -1208,11 +1220,11 @@ msgstr "Deschideți cărți"
 msgid "Open file button"
 msgstr "Buton pentru deschiderea fișierelor"
 
-#: src/malferma_libro/app.py:3238
+#: src/malferma_libro/app.py:3245
 msgid "Open section"
 msgstr "Deschideți secțiunea"
 
-#: src/malferma_libro/app.py:1408
+#: src/malferma_libro/app.py:1415
 msgid "Open the last book at startup"
 msgstr "Deschide ultima carte la pornire"
 
@@ -1220,7 +1232,7 @@ msgstr "Deschide ultima carte la pornire"
 msgid "Opening book…"
 msgstr "Se deschide cartea…"
 
-#: src/malferma_libro/app.py:3559 src/malferma_libro/app.py:416 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3566 src/malferma_libro/app.py:417 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
 msgid "Open…"
 msgstr "Deschideți…"
 
@@ -1240,19 +1252,19 @@ msgstr "Procesarea documentului PDF a durat prea mult"
 msgid "PDF zoom must be a positive number"
 msgstr "Factorul de scalare PDF trebuie să fie un număr pozitiv"
 
-#: src/malferma_libro/app.py:1450
+#: src/malferma_libro/app.py:1457
 msgid "PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."
 msgstr "PDF, DjVu și CBZ păstrează fonturile și culorile originale; dimensiunea se modifică prin scalare."
 
-#: src/malferma_libro/app.py:1427
+#: src/malferma_libro/app.py:1434
 msgid "Page background"
 msgstr "Fundalul paginii"
 
-#: src/malferma_libro/app.py:1449
+#: src/malferma_libro/app.py:1456
 msgid "Page brightness, %"
 msgstr "Luminozitatea paginii, %"
 
-#: src/malferma_libro/app.py:1410
+#: src/malferma_libro/app.py:1417
 msgid "Page colors and fonts are configured separately from the interface."
 msgstr "Culorile și fonturile paginii se configurează separat de interfață."
 
@@ -1264,7 +1276,7 @@ msgstr "Contor de pagini"
 msgid "Page down"
 msgstr "Un ecran în jos"
 
-#: src/malferma_libro/app.py:1013
+#: src/malferma_libro/app.py:1020
 msgid "Page fit"
 msgstr "Încadrarea paginii"
 
@@ -1272,7 +1284,7 @@ msgstr "Încadrarea paginii"
 msgid "Page margins, px"
 msgstr "Marginile paginii, în px"
 
-#: src/malferma_libro/app.py:1459
+#: src/malferma_libro/app.py:1466
 msgid "Page rotation"
 msgstr "Rotirea paginii"
 
@@ -1284,7 +1296,7 @@ msgstr "Buton pentru rotirea paginii"
 msgid "Page slider"
 msgstr "Glisor pentru pagini"
 
-#: src/malferma_libro/app.py:1155 src/malferma_libro/app.py:1160
+#: src/malferma_libro/app.py:1162 src/malferma_libro/app.py:1167
 msgid "Page text · search and read aloud"
 msgstr "Textul paginii · căutare și citire cu voce tare"
 
@@ -1296,7 +1308,7 @@ msgstr "Animație la întoarcerea paginii"
 msgid "Page up"
 msgstr "Un ecran în sus"
 
-#: src/malferma_libro/app.py:1004 src/malferma_libro/app.py:1008
+#: src/malferma_libro/app.py:1011 src/malferma_libro/app.py:1015
 msgid "Page zoom, %"
 msgstr "Scalarea paginii, %"
 
@@ -1308,11 +1320,11 @@ msgstr "Pagina {number}"
 msgid "Page {page}"
 msgstr "Pagina {page}"
 
-#: src/malferma_libro/app.py:2516 src/malferma_libro/pagination.py:525
+#: src/malferma_libro/app.py:2523 src/malferma_libro/pagination.py:525
 msgid "Page {page} of {pages}"
 msgstr "Pagina {page} din {pages}"
 
-#: src/malferma_libro/app.py:2849
+#: src/malferma_libro/app.py:2856
 msgid "Page {page} of {pages}  ·  {percent}% of the book"
 msgstr "Pagina {page} din {pages}  ·  {percent}% din carte"
 
@@ -1328,7 +1340,7 @@ msgstr "Pagini alăturate"
 msgid "Pages {first}–{last} of {pages}"
 msgstr "Paginile {first}–{last} din {pages}"
 
-#: src/malferma_libro/app.py:1958
+#: src/malferma_libro/app.py:1965
 msgid "Pause"
 msgstr "Pauză"
 
@@ -1336,7 +1348,7 @@ msgstr "Pauză"
 msgid "Pause auto-scroll"
 msgstr "Întrerupeți derularea automată"
 
-#: src/malferma_libro/app.py:1978 src/malferma_libro/narration_ui.py:62
+#: src/malferma_libro/app.py:1985 src/malferma_libro/narration_ui.py:62
 msgid "Piper installation"
 msgstr "Instalarea Piper"
 
@@ -1344,7 +1356,7 @@ msgstr "Instalarea Piper"
 msgid "Piper model (*.onnx)"
 msgstr "Model Piper (*.onnx)"
 
-#: src/malferma_libro/app.py:1978
+#: src/malferma_libro/app.py:1985
 msgid "Piper voices"
 msgstr "Voci Piper"
 
@@ -1356,7 +1368,7 @@ msgstr "Apăsați noua scurtătură de tastatură."
 msgid "Previous and next buttons"
 msgstr "Butoanele Înapoi și Înainte"
 
-#: src/malferma_libro/app.py:983
+#: src/malferma_libro/app.py:990
 msgid "Previous chapter"
 msgstr "Capitolul anterior"
 
@@ -1384,15 +1396,15 @@ msgstr "Rezultatul anterior"
 msgid "Previous spread"
 msgstr "Perechea de pagini anterioară"
 
-#: src/malferma_libro/app.py:3559
+#: src/malferma_libro/app.py:3566
 msgid "Quit application"
 msgstr "Închide aplicația"
 
-#: src/malferma_libro/app.py:1169 src/malferma_libro/app.py:1959
+#: src/malferma_libro/app.py:1176 src/malferma_libro/app.py:1966
 msgid "Read aloud"
 msgstr "Citiți cu voce tare"
 
-#: src/malferma_libro/app.py:426 src/malferma_libro/app.py:442 src/malferma_libro/app.py:496 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
+#: src/malferma_libro/app.py:427 src/malferma_libro/app.py:443 src/malferma_libro/app.py:499 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
 msgid "Reading"
 msgstr "Lectură"
 
@@ -1432,7 +1444,7 @@ msgstr "Deschise recent"
 msgid "Reference pages for the whole book"
 msgstr "Pagini de referință pentru întreaga carte"
 
-#: src/malferma_libro/app.py:1437
+#: src/malferma_libro/app.py:1444
 msgid "Remove added font"
 msgstr "Eliminați fontul adăugat"
 
@@ -1440,11 +1452,11 @@ msgstr "Eliminați fontul adăugat"
 msgid "Remove bookmark"
 msgstr "Ștergeți semnul de carte"
 
-#: src/malferma_libro/app.py:3085
+#: src/malferma_libro/app.py:3092
 msgid "Remove catalogue"
 msgstr "Eliminați catalogul"
 
-#: src/malferma_libro/app.py:2919 src/malferma_libro/app.py:3083
+#: src/malferma_libro/app.py:2926 src/malferma_libro/app.py:3090
 msgid "Remove catalogue…"
 msgstr "Eliminați catalogul…"
 
@@ -1456,15 +1468,23 @@ msgstr "Restabilește toate scurtăturile"
 msgid "Reset text size or page zoom"
 msgstr "Resetați dimensiunea textului sau nivelul de zoom al paginii"
 
+#: src/malferma_libro/library_backup.py:183 src/malferma_libro/library_backup_ui.py:28
+msgid "Restore is only available in an empty library."
+msgstr "Restaurarea este posibilă doar într-o bibliotecă goală."
+
+#: src/malferma_libro/app.py:504 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:59
+msgid "Restore library from backup"
+msgstr "Restaurează biblioteca din copia de siguranță"
+
 #: src/malferma_libro/search_ui.py:315
 msgid "Result {number} of {count}"
 msgstr "Rezultatul {number} din {count}"
 
-#: src/malferma_libro/app.py:1958
+#: src/malferma_libro/app.py:1965
 msgid "Resume"
 msgstr "Continuați"
 
-#: src/malferma_libro/app.py:1024 src/malferma_libro/task_ui.py:206 src/malferma_libro/task_ui.py:206
+#: src/malferma_libro/app.py:1031 src/malferma_libro/task_ui.py:206 src/malferma_libro/task_ui.py:206
 msgid "Retry"
 msgstr "Reîncercați"
 
@@ -1472,35 +1492,35 @@ msgstr "Reîncercați"
 msgid "Return to the position before searching"
 msgstr "Revino la poziția de dinaintea căutării"
 
-#: src/malferma_libro/app.py:1018 src/malferma_libro/app.py:2593
+#: src/malferma_libro/app.py:1025 src/malferma_libro/app.py:2600
 msgid "Rotate left"
 msgstr "Rotiți spre stânga"
 
-#: src/malferma_libro/app.py:454
+#: src/malferma_libro/app.py:455
 msgid "Rotate page"
 msgstr "Rotiți pagina"
 
-#: src/malferma_libro/app.py:1019 src/malferma_libro/app.py:2593
+#: src/malferma_libro/app.py:1026 src/malferma_libro/app.py:2600
 msgid "Rotate right"
 msgstr "Rotiți spre dreapta"
 
-#: src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/keybindings_ui.py:252
+#: src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/keybindings_ui.py:252 src/malferma_libro/library_backup_ui.py:32
 msgid "Save"
 msgstr "Salvează"
 
-#: src/malferma_libro/app.py:1034 src/malferma_libro/app.py:2882 src/malferma_libro/app.py:449 src/malferma_libro/app.py:450 src/malferma_libro/app.py:622 src/malferma_libro/shortcuts.py:32
+#: src/malferma_libro/app.py:1041 src/malferma_libro/app.py:2889 src/malferma_libro/app.py:450 src/malferma_libro/app.py:451 src/malferma_libro/app.py:629 src/malferma_libro/shortcuts.py:32
 msgid "Search"
 msgstr "Căutați"
 
-#: src/malferma_libro/app.py:2911 src/malferma_libro/app.py:2912
+#: src/malferma_libro/app.py:2918 src/malferma_libro/app.py:2919
 msgid "Search all catalogues"
 msgstr "Caută în toate cataloagele"
 
-#: src/malferma_libro/app.py:2521 src/malferma_libro/app.py:2532
+#: src/malferma_libro/app.py:2528 src/malferma_libro/app.py:2539
 msgid "Search and read aloud are available for the page's text."
 msgstr "Căutarea și citirea cu voce tare sunt disponibile în textul paginii."
 
-#: src/malferma_libro/app.py:2878
+#: src/malferma_libro/app.py:2885
 msgid "Search books"
 msgstr "Căutați cărți"
 
@@ -1508,15 +1528,15 @@ msgstr "Căutați cărți"
 msgid "Search button"
 msgstr "Buton de căutare"
 
-#: src/malferma_libro/app.py:3390 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:191
+#: src/malferma_libro/app.py:3397 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:191
 msgid "Search cancelled."
 msgstr "Căutare anulată."
 
-#: src/malferma_libro/app.py:2913 src/malferma_libro/app.py:2914
+#: src/malferma_libro/app.py:2920 src/malferma_libro/app.py:2921
 msgid "Search one catalogue"
 msgstr "Căutați într-un catalog"
 
-#: src/malferma_libro/app.py:1032 src/malferma_libro/app.py:2139 src/malferma_libro/search_ui.py:45
+#: src/malferma_libro/app.py:1039 src/malferma_libro/app.py:2146 src/malferma_libro/search_ui.py:45
 msgid "Search the whole book"
 msgstr "Caută în întreaga carte"
 
@@ -1528,7 +1548,7 @@ msgstr "Căutați în carte"
 msgid "Searching the book…"
 msgstr "Se caută în carte…"
 
-#: src/malferma_libro/app.py:3346
+#: src/malferma_libro/app.py:3353
 msgid "Searching…"
 msgstr "Se caută…"
 
@@ -1556,15 +1576,15 @@ msgstr "Alegeți un fișier DjVu obișnuit"
 msgid "Select a regular PDF file"
 msgstr "Alegeți un fișier PDF obișnuit"
 
-#: src/malferma_libro/app.py:1252
+#: src/malferma_libro/app.py:1259
 msgid "Select all"
 msgstr "Selectează tot"
 
-#: src/malferma_libro/app.py:1412
+#: src/malferma_libro/app.py:1419
 msgid "Sepia"
 msgstr "Sepia"
 
-#: src/malferma_libro/app.py:1349 src/malferma_libro/app.py:1355 src/malferma_libro/app.py:500 src/malferma_libro/shortcuts.py:34
+#: src/malferma_libro/app.py:1356 src/malferma_libro/app.py:1362 src/malferma_libro/app.py:507 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "Setări"
 
@@ -1592,11 +1612,11 @@ msgstr "Lentă"
 msgid "Smooth"
 msgstr "Fluidă"
 
-#: src/malferma_libro/app.py:969
+#: src/malferma_libro/app.py:976
 msgid "Some books could not be opened"
 msgstr "Unele cărți nu au putut fi deschise"
 
-#: src/malferma_libro/app.py:1496
+#: src/malferma_libro/app.py:1503
 msgid "Speed, %"
 msgstr "Viteză, %"
 
@@ -1620,7 +1640,7 @@ msgstr "Începutul capitolului sau al paginii"
 msgid "Start, pause or resume narration"
 msgstr "Porniți, întrerupeți sau reluați citirea cu voce tare"
 
-#: src/malferma_libro/app.py:1170 src/malferma_libro/narration_ui.py:262
+#: src/malferma_libro/app.py:1177 src/malferma_libro/narration_ui.py:262
 msgid "Stop"
 msgstr "Opriți"
 
@@ -1636,11 +1656,11 @@ msgstr "Sunt acceptate EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown 
 msgid "Symbolic links are not allowed in book archives"
 msgstr "Legăturile simbolice sunt interzise în arhiva cărții"
 
-#: src/malferma_libro/app.py:1364 src/malferma_libro/appearance.py:21
+#: src/malferma_libro/app.py:1371 src/malferma_libro/appearance.py:21
 msgid "System"
 msgstr "Ca în sistem"
 
-#: src/malferma_libro/app.py:1440
+#: src/malferma_libro/app.py:1447
 msgid "TTF and OTF fonts are saved for this reader only."
 msgstr "Fonturile TTF și OTF sunt salvate doar pentru acest cititor."
 
@@ -1648,11 +1668,11 @@ msgstr "Fonturile TTF și OTF sunt salvate doar pentru acest cititor."
 msgid "TXT files must use UTF-8 or Windows-1251 encoding"
 msgstr "Fișierele TXT trebuie să fie codificate în UTF-8 sau Windows-1251"
 
-#: src/malferma_libro/app.py:1457
+#: src/malferma_libro/app.py:1464
 msgid "Text contrast, %"
 msgstr "Contrastul textului, în %"
 
-#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1446
+#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1453
 msgid "Text size"
 msgstr "Dimensiunea textului"
 
@@ -1796,7 +1816,7 @@ msgstr "Cartea este deja în bibliotecă"
 msgid "The book is missing a file: {name}"
 msgstr "Din carte lipsește fișierul: {name}"
 
-#: src/malferma_libro/app.py:3456 src/malferma_libro/app.py:903
+#: src/malferma_libro/app.py:3463 src/malferma_libro/app.py:910
 msgid "The book is ready to read in your library."
 msgstr "Cartea este gata de citit în bibliotecă."
 
@@ -1868,7 +1888,7 @@ msgstr "Nota este prea lungă: maximum {limit} de caractere."
 msgid "The position in the book must be a nonnegative integer."
 msgstr "Poziția în carte trebuie să fie un număr întreg nenegativ."
 
-#: src/malferma_libro/app.py:1441
+#: src/malferma_libro/app.py:1448
 msgid "The quick brown fox jumps over the lazy dog."
 msgstr "Vulpea arămie și sprintenă sare peste câinele leneș."
 
@@ -1916,7 +1936,7 @@ msgstr "Fișierul text este gol"
 msgid "The uncompressed book exceeds the size limit"
 msgstr "Dimensiunea cărții dezarhivate depășește limita permisă"
 
-#: src/malferma_libro/app.py:3187
+#: src/malferma_libro/app.py:3194
 msgid "There are no books in this section."
 msgstr "Nu există cărți în această secțiune."
 
@@ -1940,11 +1960,11 @@ msgstr "Catalogul nu oferă căutare OPDS."
 msgid "This file is not a MOBI book."
 msgstr "Acest fișier nu este o carte MOBI."
 
-#: src/malferma_libro/app.py:1926
+#: src/malferma_libro/app.py:1933
 msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
 msgstr "Această pagină nu are text accesibil pentru citire cu voce tare. Recunoașterea textului din scanări nu este încă disponibilă."
 
-#: src/malferma_libro/app.py:2522 src/malferma_libro/app.py:2533
+#: src/malferma_libro/app.py:2529 src/malferma_libro/app.py:2540
 msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 msgstr "Pagina nu are strat de text. Scanarea poate fi vizualizată; OCR nu este încă disponibil."
 
@@ -1980,7 +2000,7 @@ msgstr "Pentru citire cu voce tare, instalați Piper urmând instrucțiunile din
 msgid "Too many files in the book archive"
 msgstr "Prea multe fișiere în arhiva cărții"
 
-#: src/malferma_libro/app.py:1463
+#: src/malferma_libro/app.py:1470
 msgid "Toolbar rotation direction"
 msgstr "Sensul de rotire al butonului din bara de instrumente"
 
@@ -1992,7 +2012,7 @@ msgstr "Înălțimea barei de sus, în px"
 msgid "Try another format"
 msgstr "Încearcă alt format"
 
-#: src/malferma_libro/app.py:1923
+#: src/malferma_libro/app.py:1930
 msgid "Try loading the page again."
 msgstr "Reîncărcați pagina."
 
@@ -2004,7 +2024,7 @@ msgstr "Două pagini"
 msgid "Unknown author"
 msgstr "Autor nespecificat"
 
-#: src/malferma_libro/storage.py:296
+#: src/malferma_libro/library_backup.py:162 src/malferma_libro/storage.py:296
 msgid "Unknown library file version."
 msgstr "Versiune necunoscută a fișierului bibliotecii."
 
@@ -2040,7 +2060,7 @@ msgstr "Folosiți Ctrl, Alt sau o tastă funcțională."
 msgid "Use theme background"
 msgstr "Folosiți fundalul temei"
 
-#: src/malferma_libro/app.py:501 src/malferma_libro/app.py:678 src/malferma_libro/app.py:699 src/malferma_libro/shortcuts.py:43
+#: src/malferma_libro/app.py:508 src/malferma_libro/app.py:685 src/malferma_libro/app.py:706 src/malferma_libro/shortcuts.py:43
 msgid "User guide"
 msgstr "Ghidul utilizatorului"
 
@@ -2060,7 +2080,7 @@ msgstr "Modelul vocal nu este instalat"
 msgid "Voice ready: {voice}"
 msgstr "Voce pregătită: {voice}"
 
-#: src/malferma_libro/app.py:1923
+#: src/malferma_libro/app.py:1930
 msgid "Wait for the page to load."
 msgstr "Așteptați încărcarea paginii."
 
@@ -2068,7 +2088,7 @@ msgstr "Așteptați încărcarea paginii."
 msgid "Waiting for data…"
 msgstr "Se așteaptă date…"
 
-#: src/malferma_libro/app.py:1407
+#: src/malferma_libro/app.py:1414
 msgid "Window appearance"
 msgstr "Aspectul ferestrei"
 
@@ -2076,7 +2096,7 @@ msgstr "Aspectul ferestrei"
 msgid "XML nesting is too deep"
 msgstr "nivel de imbricare XML prea mare"
 
-#: src/malferma_libro/app.py:1359
+#: src/malferma_libro/app.py:1366
 msgid "Your desktop environment controls system fonts, scaling, and window buttons. Widgets use libadwaita."
 msgstr "Fonturile sistemului, scalarea și butoanele ferestrei sunt stabilite de mediul desktop. Controalele folosesc libadwaita."
 
@@ -2136,7 +2156,7 @@ msgstr "{label}: XML deteriorat"
 msgid "{label}: the XML exceeds the size limit"
 msgstr "{label}: XML depășește dimensiunea permisă"
 
-#: src/malferma_libro/app.py:2853 src/malferma_libro/library_ui.py:138 src/malferma_libro/library_ui.py:209
+#: src/malferma_libro/app.py:2860 src/malferma_libro/library_ui.py:138 src/malferma_libro/library_ui.py:209
 msgid "{percent}% read"
 msgstr "{percent}% citit"
 

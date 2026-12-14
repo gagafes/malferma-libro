@@ -666,6 +666,13 @@ Informationsmodi gewählt werden.
 
 ## Speicherort der Daten und Sicherungskopien
 
+Wählen Sie im Hauptmenü **Bibliothek sichern**. Eine `.tar`-Datei enthält
+die importierten Bücher, Lesezeichen, Notizen und Lesepositionen. Wählen
+Sie auf dem anderen Rechner **Bibliothek aus Sicherung wiederherstellen**
+und öffnen Sie diese Datei. Die Wiederherstellung ist nur in einer leeren
+Bibliothek möglich. Einstellungen, hinzugefügte Schriften und Piper-Stimmen
+sind nicht enthalten.
+
 Neue Installationen speichern Daten unter `~/.local/share/malferma-libro/`
 oder, bei absolut gesetztem XDG_DATA_HOME, unter
 `$XDG_DATA_HOME/malferma-libro/`.
