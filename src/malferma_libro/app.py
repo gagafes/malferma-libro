@@ -783,7 +783,9 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
                         self._status_toast = None
                 toast.connect("dismissed", dismissed)
                 self._status_toast = toast
-                self.toast_overlay.add_toast(toast)
+                overlay = (self.reader_toast_overlay if self.stack.get_visible_child_name() == "reader"
+                           else self.toast_overlay)
+                overlay.add_toast(toast)
 
     def show_error(self, title, error):
         if self._closing:
@@ -1124,7 +1126,13 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         self.install_mouse_gestures()
         self.reader_overlay = Gtk.Overlay(child=self.reader_scroll)
         self.init_page_numbers(self.reader_overlay)
-        self.reader_split.set_content(self.reader_overlay)
+        # Allocate the footer in the same pane as the paper, not across the
+        # fixed outline. Reader toasts stay above it, off the navigation controls.
+        self.reader_toast_overlay = Adw.ToastOverlay(child=self.reader_overlay, vexpand=True)
+        reader_pane = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        reader_pane.append(self.reader_toast_overlay)
+        reader_pane.append(self.bottom_bars)
+        self.reader_split.set_content(reader_pane)
         self.document_text_view = Gtk.TextView(buffer=self.buffer, editable=False, cursor_visible=True,
                                          wrap_mode=Gtk.WrapMode.WORD_CHAR, left_margin=16, right_margin=16,
                                          top_margin=8, bottom_margin=8)

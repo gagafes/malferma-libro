@@ -260,6 +260,8 @@ class ReaderPreferencesMixin:
         self.text_columns.set_margin_end(PAGE_GUTTER)
         self.text_columns.set_margin_top(PAGE_GUTTER)
         self.text_columns.set_margin_bottom(PAGE_GUTTER)
+        self.reader_footer.set_margin_start(PAGE_GUTTER)
+        self.reader_footer.set_margin_end(PAGE_GUTTER)
 
     def refresh_reader_layout(self, offset):
         previous = self.reading_spread_size()

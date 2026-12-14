@@ -126,16 +126,12 @@ class PageNumberMixin:
         self._page_number_state = None
         self._current_page_span = None
         self._page_scale_handler = self.page_scale.connect("value-changed", self.queue_page_seek)
-        self.reader_footer = Gtk.Box(spacing=10, margin_start=12, margin_end=12,
-                                     visible=False)
+        self.reader_footer = Gtk.Box(spacing=10, visible=False)
         self.reader_footer.add_css_class("reader-footer")
         self.reader_footer.append(self.page_scale)
         self.reader_footer.append(position)
-        # A bottom bar sits outside the toast overlay: notifications must not
-        # intercept clicks on the track or the narration controls.
         self.bottom_bars = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.bottom_bars.append(self.reader_footer)
-        self.toolbar_view.add_bottom_bar(self.bottom_bars)
         reader_overlay.set_child(None)
         self.reader_surface = Gtk.Box(vexpand=True, hexpand=True)
         self.reader_surface.set_direction(Gtk.TextDirection.LTR)

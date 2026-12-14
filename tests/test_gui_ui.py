@@ -1260,6 +1260,29 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.assertAlmostEqual(bounds.get_width(), 26, delta=0.5)
             self.assertAlmostEqual(bounds.get_height(), 26, delta=0.5)
 
+    def test_footer_follows_paper_edges_in_single_page_and_spread(self):
+        window = self.window
+        self.open_text_book(repetitions=800)
+        for width, pages, rtl, pinned in (
+            (1200, 1, False, True), (1200, 2, False, True),
+            (1200, 2, True, True), (620, 1, False, False),
+        ):
+            with self.subTest(width=width, pages=pages, rtl=rtl):
+                window.set_default_size(width, 740)
+                window.page_layout_selector.set_selected(pages - 1)
+                window.set_book_direction(rtl)
+                self.pump(0.5)
+                window.reader_split.set_show_sidebar(pinned)
+                self.pump(0.55)
+                self.assertEqual(window.reader_split.get_collapsed(), not pinned)
+                self.assertEqual(window.reading_spread_size(), pages)
+                page = widget_geometry(window.text_columns, window)["bounds"]
+                footer = widget_geometry(window.reader_footer, window)["bounds"]
+                self.assertTrue(window.reader_footer.get_mapped())
+                self.assertAlmostEqual(footer[0], page[0], delta=1)
+                self.assertAlmostEqual(footer[0] + footer[2], page[0] + page[2], delta=1)
+                self.assertTrue(window.page_scale.get_mapped())
+
     def test_title_and_reading_progress_are_on_separate_bars(self):
         window = self.window
         window.set_default_size(1100, 700)
