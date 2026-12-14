@@ -2671,7 +2671,7 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
             nonlocal frames
             if self._closing or serial != self._restore_serial:
                 return GLib.SOURCE_REMOVE
-            if not widget.get_mapped():
+            if not widget.get_mapped() or min(widget.get_width(), widget.get_height()) <= 0:
                 return GLib.SOURCE_CONTINUE
             # Align directly. GTK's animated scroll_to_mark competes with the
             # spread transition and can keep scrolling after the page settles.
@@ -2683,7 +2683,13 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
                 adjustment.set_value(adjustment.get_lower())
             else:
                 adjustment.set_value(adjustment.get_value() + target.y - viewport.y)
-            if frames < 2:
+            # The first allocation can clamp the scroll request to the old
+            # range even though GTK expands that range during text validation.
+            # Do not let resize handling adopt that temporary reading position.
+            aligned = (not self._pending_offset or abs(
+                widget.get_iter_location(self.buffer.get_iter_at_mark(mark)).y
+                - widget.get_visible_rect().y) <= 1)
+            if frames < 2 or (not aligned and frames < 8):
                 return GLib.SOURCE_CONTINUE
             self.sync_text_spread()
             self._restoring = False

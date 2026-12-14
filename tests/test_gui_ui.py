@@ -784,6 +784,44 @@ class ReaderInterfaceTests(unittest.TestCase):
         window.on_key(None, self.Gdk.KEY_Escape, 0, self.Gdk.ModifierType(0))
         self.assertTrue(split.get_show_sidebar())
 
+    def test_reopening_epub_restores_saved_passage_after_first_layout(self):
+        from malferma_libro.books import load_book
+        from malferma_libro.storage import Library
+        from test_books import write_epub
+
+        path = write_epub(self.root / "resume.epub", overrides={"OPS/chapter.xhtml": (
+            '<html xmlns:epub="http://www.idpf.org/2007/ops"><body><h1>Chapter</h1>'
+            '<blockquote epub:type="epigraph">A distinctive epigraph.</blockquote>'
+            '<div epub:type="z3998:poem">First line<br/>Second line</div>'
+            '<blockquote>A distinctive quotation.</blockquote>'
+            '<p>Early prose. ' + 'Some everyday reading. ' * 65 + '</p>'
+            '<p id="later">Distinct later text. ' + 'Another line follows. ' * 65 + '</p></body></html>'
+        )})
+        book = load_book(path)
+        chapter = book.chapters[0]
+        record = self.library.import_book(path, book)
+        bookmark = chapter.text.index("A distinctive quotation.")
+        saved_passage = chapter.anchors["later"]
+        self.library.add_bookmark(record["id"], 0, bookmark, "Quotation", note="Keep this note")
+        self.library.update_settings({"font_size": 24})
+        self.library.update_reading_progress(record["id"], 0, saved_passage, 53)
+        self.library.mark_opened(record["id"])
+        reopened = Library(self.library.root)
+        with patch("malferma_libro.app.Library", return_value=reopened):
+            window = self.ReaderWindow(self.application)
+        self.addCleanup(window.close)
+        window.set_default_size(1100, 700)
+        window.present()
+        self.pump(0.5)
+        window.show_book(reopened.last_opened_book(), book)
+        self.pump(0.8)
+        start, end = window.visible_text_offsets()
+        self.assertLessEqual(start, saved_passage)
+        self.assertGreater(end, saved_passage)
+        self.assertEqual(window.current_offset(), saved_passage)
+        saved = reopened.last_opened_book()["bookmarks"][0]
+        self.assertEqual((saved["offset"], saved["note"]), (bookmark, "Keep this note"))
+
     def test_resize_round_trip_preserves_first_line_without_queued_scroll(self):
         self.open_text_book(repetitions=2000)
         window = self.window
