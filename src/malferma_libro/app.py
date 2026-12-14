@@ -1,6 +1,7 @@
 """Adaptive GTK/libadwaita reader that respects desktop preferences."""
 
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 # XML escaping serializes data and does not parse untrusted XML.
 from xml.sax.saxutils import escape  # nosemgrep: python.lang.security.use-defused-xml.use-defused-xml
@@ -17,7 +18,7 @@ from .i18n import (
     INTERFACE_LANGUAGE_CODES, SPEECH_LANGUAGE_CODES,
 )
 from .live_i18n import LocalizedText, TranslationBindings, localized as _, localized_join
-from .opds import CatalogSession, download_book
+from .opds import CatalogPage, CatalogSession, download_book
 from .storage import (
     Library, FONT_SIZE_MIN, FONT_SIZE_MAX, READER_WIDTH_MIN, READER_WIDTH_MAX,
     LINE_SPACING_MIN, LINE_SPACING_MAX, BUILTIN_CATALOGS, GUTENBERG_CATALOG_NAME, GUTENBERG_CATALOG_URL,
@@ -275,6 +276,18 @@ class ReaderApplication(Adw.Application):
             self.window.import_paths(paths)
 
 
+@dataclass(frozen=True)
+class _CatalogueView:
+    address: str | None
+    page: CatalogPage | None
+    source: str | None
+    results: Gtk.ListBox | None
+    search_sources: frozenset[str]
+    query: str
+    scope: str | None
+    scroll: float
+
+
 class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, BookmarkMixin,
                    AccessibilityMixin, PageNumberMixin, OutlineMixin, CoverUIMixin, KeybindingsMixin, NarrationMixin,
                    KeyboardNavigationMixin, IllustrationUIMixin, ReaderPreferencesMixin,
@@ -332,6 +345,8 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         self._catalog_session = CatalogSession()
         self._search_executor = ThreadPoolExecutor(max_workers=6, thread_name_prefix="opds-search")
         self._catalog_search_sources = set()
+        self._catalog_search_query = ""
+        self._catalog_search_scope_url = None
         self.page_document = None
         self._document_serial = 0
         self._document_ready = False
@@ -2875,8 +2890,7 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         search_box.append(search)
         search_box.add_css_class("catalog-page")
         self.search_stack.add_named(search_box, "catalogs")
-        self.catalog_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-        self.catalog_list.add_css_class("boxed-list")
+        self.catalog_list = self.new_catalog_list()
         self.catalog_results_scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.catalog_results_scroll.set_child(self.catalog_list)
         self.catalog_content = Gtk.Stack(vexpand=True, hexpand=True)
@@ -2930,6 +2944,39 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         page.append(Gtk.Separator())
         page.append(self.catalog_split)
         return page
+
+    @staticmethod
+    def new_catalog_list():
+        listing = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        listing.add_css_class("boxed-list")
+        return listing
+
+    def snapshot_catalog_view(self):
+        results = self.catalog_list if self._catalog_search_sources else None
+        if self.catalog_page is None and results is None:
+            return None
+        return _CatalogueView(
+            self.catalog_url, self.catalog_page, self._catalog_source_url, results,
+            frozenset(self._catalog_search_sources), self._catalog_search_query,
+            self._catalog_search_scope_url, self.catalog_results_scroll.get_vadjustment().get_value(),
+        )
+
+    def restore_catalog_scroll(self, value):
+        if not value:
+            return
+        serial = self._catalog_serial
+        frames = 0
+
+        def restore(scroll, _clock):
+            nonlocal frames
+            if self._closing or serial != self._catalog_serial:
+                return GLib.SOURCE_REMOVE
+            scroll.get_vadjustment().set_value(value)
+            # Gtk recomputes the scroll range after replacing or laying out a list.
+            frames += 1
+            return frames < 3
+
+        self.catalog_results_scroll.add_tick_callback(restore)
 
     def sync_catalog_sidebar_selection(self, *_args):
         index = self.catalog_selector.get_selected()
@@ -3078,10 +3125,15 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
             self.catalog_content.set_visible_child_name("empty")
             self.catalog_back.set_sensitive(False)
             self.catalog_next.set_sensitive(False)
+        else:
+            self.catalog_history[:] = [
+                view for view in self.catalog_history if view.source != url and url not in view.search_sources
+            ]
+            self.catalog_back.set_sensitive(bool(self.catalog_history))
         self.refresh_catalogs()
         self.set_status(_("Catalog removed from the list."))
 
-    def open_catalog(self, url, remember=True, going_back=False, reset_history=False, source_url=None, *, prepared=None):
+    def open_catalog(self, url, remember=True, reset_history=False, source_url=None, *, prepared=None):
         self.cancel_catalog_search()
         if getattr(self, "_catalog_token", None) is not None:
             self._catalog_token.cancel()
@@ -3090,7 +3142,6 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         self._catalog_pending_source_url = requested_source
         self._catalog_serial += 1
         serial = self._catalog_serial
-        previous = self.catalog_url
 
         def loaded(page):
             if serial != self._catalog_serial:
@@ -3099,10 +3150,12 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
                 self.catalog_history.clear()
                 if any(catalog["url"] == url for catalog in self.library.catalogs):
                     self.save_settings({"last_catalog_url": url})
-            if remember and previous:
+            if remember and not reset_history and (previous := self.snapshot_catalog_view()):
                 self.catalog_history.append(previous)
-            if going_back and self.catalog_history and self.catalog_history[-1] == url:
-                self.catalog_history.pop()
+                del self.catalog_history[:-8]
+                if previous.results is not None:
+                    self.catalog_list = self.new_catalog_list()
+                    self.catalog_results_scroll.set_child(self.catalog_list)
             self.catalog_url = url
             self.catalog_page = page
             self._catalog_source_url = requested_source
@@ -3117,9 +3170,9 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         self.run_task(lambda: self._catalog_session.load(requested_source or url, url, cancel=token),
                       loaded, _("Loading catalog…"),
                       relevant=lambda: serial == self._catalog_serial, token=token,
-                      retry=lambda: self.open_catalog(url, remember, going_back, reset_history, source_url))
+                      retry=lambda: self.open_catalog(url, remember, reset_history, source_url))
 
-    def render_catalog(self, page):
+    def render_catalog(self, page, *, scroll=0):
         bind(self.catalog_heading, label=page.title or _("OPDS catalog"))
         bind(self.catalog_heading, tooltip_text=page.title or _("OPDS catalog"))
         self.catalog_content.set_visible_child_name("entries")
@@ -3128,12 +3181,13 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         self.update_header()
         self.clear_list(self.catalog_list)
         self.catalog_results_scroll.get_vadjustment().set_value(0)
-        self.append_catalog_entries(self.catalog_list, page.entries)
+        self.append_catalog_entries(self.catalog_list, page.entries,
+                                    on_done=lambda: self.restore_catalog_scroll(scroll))
         if not page.entries:
             self.catalog_list.append(margins(label(_("There are no books in this section.")), 24))
         self.set_status(_("Catalog loaded. Entries: {count}.").format(count=len(page.entries)))
 
-    def append_catalog_entries(self, target, entries, source_url=None):
+    def append_catalog_entries(self, target, entries, source_url=None, *, on_done=None):
         serial = self._catalog_serial
         pending = iter(entries)
 
@@ -3145,6 +3199,8 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
                 self.append_catalog_entry(target, entry, source_url)
                 if GLib.get_monotonic_time() >= deadline:
                     return GLib.SOURCE_CONTINUE
+            if on_done is not None:
+                on_done()
             return GLib.SOURCE_REMOVE
 
         if populate():
@@ -3203,7 +3259,8 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         def select(read):
             index = chooser.get_selected() if chooser is not None else 0
             if index < len(acquisitions):
-                self.acquire_book(acquisitions[index], getattr(entry, "cover_url", None), read=read)
+                self.acquire_book(acquisitions[index], getattr(entry, "cover_url", None), read=read,
+                                  alternatives=acquisitions)
 
         add = button(_("Add to My Books"), lambda _button: select(False), icon="document-save-symbolic")
         read = button(_("Download and read"), lambda _button: select(True))
@@ -3213,8 +3270,34 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         actions.append(read)
 
     def catalog_go_back(self, _button):
-        if self.catalog_history:
-            self.open_catalog(self.catalog_history[-1], remember=False, going_back=True)
+        if not self.catalog_history:
+            return
+        view = self.catalog_history.pop()
+        self.cancel_catalog_search()
+        if self._catalog_token is not None:
+            self._catalog_token.cancel()
+        self._catalog_serial += 1
+        self.catalog_url, self.catalog_page, self._catalog_source_url = view.address, view.page, view.source
+        self._catalog_pending_source_url = None
+        self._catalog_search_sources = set(view.search_sources)
+        self._catalog_search_query = view.query
+        self._catalog_search_scope_url = view.scope
+        if view.results is None:
+            self.render_catalog(view.page, scroll=view.scroll)
+            return
+        self.catalog_list = view.results
+        self.catalog_results_scroll.set_child(self.catalog_list)
+        self.catalog_search.set_text(view.query)
+        self.catalog_search_scope.set_selected(next(
+            (index for index, source in enumerate(self.library.catalogs, 1)
+             if source["url"] == view.scope), 0,
+        ))
+        bind(self.catalog_heading, label=view.query, tooltip_text=view.query)
+        self.catalog_content.set_visible_child_name("entries")
+        self.catalog_next.set_sensitive(False)
+        self.catalog_back.set_sensitive(bool(self.catalog_history))
+        self.update_header()
+        self.restore_catalog_scroll(view.scroll)
 
     def catalog_next_page(self, _button):
         if self.catalog_page and self.catalog_page.next_url:
@@ -3241,6 +3324,8 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         self.catalog_page = self.catalog_url = None
         self._catalog_source_url = self._catalog_pending_source_url = None
         self._catalog_search_sources = {source["url"] for source in sources}
+        self._catalog_search_query = query
+        self._catalog_search_scope_url = sources[0]["url"] if scope else None
         self.catalog_history.clear()
         self.catalog_next.set_sensitive(False)
         self.catalog_back.set_sensitive(False)
@@ -3304,16 +3389,53 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
                       executor=self._search_executor,
                       on_cancel=lambda: bind(status, label=_("Search cancelled.")))
 
-    def acquire_book(self, acquisition, cover_url=None, *, read=True):
+    def acquire_book(self, acquisition, cover_url=None, *, read=True, alternatives=()):
+        from .books import BookError
+        from .opds import OPDSError, _book_extension, _book_format
+
         if read:
             token, serial, navigation = self.begin_book_operation()
         else:
             # Adding several books is independent of navigation and should
             # never cancel a preceding download or a pending local open.
-            token, serial, navigation = OperationToken(), None, None
+            token, serial, navigation = OperationToken(), None, self._navigation_serial
+        catalog_serial = self._catalog_serial
+        alternatives = tuple(alternatives)
+        description = _("Downloading book…")
 
         def relevant():
             return not read or serial == self._book_serial
+
+        def in_context():
+            return (relevant() and navigation == self._navigation_serial
+                    and catalog_serial == self._catalog_serial
+                    and self.stack.get_visible_child_name() == "catalogs")
+
+        def retry(selected=acquisition):
+            if in_context():
+                self.acquire_book(selected, cover_url, read=read, alternatives=alternatives)
+
+        def failed(error):
+            if not in_context():
+                return True
+            if not isinstance(error, (OPDSError, BookError)):
+                return False
+            chosen = _book_extension(acquisition.mime_type, acquisition.url)
+            formats = {_book_format(chosen)} if chosen else set()
+            choices = []
+            for item in alternatives:
+                extension = _book_extension(item.mime_type, item.url)
+                if not extension:
+                    continue
+                family = _book_format(extension)
+                if family in formats:
+                    continue
+                formats.add(family)
+                choices.append((extension.lstrip(".").upper(), lambda item=item: retry(item)))
+            if not choices:
+                return False
+            self._show_task_error(description, error, retry, alternatives=choices)
+            return True
 
         known_ids = {item["id"] for item in self.library.books} if read else set()
 
@@ -3330,17 +3452,16 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
             if cover_url and book.cover is None:
                 self.remember_catalog_cover(item, cover_url)
             self.refresh_library()
-            if not read:
+            if not read or not in_context():
                 self.set_status(_("The book is ready to read in your library."))
             elif duplicate:
                 self.confirm_duplicate(item, book, navigation)
             else:
                 self.complete_book(item, book, navigation)
 
-        self.run_task(download_and_import, ready, _("Downloading book…"),
+        self.run_task(download_and_import, ready, description,
                       relevant=relevant, on_stale=self.refresh_library,
-                      on_cancel=self.refresh_library, token=token,
-                      retry=lambda: self.acquire_book(acquisition, cover_url, read=read))
+                      on_error=failed, on_cancel=self.refresh_library, token=token, retry=retry)
 
     def on_key(self, _controller, key, _code, state):
         modifiers = frozenset(
@@ -3482,6 +3603,7 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         self.close_immersive()
         self.reset_book_search()
         self.close_tasks()
+        self.catalog_history.clear()
         if self._portal_chooser is not None:
             self._portal_chooser.cancel()
         if self._native_chooser is not None:

@@ -426,7 +426,7 @@ Open **Online libraries** using the button on the left of the top bar. The defau
 Select a catalogue in the sidebar. Its sections and books appear alongside it.
 In a narrow window, use the **My OPDS catalogues** button to open the sidebar.
 
-To add a catalogue, select “+” in Online libraries and enter its name and full OPDS 1.x URL.
+To add a catalogue, select “+” in Online libraries and enter its name and full public OPDS 1.x or 2.0 URL.
 
 Browse the catalog's sections, use its search if available and move between
 pages with the navigation buttons. If several formats are offered, pick one.
@@ -435,9 +435,14 @@ pages with the navigation buttons. If several formats are offered, pick one.
 remains available without a connection to the catalog.
 Supported download formats match those for local file imports.
 
+Back returns to the previous results and scroll position without sending
+a new request. If a download fails, retry it or select **Try another format**
+to choose an available format of that publication. The reader does not
+change the format automatically.
+
 Removing a catalog with “−” removes it from the connection list; previously
 imported books remain. HTTP and HTTPS are supported, without a password in
-the URL. Authenticated catalogs, OPDS 2 and DRM are not supported.
+the URL. Authenticated catalogs and DRM are not supported.
 
 ## Background operations, cancellation and errors
 
@@ -666,7 +671,7 @@ graphical dependencies. If narration is unavailable, check Piper in the
 selected Python environment, the installed model for the required language,
 and `paplay` or `aplay`. If PDF/DjVu search is unavailable,
 check for a text layer. If OPDS will not open, check the network and make
-sure the URL identifies an OPDS 1.x catalog rather than an ordinary library
+sure the URL identifies an OPDS catalog rather than an ordinary library
 web page.
 
 ## Licenses and application information

@@ -824,8 +824,63 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(len(list(direct_children(window.catalog_list))), 31)
         self.assertTrue(window.catalog_next.get_sensitive())
 
+    def test_catalogue_back_restores_search_rows_scope_and_scroll_without_network(self):
+        from malferma_libro.opds import CatalogEntry, CatalogPage
+
+        window = self.window
+        window.set_default_size(1120, 620)
+        with patch.object(window, "restore_catalog"):
+            window.navigate_section("catalogs")
+        self.pump()
+        window.catalog_search_scope.set_selected(2)
+        window.catalog_search.set_text("Original query")
+        detail_url = "https://example.org/details"
+        page = CatalogPage("Results", [
+            CatalogEntry(f"Match {index}", "", "", detail_url, []) for index in range(25)
+        ], None, None)
+        with patch.object(window._catalog_session, "search", return_value=(page, "https://example.org/search")):
+            window.catalog_search.emit("activate")
+            for _attempt in range(30):
+                self.pump(0.1)
+                if not window._tasks:
+                    break
+        adjust = window.catalog_results_scroll.get_vadjustment()
+        self.assertGreater(adjust.get_upper() - adjust.get_page_size(), 200)
+        adjust.set_value(210)
+        self.pump()
+        rows = window.catalog_list
+        first_group = rows.get_first_child()
+        button = next(child for child in descendants(first_group) if isinstance(child, self.Gtk.Button))
+        detail = CatalogPage("Details", [], None, None)
+        with patch.object(window._catalog_session, "load", return_value=detail) as load:
+            button.emit("clicked")
+            for _attempt in range(30):
+                self.pump(0.1)
+                if not window._tasks:
+                    break
+            self.assertIs(window.catalog_page, detail)
+            self.assertTrue(window.catalog_back.get_sensitive())
+            window.catalog_search.set_text("Unsubmitted edit")
+            window.catalog_search_scope.set_selected(0)
+            window.catalog_back.emit("clicked")
+            self.pump(0.5)
+            self.assertEqual(load.call_count, 1)
+        self.assertIs(window.catalog_list, rows)
+        self.assertIs(window.catalog_list.get_first_child(), first_group)
+        self.assertEqual(window.catalog_search.get_text(), "Original query")
+        self.assertEqual(window.catalog_search_scope.get_selected(), 2)
+        self.assertAlmostEqual(adjust.get_value(), 210, delta=1)
+        self.assertFalse(window.catalog_back.get_sensitive())
+
     def test_fast_opds_result_downloads_and_opens_while_another_source_waits(self):
+        self._opds_result_downloads_and_opens(1)
+
+    def test_fast_opds2_result_downloads_and_opens_while_another_source_waits(self):
+        self._opds_result_downloads_and_opens(2)
+
+    def _opds_result_downloads_and_opens(self, protocol):
         from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        import json
         from threading import Event, Thread
 
         waiting, release = Event(), Event()
@@ -840,9 +895,20 @@ class ReaderInterfaceTests(unittest.TestCase):
                     waiting.set()
                     release.wait(10)
                     body = b"<feed><title>Slow catalog</title></feed>"
-                elif self.path == "/fast":
+                elif self.path == "/fast" and protocol == 2:
+                    content_type = "application/opds+json"
+                    body = json.dumps({"navigation": [], "links": [
+                        {"rel": "search", "href": "/find{?query}", "type": content_type, "templated": True},
+                    ]}).encode()
+                elif self.path == "/find?query=Kafka" and protocol == 2:
+                    content_type = "application/opds+json"
+                    body = json.dumps({"publications": [{
+                        "metadata": {"title": "Kafka fixture"},
+                        "links": [{"rel": "download", "href": "/story.txt", "type": "text/plain"}],
+                    }]}).encode()
+                elif self.path == "/fast" and protocol == 1:
                     body = b'<feed><link rel="search" href="/find?q={searchTerms}"/></feed>'
-                elif self.path == "/find?q=Kafka":
+                elif self.path == "/find?q=Kafka" and protocol == 1:
                     body = b"""<feed><entry><title>Kafka fixture</title><link
                         rel="http://opds-spec.org/acquisition/open-access"
                         type="text/plain" href="/story.txt"/></entry></feed>"""

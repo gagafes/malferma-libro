@@ -8,7 +8,7 @@ msgstr "Project-Id-Version: Malferma Libro 0.6.0\nPO-Revision-Date: 2026-10-17 0
 msgid " · Found: {count}"
 msgstr " · Nalezeno: {count}"
 
-#: src/malferma_libro/app.py:992
+#: src/malferma_libro/app.py:1007
 msgid "100% uses the selected page fit"
 msgstr "Při 100 % se použije zvolené přizpůsobení stránky"
 
@@ -28,7 +28,7 @@ msgstr "Soubor uvnitř knihy překračuje povolenou velikost"
 msgid "A page image cannot replace the book file"
 msgstr "Soubor knihy nelze nahradit obrázkem stránky"
 
-#: src/malferma_libro/app.py:488
+#: src/malferma_libro/app.py:503
 msgid "About"
 msgstr "O aplikaci"
 
@@ -36,7 +36,7 @@ msgstr "O aplikaci"
 msgid "Access denied. Check file permissions or choose another folder."
 msgstr "Přístup odepřen. Zkontrolujte oprávnění souboru nebo vyberte jinou složku."
 
-#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1456 src/malferma_libro/app.py:613 src/malferma_libro/shortcuts.py:36
+#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1471 src/malferma_libro/app.py:628 src/malferma_libro/shortcuts.py:36
 msgid "Accessibility"
 msgstr "Přístupnost"
 
@@ -44,7 +44,7 @@ msgstr "Přístupnost"
 msgid "Action cancelled: {action}. Changes already made are preserved."
 msgstr "Činnost zrušena: {action}. Již provedené změny zůstávají zachovány."
 
-#: src/malferma_libro/app.py:3002 src/malferma_libro/app.py:912 src/malferma_libro/desktop.py:252
+#: src/malferma_libro/app.py:3049 src/malferma_libro/app.py:927 src/malferma_libro/desktop.py:252
 msgid "Add"
 msgstr "Přidat"
 
@@ -52,31 +52,31 @@ msgstr "Přidat"
 msgid "Add Piper model"
 msgstr "Přidat model Piper"
 
-#: src/malferma_libro/app.py:2908
+#: src/malferma_libro/app.py:2922
 msgid "Add Project Gutenberg"
 msgstr "Přidat Project Gutenberg"
 
-#: src/malferma_libro/app.py:452
+#: src/malferma_libro/app.py:467
 msgid "Add a book or connect to an OPDS catalog."
 msgstr "Přidejte knihu nebo se připojte ke katalogu OPDS."
 
-#: src/malferma_libro/app.py:2848 src/malferma_libro/app.py:2981
+#: src/malferma_libro/app.py:2863 src/malferma_libro/app.py:3028
 msgid "Add a catalog"
 msgstr "Přidejte katalog"
 
-#: src/malferma_libro/app.py:3000
+#: src/malferma_libro/app.py:3047
 msgid "Add an OPDS catalog"
 msgstr "Přidat katalog OPDS"
 
-#: src/malferma_libro/app.py:2904
+#: src/malferma_libro/app.py:2918
 msgid "Add catalog"
 msgstr "Přidat katalog"
 
-#: src/malferma_libro/app.py:1421 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
+#: src/malferma_libro/app.py:1436 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
 msgid "Add font…"
 msgstr "Přidat písmo…"
 
-#: src/malferma_libro/app.py:3204
+#: src/malferma_libro/app.py:3265
 msgid "Add to My Books"
 msgstr "Přidat do mých knih"
 
@@ -88,7 +88,7 @@ msgstr "Přidat hlas…"
 msgid "Add your own Piper model for this language."
 msgstr "Pro tento jazyk přidejte vlastní model Piper."
 
-#: src/malferma_libro/app.py:958
+#: src/malferma_libro/app.py:973
 msgid "Adding books: {count}…"
 msgstr "Přidávání knih: {count}…"
 
@@ -96,7 +96,7 @@ msgstr "Přidávání knih: {count}…"
 msgid "Adding voice…"
 msgstr "Přidávání hlasu…"
 
-#: src/malferma_libro/opds.py:146
+#: src/malferma_libro/opds.py:159
 msgid "Addresses containing a username or password are not supported."
 msgstr "Adresy s uživatelským jménem nebo heslem nejsou podporovány."
 
@@ -104,15 +104,15 @@ msgstr "Adresy s uživatelským jménem nebo heslem nejsou podporovány."
 msgid "All books"
 msgstr "Všechny knihy"
 
-#: src/malferma_libro/app.py:3287
+#: src/malferma_libro/app.py:3378 src/malferma_libro/app.py:3385
 msgid "All catalogue results"
 msgstr "Všechny výsledky z katalogu"
 
-#: src/malferma_libro/app.py:2871 src/malferma_libro/app.py:2987
+#: src/malferma_libro/app.py:2886 src/malferma_libro/app.py:3034
 msgid "All catalogues"
 msgstr "Všechny katalogy"
 
-#: src/malferma_libro/app.py:654
+#: src/malferma_libro/app.py:669
 msgid "An EPUB, DRM-free MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown, and CBZ reader with a local library and OPDS catalogs."
 msgstr "Čtečka EPUB, MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown a CBZ s místní knihovnou a katalogy OPDS."
 
@@ -120,7 +120,7 @@ msgstr "Čtečka EPUB, MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown a CBZ s místn�
 msgid "An FB2 archive must contain exactly one .fb2 file"
 msgstr "Archiv FB2 musí obsahovat právě jeden soubor .fb2"
 
-#: src/malferma_libro/opds.py:467
+#: src/malferma_libro/opds.py:481
 msgid "An OPDS catalog in Atom format was expected."
 msgstr "Očekáván katalog OPDS ve formátu Atom."
 
@@ -136,19 +136,19 @@ msgstr "Vnitřní odkaz EPUB směřuje mimo archiv"
 msgid "An internal EPUB link points outside the book"
 msgstr "Vnitřní odkaz EPUB směřuje mimo knihu"
 
-#: src/malferma_libro/app.py:1454 src/malferma_libro/app.py:2581
+#: src/malferma_libro/app.py:1469 src/malferma_libro/app.py:2596
 msgid "Applies to PDF, DjVu, and CBZ. The angle is saved for each document."
 msgstr "Platí pro PDF, DjVu a CBZ. Úhel se ukládá pro každý dokument zvlášť."
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1468
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1483
 msgid "Apply"
 msgstr "Použít"
 
-#: src/malferma_libro/app.py:1414
+#: src/malferma_libro/app.py:1429
 msgid "Auto-hide bars in windowed mode"
 msgstr "Automaticky skrývat lišty v okně"
 
-#: src/malferma_libro/app.py:609 src/malferma_libro/auto_scroll_ui.py:15 src/malferma_libro/auto_scroll_ui.py:16 src/malferma_libro/shortcuts.py:60
+#: src/malferma_libro/app.py:624 src/malferma_libro/auto_scroll_ui.py:15 src/malferma_libro/auto_scroll_ui.py:16 src/malferma_libro/shortcuts.py:60
 msgid "Auto-scroll"
 msgstr "Automatické posouvání"
 
@@ -172,7 +172,7 @@ msgstr "Automatické rozložení stránek"
 msgid "Automatic page margins"
 msgstr "Automatické okraje stránky"
 
-#: src/malferma_libro/app.py:2850 src/malferma_libro/app.py:974
+#: src/malferma_libro/app.py:2865 src/malferma_libro/app.py:989
 msgid "Back"
 msgstr "Zpět"
 
@@ -184,11 +184,11 @@ msgstr "Pozadí kolem stránky"
 msgid "Background operations"
 msgstr "Probíhající činnosti"
 
-#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1466
+#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1481
 msgid "Bold text"
 msgstr "Tučný text"
 
-#: src/malferma_libro/opds.py:642 src/malferma_libro/opds.py:658 src/malferma_libro/opds.py:664
+#: src/malferma_libro/opds.py:908 src/malferma_libro/opds.py:924 src/malferma_libro/opds.py:930
 msgid "Book"
 msgstr "Kniha"
 
@@ -196,7 +196,7 @@ msgstr "Kniha"
 msgid "Book actions"
 msgstr "Akce s knihou"
 
-#: src/malferma_libro/app.py:1418
+#: src/malferma_libro/app.py:1433
 msgid "Book font"
 msgstr "Písmo knihy"
 
@@ -204,15 +204,15 @@ msgstr "Písmo knihy"
 msgid "Book not found: {book_id}"
 msgstr "Kniha nenalezena: {book_id}"
 
-#: src/malferma_libro/app.py:2161
+#: src/malferma_libro/app.py:2176
 msgid "Book opened. Your reading position is saved automatically."
 msgstr "Kniha otevřena. Pozice čtení se ukládá automaticky."
 
-#: src/malferma_libro/app.py:1058 src/malferma_libro/app.py:1151 src/malferma_libro/app.py:1152 src/malferma_libro/app.py:1394 src/malferma_libro/reader_preferences.py:320
+#: src/malferma_libro/app.py:1073 src/malferma_libro/app.py:1166 src/malferma_libro/app.py:1167 src/malferma_libro/app.py:1409 src/malferma_libro/reader_preferences.py:320
 msgid "Book page"
 msgstr "Stránka knihy"
 
-#: src/malferma_libro/app.py:3289
+#: src/malferma_libro/app.py:3387
 msgid "Book search"
 msgstr "Vyhledávání knih"
 
@@ -232,7 +232,7 @@ msgstr "Záložka přidána."
 msgid "Bookmark note"
 msgstr "Poznámka k záložce"
 
-#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:1025 src/malferma_libro/reader_preferences.py:105
+#: src/malferma_libro/app.py:1039 src/malferma_libro/app.py:1040 src/malferma_libro/reader_preferences.py:105
 msgid "Bookmarks"
 msgstr "Záložky"
 
@@ -256,7 +256,7 @@ msgstr "Podle autora"
 msgid "By title"
 msgstr "Podle názvu"
 
-#: src/malferma_libro/app.py:3001 src/malferma_libro/app.py:3037 src/malferma_libro/app.py:913 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:255 src/malferma_libro/library_ui.py:352 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3048 src/malferma_libro/app.py:3084 src/malferma_libro/app.py:928 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:255 src/malferma_libro/library_ui.py:352 src/malferma_libro/narration_ui.py:199
 msgid "Cancel"
 msgstr "Zrušit"
 
@@ -272,31 +272,31 @@ msgstr "Zrušit hledání"
 msgid "Cancellation requested"
 msgstr "Požádáno o zrušení"
 
-#: src/malferma_libro/opds.py:522
+#: src/malferma_libro/opds.py:536 src/malferma_libro/opds.py:727
 msgid "Catalog"
 msgstr "Katalog"
 
-#: src/malferma_libro/app.py:3130
+#: src/malferma_libro/app.py:3188
 msgid "Catalog loaded. Entries: {count}."
 msgstr "Katalog načten. Počet záznamů: {count}."
 
-#: src/malferma_libro/app.py:3082
+#: src/malferma_libro/app.py:3134
 msgid "Catalog removed from the list."
 msgstr "Katalog odstraněn ze seznamu."
 
-#: src/malferma_libro/opds.py:462
+#: src/malferma_libro/opds.py:476
 msgid "Catalog: {exc}."
 msgstr "Katalog: {exc}."
 
-#: src/malferma_libro/opds.py:451
+#: src/malferma_libro/opds.py:465
 msgid "Catalogs with DTDs or XML entities are not supported."
 msgstr "Katalogy s DTD nebo entitami XML nejsou podporovány."
 
-#: src/malferma_libro/app.py:3042
+#: src/malferma_libro/app.py:3089
 msgid "Catalogue to remove"
 msgstr "Katalog k odebrání"
 
-#: src/malferma_libro/app.py:2873
+#: src/malferma_libro/app.py:2888
 msgid "Catalogue to search"
 msgstr "Katalog k prohledání"
 
@@ -320,11 +320,11 @@ msgstr "Kapitoly"
 msgid "Check access to the file or folder and try again."
 msgstr "Zkontrolujte přístup k souboru nebo složce a zkuste to znovu."
 
-#: src/malferma_libro/task_ui.py:209 src/malferma_libro/task_ui.py:209
+#: src/malferma_libro/task_ui.py:224 src/malferma_libro/task_ui.py:224
 msgid "Choose a book…"
 msgstr "Vybrat knihu…"
 
-#: src/malferma_libro/app.py:2886
+#: src/malferma_libro/app.py:2900
 msgid "Choose a catalogue or add your own network library."
 msgstr "Vyberte katalog nebo přidejte vlastní síťovou knihovnu."
 
@@ -332,11 +332,11 @@ msgstr "Vyberte katalog nebo přidejte vlastní síťovou knihovnu."
 msgid "Choose a local TTF or OTF file."
 msgstr "Vyberte místní soubor TTF nebo OTF."
 
-#: src/malferma_libro/app.py:1446
+#: src/malferma_libro/app.py:1461
 msgid "Clockwise"
 msgstr "Po směru hodinových ručiček"
 
-#: src/malferma_libro/app.py:2341 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
+#: src/malferma_libro/app.py:2356 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
 msgid "Close"
 msgstr "Zavřít"
 
@@ -356,7 +356,7 @@ msgstr "Komentáře"
 msgid "Completed: {percent}%"
 msgstr "Dokončeno: {percent}%"
 
-#: src/malferma_libro/app.py:608 src/malferma_libro/app.py:965 src/malferma_libro/app.py:966 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:61
+#: src/malferma_libro/app.py:623 src/malferma_libro/app.py:980 src/malferma_libro/app.py:981 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:61
 msgid "Contents"
 msgstr "Obsah"
 
@@ -376,7 +376,7 @@ msgstr "Postranní panel s obsahem"
 msgid "Continue reading"
 msgstr "Pokračovat ve čtení"
 
-#: src/malferma_libro/app.py:1236
+#: src/malferma_libro/app.py:1251
 msgid "Copy"
 msgstr "Kopírovat"
 
@@ -384,11 +384,11 @@ msgstr "Kopírovat"
 msgid "Could not add font"
 msgstr "Písmo se nepodařilo přidat"
 
-#: src/malferma_libro/app.py:2943 src/malferma_libro/app.py:3025
+#: src/malferma_libro/app.py:2990 src/malferma_libro/app.py:3072
 msgid "Could not add the catalog"
 msgstr "Nepodařilo se přidat katalog"
 
-#: src/malferma_libro/app.py:706
+#: src/malferma_libro/app.py:721
 msgid "Could not complete the action"
 msgstr "Nepodařilo se provést akci"
 
@@ -416,11 +416,11 @@ msgstr "Nepodařilo se stáhnout hlas Piper."
 msgid "Could not extract a file from the book: {name}"
 msgstr "Nepodařilo se rozbalit soubor z knihy: {name}"
 
-#: src/malferma_libro/opds.py:681
+#: src/malferma_libro/opds.py:947
 msgid "Could not find an available filename."
 msgstr "Nepodařilo se najít volný název souboru."
 
-#: src/malferma_libro/app.py:2525
+#: src/malferma_libro/app.py:2540
 msgid "Could not load page {page}"
 msgstr "Nepodařilo se načíst stránku {page}"
 
@@ -432,7 +432,7 @@ msgstr "Nepodařilo se načíst písma čtečky."
 msgid "Could not load the Piper voice."
 msgstr "Nepodařilo se načíst hlas Piper."
 
-#: src/malferma_libro/app.py:2526
+#: src/malferma_libro/app.py:2541
 msgid "Could not load the page. Select “Retry” or choose another page."
 msgstr "Nepodařilo se načíst stránku. Zvolte „Zkusit znovu“ nebo vyberte jinou stránku."
 
@@ -444,7 +444,7 @@ msgstr "Nepodařilo se otevřít soubor DjVu"
 msgid "Could not open the PDF file"
 msgstr "Nepodařilo se otevřít soubor PDF"
 
-#: src/malferma_libro/app.py:261
+#: src/malferma_libro/app.py:262
 msgid "Could not open the library"
 msgstr "Nepodařilo se otevřít knihovnu"
 
@@ -504,11 +504,11 @@ msgstr "Nepodařilo se odstranit záložku"
 msgid "Could not retrieve data. Check the connection and catalog address, then try again."
 msgstr "Data se nepodařilo načíst. Zkontrolujte připojení a adresu katalogu a zkuste to znovu."
 
-#: src/malferma_libro/opds.py:283
+#: src/malferma_libro/opds.py:296
 msgid "Could not retrieve data: {exc}"
 msgstr "Nepodařilo se získat data: {exc}"
 
-#: src/malferma_libro/app.py:2462
+#: src/malferma_libro/app.py:2477
 msgid "Could not rotate the page"
 msgstr "Stránku se nepodařilo otočit"
 
@@ -532,11 +532,11 @@ msgstr "Nepodařilo se uložit hlas Piper."
 msgid "Could not save the bookmark"
 msgstr "Nepodařilo se uložit záložku"
 
-#: src/malferma_libro/app.py:3063
+#: src/malferma_libro/app.py:3110
 msgid "Could not save the catalog list"
 msgstr "Nepodařilo se uložit seznam katalogů"
 
-#: src/malferma_libro/app.py:2016 src/malferma_libro/app.py:2053 src/malferma_libro/app.py:2113 src/malferma_libro/app.py:2595 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:242
+#: src/malferma_libro/app.py:2031 src/malferma_libro/app.py:2068 src/malferma_libro/app.py:2128 src/malferma_libro/app.py:2610 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:242
 msgid "Could not save the library"
 msgstr "Nepodařilo se uložit knihovnu"
 
@@ -544,7 +544,7 @@ msgstr "Nepodařilo se uložit knihovnu"
 msgid "Could not save the note"
 msgstr "Poznámku se nepodařilo uložit"
 
-#: src/malferma_libro/app.py:2818
+#: src/malferma_libro/app.py:2833
 msgid "Could not save the reading position"
 msgstr "Nepodařilo se uložit pozici čtení"
 
@@ -560,7 +560,7 @@ msgstr "Nepodařilo se spustit nástroj pro zpracování PDF. "
 msgid "Could not synthesize speech with Piper."
 msgstr "Nepodařilo se syntetizovat řeč pomocí programu Piper."
 
-#: src/malferma_libro/app.py:1446
+#: src/malferma_libro/app.py:1461
 msgid "Counterclockwise"
 msgstr "Proti směru hodinových ručiček"
 
@@ -572,7 +572,7 @@ msgstr "Obálka knihy „{title}“"
 msgid "Cover unavailable"
 msgstr "Obálka není k dispozici"
 
-#: src/malferma_libro/app.py:1453
+#: src/malferma_libro/app.py:1468
 msgid "Current document angle"
 msgstr "Aktuální úhel natočení dokumentu"
 
@@ -580,7 +580,7 @@ msgstr "Aktuální úhel natočení dokumentu"
 msgid "Custom"
 msgstr "Vlastní"
 
-#: src/malferma_libro/app.py:1424
+#: src/malferma_libro/app.py:1439
 msgid "Custom fonts"
 msgstr "Vlastní písma"
 
@@ -592,11 +592,11 @@ msgstr "Vlastní barva stránky"
 msgid "Damaged ZIP book archive"
 msgstr "Poškozený archiv ZIP knihy"
 
-#: src/malferma_libro/app.py:1346
+#: src/malferma_libro/app.py:1361
 msgid "Dark"
 msgstr "Tmavý"
 
-#: src/malferma_libro/app.py:1397
+#: src/malferma_libro/app.py:1412
 msgid "Day"
 msgstr "Denní"
 
@@ -604,7 +604,7 @@ msgstr "Denní"
 msgid "Day / night mode"
 msgstr "Denní / noční režim"
 
-#: src/malferma_libro/app.py:1169 src/malferma_libro/app.py:1177 src/malferma_libro/app.py:614
+#: src/malferma_libro/app.py:1184 src/malferma_libro/app.py:1192 src/malferma_libro/app.py:629
 msgid "Decrease text size"
 msgstr "Zmenšit text"
 
@@ -616,7 +616,7 @@ msgstr "Zmenšit text nebo měřítko stránky"
 msgid "Default"
 msgstr "Výchozí"
 
-#: src/malferma_libro/app.py:1171 src/malferma_libro/app.py:615
+#: src/malferma_libro/app.py:1186 src/malferma_libro/app.py:630
 msgid "Default text size"
 msgstr "Výchozí velikost textu"
 
@@ -628,11 +628,11 @@ msgstr "Odstranit knihu"
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "Odstranit kopii knihy „{title}“ z knihovny, její záložky a pozici čtení?"
 
-#: src/malferma_libro/app.py:1476
+#: src/malferma_libro/app.py:1491
 msgid "Detect from chapter text"
 msgstr "Rozpoznat podle textu kapitoly"
 
-#: src/malferma_libro/app.py:1409
+#: src/malferma_libro/app.py:1424
 msgid "Dims the page colors; does not change monitor brightness."
 msgstr "Ztlumí barvy stránky; nemění jas monitoru."
 
@@ -664,11 +664,11 @@ msgstr "Vypršel časový limit pro zpracování DjVu"
 msgid "DjVu zoom must be a positive number"
 msgstr "Přiblížení DjVu musí být kladné číslo"
 
-#: src/malferma_libro/app.py:1093 src/malferma_libro/app.py:1096
+#: src/malferma_libro/app.py:1108 src/malferma_libro/app.py:1111
 msgid "Document page"
 msgstr "Stránka dokumentu"
 
-#: src/malferma_libro/app.py:3205
+#: src/malferma_libro/app.py:3266
 msgid "Download and read"
 msgstr "Stáhnout a číst"
 
@@ -676,11 +676,11 @@ msgstr "Stáhnout a číst"
 msgid "Download voice"
 msgstr "Stáhnout hlas"
 
-#: src/malferma_libro/app.py:3207
+#: src/malferma_libro/app.py:3268
 msgid "Download {format}"
 msgstr "Stáhnout {format}"
 
-#: src/malferma_libro/app.py:3327
+#: src/malferma_libro/app.py:3404
 msgid "Downloading book…"
 msgstr "Stahování knihy…"
 
@@ -700,11 +700,11 @@ msgstr "Duplicitní názvy souborů v archivu knihy"
 msgid "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Books are copied to the local library."
 msgstr "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Knihy se kopírují do místní knihovny."
 
-#: src/malferma_libro/app.py:562
+#: src/malferma_libro/app.py:577
 msgid "Enable day mode"
 msgstr "Zapnout denní režim"
 
-#: src/malferma_libro/app.py:562
+#: src/malferma_libro/app.py:577
 msgid "Enable night mode"
 msgstr "Zapnout noční režim"
 
@@ -732,7 +732,7 @@ msgstr "Zadejte úplnou adresu katalogu OPDS: https://example.org/opds."
 msgid "Exit code {code}"
 msgstr "Návratový kód {code}"
 
-#: src/malferma_libro/app.py:543 src/malferma_libro/app.py:602
+#: src/malferma_libro/app.py:558 src/malferma_libro/app.py:617
 msgid "Exit fullscreen mode"
 msgstr "Ukončit režim celé obrazovky"
 
@@ -740,7 +740,7 @@ msgstr "Ukončit režim celé obrazovky"
 msgid "Fast"
 msgstr "Rychlá"
 
-#: src/malferma_libro/app.py:3194
+#: src/malferma_libro/app.py:3254 src/malferma_libro/task_ui.py:217
 msgid "File format"
 msgstr "Formát souboru"
 
@@ -752,7 +752,7 @@ msgstr "Soubor nenalezen. Vyberte knihu znovu nebo zkontrolujte, zda je disk dos
 msgid "Finished"
 msgstr "Přečteno"
 
-#: src/malferma_libro/app.py:2010
+#: src/malferma_libro/app.py:2025
 msgid "Finished reading the book aloud."
 msgstr "Předčítání knihy dokončeno."
 
@@ -760,7 +760,7 @@ msgstr "Předčítání knihy dokončeno."
 msgid "First-line indent, px"
 msgstr "Odsazení prvního řádku, px"
 
-#: src/malferma_libro/app.py:997
+#: src/malferma_libro/app.py:1012
 msgid "Fit to width"
 msgstr "Přizpůsobit šířce"
 
@@ -768,23 +768,23 @@ msgstr "Přizpůsobit šířce"
 msgid "Fit to window"
 msgstr "Přizpůsobit oknu"
 
-#: src/malferma_libro/app.py:997
+#: src/malferma_libro/app.py:1012
 msgid "Fit whole page"
 msgstr "Zobrazit celou stránku"
 
-#: src/malferma_libro/app.py:1346 src/malferma_libro/app.py:1397
+#: src/malferma_libro/app.py:1361 src/malferma_libro/app.py:1412
 msgid "Follow system"
 msgstr "Podle systému"
 
-#: src/malferma_libro/app.py:1428
+#: src/malferma_libro/app.py:1443
 msgid "Font preview"
 msgstr "Náhled písma"
 
-#: src/malferma_libro/app.py:984
+#: src/malferma_libro/app.py:999
 msgid "Font size"
 msgstr "Velikost písma"
 
-#: src/malferma_libro/app.py:2319 src/malferma_libro/app.py:2339
+#: src/malferma_libro/app.py:2334 src/malferma_libro/app.py:2354
 msgid "Footnote"
 msgstr "Poznámka pod čarou"
 
@@ -792,7 +792,7 @@ msgstr "Poznámka pod čarou"
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "Pro vlastní hlas vyberte soubor .onnx s odpovídajícím souborem .onnx.json ve stejné složce. Podmínky použití určuje autor modelu."
 
-#: src/malferma_libro/app.py:3015
+#: src/malferma_libro/app.py:3062
 msgid "For a local Calibre server: http://hostname:8080/opds"
 msgstr "Pro místní server Calibre: http://адрес:8080/opds"
 
@@ -808,7 +808,7 @@ msgstr "Nalezeno: {query}"
 msgid "Fullscreen button"
 msgstr "Tlačítko celé obrazovky"
 
-#: src/malferma_libro/app.py:447 src/malferma_libro/app.py:543 src/malferma_libro/app.py:603 src/malferma_libro/shortcuts.py:41
+#: src/malferma_libro/app.py:462 src/malferma_libro/app.py:558 src/malferma_libro/app.py:618 src/malferma_libro/shortcuts.py:41
 msgid "Fullscreen mode"
 msgstr "Celá obrazovka"
 
@@ -816,11 +816,11 @@ msgstr "Celá obrazovka"
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "Ke spuštění aplikace jsou potřeba GTK 4, libadwaita a PyGObject. V systému Debian 13 spusťte:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nAplikaci spouštějte pomocí /usr/bin/python3.\nPodrobnosti: {error}"
 
-#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1465
+#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1480
 msgid "High contrast"
 msgstr "Vysoký kontrast"
 
-#: src/malferma_libro/app.py:1464
+#: src/malferma_libro/app.py:1479
 msgid "Hold the right mouse button and move the mouse left or right to switch between chapters or pages."
 msgstr "Podržte stisknuté pravé tlačítko myši a posuňte myš doleva nebo doprava pro přechod mezi kapitolami nebo stránkami."
 
@@ -840,7 +840,7 @@ msgstr "Ilustrace"
 msgid "Illustration unavailable"
 msgstr "Ilustrace není dostupná"
 
-#: src/malferma_libro/app.py:1433
+#: src/malferma_libro/app.py:1448
 msgid "In pixels; text is centered in wide windows."
 msgstr "V pixelech; v širokých oknech je text vystředěný."
 
@@ -848,7 +848,7 @@ msgstr "V pixelech; v širokých oknech je text vystředěný."
 msgid "In progress"
 msgstr "Čtu"
 
-#: src/malferma_libro/app.py:1173 src/malferma_libro/app.py:1179 src/malferma_libro/app.py:616
+#: src/malferma_libro/app.py:1188 src/malferma_libro/app.py:1194 src/malferma_libro/app.py:631
 msgid "Increase text size"
 msgstr "Zvětšit text"
 
@@ -856,11 +856,11 @@ msgstr "Zvětšit text"
 msgid "Increase text size or page zoom"
 msgstr "Zvětšit text nebo měřítko stránky"
 
-#: src/malferma_libro/app.py:1343
+#: src/malferma_libro/app.py:1358
 msgid "Interface"
 msgstr "Rozhraní"
 
-#: src/malferma_libro/app.py:1391 src/malferma_libro/app.py:669
+#: src/malferma_libro/app.py:1406 src/malferma_libro/app.py:684
 msgid "Interface language"
 msgstr "Jazyk rozhraní"
 
@@ -928,7 +928,7 @@ msgstr "Neplatná záložka."
 msgid "Invalid catalog list."
 msgstr "Neplatný seznam katalogů."
 
-#: src/malferma_libro/storage.py:339
+#: src/malferma_libro/opds.py:571 src/malferma_libro/opds.py:574 src/malferma_libro/storage.py:339
 msgid "Invalid catalog."
 msgstr "Neplatný katalog."
 
@@ -956,7 +956,7 @@ msgstr "Neplatná cesta ve vnitřním odkazu EPUB"
 msgid "Invalid path in the book archive"
 msgstr "Neplatná cesta v archivu knihy"
 
-#: src/malferma_libro/opds.py:137 src/malferma_libro/opds.py:148 src/malferma_libro/opds.py:152 src/malferma_libro/opds.py:168 src/malferma_libro/opds.py:171
+#: src/malferma_libro/opds.py:150 src/malferma_libro/opds.py:161 src/malferma_libro/opds.py:165 src/malferma_libro/opds.py:181 src/malferma_libro/opds.py:184
 msgid "Invalid server address."
 msgstr "Neplatná adresa serveru."
 
@@ -964,19 +964,19 @@ msgstr "Neplatná adresa serveru."
 msgid "Justify text"
 msgstr "Zarovnat do bloku"
 
-#: src/malferma_libro/app.py:1416
+#: src/malferma_libro/app.py:1431
 msgid "Keep bottom bar visible in fullscreen"
 msgstr "Zobrazovat dolní lištu i na celé obrazovce"
 
-#: src/malferma_libro/app.py:1415
+#: src/malferma_libro/app.py:1430
 msgid "Keep top bar visible in fullscreen"
 msgstr "Zobrazovat horní lištu i na celé obrazovce"
 
-#: src/malferma_libro/app.py:487 src/malferma_libro/app.py:749 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcuts.py:44
+#: src/malferma_libro/app.py:502 src/malferma_libro/app.py:764 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcuts.py:44
 msgid "Keyboard shortcuts"
 msgstr "Klávesové zkratky"
 
-#: src/malferma_libro/app.py:1480 src/malferma_libro/app.py:671 src/malferma_libro/app.py:672
+#: src/malferma_libro/app.py:1495 src/malferma_libro/app.py:686 src/malferma_libro/app.py:687
 msgid "Language"
 msgstr "Jazyk"
 
@@ -988,11 +988,11 @@ msgstr "Filtr knihovny"
 msgid "Library sort order"
 msgstr "Řazení knihovny"
 
-#: src/malferma_libro/app.py:1346
+#: src/malferma_libro/app.py:1361
 msgid "Light"
 msgstr "Světlý"
 
-#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1467
+#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1482
 msgid "Line spacing"
 msgstr "Řádkování"
 
@@ -1000,23 +1000,23 @@ msgstr "Řádkování"
 msgid "Listen to sample"
 msgstr "Poslechnout ukázku"
 
-#: src/malferma_libro/app.py:3114
+#: src/malferma_libro/app.py:3171
 msgid "Loading catalog…"
 msgstr "Načítání katalogu…"
 
-#: src/malferma_libro/app.py:2424
+#: src/malferma_libro/app.py:2439
 msgid "Loading page {page}"
 msgstr "Načítání stránky {page}"
 
-#: src/malferma_libro/app.py:2425 src/malferma_libro/app.py:2532
+#: src/malferma_libro/app.py:2440 src/malferma_libro/app.py:2547
 msgid "Loading page {page}…"
 msgstr "Načítání stránky {page}…"
 
-#: src/malferma_libro/app.py:1098
+#: src/malferma_libro/app.py:1113
 msgid "Loading page…"
 msgstr "Načítání stránky…"
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1468
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1483
 msgid "Low vision mode"
 msgstr "Režim pro slabozraké"
 
@@ -1028,7 +1028,7 @@ msgstr "Pro čtení knih MOBI je potřeba libmobi-tools."
 msgid "Magnifier zoom"
 msgstr "Zvětšení lupy"
 
-#: src/malferma_libro/app.py:490 src/malferma_libro/app.py:491 src/malferma_libro/shortcuts.py:26
+#: src/malferma_libro/app.py:505 src/malferma_libro/app.py:506 src/malferma_libro/shortcuts.py:26
 msgid "Main menu"
 msgstr "Hlavní nabídka"
 
@@ -1040,11 +1040,11 @@ msgstr "Nesprávně utvořený vnitřní odkaz EPUB"
 msgid "Matches: {count}"
 msgstr "Shody: {count}"
 
-#: src/malferma_libro/app.py:1432
+#: src/malferma_libro/app.py:1447
 msgid "Maximum text width"
 msgstr "Maximální šířka textu"
 
-#: src/malferma_libro/app.py:1417
+#: src/malferma_libro/app.py:1432
 msgid "Minimize to tray when closing the window"
 msgstr "Při zavření okna minimalizovat do oznamovací oblasti"
 
@@ -1052,7 +1052,7 @@ msgstr "Při zavření okna minimalizovat do oznamovací oblasti"
 msgid "Mode"
 msgstr "Režim"
 
-#: src/malferma_libro/app.py:1469
+#: src/malferma_libro/app.py:1484
 msgid "Mouse gestures"
 msgstr "Gesta myší"
 
@@ -1060,31 +1060,31 @@ msgstr "Gesta myší"
 msgid "Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b."
 msgstr "Vícesouborové dokumenty DjVu nejsou podporovány. Nejprve spojte knihu do jednoho souboru příkazem djvmcvt -b."
 
-#: src/malferma_libro/app.py:2890 src/malferma_libro/app.py:2891 src/malferma_libro/app.py:2893
+#: src/malferma_libro/app.py:2904 src/malferma_libro/app.py:2905 src/malferma_libro/app.py:2907
 msgid "My OPDS catalogues"
 msgstr "Moje katalogy OPDS"
 
-#: src/malferma_libro/app.py:404 src/malferma_libro/app.py:426 src/malferma_libro/app.py:480 src/malferma_libro/shortcuts.py:38
+#: src/malferma_libro/app.py:419 src/malferma_libro/app.py:441 src/malferma_libro/app.py:495 src/malferma_libro/shortcuts.py:38
 msgid "My books"
 msgstr "Moje knihy"
 
-#: src/malferma_libro/app.py:3007
+#: src/malferma_libro/app.py:3054
 msgid "My library"
 msgstr "Moje knihovna"
 
-#: src/malferma_libro/app.py:3006
+#: src/malferma_libro/app.py:3053
 msgid "Name"
 msgstr "Název"
 
-#: src/malferma_libro/app.py:1156 src/malferma_libro/app.py:1470 src/malferma_libro/app.py:1471 src/malferma_libro/reader_preferences.py:120
+#: src/malferma_libro/app.py:1171 src/malferma_libro/app.py:1485 src/malferma_libro/app.py:1486 src/malferma_libro/reader_preferences.py:120
 msgid "Narration"
 msgstr "Předčítání"
 
-#: src/malferma_libro/app.py:2859 src/malferma_libro/app.py:976
+#: src/malferma_libro/app.py:2874 src/malferma_libro/app.py:991
 msgid "Next"
 msgstr "Další"
 
-#: src/malferma_libro/app.py:969
+#: src/malferma_libro/app.py:984
 msgid "Next chapter"
 msgstr "Další kapitola"
 
@@ -1112,7 +1112,7 @@ msgstr "Další výsledek hledání"
 msgid "Next spread"
 msgstr "Další dvoustrana"
 
-#: src/malferma_libro/app.py:1397
+#: src/malferma_libro/app.py:1412
 msgid "Night"
 msgstr "Noční"
 
@@ -1124,7 +1124,7 @@ msgstr "Žádná otevřená kniha"
 msgid "No bookmarks yet."
 msgstr "Zatím žádné záložky."
 
-#: src/malferma_libro/opds.py:135
+#: src/malferma_libro/opds.py:148
 msgid "No catalog address was provided."
 msgstr "Nebyla zadána adresa katalogu."
 
@@ -1132,11 +1132,11 @@ msgstr "Nebyla zadána adresa katalogu."
 msgid "No chapters with text were found in the EPUB file"
 msgstr "EPUB neobsahuje žádné čitelné textové kapitoly"
 
-#: src/malferma_libro/app.py:3275 src/malferma_libro/library_ui.py:101 src/malferma_libro/search_ui.py:223
+#: src/malferma_libro/app.py:3364 src/malferma_libro/library_ui.py:101 src/malferma_libro/search_ui.py:223
 msgid "No results found."
 msgstr "Nic nenalezeno."
 
-#: src/malferma_libro/app.py:3182
+#: src/malferma_libro/app.py:3242
 msgid "No supported direct download"
 msgstr "Žádné podporované přímé stažení"
 
@@ -1156,11 +1156,11 @@ msgstr "Poznámka {number}"
 msgid "Notes"
 msgstr "Poznámky"
 
-#: src/malferma_libro/app.py:3119 src/malferma_libro/app.py:3120
+#: src/malferma_libro/app.py:3176 src/malferma_libro/app.py:3177
 msgid "OPDS catalog"
 msgstr "Katalog OPDS"
 
-#: src/malferma_libro/app.py:3009
+#: src/malferma_libro/app.py:3056
 msgid "OPDS catalog address"
 msgstr "Adresa katalogu OPDS"
 
@@ -1168,15 +1168,15 @@ msgstr "Adresa katalogu OPDS"
 msgid "One page"
 msgstr "Jedna stránka"
 
-#: src/malferma_libro/app.py:2885
+#: src/malferma_libro/app.py:2899
 msgid "Online OPDS libraries"
 msgstr "Síťové knihovny OPDS"
 
-#: src/malferma_libro/app.py:2853 src/malferma_libro/app.py:3077 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
+#: src/malferma_libro/app.py:2868 src/malferma_libro/app.py:3124 src/malferma_libro/app.py:422 src/malferma_libro/app.py:443 src/malferma_libro/app.py:497 src/malferma_libro/shortcuts.py:40
 msgid "Online libraries"
 msgstr "Síťové knihovny"
 
-#: src/malferma_libro/opds.py:144
+#: src/malferma_libro/opds.py:157
 msgid "Only HTTP and HTTPS addresses are allowed."
 msgstr "Jsou povoleny pouze adresy HTTP a HTTPS."
 
@@ -1184,11 +1184,11 @@ msgstr "Jsou povoleny pouze adresy HTTP a HTTPS."
 msgid "Open"
 msgstr "Otevřít"
 
-#: src/malferma_libro/app.py:1898 src/malferma_libro/bookmarks_ui.py:41
+#: src/malferma_libro/app.py:1913 src/malferma_libro/bookmarks_ui.py:41
 msgid "Open a book first."
 msgstr "Nejprve otevřete knihu."
 
-#: src/malferma_libro/app.py:1026 src/malferma_libro/app.py:2085 src/malferma_libro/library_ui.py:304
+#: src/malferma_libro/app.py:1041 src/malferma_libro/app.py:2100 src/malferma_libro/library_ui.py:304
 msgid "Open a book from the library."
 msgstr "Otevřete knihu z knihovny."
 
@@ -1200,7 +1200,7 @@ msgstr "Otevřete knihu nebo se připojte ke katalogu OPDS na kartě „Síťov�
 msgid "Open bookmark: {chapter}. {excerpt}"
 msgstr "Otevřít záložku: {chapter}. {excerpt}"
 
-#: src/malferma_libro/app.py:606 src/malferma_libro/app.py:908 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
+#: src/malferma_libro/app.py:621 src/malferma_libro/app.py:923 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
 msgid "Open books"
 msgstr "Otevřít knihy"
 
@@ -1208,11 +1208,11 @@ msgstr "Otevřít knihy"
 msgid "Open file button"
 msgstr "Tlačítko pro otevření souboru"
 
-#: src/malferma_libro/app.py:3178
+#: src/malferma_libro/app.py:3238
 msgid "Open section"
 msgstr "Otevřít sekci"
 
-#: src/malferma_libro/app.py:1393
+#: src/malferma_libro/app.py:1408
 msgid "Open the last book at startup"
 msgstr "Při spuštění otevřít poslední knihu"
 
@@ -1220,7 +1220,7 @@ msgstr "Při spuštění otevřít poslední knihu"
 msgid "Opening book…"
 msgstr "Otevírání knihy…"
 
-#: src/malferma_libro/app.py:3425 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3559 src/malferma_libro/app.py:416 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
 msgid "Open…"
 msgstr "Otevřít…"
 
@@ -1240,19 +1240,19 @@ msgstr "Vypršel časový limit pro zpracování PDF"
 msgid "PDF zoom must be a positive number"
 msgstr "Přiblížení PDF musí být kladné číslo"
 
-#: src/malferma_libro/app.py:1435
+#: src/malferma_libro/app.py:1450
 msgid "PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."
 msgstr "PDF, DjVu a CBZ zachovávají původní písma a barvy; velikost změníte přiblížením."
 
-#: src/malferma_libro/app.py:1412
+#: src/malferma_libro/app.py:1427
 msgid "Page background"
 msgstr "Pozadí stránky"
 
-#: src/malferma_libro/app.py:1434
+#: src/malferma_libro/app.py:1449
 msgid "Page brightness, %"
 msgstr "Jas stránky, %"
 
-#: src/malferma_libro/app.py:1395
+#: src/malferma_libro/app.py:1410
 msgid "Page colors and fonts are configured separately from the interface."
 msgstr "Barvy a písma stránky se nastavují nezávisle na rozhraní."
 
@@ -1264,7 +1264,7 @@ msgstr "Počítadlo stránek"
 msgid "Page down"
 msgstr "O obrazovku dolů"
 
-#: src/malferma_libro/app.py:998
+#: src/malferma_libro/app.py:1013
 msgid "Page fit"
 msgstr "Přizpůsobení stránky"
 
@@ -1272,7 +1272,7 @@ msgstr "Přizpůsobení stránky"
 msgid "Page margins, px"
 msgstr "Okraje stránky v px"
 
-#: src/malferma_libro/app.py:1444
+#: src/malferma_libro/app.py:1459
 msgid "Page rotation"
 msgstr "Otočení stránky"
 
@@ -1284,7 +1284,7 @@ msgstr "Tlačítko pro otočení stránky"
 msgid "Page slider"
 msgstr "Posuvník stránek"
 
-#: src/malferma_libro/app.py:1140 src/malferma_libro/app.py:1145
+#: src/malferma_libro/app.py:1155 src/malferma_libro/app.py:1160
 msgid "Page text · search and read aloud"
 msgstr "Text stránky · hledání a předčítání"
 
@@ -1296,7 +1296,7 @@ msgstr "Animace otáčení stránek"
 msgid "Page up"
 msgstr "O obrazovku nahoru"
 
-#: src/malferma_libro/app.py:989 src/malferma_libro/app.py:993
+#: src/malferma_libro/app.py:1004 src/malferma_libro/app.py:1008
 msgid "Page zoom, %"
 msgstr "Přiblížení stránky, %"
 
@@ -1308,11 +1308,11 @@ msgstr "Stránka {number}"
 msgid "Page {page}"
 msgstr "Stránka {page}"
 
-#: src/malferma_libro/app.py:2501 src/malferma_libro/pagination.py:525
+#: src/malferma_libro/app.py:2516 src/malferma_libro/pagination.py:525
 msgid "Page {page} of {pages}"
 msgstr "Stránka {page} z {pages}"
 
-#: src/malferma_libro/app.py:2834
+#: src/malferma_libro/app.py:2849
 msgid "Page {page} of {pages}  ·  {percent}% of the book"
 msgstr "Stránka {page} z {pages}  ·  {percent}% knihy"
 
@@ -1328,7 +1328,7 @@ msgstr "Stránky vedle sebe"
 msgid "Pages {first}–{last} of {pages}"
 msgstr "Stránky {first}–{last} z {pages}"
 
-#: src/malferma_libro/app.py:1943
+#: src/malferma_libro/app.py:1958
 msgid "Pause"
 msgstr "Pozastavit"
 
@@ -1336,7 +1336,7 @@ msgstr "Pozastavit"
 msgid "Pause auto-scroll"
 msgstr "Pozastavit automatické posouvání"
 
-#: src/malferma_libro/app.py:1963 src/malferma_libro/narration_ui.py:62
+#: src/malferma_libro/app.py:1978 src/malferma_libro/narration_ui.py:62
 msgid "Piper installation"
 msgstr "Instalace Piper"
 
@@ -1344,7 +1344,7 @@ msgstr "Instalace Piper"
 msgid "Piper model (*.onnx)"
 msgstr "Model Piper (*.onnx)"
 
-#: src/malferma_libro/app.py:1963
+#: src/malferma_libro/app.py:1978
 msgid "Piper voices"
 msgstr "Hlasy Piper"
 
@@ -1356,7 +1356,7 @@ msgstr "Stiskněte novou klávesovou zkratku."
 msgid "Previous and next buttons"
 msgstr "Tlačítka Zpět a Vpřed"
 
-#: src/malferma_libro/app.py:968
+#: src/malferma_libro/app.py:983
 msgid "Previous chapter"
 msgstr "Předchozí kapitola"
 
@@ -1384,15 +1384,15 @@ msgstr "Předchozí výsledek hledání"
 msgid "Previous spread"
 msgstr "Předchozí dvoustrana"
 
-#: src/malferma_libro/app.py:3425
+#: src/malferma_libro/app.py:3559
 msgid "Quit application"
 msgstr "Ukončit aplikaci"
 
-#: src/malferma_libro/app.py:1154 src/malferma_libro/app.py:1944
+#: src/malferma_libro/app.py:1169 src/malferma_libro/app.py:1959
 msgid "Read aloud"
 msgstr "Číst nahlas"
 
-#: src/malferma_libro/app.py:411 src/malferma_libro/app.py:427 src/malferma_libro/app.py:481 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
+#: src/malferma_libro/app.py:426 src/malferma_libro/app.py:442 src/malferma_libro/app.py:496 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
 msgid "Reading"
 msgstr "Čtení"
 
@@ -1432,7 +1432,7 @@ msgstr "Nedávno otevřené"
 msgid "Reference pages for the whole book"
 msgstr "Referenční stránky celé knihy"
 
-#: src/malferma_libro/app.py:1422
+#: src/malferma_libro/app.py:1437
 msgid "Remove added font"
 msgstr "Odebrat přidané písmo"
 
@@ -1440,11 +1440,11 @@ msgstr "Odebrat přidané písmo"
 msgid "Remove bookmark"
 msgstr "Odstranit záložku"
 
-#: src/malferma_libro/app.py:3038
+#: src/malferma_libro/app.py:3085
 msgid "Remove catalogue"
 msgstr "Odebrat katalog"
 
-#: src/malferma_libro/app.py:2905 src/malferma_libro/app.py:3036
+#: src/malferma_libro/app.py:2919 src/malferma_libro/app.py:3083
 msgid "Remove catalogue…"
 msgstr "Odebrat katalog…"
 
@@ -1460,11 +1460,11 @@ msgstr "Obnovit velikost textu nebo měřítko stránky"
 msgid "Result {number} of {count}"
 msgstr "Výsledek {number} z {count}"
 
-#: src/malferma_libro/app.py:1943
+#: src/malferma_libro/app.py:1958
 msgid "Resume"
 msgstr "Pokračovat"
 
-#: src/malferma_libro/app.py:1009 src/malferma_libro/task_ui.py:206 src/malferma_libro/task_ui.py:206
+#: src/malferma_libro/app.py:1024 src/malferma_libro/task_ui.py:206 src/malferma_libro/task_ui.py:206
 msgid "Retry"
 msgstr "Zkusit znovu"
 
@@ -1472,15 +1472,15 @@ msgstr "Zkusit znovu"
 msgid "Return to the position before searching"
 msgstr "Vrátit se na místo před hledáním"
 
-#: src/malferma_libro/app.py:1003 src/malferma_libro/app.py:2578
+#: src/malferma_libro/app.py:1018 src/malferma_libro/app.py:2593
 msgid "Rotate left"
 msgstr "Otočit doleva"
 
-#: src/malferma_libro/app.py:439
+#: src/malferma_libro/app.py:454
 msgid "Rotate page"
 msgstr "Otočit stránku"
 
-#: src/malferma_libro/app.py:1004 src/malferma_libro/app.py:2578
+#: src/malferma_libro/app.py:1019 src/malferma_libro/app.py:2593
 msgid "Rotate right"
 msgstr "Otočit doprava"
 
@@ -1488,19 +1488,19 @@ msgstr "Otočit doprava"
 msgid "Save"
 msgstr "Uložit"
 
-#: src/malferma_libro/app.py:1019 src/malferma_libro/app.py:2867 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
+#: src/malferma_libro/app.py:1034 src/malferma_libro/app.py:2882 src/malferma_libro/app.py:449 src/malferma_libro/app.py:450 src/malferma_libro/app.py:622 src/malferma_libro/shortcuts.py:32
 msgid "Search"
 msgstr "Najít"
 
-#: src/malferma_libro/app.py:2897 src/malferma_libro/app.py:2898
+#: src/malferma_libro/app.py:2911 src/malferma_libro/app.py:2912
 msgid "Search all catalogues"
 msgstr "Hledat ve všech katalozích"
 
-#: src/malferma_libro/app.py:2506 src/malferma_libro/app.py:2517
+#: src/malferma_libro/app.py:2521 src/malferma_libro/app.py:2532
 msgid "Search and read aloud are available for the page's text."
 msgstr "V textu stránky je dostupné hledání a předčítání."
 
-#: src/malferma_libro/app.py:2863
+#: src/malferma_libro/app.py:2878
 msgid "Search books"
 msgstr "Najít knihy"
 
@@ -1508,15 +1508,15 @@ msgstr "Najít knihy"
 msgid "Search button"
 msgstr "Tlačítko hledání"
 
-#: src/malferma_libro/app.py:3292 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:191
+#: src/malferma_libro/app.py:3390 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:191
 msgid "Search cancelled."
 msgstr "Hledání zrušeno."
 
-#: src/malferma_libro/app.py:2899 src/malferma_libro/app.py:2900
+#: src/malferma_libro/app.py:2913 src/malferma_libro/app.py:2914
 msgid "Search one catalogue"
 msgstr "Prohledat jeden katalog"
 
-#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2124 src/malferma_libro/search_ui.py:45
+#: src/malferma_libro/app.py:1032 src/malferma_libro/app.py:2139 src/malferma_libro/search_ui.py:45
 msgid "Search the whole book"
 msgstr "Prohledat celou knihu"
 
@@ -1528,7 +1528,7 @@ msgstr "Hledat v knize"
 msgid "Searching the book…"
 msgstr "Prohledávání knihy…"
 
-#: src/malferma_libro/app.py:3257
+#: src/malferma_libro/app.py:3346
 msgid "Searching…"
 msgstr "Vyhledávání…"
 
@@ -1556,15 +1556,15 @@ msgstr "Vyberte běžný soubor DjVu"
 msgid "Select a regular PDF file"
 msgstr "Vyberte běžný soubor PDF"
 
-#: src/malferma_libro/app.py:1237
+#: src/malferma_libro/app.py:1252
 msgid "Select all"
 msgstr "Vybrat vše"
 
-#: src/malferma_libro/app.py:1397
+#: src/malferma_libro/app.py:1412
 msgid "Sepia"
 msgstr "Sépie"
 
-#: src/malferma_libro/app.py:1334 src/malferma_libro/app.py:1340 src/malferma_libro/app.py:485 src/malferma_libro/shortcuts.py:34
+#: src/malferma_libro/app.py:1349 src/malferma_libro/app.py:1355 src/malferma_libro/app.py:500 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "Nastavení"
 
@@ -1592,11 +1592,11 @@ msgstr "Pomalá"
 msgid "Smooth"
 msgstr "Plynulá"
 
-#: src/malferma_libro/app.py:954
+#: src/malferma_libro/app.py:969
 msgid "Some books could not be opened"
 msgstr "Některé knihy se nepodařilo otevřít"
 
-#: src/malferma_libro/app.py:1481
+#: src/malferma_libro/app.py:1496
 msgid "Speed, %"
 msgstr "Rychlost, %"
 
@@ -1620,7 +1620,7 @@ msgstr "Začátek kapitoly nebo stránky"
 msgid "Start, pause or resume narration"
 msgstr "Spustit, pozastavit nebo obnovit předčítání"
 
-#: src/malferma_libro/app.py:1155 src/malferma_libro/narration_ui.py:262
+#: src/malferma_libro/app.py:1170 src/malferma_libro/narration_ui.py:262
 msgid "Stop"
 msgstr "Zastavit"
 
@@ -1636,11 +1636,11 @@ msgstr "Podporované formáty: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, M
 msgid "Symbolic links are not allowed in book archives"
 msgstr "Symbolické odkazy v archivech knih nejsou povoleny"
 
-#: src/malferma_libro/app.py:1349 src/malferma_libro/appearance.py:21
+#: src/malferma_libro/app.py:1364 src/malferma_libro/appearance.py:21
 msgid "System"
 msgstr "Podle systému"
 
-#: src/malferma_libro/app.py:1425
+#: src/malferma_libro/app.py:1440
 msgid "TTF and OTF fonts are saved for this reader only."
 msgstr "Písma TTF a OTF se ukládají jen pro tuto čtečku."
 
@@ -1648,11 +1648,11 @@ msgstr "Písma TTF a OTF se ukládají jen pro tuto čtečku."
 msgid "TXT files must use UTF-8 or Windows-1251 encoding"
 msgstr "Soubory TXT musí být v kódování UTF-8 nebo Windows-1251"
 
-#: src/malferma_libro/app.py:1442
+#: src/malferma_libro/app.py:1457
 msgid "Text contrast, %"
 msgstr "Kontrast textu v %"
 
-#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1431
+#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1446
 msgid "Text size"
 msgstr "Velikost textu"
 
@@ -1776,7 +1776,7 @@ msgstr "Soubory hlasu Piper neprošly ověřením."
 msgid "The TXT file contains binary data"
 msgstr "Soubor TXT obsahuje binární data"
 
-#: src/malferma_libro/opds.py:140
+#: src/malferma_libro/opds.py:153
 msgid "The address contains invalid characters."
 msgstr "Adresa obsahuje nepovolené znaky."
 
@@ -1784,7 +1784,7 @@ msgstr "Adresa obsahuje nepovolené znaky."
 msgid "The book exceeds the size limit (64 MiB)"
 msgstr "Kniha překračuje povolenou velikost (64 MiB)"
 
-#: src/malferma_libro/opds.py:729
+#: src/malferma_libro/opds.py:995
 msgid "The book exceeds the size limit."
 msgstr "Kniha překračuje povolenou velikost."
 
@@ -1796,7 +1796,7 @@ msgstr "Kniha již je v knihovně"
 msgid "The book is missing a file: {name}"
 msgstr "V knize chybí soubor: {name}"
 
-#: src/malferma_libro/app.py:3321 src/malferma_libro/app.py:888
+#: src/malferma_libro/app.py:3456 src/malferma_libro/app.py:903
 msgid "The book is ready to read in your library."
 msgstr "Kniha je připravena ke čtení v knihovně."
 
@@ -1820,11 +1820,11 @@ msgstr "Záložka již není dostupná."
 msgid "The catalog address must begin with http:// or https:// and contain no password."
 msgstr "Adresa katalogu musí začínat http:// nebo https:// a nesmí obsahovat heslo."
 
-#: src/malferma_libro/opds.py:197 src/malferma_libro/opds.py:201 src/malferma_libro/opds.py:211 src/malferma_libro/opds.py:448 src/malferma_libro/opds.py:486
+#: src/malferma_libro/opds.py:210 src/malferma_libro/opds.py:214 src/malferma_libro/opds.py:224 src/malferma_libro/opds.py:460 src/malferma_libro/opds.py:500 src/malferma_libro/opds.py:562 src/malferma_libro/opds.py:600 src/malferma_libro/opds.py:642 src/malferma_libro/opds.py:710
 msgid "The catalog is too large."
 msgstr "Katalog je příliš velký."
 
-#: src/malferma_libro/opds.py:625
+#: src/malferma_libro/opds.py:802
 msgid "The catalogue requires additional search parameters."
 msgstr "Katalog vyžaduje další parametry hledání."
 
@@ -1868,7 +1868,7 @@ msgstr "Poznámka je příliš dlouhá: nejvýše {limit} znaků."
 msgid "The position in the book must be a nonnegative integer."
 msgstr "Pozice v knize musí být nezáporné celé číslo."
 
-#: src/malferma_libro/app.py:1426
+#: src/malferma_libro/app.py:1441
 msgid "The quick brown fox jumps over the lazy dog."
 msgstr "Příliš žluťoučký kůň úpěl ďábelské ódy."
 
@@ -1876,31 +1876,31 @@ msgstr "Příliš žluťoučký kůň úpěl ďábelské ódy."
 msgid "The read-aloud language “{language}” is no longer supported. Automatic language detection has been selected."
 msgstr "Jazyk předčítání „{language}“ již není podporován. Bylo vybráno automatické rozpoznávání jazyka."
 
-#: src/malferma_libro/opds.py:251 src/malferma_libro/opds.py:269
+#: src/malferma_libro/opds.py:264 src/malferma_libro/opds.py:282
 msgid "The response exceeds the size limit."
 msgstr "Odpověď překračuje povolenou velikost."
 
-#: src/malferma_libro/opds.py:715
+#: src/malferma_libro/opds.py:981
 msgid "The response format does not match the book format."
 msgstr "Formát odpovědi neodpovídá formátu knihy."
 
-#: src/malferma_libro/opds.py:282
+#: src/malferma_libro/opds.py:295
 msgid "The server returned HTTP error {code}."
 msgstr "Server vrátil chybu HTTP {code}."
 
-#: src/malferma_libro/opds.py:464
+#: src/malferma_libro/opds.py:478 src/malferma_libro/opds.py:784
 msgid "The server returned a malformed XML catalog."
 msgstr "Server vrátil nesprávně utvořený katalog XML."
 
-#: src/malferma_libro/opds.py:739
+#: src/malferma_libro/opds.py:1005
 msgid "The server returned an empty file."
 msgstr "Server vrátil prázdný soubor."
 
-#: src/malferma_libro/opds.py:324 src/malferma_libro/opds.py:331 src/malferma_libro/opds.py:713
+#: src/malferma_libro/opds.py:336 src/malferma_libro/opds.py:343 src/malferma_libro/opds.py:979
 msgid "The server returned an unsupported file type."
 msgstr "Server vrátil nepodporovaný typ souboru."
 
-#: src/malferma_libro/opds.py:273 src/malferma_libro/opds.py:301 src/malferma_libro/opds.py:335 src/malferma_libro/opds.py:737 src/malferma_libro/opds.py:745
+#: src/malferma_libro/opds.py:1003 src/malferma_libro/opds.py:1011 src/malferma_libro/opds.py:286 src/malferma_libro/opds.py:313 src/malferma_libro/opds.py:347
 msgid "The server sent an incomplete file."
 msgstr "Server odeslal neúplný soubor."
 
@@ -1916,7 +1916,7 @@ msgstr "Textový soubor je prázdný"
 msgid "The uncompressed book exceeds the size limit"
 msgstr "Rozbalená kniha překračuje povolenou velikost"
 
-#: src/malferma_libro/app.py:3129
+#: src/malferma_libro/app.py:3187
 msgid "There are no books in this section."
 msgstr "V této sekci nejsou žádné knihy."
 
@@ -1924,7 +1924,7 @@ msgstr "V této sekci nejsou žádné knihy."
 msgid "This MOBI book is protected by DRM."
 msgstr "Tato kniha MOBI je chráněná pomocí DRM."
 
-#: src/malferma_libro/opds.py:690
+#: src/malferma_libro/opds.py:956
 msgid "This book format is not supported."
 msgstr "Tento formát knihy není podporován."
 
@@ -1932,7 +1932,7 @@ msgstr "Tento formát knihy není podporován."
 msgid "This catalog has already been added."
 msgstr "Tento katalog již byl přidán."
 
-#: src/malferma_libro/opds.py:551
+#: src/malferma_libro/opds.py:803
 msgid "This catalogue does not offer OPDS search."
 msgstr "Katalog nenabízí vyhledávání OPDS."
 
@@ -1940,11 +1940,11 @@ msgstr "Katalog nenabízí vyhledávání OPDS."
 msgid "This file is not a MOBI book."
 msgstr "Tento soubor není kniha MOBI."
 
-#: src/malferma_libro/app.py:1911
+#: src/malferma_libro/app.py:1926
 msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
 msgstr "Na této stránce není čitelný text pro předčítání. Rozpoznávání textu ze skenů zatím není podporováno."
 
-#: src/malferma_libro/app.py:2507 src/malferma_libro/app.py:2518
+#: src/malferma_libro/app.py:2522 src/malferma_libro/app.py:2533
 msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 msgstr "Tato stránka nemá textovou vrstvu. Můžete si prohlédnout sken; OCR zatím není podporováno."
 
@@ -1980,7 +1980,7 @@ msgstr "Pro předčítání nainstalujte Piper podle pokynů v uživatelské př
 msgid "Too many files in the book archive"
 msgstr "Příliš mnoho souborů v archivu knihy"
 
-#: src/malferma_libro/app.py:1448
+#: src/malferma_libro/app.py:1463
 msgid "Toolbar rotation direction"
 msgstr "Směr otáčení tlačítkem na panelu nástrojů"
 
@@ -1988,7 +1988,11 @@ msgstr "Směr otáčení tlačítkem na panelu nástrojů"
 msgid "Top bar height, px"
 msgstr "Výška horní lišty v px"
 
-#: src/malferma_libro/app.py:1908
+#: src/malferma_libro/task_ui.py:219
+msgid "Try another format"
+msgstr "Zkusit jiný formát"
+
+#: src/malferma_libro/app.py:1923
 msgid "Try loading the page again."
 msgstr "Zkuste stránku načíst znovu."
 
@@ -2024,7 +2028,7 @@ msgstr "Nepodporovaný typ dokumentu DjVu"
 msgid "Unsupported EPUB chapter format: {media}"
 msgstr "Nepodporovaný formát kapitoly EPUB: {media}"
 
-#: src/malferma_libro/opds.py:515
+#: src/malferma_libro/opds.py:529 src/malferma_libro/opds.py:681 src/malferma_libro/opds.py:721
 msgid "Untitled"
 msgstr "Bez názvu"
 
@@ -2036,7 +2040,7 @@ msgstr "Použijte Ctrl, Alt nebo funkční klávesu."
 msgid "Use theme background"
 msgstr "Použít pozadí motivu"
 
-#: src/malferma_libro/app.py:486 src/malferma_libro/app.py:663 src/malferma_libro/app.py:684 src/malferma_libro/shortcuts.py:43
+#: src/malferma_libro/app.py:501 src/malferma_libro/app.py:678 src/malferma_libro/app.py:699 src/malferma_libro/shortcuts.py:43
 msgid "User guide"
 msgstr "Uživatelská příručka"
 
@@ -2056,7 +2060,7 @@ msgstr "Model hlasu není nainstalován"
 msgid "Voice ready: {voice}"
 msgstr "Hlas je připraven: {voice}"
 
-#: src/malferma_libro/app.py:1908
+#: src/malferma_libro/app.py:1923
 msgid "Wait for the page to load."
 msgstr "Počkejte na načtení stránky."
 
@@ -2064,7 +2068,7 @@ msgstr "Počkejte na načtení stránky."
 msgid "Waiting for data…"
 msgstr "Čekání na data…"
 
-#: src/malferma_libro/app.py:1392
+#: src/malferma_libro/app.py:1407
 msgid "Window appearance"
 msgstr "Vzhled okna"
 
@@ -2072,7 +2076,7 @@ msgstr "Vzhled okna"
 msgid "XML nesting is too deep"
 msgstr "příliš hluboké vnoření XML"
 
-#: src/malferma_libro/app.py:1344
+#: src/malferma_libro/app.py:1359
 msgid "Your desktop environment controls system fonts, scaling, and window buttons. Widgets use libadwaita."
 msgstr "Systémová písma, měřítko a tlačítka oken určuje pracovní prostředí. Ovládací prvky používají libadwaita."
 
@@ -2132,7 +2136,7 @@ msgstr "{label}: nesprávně utvořené XML"
 msgid "{label}: the XML exceeds the size limit"
 msgstr "{label}: XML překračuje povolenou velikost"
 
-#: src/malferma_libro/app.py:2838 src/malferma_libro/library_ui.py:138 src/malferma_libro/library_ui.py:209
+#: src/malferma_libro/app.py:2853 src/malferma_libro/library_ui.py:138 src/malferma_libro/library_ui.py:209
 msgid "{percent}% read"
 msgstr "{percent}% přečteno"
 

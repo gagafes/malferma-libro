@@ -185,7 +185,7 @@ class TaskMixin:
             self.operation_rows.remove(task.row)
         self._refresh_tasks()
 
-    def _show_task_error(self, description, error, retry=None):
+    def _show_task_error(self, description, error, retry=None, *, alternatives=()):
         if self._closing or self._tasks_closed:
             return
         category = error_category(error)
@@ -204,15 +204,33 @@ class TaskMixin:
         self._task_bindings.bind(dialog.add_button(str(_("Close")), Gtk.ResponseType.CLOSE), label=_("Close"))
         if retry is not None:
             self._task_bindings.bind(dialog.add_button(str(_("Retry")), Gtk.ResponseType.APPLY), label=_("Retry"))
-        choose_file = (category in {"missing", "permission"} or isinstance(error, BookError)) and callable(getattr(self, "choose_files", None))
+        format_choice = None
+        if alternatives:
+            from .app import accessible_label
+
+            alternatives = tuple(alternatives)
+            format_choice = Gtk.DropDown.new_from_strings([name for name, _action in alternatives])
+            format_choice.set_margin_start(18)
+            format_choice.set_margin_end(18)
+            format_choice.set_margin_bottom(12)
+            format_choice.set_selected(0)
+            accessible_label(format_choice, _("File format"))
+            dialog.get_content_area().append(format_choice)
+            action = _("Try another format")
+            self._task_bindings.bind(dialog.add_button(str(action), Gtk.ResponseType.YES), label=action)
+        choose_file = (not alternatives and (category in {"missing", "permission"} or isinstance(error, BookError))
+                       and callable(getattr(self, "choose_files", None)))
         if choose_file:
             self._task_bindings.bind(dialog.add_button(str(_("Choose a book…")), Gtk.ResponseType.ACCEPT), label=_("Choose a book…"))
         def response(item, answer):
+            selected = format_choice.get_selected() if format_choice is not None else -1
             item.destroy()
             if self._closing or self._tasks_closed:
                 return
             if answer == Gtk.ResponseType.APPLY and retry is not None:
                 retry()
+            elif answer == Gtk.ResponseType.YES and 0 <= selected < len(alternatives):
+                alternatives[selected][1]()
             elif answer == Gtk.ResponseType.ACCEPT and choose_file:
                 self.choose_files()
         dialog.connect("response", response)
@@ -270,9 +288,10 @@ class TaskMixin:
                         if on_stale is not None:
                             on_stale()
                     elif error is not None:
-                        if on_error is not None:
-                            on_error(error)
-                        self._show_task_error(description, error, retry)
+                        # A handler that presents its own recovery UI can
+                        # explicitly suppress the generic dialog.
+                        if on_error is None or on_error(error) is not True:
+                            self._show_task_error(description, error, retry)
                     else:
                         done(result)
                 except Exception as failure:

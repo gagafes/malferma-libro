@@ -6,7 +6,7 @@ Free GTK 4 ebook reader for Debian 13 and Ubuntu 24.04. Read offline, organize a
 
 ## New in 0.6
 
-Read DRM-free MOBI files, resume the last book on startup and choose single or facing pages. Continuous text mode supports adjustable auto-scroll. Import TTF or OTF fonts, rotate scanned pages and search across nine built-in OPDS catalogs.
+Read DRM-free MOBI files, resume the last book on startup and choose single or facing pages. Continuous text mode supports adjustable auto-scroll. Import TTF or OTF fonts, rotate scanned pages and search across nine built-in OPDS catalogs. You can also add public OPDS 1.x and 2.0 catalogs.
 
 The interface offers 31 languages. All 30 translation catalogs cover the 527 English interface messages. See the [release notes](packaging/release-notes.md).
 

@@ -8,7 +8,7 @@ msgstr "Project-Id-Version: Malferma Libro 0.6.0\nLanguage: fa\nMIME-Version: 1.
 msgid " · Found: {count}"
 msgstr " · یافته‌ها: {count}"
 
-#: src/malferma_libro/app.py:992
+#: src/malferma_libro/app.py:1007
 msgid "100% uses the selected page fit"
 msgstr "در بزرگ‌نمایی ۱۰۰٪، تنظیم انتخاب‌شده برای جا دادن صفحه به کار می‌رود"
 
@@ -28,7 +28,7 @@ msgstr "اندازهٔ پرونده‌ای درون کتاب از حد مجاز 
 msgid "A page image cannot replace the book file"
 msgstr "نمی‌توان پروندهٔ کتاب را با تصویر صفحه جایگزین کرد"
 
-#: src/malferma_libro/app.py:488
+#: src/malferma_libro/app.py:503
 msgid "About"
 msgstr "دربارهٔ برنامه"
 
@@ -36,7 +36,7 @@ msgstr "دربارهٔ برنامه"
 msgid "Access denied. Check file permissions or choose another folder."
 msgstr "دسترسی رد شد. مجوزهای پرونده را بررسی کرده یا پوشهٔ دیگری انتخاب کنید."
 
-#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1456 src/malferma_libro/app.py:613 src/malferma_libro/shortcuts.py:36
+#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1471 src/malferma_libro/app.py:628 src/malferma_libro/shortcuts.py:36
 msgid "Accessibility"
 msgstr "دسترس‌پذیری"
 
@@ -44,7 +44,7 @@ msgstr "دسترس‌پذیری"
 msgid "Action cancelled: {action}. Changes already made are preserved."
 msgstr "عملیات لغو شد: {action}. تغییرات انجام‌شده حفظ می‌شوند."
 
-#: src/malferma_libro/app.py:3002 src/malferma_libro/app.py:912 src/malferma_libro/desktop.py:252
+#: src/malferma_libro/app.py:3049 src/malferma_libro/app.py:927 src/malferma_libro/desktop.py:252
 msgid "Add"
 msgstr "افزودن"
 
@@ -52,31 +52,31 @@ msgstr "افزودن"
 msgid "Add Piper model"
 msgstr "افزودن مدل Piper"
 
-#: src/malferma_libro/app.py:2908
+#: src/malferma_libro/app.py:2922
 msgid "Add Project Gutenberg"
 msgstr "افزودن Project Gutenberg"
 
-#: src/malferma_libro/app.py:452
+#: src/malferma_libro/app.py:467
 msgid "Add a book or connect to an OPDS catalog."
 msgstr "کتابی اضافه کنید یا به یک فهرست OPDS متصل شوید."
 
-#: src/malferma_libro/app.py:2848 src/malferma_libro/app.py:2981
+#: src/malferma_libro/app.py:2863 src/malferma_libro/app.py:3028
 msgid "Add a catalog"
 msgstr "فهرستی اضافه کنید"
 
-#: src/malferma_libro/app.py:3000
+#: src/malferma_libro/app.py:3047
 msgid "Add an OPDS catalog"
 msgstr "افزودن فهرست OPDS"
 
-#: src/malferma_libro/app.py:2904
+#: src/malferma_libro/app.py:2918
 msgid "Add catalog"
 msgstr "افزودن فهرست"
 
-#: src/malferma_libro/app.py:1421 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
+#: src/malferma_libro/app.py:1436 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
 msgid "Add font…"
 msgstr "افزودن قلم…"
 
-#: src/malferma_libro/app.py:3204
+#: src/malferma_libro/app.py:3265
 msgid "Add to My Books"
 msgstr "افزودن به کتاب‌های من"
 
@@ -88,7 +88,7 @@ msgstr "افزودن صدا…"
 msgid "Add your own Piper model for this language."
 msgstr "برای این زبان، مدل Piper دلخواه خود را اضافه کنید."
 
-#: src/malferma_libro/app.py:958
+#: src/malferma_libro/app.py:973
 msgid "Adding books: {count}…"
 msgstr "در حال افزودن کتاب‌ها: {count}…"
 
@@ -96,7 +96,7 @@ msgstr "در حال افزودن کتاب‌ها: {count}…"
 msgid "Adding voice…"
 msgstr "در حال افزودن صدا…"
 
-#: src/malferma_libro/opds.py:146
+#: src/malferma_libro/opds.py:159
 msgid "Addresses containing a username or password are not supported."
 msgstr "نشانی‌های دارای نام کاربری یا گذرواژه پشتیبانی نمی‌شوند."
 
@@ -104,15 +104,15 @@ msgstr "نشانی‌های دارای نام کاربری یا گذرواژه �
 msgid "All books"
 msgstr "همهٔ کتاب‌ها"
 
-#: src/malferma_libro/app.py:3287
+#: src/malferma_libro/app.py:3378 src/malferma_libro/app.py:3385
 msgid "All catalogue results"
 msgstr "همهٔ نتایج فهرست"
 
-#: src/malferma_libro/app.py:2871 src/malferma_libro/app.py:2987
+#: src/malferma_libro/app.py:2886 src/malferma_libro/app.py:3034
 msgid "All catalogues"
 msgstr "همهٔ فهرست‌ها"
 
-#: src/malferma_libro/app.py:654
+#: src/malferma_libro/app.py:669
 msgid "An EPUB, DRM-free MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown, and CBZ reader with a local library and OPDS catalogs."
 msgstr "کتاب‌خوان EPUB, MOBI، FB2، TXT، PDF، DjVu، HTML، Markdown و CBZ با کتابخانهٔ محلی و فهرست‌های OPDS."
 
@@ -120,7 +120,7 @@ msgstr "کتاب‌خوان EPUB, MOBI، FB2، TXT، PDF، DjVu، HTML، Markdow
 msgid "An FB2 archive must contain exactly one .fb2 file"
 msgstr "بایگانی FB2 باید دقیقاً یک پروندهٔ .fb2 داشته باشد"
 
-#: src/malferma_libro/opds.py:467
+#: src/malferma_libro/opds.py:481
 msgid "An OPDS catalog in Atom format was expected."
 msgstr "انتظار دریافت یک فهرست OPDS با قالب Atom می‌رفت."
 
@@ -136,19 +136,19 @@ msgstr "پیوند داخلی EPUB به خارج از بایگانی اشاره 
 msgid "An internal EPUB link points outside the book"
 msgstr "پیوند داخلی EPUB به خارج از کتاب اشاره می‌کند"
 
-#: src/malferma_libro/app.py:1454 src/malferma_libro/app.py:2581
+#: src/malferma_libro/app.py:1469 src/malferma_libro/app.py:2596
 msgid "Applies to PDF, DjVu, and CBZ. The angle is saved for each document."
 msgstr "برای PDF،‏ DjVu و CBZ کاربرد دارد. زاویه برای هر سند جداگانه ذخیره می‌شود."
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1468
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1483
 msgid "Apply"
 msgstr "اعمال"
 
-#: src/malferma_libro/app.py:1414
+#: src/malferma_libro/app.py:1429
 msgid "Auto-hide bars in windowed mode"
 msgstr "پنهان‌سازی خودکار نوارها در حالت پنجره‌ای"
 
-#: src/malferma_libro/app.py:609 src/malferma_libro/auto_scroll_ui.py:15 src/malferma_libro/auto_scroll_ui.py:16 src/malferma_libro/shortcuts.py:60
+#: src/malferma_libro/app.py:624 src/malferma_libro/auto_scroll_ui.py:15 src/malferma_libro/auto_scroll_ui.py:16 src/malferma_libro/shortcuts.py:60
 msgid "Auto-scroll"
 msgstr "پیمایش خودکار"
 
@@ -172,7 +172,7 @@ msgstr "چیدمان خودکار صفحه‌ها"
 msgid "Automatic page margins"
 msgstr "حاشیه‌های خودکار صفحه"
 
-#: src/malferma_libro/app.py:2850 src/malferma_libro/app.py:974
+#: src/malferma_libro/app.py:2865 src/malferma_libro/app.py:989
 msgid "Back"
 msgstr "بازگشت"
 
@@ -184,11 +184,11 @@ msgstr "پس‌زمینهٔ پیرامون صفحه"
 msgid "Background operations"
 msgstr "عملیات در حال اجرا"
 
-#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1466
+#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1481
 msgid "Bold text"
 msgstr "متن پررنگ"
 
-#: src/malferma_libro/opds.py:642 src/malferma_libro/opds.py:658 src/malferma_libro/opds.py:664
+#: src/malferma_libro/opds.py:908 src/malferma_libro/opds.py:924 src/malferma_libro/opds.py:930
 msgid "Book"
 msgstr "کتاب"
 
@@ -196,7 +196,7 @@ msgstr "کتاب"
 msgid "Book actions"
 msgstr "عملیات کتاب"
 
-#: src/malferma_libro/app.py:1418
+#: src/malferma_libro/app.py:1433
 msgid "Book font"
 msgstr "قلم کتاب"
 
@@ -204,15 +204,15 @@ msgstr "قلم کتاب"
 msgid "Book not found: {book_id}"
 msgstr "کتاب یافت نشد: {book_id}"
 
-#: src/malferma_libro/app.py:2161
+#: src/malferma_libro/app.py:2176
 msgid "Book opened. Your reading position is saved automatically."
 msgstr "کتاب باز شد. جای خواندن خودکار ذخیره می‌شود."
 
-#: src/malferma_libro/app.py:1058 src/malferma_libro/app.py:1151 src/malferma_libro/app.py:1152 src/malferma_libro/app.py:1394 src/malferma_libro/reader_preferences.py:320
+#: src/malferma_libro/app.py:1073 src/malferma_libro/app.py:1166 src/malferma_libro/app.py:1167 src/malferma_libro/app.py:1409 src/malferma_libro/reader_preferences.py:320
 msgid "Book page"
 msgstr "صفحهٔ کتاب"
 
-#: src/malferma_libro/app.py:3289
+#: src/malferma_libro/app.py:3387
 msgid "Book search"
 msgstr "جست‌وجوی کتاب"
 
@@ -232,7 +232,7 @@ msgstr "نشانک افزوده شد."
 msgid "Bookmark note"
 msgstr "یادداشت نشانک"
 
-#: src/malferma_libro/app.py:1024 src/malferma_libro/app.py:1025 src/malferma_libro/reader_preferences.py:105
+#: src/malferma_libro/app.py:1039 src/malferma_libro/app.py:1040 src/malferma_libro/reader_preferences.py:105
 msgid "Bookmarks"
 msgstr "نشانک‌ها"
 
@@ -256,7 +256,7 @@ msgstr "بر اساس نویسنده"
 msgid "By title"
 msgstr "بر اساس عنوان"
 
-#: src/malferma_libro/app.py:3001 src/malferma_libro/app.py:3037 src/malferma_libro/app.py:913 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:255 src/malferma_libro/library_ui.py:352 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3048 src/malferma_libro/app.py:3084 src/malferma_libro/app.py:928 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_ui.py:255 src/malferma_libro/library_ui.py:352 src/malferma_libro/narration_ui.py:199
 msgid "Cancel"
 msgstr "لغو"
 
@@ -272,31 +272,31 @@ msgstr "لغو جستجو"
 msgid "Cancellation requested"
 msgstr "درخواست لغو داده شد"
 
-#: src/malferma_libro/opds.py:522
+#: src/malferma_libro/opds.py:536 src/malferma_libro/opds.py:727
 msgid "Catalog"
 msgstr "فهرست"
 
-#: src/malferma_libro/app.py:3130
+#: src/malferma_libro/app.py:3188
 msgid "Catalog loaded. Entries: {count}."
 msgstr "فهرست بارگیری شد. تعداد مدخل‌ها: {count}."
 
-#: src/malferma_libro/app.py:3082
+#: src/malferma_libro/app.py:3134
 msgid "Catalog removed from the list."
 msgstr "فهرست از لیست حذف شد."
 
-#: src/malferma_libro/opds.py:462
+#: src/malferma_libro/opds.py:476
 msgid "Catalog: {exc}."
 msgstr "فهرست: {exc}."
 
-#: src/malferma_libro/opds.py:451
+#: src/malferma_libro/opds.py:465
 msgid "Catalogs with DTDs or XML entities are not supported."
 msgstr "فهرست‌های دارای DTD یا موجودیت‌های XML پشتیبانی نمی‌شوند."
 
-#: src/malferma_libro/app.py:3042
+#: src/malferma_libro/app.py:3089
 msgid "Catalogue to remove"
 msgstr "فهرست برای حذف"
 
-#: src/malferma_libro/app.py:2873
+#: src/malferma_libro/app.py:2888
 msgid "Catalogue to search"
 msgstr "فهرست برای جست‌وجو"
 
@@ -320,11 +320,11 @@ msgstr "فصل‌ها"
 msgid "Check access to the file or folder and try again."
 msgstr "دسترسی به پرونده یا پوشه را بررسی کرده و دوباره تلاش کنید."
 
-#: src/malferma_libro/task_ui.py:209 src/malferma_libro/task_ui.py:209
+#: src/malferma_libro/task_ui.py:224 src/malferma_libro/task_ui.py:224
 msgid "Choose a book…"
 msgstr "انتخاب کتاب…"
 
-#: src/malferma_libro/app.py:2886
+#: src/malferma_libro/app.py:2900
 msgid "Choose a catalogue or add your own network library."
 msgstr "یک فهرست انتخاب کنید یا کتابخانهٔ شبکه‌ای خود را بیفزایید."
 
@@ -332,11 +332,11 @@ msgstr "یک فهرست انتخاب کنید یا کتابخانهٔ شبکه�
 msgid "Choose a local TTF or OTF file."
 msgstr "یک پروندهٔ محلی TTF یا OTF انتخاب کنید."
 
-#: src/malferma_libro/app.py:1446
+#: src/malferma_libro/app.py:1461
 msgid "Clockwise"
 msgstr "ساعت‌گرد"
 
-#: src/malferma_libro/app.py:2341 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
+#: src/malferma_libro/app.py:2356 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
 msgid "Close"
 msgstr "بستن"
 
@@ -356,7 +356,7 @@ msgstr "توضیحات"
 msgid "Completed: {percent}%"
 msgstr "انجام‌شده: {percent}%"
 
-#: src/malferma_libro/app.py:608 src/malferma_libro/app.py:965 src/malferma_libro/app.py:966 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:61
+#: src/malferma_libro/app.py:623 src/malferma_libro/app.py:980 src/malferma_libro/app.py:981 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:61
 msgid "Contents"
 msgstr "فهرست مطالب"
 
@@ -376,7 +376,7 @@ msgstr "نوار کناری فهرست مطالب"
 msgid "Continue reading"
 msgstr "ادامهٔ خواندن"
 
-#: src/malferma_libro/app.py:1236
+#: src/malferma_libro/app.py:1251
 msgid "Copy"
 msgstr "رونوشت"
 
@@ -384,11 +384,11 @@ msgstr "رونوشت"
 msgid "Could not add font"
 msgstr "افزودن قلم ممکن نشد"
 
-#: src/malferma_libro/app.py:2943 src/malferma_libro/app.py:3025
+#: src/malferma_libro/app.py:2990 src/malferma_libro/app.py:3072
 msgid "Could not add the catalog"
 msgstr "افزودن فهرست ممکن نشد"
 
-#: src/malferma_libro/app.py:706
+#: src/malferma_libro/app.py:721
 msgid "Could not complete the action"
 msgstr "انجام عملیات ممکن نشد"
 
@@ -416,11 +416,11 @@ msgstr "بارگیری صدای Piper ممکن نشد."
 msgid "Could not extract a file from the book: {name}"
 msgstr "استخراج پرونده‌ای از داخل کتاب ممکن نشد: {name}"
 
-#: src/malferma_libro/opds.py:681
+#: src/malferma_libro/opds.py:947
 msgid "Could not find an available filename."
 msgstr "یافتن نام استفاده‌نشده برای پرونده ممکن نشد."
 
-#: src/malferma_libro/app.py:2525
+#: src/malferma_libro/app.py:2540
 msgid "Could not load page {page}"
 msgstr "بارگیری صفحهٔ {page} ممکن نشد"
 
@@ -432,7 +432,7 @@ msgstr "بارگذاری قلم‌های کتاب‌خوان ممکن نشد."
 msgid "Could not load the Piper voice."
 msgstr "بارگذاری صدای Piper ممکن نشد."
 
-#: src/malferma_libro/app.py:2526
+#: src/malferma_libro/app.py:2541
 msgid "Could not load the page. Select “Retry” or choose another page."
 msgstr "بارگیری صفحه ممکن نشد. «تلاش دوباره» را بزنید یا صفحهٔ دیگری انتخاب کنید."
 
@@ -444,7 +444,7 @@ msgstr "باز کردن پروندهٔ DjVu ممکن نشد"
 msgid "Could not open the PDF file"
 msgstr "باز کردن پروندهٔ PDF ممکن نشد"
 
-#: src/malferma_libro/app.py:261
+#: src/malferma_libro/app.py:262
 msgid "Could not open the library"
 msgstr "باز کردن کتابخانه ممکن نشد"
 
@@ -504,11 +504,11 @@ msgstr "حذف نشانک ممکن نشد"
 msgid "Could not retrieve data. Check the connection and catalog address, then try again."
 msgstr "دریافت داده‌ها ممکن نشد. اتصال و نشانی فهرست را بررسی کرده و دوباره تلاش کنید."
 
-#: src/malferma_libro/opds.py:283
+#: src/malferma_libro/opds.py:296
 msgid "Could not retrieve data: {exc}"
 msgstr "دریافت داده‌ها ممکن نشد: {exc}"
 
-#: src/malferma_libro/app.py:2462
+#: src/malferma_libro/app.py:2477
 msgid "Could not rotate the page"
 msgstr "چرخاندن صفحه ممکن نشد"
 
@@ -532,11 +532,11 @@ msgstr "ذخیرهٔ صدای Piper ممکن نشد."
 msgid "Could not save the bookmark"
 msgstr "ذخیرهٔ نشانک ممکن نشد"
 
-#: src/malferma_libro/app.py:3063
+#: src/malferma_libro/app.py:3110
 msgid "Could not save the catalog list"
 msgstr "ذخیرهٔ لیست فهرست‌ها ممکن نشد"
 
-#: src/malferma_libro/app.py:2016 src/malferma_libro/app.py:2053 src/malferma_libro/app.py:2113 src/malferma_libro/app.py:2595 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:242
+#: src/malferma_libro/app.py:2031 src/malferma_libro/app.py:2068 src/malferma_libro/app.py:2128 src/malferma_libro/app.py:2610 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:242
 msgid "Could not save the library"
 msgstr "ذخیرهٔ کتابخانه ممکن نشد"
 
@@ -544,7 +544,7 @@ msgstr "ذخیرهٔ کتابخانه ممکن نشد"
 msgid "Could not save the note"
 msgstr "ذخیرهٔ یادداشت ممکن نشد"
 
-#: src/malferma_libro/app.py:2818
+#: src/malferma_libro/app.py:2833
 msgid "Could not save the reading position"
 msgstr "ذخیرهٔ جای خواندن ممکن نشد"
 
@@ -560,7 +560,7 @@ msgstr "راه‌اندازی پردازشگر PDF ممکن نشد. "
 msgid "Could not synthesize speech with Piper."
 msgstr "تولید گفتار با Piper ممکن نشد."
 
-#: src/malferma_libro/app.py:1446
+#: src/malferma_libro/app.py:1461
 msgid "Counterclockwise"
 msgstr "پادساعت‌گرد"
 
@@ -572,7 +572,7 @@ msgstr "جلد کتاب «{title}»"
 msgid "Cover unavailable"
 msgstr "جلد در دسترس نیست"
 
-#: src/malferma_libro/app.py:1453
+#: src/malferma_libro/app.py:1468
 msgid "Current document angle"
 msgstr "زاویهٔ کنونی سند"
 
@@ -580,7 +580,7 @@ msgstr "زاویهٔ کنونی سند"
 msgid "Custom"
 msgstr "سفارشی"
 
-#: src/malferma_libro/app.py:1424
+#: src/malferma_libro/app.py:1439
 msgid "Custom fonts"
 msgstr "قلم‌های سفارشی"
 
@@ -592,11 +592,11 @@ msgstr "رنگ سفارشی صفحه"
 msgid "Damaged ZIP book archive"
 msgstr "بایگانی ZIP کتاب خراب است"
 
-#: src/malferma_libro/app.py:1346
+#: src/malferma_libro/app.py:1361
 msgid "Dark"
 msgstr "تیره"
 
-#: src/malferma_libro/app.py:1397
+#: src/malferma_libro/app.py:1412
 msgid "Day"
 msgstr "روز"
 
@@ -604,7 +604,7 @@ msgstr "روز"
 msgid "Day / night mode"
 msgstr "حالت روز / شب"
 
-#: src/malferma_libro/app.py:1169 src/malferma_libro/app.py:1177 src/malferma_libro/app.py:614
+#: src/malferma_libro/app.py:1184 src/malferma_libro/app.py:1192 src/malferma_libro/app.py:629
 msgid "Decrease text size"
 msgstr "کوچک کردن متن"
 
@@ -616,7 +616,7 @@ msgstr "کاهش اندازهٔ متن یا بزرگ‌نمایی صفحه"
 msgid "Default"
 msgstr "پیش‌فرض"
 
-#: src/malferma_libro/app.py:1171 src/malferma_libro/app.py:615
+#: src/malferma_libro/app.py:1186 src/malferma_libro/app.py:630
 msgid "Default text size"
 msgstr "اندازهٔ پیش‌فرض متن"
 
@@ -628,11 +628,11 @@ msgstr "حذف کتاب"
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "نسخهٔ کتابخانه‌ای «{title}»، نشانک‌ها و محل مطالعهٔ آن حذف شوند؟"
 
-#: src/malferma_libro/app.py:1476
+#: src/malferma_libro/app.py:1491
 msgid "Detect from chapter text"
 msgstr "بر اساس متن فصل"
 
-#: src/malferma_libro/app.py:1409
+#: src/malferma_libro/app.py:1424
 msgid "Dims the page colors; does not change monitor brightness."
 msgstr "کم‌نور کردن رنگ‌های صفحه؛ روشنایی نمایشگر تغییر نمی‌کند."
 
@@ -664,11 +664,11 @@ msgstr "پردازش DjVu بیش از حد طول کشید"
 msgid "DjVu zoom must be a positive number"
 msgstr "بزرگ‌نمایی DjVu باید عددی مثبت باشد"
 
-#: src/malferma_libro/app.py:1093 src/malferma_libro/app.py:1096
+#: src/malferma_libro/app.py:1108 src/malferma_libro/app.py:1111
 msgid "Document page"
 msgstr "صفحهٔ سند"
 
-#: src/malferma_libro/app.py:3205
+#: src/malferma_libro/app.py:3266
 msgid "Download and read"
 msgstr "دانلود و خواندن"
 
@@ -676,11 +676,11 @@ msgstr "دانلود و خواندن"
 msgid "Download voice"
 msgstr "بارگیری صدا"
 
-#: src/malferma_libro/app.py:3207
+#: src/malferma_libro/app.py:3268
 msgid "Download {format}"
 msgstr "بارگیری {format}"
 
-#: src/malferma_libro/app.py:3327
+#: src/malferma_libro/app.py:3404
 msgid "Downloading book…"
 msgstr "در حال بارگیری کتاب…"
 
@@ -700,11 +700,11 @@ msgstr "نام پرونده‌های تکراری در بایگانی کتاب"
 msgid "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Books are copied to the local library."
 msgstr "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. کتاب‌ها در کتابخانهٔ محلی کپی می‌شوند."
 
-#: src/malferma_libro/app.py:562
+#: src/malferma_libro/app.py:577
 msgid "Enable day mode"
 msgstr "فعال کردن حالت روز"
 
-#: src/malferma_libro/app.py:562
+#: src/malferma_libro/app.py:577
 msgid "Enable night mode"
 msgstr "فعال کردن حالت شب"
 
@@ -732,7 +732,7 @@ msgstr "نشانی کامل فهرست OPDS را وارد کنید: https://exam
 msgid "Exit code {code}"
 msgstr "کد خروج {code}"
 
-#: src/malferma_libro/app.py:543 src/malferma_libro/app.py:602
+#: src/malferma_libro/app.py:558 src/malferma_libro/app.py:617
 msgid "Exit fullscreen mode"
 msgstr "خروج از حالت تمام‌صفحه"
 
@@ -740,7 +740,7 @@ msgstr "خروج از حالت تمام‌صفحه"
 msgid "Fast"
 msgstr "سریع"
 
-#: src/malferma_libro/app.py:3194
+#: src/malferma_libro/app.py:3254 src/malferma_libro/task_ui.py:217
 msgid "File format"
 msgstr "قالب پرونده"
 
@@ -752,7 +752,7 @@ msgstr "پرونده پیدا نشد. کتاب را دوباره انتخاب ک
 msgid "Finished"
 msgstr "خوانده‌شده"
 
-#: src/malferma_libro/app.py:2010
+#: src/malferma_libro/app.py:2025
 msgid "Finished reading the book aloud."
 msgstr "خواندن کتاب با صدا تمام شد."
 
@@ -760,7 +760,7 @@ msgstr "خواندن کتاب با صدا تمام شد."
 msgid "First-line indent, px"
 msgstr "تورفتگی سطر اول، پیکسل"
 
-#: src/malferma_libro/app.py:997
+#: src/malferma_libro/app.py:1012
 msgid "Fit to width"
 msgstr "تناسب با پهنا"
 
@@ -768,23 +768,23 @@ msgstr "تناسب با پهنا"
 msgid "Fit to window"
 msgstr "به اندازهٔ پنجره"
 
-#: src/malferma_libro/app.py:997
+#: src/malferma_libro/app.py:1012
 msgid "Fit whole page"
 msgstr "نمایش کل صفحه"
 
-#: src/malferma_libro/app.py:1346 src/malferma_libro/app.py:1397
+#: src/malferma_libro/app.py:1361 src/malferma_libro/app.py:1412
 msgid "Follow system"
 msgstr "پیروی از سیستم"
 
-#: src/malferma_libro/app.py:1428
+#: src/malferma_libro/app.py:1443
 msgid "Font preview"
 msgstr "پیش‌نمایش قلم"
 
-#: src/malferma_libro/app.py:984
+#: src/malferma_libro/app.py:999
 msgid "Font size"
 msgstr "اندازهٔ قلم"
 
-#: src/malferma_libro/app.py:2319 src/malferma_libro/app.py:2339
+#: src/malferma_libro/app.py:2334 src/malferma_libro/app.py:2354
 msgid "Footnote"
 msgstr "پانویس"
 
@@ -792,7 +792,7 @@ msgstr "پانویس"
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "برای صدای دلخواه، پروندهٔ .onnx را انتخاب کنید که پروندهٔ .onnx.json متناظر آن در همان پوشه باشد. شرایط استفاده را پدیدآورندهٔ مدل تعیین می‌کند."
 
-#: src/malferma_libro/app.py:3015
+#: src/malferma_libro/app.py:3062
 msgid "For a local Calibre server: http://hostname:8080/opds"
 msgstr "برای Calibre محلی: http://адрес:8080/opds"
 
@@ -808,7 +808,7 @@ msgstr "یافت شد: {query}"
 msgid "Fullscreen button"
 msgstr "دکمهٔ تمام‌صفحه"
 
-#: src/malferma_libro/app.py:447 src/malferma_libro/app.py:543 src/malferma_libro/app.py:603 src/malferma_libro/shortcuts.py:41
+#: src/malferma_libro/app.py:462 src/malferma_libro/app.py:558 src/malferma_libro/app.py:618 src/malferma_libro/shortcuts.py:41
 msgid "Fullscreen mode"
 msgstr "حالت تمام‌صفحه"
 
@@ -816,11 +816,11 @@ msgstr "حالت تمام‌صفحه"
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "برای اجرا به GTK 4، libadwaita و PyGObject نیاز است. در Debian 13 اجرا کنید:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nبرنامه را با /usr/bin/python3 اجرا کنید.\nجزئیات: {error}"
 
-#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1465
+#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1480
 msgid "High contrast"
 msgstr "کنتراست بالا"
 
-#: src/malferma_libro/app.py:1464
+#: src/malferma_libro/app.py:1479
 msgid "Hold the right mouse button and move the mouse left or right to switch between chapters or pages."
 msgstr "برای جابه‌جایی بین فصل‌ها یا صفحه‌ها، دکمهٔ راست ماوس را نگه دارید و ماوس را به چپ یا راست حرکت دهید."
 
@@ -840,7 +840,7 @@ msgstr "تصویر"
 msgid "Illustration unavailable"
 msgstr "تصویر در دسترس نیست"
 
-#: src/malferma_libro/app.py:1433
+#: src/malferma_libro/app.py:1448
 msgid "In pixels; text is centered in wide windows."
 msgstr "بر حسب پیکسل؛ در پنجره‌های عریض، متن در وسط قرار می‌گیرد."
 
@@ -848,7 +848,7 @@ msgstr "بر حسب پیکسل؛ در پنجره‌های عریض، متن در
 msgid "In progress"
 msgstr "در حال خواندن"
 
-#: src/malferma_libro/app.py:1173 src/malferma_libro/app.py:1179 src/malferma_libro/app.py:616
+#: src/malferma_libro/app.py:1188 src/malferma_libro/app.py:1194 src/malferma_libro/app.py:631
 msgid "Increase text size"
 msgstr "بزرگ کردن متن"
 
@@ -856,11 +856,11 @@ msgstr "بزرگ کردن متن"
 msgid "Increase text size or page zoom"
 msgstr "افزایش اندازهٔ متن یا بزرگ‌نمایی صفحه"
 
-#: src/malferma_libro/app.py:1343
+#: src/malferma_libro/app.py:1358
 msgid "Interface"
 msgstr "رابط کاربری"
 
-#: src/malferma_libro/app.py:1391 src/malferma_libro/app.py:669
+#: src/malferma_libro/app.py:1406 src/malferma_libro/app.py:684
 msgid "Interface language"
 msgstr "زبان رابط کاربری"
 
@@ -928,7 +928,7 @@ msgstr "نشانک نامعتبر است."
 msgid "Invalid catalog list."
 msgstr "لیست فهرست‌ها نامعتبر است."
 
-#: src/malferma_libro/storage.py:339
+#: src/malferma_libro/opds.py:571 src/malferma_libro/opds.py:574 src/malferma_libro/storage.py:339
 msgid "Invalid catalog."
 msgstr "فهرست نامعتبر است."
 
@@ -956,7 +956,7 @@ msgstr "مسیر در پیوند داخلی EPUB نامعتبر است"
 msgid "Invalid path in the book archive"
 msgstr "مسیر در بایگانی کتاب نامعتبر است"
 
-#: src/malferma_libro/opds.py:137 src/malferma_libro/opds.py:148 src/malferma_libro/opds.py:152 src/malferma_libro/opds.py:168 src/malferma_libro/opds.py:171
+#: src/malferma_libro/opds.py:150 src/malferma_libro/opds.py:161 src/malferma_libro/opds.py:165 src/malferma_libro/opds.py:181 src/malferma_libro/opds.py:184
 msgid "Invalid server address."
 msgstr "نشانی کارساز نامعتبر است."
 
@@ -964,19 +964,19 @@ msgstr "نشانی کارساز نامعتبر است."
 msgid "Justify text"
 msgstr "تراز دوطرفهٔ متن"
 
-#: src/malferma_libro/app.py:1416
+#: src/malferma_libro/app.py:1431
 msgid "Keep bottom bar visible in fullscreen"
 msgstr "نمایش نوار پایین در حالت تمام‌صفحه"
 
-#: src/malferma_libro/app.py:1415
+#: src/malferma_libro/app.py:1430
 msgid "Keep top bar visible in fullscreen"
 msgstr "نمایش نوار بالا در حالت تمام‌صفحه"
 
-#: src/malferma_libro/app.py:487 src/malferma_libro/app.py:749 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcuts.py:44
+#: src/malferma_libro/app.py:502 src/malferma_libro/app.py:764 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcuts.py:44
 msgid "Keyboard shortcuts"
 msgstr "میان‌برهای صفحه‌کلید"
 
-#: src/malferma_libro/app.py:1480 src/malferma_libro/app.py:671 src/malferma_libro/app.py:672
+#: src/malferma_libro/app.py:1495 src/malferma_libro/app.py:686 src/malferma_libro/app.py:687
 msgid "Language"
 msgstr "زبان"
 
@@ -988,11 +988,11 @@ msgstr "پالایش کتابخانه"
 msgid "Library sort order"
 msgstr "مرتب‌سازی کتابخانه"
 
-#: src/malferma_libro/app.py:1346
+#: src/malferma_libro/app.py:1361
 msgid "Light"
 msgstr "روشن"
 
-#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1467
+#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1482
 msgid "Line spacing"
 msgstr "فاصلهٔ بین خطوط"
 
@@ -1000,23 +1000,23 @@ msgstr "فاصلهٔ بین خطوط"
 msgid "Listen to sample"
 msgstr "شنیدن نمونه"
 
-#: src/malferma_libro/app.py:3114
+#: src/malferma_libro/app.py:3171
 msgid "Loading catalog…"
 msgstr "در حال بارگیری فهرست…"
 
-#: src/malferma_libro/app.py:2424
+#: src/malferma_libro/app.py:2439
 msgid "Loading page {page}"
 msgstr "بارگیری صفحهٔ {page}"
 
-#: src/malferma_libro/app.py:2425 src/malferma_libro/app.py:2532
+#: src/malferma_libro/app.py:2440 src/malferma_libro/app.py:2547
 msgid "Loading page {page}…"
 msgstr "در حال بارگیری صفحهٔ {page}…"
 
-#: src/malferma_libro/app.py:1098
+#: src/malferma_libro/app.py:1113
 msgid "Loading page…"
 msgstr "در حال بارگیری صفحه…"
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1468
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1483
 msgid "Low vision mode"
 msgstr "حالت کم‌بینایان"
 
@@ -1028,7 +1028,7 @@ msgstr "برای پشتیبانی از MOBI به بستهٔ libmobi-tools نیا
 msgid "Magnifier zoom"
 msgstr "بزرگ‌نمایی ذره‌بین"
 
-#: src/malferma_libro/app.py:490 src/malferma_libro/app.py:491 src/malferma_libro/shortcuts.py:26
+#: src/malferma_libro/app.py:505 src/malferma_libro/app.py:506 src/malferma_libro/shortcuts.py:26
 msgid "Main menu"
 msgstr "منوی اصلی"
 
@@ -1040,11 +1040,11 @@ msgstr "پیوند داخلی EPUB خراب است"
 msgid "Matches: {count}"
 msgstr "موارد یافت‌شده: {count}"
 
-#: src/malferma_libro/app.py:1432
+#: src/malferma_libro/app.py:1447
 msgid "Maximum text width"
 msgstr "بیشترین عرض متن"
 
-#: src/malferma_libro/app.py:1417
+#: src/malferma_libro/app.py:1432
 msgid "Minimize to tray when closing the window"
 msgstr "کوچک‌سازی در سینی سیستم هنگام بستن پنجره"
 
@@ -1052,7 +1052,7 @@ msgstr "کوچک‌سازی در سینی سیستم هنگام بستن پنج�
 msgid "Mode"
 msgstr "حالت"
 
-#: src/malferma_libro/app.py:1469
+#: src/malferma_libro/app.py:1484
 msgid "Mouse gestures"
 msgstr "حرکت‌های ماوس"
 
@@ -1060,31 +1060,31 @@ msgstr "حرکت‌های ماوس"
 msgid "Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b."
 msgstr "DjVu چندپرونده‌ای پشتیبانی نمی‌شود. ابتدا با دستور djvmcvt -b کتاب را در یک پرونده ادغام کنید."
 
-#: src/malferma_libro/app.py:2890 src/malferma_libro/app.py:2891 src/malferma_libro/app.py:2893
+#: src/malferma_libro/app.py:2904 src/malferma_libro/app.py:2905 src/malferma_libro/app.py:2907
 msgid "My OPDS catalogues"
 msgstr "فهرست‌های OPDS من"
 
-#: src/malferma_libro/app.py:404 src/malferma_libro/app.py:426 src/malferma_libro/app.py:480 src/malferma_libro/shortcuts.py:38
+#: src/malferma_libro/app.py:419 src/malferma_libro/app.py:441 src/malferma_libro/app.py:495 src/malferma_libro/shortcuts.py:38
 msgid "My books"
 msgstr "کتاب‌های من"
 
-#: src/malferma_libro/app.py:3007
+#: src/malferma_libro/app.py:3054
 msgid "My library"
 msgstr "کتابخانهٔ من"
 
-#: src/malferma_libro/app.py:3006
+#: src/malferma_libro/app.py:3053
 msgid "Name"
 msgstr "نام"
 
-#: src/malferma_libro/app.py:1156 src/malferma_libro/app.py:1470 src/malferma_libro/app.py:1471 src/malferma_libro/reader_preferences.py:120
+#: src/malferma_libro/app.py:1171 src/malferma_libro/app.py:1485 src/malferma_libro/app.py:1486 src/malferma_libro/reader_preferences.py:120
 msgid "Narration"
 msgstr "خواندن با صدا"
 
-#: src/malferma_libro/app.py:2859 src/malferma_libro/app.py:976
+#: src/malferma_libro/app.py:2874 src/malferma_libro/app.py:991
 msgid "Next"
 msgstr "بعدی"
 
-#: src/malferma_libro/app.py:969
+#: src/malferma_libro/app.py:984
 msgid "Next chapter"
 msgstr "فصل بعدی"
 
@@ -1112,7 +1112,7 @@ msgstr "نتیجهٔ جست‌وجوی بعدی"
 msgid "Next spread"
 msgstr "جفت‌صفحهٔ بعدی"
 
-#: src/malferma_libro/app.py:1397
+#: src/malferma_libro/app.py:1412
 msgid "Night"
 msgstr "شب"
 
@@ -1124,7 +1124,7 @@ msgstr "کتابی باز نیست"
 msgid "No bookmarks yet."
 msgstr "هنوز نشانکی وجود ندارد."
 
-#: src/malferma_libro/opds.py:135
+#: src/malferma_libro/opds.py:148
 msgid "No catalog address was provided."
 msgstr "نشانی فهرست مشخص نشده است."
 
@@ -1132,11 +1132,11 @@ msgstr "نشانی فهرست مشخص نشده است."
 msgid "No chapters with text were found in the EPUB file"
 msgstr "EPUB فصل متنی قابل خواندنی ندارد"
 
-#: src/malferma_libro/app.py:3275 src/malferma_libro/library_ui.py:101 src/malferma_libro/search_ui.py:223
+#: src/malferma_libro/app.py:3364 src/malferma_libro/library_ui.py:101 src/malferma_libro/search_ui.py:223
 msgid "No results found."
 msgstr "چیزی یافت نشد."
 
-#: src/malferma_libro/app.py:3182
+#: src/malferma_libro/app.py:3242
 msgid "No supported direct download"
 msgstr "بارگیری مستقیم پشتیبانی‌شده‌ای وجود ندارد"
 
@@ -1156,11 +1156,11 @@ msgstr "یادداشت {number}"
 msgid "Notes"
 msgstr "یادداشت‌ها"
 
-#: src/malferma_libro/app.py:3119 src/malferma_libro/app.py:3120
+#: src/malferma_libro/app.py:3176 src/malferma_libro/app.py:3177
 msgid "OPDS catalog"
 msgstr "فهرست OPDS"
 
-#: src/malferma_libro/app.py:3009
+#: src/malferma_libro/app.py:3056
 msgid "OPDS catalog address"
 msgstr "نشانی فهرست OPDS"
 
@@ -1168,15 +1168,15 @@ msgstr "نشانی فهرست OPDS"
 msgid "One page"
 msgstr "یک صفحه"
 
-#: src/malferma_libro/app.py:2885
+#: src/malferma_libro/app.py:2899
 msgid "Online OPDS libraries"
 msgstr "کتابخانه‌های شبکهٔ OPDS"
 
-#: src/malferma_libro/app.py:2853 src/malferma_libro/app.py:3077 src/malferma_libro/app.py:407 src/malferma_libro/app.py:428 src/malferma_libro/app.py:482 src/malferma_libro/shortcuts.py:40
+#: src/malferma_libro/app.py:2868 src/malferma_libro/app.py:3124 src/malferma_libro/app.py:422 src/malferma_libro/app.py:443 src/malferma_libro/app.py:497 src/malferma_libro/shortcuts.py:40
 msgid "Online libraries"
 msgstr "کتابخانه‌های شبکه"
 
-#: src/malferma_libro/opds.py:144
+#: src/malferma_libro/opds.py:157
 msgid "Only HTTP and HTTPS addresses are allowed."
 msgstr "فقط نشانی‌های HTTP و HTTPS مجازند."
 
@@ -1184,11 +1184,11 @@ msgstr "فقط نشانی‌های HTTP و HTTPS مجازند."
 msgid "Open"
 msgstr "باز کردن"
 
-#: src/malferma_libro/app.py:1898 src/malferma_libro/bookmarks_ui.py:41
+#: src/malferma_libro/app.py:1913 src/malferma_libro/bookmarks_ui.py:41
 msgid "Open a book first."
 msgstr "ابتدا کتابی باز کنید."
 
-#: src/malferma_libro/app.py:1026 src/malferma_libro/app.py:2085 src/malferma_libro/library_ui.py:304
+#: src/malferma_libro/app.py:1041 src/malferma_libro/app.py:2100 src/malferma_libro/library_ui.py:304
 msgid "Open a book from the library."
 msgstr "کتابی را از کتابخانه باز کنید."
 
@@ -1200,7 +1200,7 @@ msgstr "کتابی باز کنید یا در زبانهٔ «کتابخانه‌�
 msgid "Open bookmark: {chapter}. {excerpt}"
 msgstr "باز کردن نشانک: {chapter}. {excerpt}"
 
-#: src/malferma_libro/app.py:606 src/malferma_libro/app.py:908 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
+#: src/malferma_libro/app.py:621 src/malferma_libro/app.py:923 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
 msgid "Open books"
 msgstr "باز کردن کتاب‌ها"
 
@@ -1208,11 +1208,11 @@ msgstr "باز کردن کتاب‌ها"
 msgid "Open file button"
 msgstr "دکمهٔ گشودن پرونده"
 
-#: src/malferma_libro/app.py:3178
+#: src/malferma_libro/app.py:3238
 msgid "Open section"
 msgstr "باز کردن بخش"
 
-#: src/malferma_libro/app.py:1393
+#: src/malferma_libro/app.py:1408
 msgid "Open the last book at startup"
 msgstr "باز کردن آخرین کتاب هنگام راه‌اندازی"
 
@@ -1220,7 +1220,7 @@ msgstr "باز کردن آخرین کتاب هنگام راه‌اندازی"
 msgid "Opening book…"
 msgstr "در حال باز کردن کتاب…"
 
-#: src/malferma_libro/app.py:3425 src/malferma_libro/app.py:401 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3559 src/malferma_libro/app.py:416 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
 msgid "Open…"
 msgstr "باز کردن…"
 
@@ -1240,19 +1240,19 @@ msgstr "پردازش PDF بیش از حد طول کشید"
 msgid "PDF zoom must be a positive number"
 msgstr "بزرگ‌نمایی PDF باید عددی مثبت باشد"
 
-#: src/malferma_libro/app.py:1435
+#: src/malferma_libro/app.py:1450
 msgid "PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."
 msgstr "PDF، DjVu و CBZ قلم‌ها و رنگ‌های اصلی خود را حفظ می‌کنند؛ اندازه با بزرگ‌نمایی تغییر می‌کند."
 
-#: src/malferma_libro/app.py:1412
+#: src/malferma_libro/app.py:1427
 msgid "Page background"
 msgstr "پس‌زمینهٔ صفحه"
 
-#: src/malferma_libro/app.py:1434
+#: src/malferma_libro/app.py:1449
 msgid "Page brightness, %"
 msgstr "روشنایی صفحه، %"
 
-#: src/malferma_libro/app.py:1395
+#: src/malferma_libro/app.py:1410
 msgid "Page colors and fonts are configured separately from the interface."
 msgstr "رنگ‌ها و قلم‌های صفحه جدا از رابط کاربری تنظیم می‌شوند."
 
@@ -1264,7 +1264,7 @@ msgstr "شمارندهٔ صفحه‌ها"
 msgid "Page down"
 msgstr "یک صفحه به پایین"
 
-#: src/malferma_libro/app.py:998
+#: src/malferma_libro/app.py:1013
 msgid "Page fit"
 msgstr "جا دادن صفحه"
 
@@ -1272,7 +1272,7 @@ msgstr "جا دادن صفحه"
 msgid "Page margins, px"
 msgstr "حاشیه‌های صفحه به پیکسل"
 
-#: src/malferma_libro/app.py:1444
+#: src/malferma_libro/app.py:1459
 msgid "Page rotation"
 msgstr "چرخش صفحه"
 
@@ -1284,7 +1284,7 @@ msgstr "دکمهٔ چرخش صفحه"
 msgid "Page slider"
 msgstr "لغزندهٔ صفحه‌ها"
 
-#: src/malferma_libro/app.py:1140 src/malferma_libro/app.py:1145
+#: src/malferma_libro/app.py:1155 src/malferma_libro/app.py:1160
 msgid "Page text · search and read aloud"
 msgstr "متن صفحه · جست‌وجو و خواندن با صدا"
 
@@ -1296,7 +1296,7 @@ msgstr "پویانمایی ورق زدن"
 msgid "Page up"
 msgstr "یک صفحه به بالا"
 
-#: src/malferma_libro/app.py:989 src/malferma_libro/app.py:993
+#: src/malferma_libro/app.py:1004 src/malferma_libro/app.py:1008
 msgid "Page zoom, %"
 msgstr "بزرگ‌نمایی صفحه، %"
 
@@ -1308,11 +1308,11 @@ msgstr "صفحهٔ {number}"
 msgid "Page {page}"
 msgstr "صفحهٔ {page}"
 
-#: src/malferma_libro/app.py:2501 src/malferma_libro/pagination.py:525
+#: src/malferma_libro/app.py:2516 src/malferma_libro/pagination.py:525
 msgid "Page {page} of {pages}"
 msgstr "صفحهٔ {page} از {pages}"
 
-#: src/malferma_libro/app.py:2834
+#: src/malferma_libro/app.py:2849
 msgid "Page {page} of {pages}  ·  {percent}% of the book"
 msgstr "صفحهٔ {page} از {pages}  ·  {percent}% کتاب"
 
@@ -1328,7 +1328,7 @@ msgstr "صفحه‌ها در کنار هم"
 msgid "Pages {first}–{last} of {pages}"
 msgstr "صفحه‌های {first}–{last} از {pages}"
 
-#: src/malferma_libro/app.py:1943
+#: src/malferma_libro/app.py:1958
 msgid "Pause"
 msgstr "مکث"
 
@@ -1336,7 +1336,7 @@ msgstr "مکث"
 msgid "Pause auto-scroll"
 msgstr "مکث در پیمایش خودکار"
 
-#: src/malferma_libro/app.py:1963 src/malferma_libro/narration_ui.py:62
+#: src/malferma_libro/app.py:1978 src/malferma_libro/narration_ui.py:62
 msgid "Piper installation"
 msgstr "نصب Piper"
 
@@ -1344,7 +1344,7 @@ msgstr "نصب Piper"
 msgid "Piper model (*.onnx)"
 msgstr "مدل Piper (*.onnx)"
 
-#: src/malferma_libro/app.py:1963
+#: src/malferma_libro/app.py:1978
 msgid "Piper voices"
 msgstr "صداهای Piper"
 
@@ -1356,7 +1356,7 @@ msgstr "میان‌بر جدید صفحه‌کلید را فشار دهید."
 msgid "Previous and next buttons"
 msgstr "دکمه‌های قبلی و بعدی"
 
-#: src/malferma_libro/app.py:968
+#: src/malferma_libro/app.py:983
 msgid "Previous chapter"
 msgstr "فصل قبلی"
 
@@ -1384,15 +1384,15 @@ msgstr "نتیجهٔ جست‌وجوی قبلی"
 msgid "Previous spread"
 msgstr "جفت‌صفحهٔ قبلی"
 
-#: src/malferma_libro/app.py:3425
+#: src/malferma_libro/app.py:3559
 msgid "Quit application"
 msgstr "خروج از برنامه"
 
-#: src/malferma_libro/app.py:1154 src/malferma_libro/app.py:1944
+#: src/malferma_libro/app.py:1169 src/malferma_libro/app.py:1959
 msgid "Read aloud"
 msgstr "خواندن با صدا"
 
-#: src/malferma_libro/app.py:411 src/malferma_libro/app.py:427 src/malferma_libro/app.py:481 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
+#: src/malferma_libro/app.py:426 src/malferma_libro/app.py:442 src/malferma_libro/app.py:496 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
 msgid "Reading"
 msgstr "خواندن"
 
@@ -1432,7 +1432,7 @@ msgstr "اخیراً بازشده"
 msgid "Reference pages for the whole book"
 msgstr "صفحه‌های مرجع سراسر کتاب"
 
-#: src/malferma_libro/app.py:1422
+#: src/malferma_libro/app.py:1437
 msgid "Remove added font"
 msgstr "حذف قلم افزوده‌شده"
 
@@ -1440,11 +1440,11 @@ msgstr "حذف قلم افزوده‌شده"
 msgid "Remove bookmark"
 msgstr "حذف نشانک"
 
-#: src/malferma_libro/app.py:3038
+#: src/malferma_libro/app.py:3085
 msgid "Remove catalogue"
 msgstr "حذف فهرست"
 
-#: src/malferma_libro/app.py:2905 src/malferma_libro/app.py:3036
+#: src/malferma_libro/app.py:2919 src/malferma_libro/app.py:3083
 msgid "Remove catalogue…"
 msgstr "حذف فهرست…"
 
@@ -1460,11 +1460,11 @@ msgstr "بازنشانی اندازهٔ متن یا بزرگ‌نمایی صفح
 msgid "Result {number} of {count}"
 msgstr "نتیجهٔ {number} از {count}"
 
-#: src/malferma_libro/app.py:1943
+#: src/malferma_libro/app.py:1958
 msgid "Resume"
 msgstr "ادامه"
 
-#: src/malferma_libro/app.py:1009 src/malferma_libro/task_ui.py:206 src/malferma_libro/task_ui.py:206
+#: src/malferma_libro/app.py:1024 src/malferma_libro/task_ui.py:206 src/malferma_libro/task_ui.py:206
 msgid "Retry"
 msgstr "تلاش دوباره"
 
@@ -1472,15 +1472,15 @@ msgstr "تلاش دوباره"
 msgid "Return to the position before searching"
 msgstr "بازگشت به محل پیش از جستجو"
 
-#: src/malferma_libro/app.py:1003 src/malferma_libro/app.py:2578
+#: src/malferma_libro/app.py:1018 src/malferma_libro/app.py:2593
 msgid "Rotate left"
 msgstr "چرخش به چپ"
 
-#: src/malferma_libro/app.py:439
+#: src/malferma_libro/app.py:454
 msgid "Rotate page"
 msgstr "چرخاندن صفحه"
 
-#: src/malferma_libro/app.py:1004 src/malferma_libro/app.py:2578
+#: src/malferma_libro/app.py:1019 src/malferma_libro/app.py:2593
 msgid "Rotate right"
 msgstr "چرخش به راست"
 
@@ -1488,19 +1488,19 @@ msgstr "چرخش به راست"
 msgid "Save"
 msgstr "ذخیره"
 
-#: src/malferma_libro/app.py:1019 src/malferma_libro/app.py:2867 src/malferma_libro/app.py:434 src/malferma_libro/app.py:435 src/malferma_libro/app.py:607 src/malferma_libro/shortcuts.py:32
+#: src/malferma_libro/app.py:1034 src/malferma_libro/app.py:2882 src/malferma_libro/app.py:449 src/malferma_libro/app.py:450 src/malferma_libro/app.py:622 src/malferma_libro/shortcuts.py:32
 msgid "Search"
 msgstr "جست‌وجو"
 
-#: src/malferma_libro/app.py:2897 src/malferma_libro/app.py:2898
+#: src/malferma_libro/app.py:2911 src/malferma_libro/app.py:2912
 msgid "Search all catalogues"
 msgstr "جست‌وجو در همهٔ فهرست‌ها"
 
-#: src/malferma_libro/app.py:2506 src/malferma_libro/app.py:2517
+#: src/malferma_libro/app.py:2521 src/malferma_libro/app.py:2532
 msgid "Search and read aloud are available for the page's text."
 msgstr "جست‌وجو و خواندن با صدا در متن صفحه در دسترس است."
 
-#: src/malferma_libro/app.py:2863
+#: src/malferma_libro/app.py:2878
 msgid "Search books"
 msgstr "جست‌وجوی کتاب‌ها"
 
@@ -1508,15 +1508,15 @@ msgstr "جست‌وجوی کتاب‌ها"
 msgid "Search button"
 msgstr "دکمهٔ جست‌وجو"
 
-#: src/malferma_libro/app.py:3292 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:191
+#: src/malferma_libro/app.py:3390 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:191
 msgid "Search cancelled."
 msgstr "جستجو لغو شد."
 
-#: src/malferma_libro/app.py:2899 src/malferma_libro/app.py:2900
+#: src/malferma_libro/app.py:2913 src/malferma_libro/app.py:2914
 msgid "Search one catalogue"
 msgstr "جست‌وجو در یک فهرست"
 
-#: src/malferma_libro/app.py:1017 src/malferma_libro/app.py:2124 src/malferma_libro/search_ui.py:45
+#: src/malferma_libro/app.py:1032 src/malferma_libro/app.py:2139 src/malferma_libro/search_ui.py:45
 msgid "Search the whole book"
 msgstr "جستجو در سراسر کتاب"
 
@@ -1528,7 +1528,7 @@ msgstr "جست‌وجو در کتاب"
 msgid "Searching the book…"
 msgstr "جستجو در کتاب…"
 
-#: src/malferma_libro/app.py:3257
+#: src/malferma_libro/app.py:3346
 msgid "Searching…"
 msgstr "در حال جست‌وجو…"
 
@@ -1556,15 +1556,15 @@ msgstr "یک پروندهٔ عادی DjVu انتخاب کنید"
 msgid "Select a regular PDF file"
 msgstr "یک پروندهٔ عادی PDF انتخاب کنید"
 
-#: src/malferma_libro/app.py:1237
+#: src/malferma_libro/app.py:1252
 msgid "Select all"
 msgstr "انتخاب همه"
 
-#: src/malferma_libro/app.py:1397
+#: src/malferma_libro/app.py:1412
 msgid "Sepia"
 msgstr "سپیا"
 
-#: src/malferma_libro/app.py:1334 src/malferma_libro/app.py:1340 src/malferma_libro/app.py:485 src/malferma_libro/shortcuts.py:34
+#: src/malferma_libro/app.py:1349 src/malferma_libro/app.py:1355 src/malferma_libro/app.py:500 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "تنظیمات"
 
@@ -1592,11 +1592,11 @@ msgstr "آهسته"
 msgid "Smooth"
 msgstr "روان"
 
-#: src/malferma_libro/app.py:954
+#: src/malferma_libro/app.py:969
 msgid "Some books could not be opened"
 msgstr "باز کردن برخی کتاب‌ها ممکن نشد"
 
-#: src/malferma_libro/app.py:1481
+#: src/malferma_libro/app.py:1496
 msgid "Speed, %"
 msgstr "سرعت، %"
 
@@ -1620,7 +1620,7 @@ msgstr "ابتدای فصل یا صفحه"
 msgid "Start, pause or resume narration"
 msgstr "آغاز، مکث یا ادامهٔ خواندن با صدای بلند"
 
-#: src/malferma_libro/app.py:1155 src/malferma_libro/narration_ui.py:262
+#: src/malferma_libro/app.py:1170 src/malferma_libro/narration_ui.py:262
 msgid "Stop"
 msgstr "توقف"
 
@@ -1636,11 +1636,11 @@ msgstr "قالب‌های EPUB، FB2، FB2.ZIP، TXT، PDF، DjVu، HTML، Markd
 msgid "Symbolic links are not allowed in book archives"
 msgstr "پیوندهای نمادین در بایگانی کتاب مجاز نیستند"
 
-#: src/malferma_libro/app.py:1349 src/malferma_libro/appearance.py:21
+#: src/malferma_libro/app.py:1364 src/malferma_libro/appearance.py:21
 msgid "System"
 msgstr "سیستمی"
 
-#: src/malferma_libro/app.py:1425
+#: src/malferma_libro/app.py:1440
 msgid "TTF and OTF fonts are saved for this reader only."
 msgstr "قلم‌های TTF و OTF فقط برای این کتاب‌خوان ذخیره می‌شوند."
 
@@ -1648,11 +1648,11 @@ msgstr "قلم‌های TTF و OTF فقط برای این کتاب‌خوان ذ
 msgid "TXT files must use UTF-8 or Windows-1251 encoding"
 msgstr "کدگذاری TXT باید UTF-8 یا Windows-1251 باشد"
 
-#: src/malferma_libro/app.py:1442
+#: src/malferma_libro/app.py:1457
 msgid "Text contrast, %"
 msgstr "درصد تضاد رنگ متن"
 
-#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1431
+#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1446
 msgid "Text size"
 msgstr "اندازهٔ متن"
 
@@ -1776,7 +1776,7 @@ msgstr "پرونده‌های صدای Piper تأیید نشدند."
 msgid "The TXT file contains binary data"
 msgstr "پروندهٔ TXT حاوی داده‌های دودویی است"
 
-#: src/malferma_libro/opds.py:140
+#: src/malferma_libro/opds.py:153
 msgid "The address contains invalid characters."
 msgstr "نشانی حاوی نویسه‌های غیرمجاز است."
 
@@ -1784,7 +1784,7 @@ msgstr "نشانی حاوی نویسه‌های غیرمجاز است."
 msgid "The book exceeds the size limit (64 MiB)"
 msgstr "اندازهٔ کتاب از حد مجاز (64 مبی‌بایت) بیشتر است"
 
-#: src/malferma_libro/opds.py:729
+#: src/malferma_libro/opds.py:995
 msgid "The book exceeds the size limit."
 msgstr "اندازهٔ کتاب از حد مجاز بیشتر است."
 
@@ -1796,7 +1796,7 @@ msgstr "کتاب از قبل در کتابخانه است"
 msgid "The book is missing a file: {name}"
 msgstr "این پرونده در کتاب وجود ندارد: {name}"
 
-#: src/malferma_libro/app.py:3321 src/malferma_libro/app.py:888
+#: src/malferma_libro/app.py:3456 src/malferma_libro/app.py:903
 msgid "The book is ready to read in your library."
 msgstr "کتاب در کتابخانه آمادهٔ خواندن است."
 
@@ -1820,11 +1820,11 @@ msgstr "نشانک دیگر در دسترس نیست."
 msgid "The catalog address must begin with http:// or https:// and contain no password."
 msgstr "نشانی فهرست باید با http:// یا https:// شروع شود و گذرواژه نداشته باشد."
 
-#: src/malferma_libro/opds.py:197 src/malferma_libro/opds.py:201 src/malferma_libro/opds.py:211 src/malferma_libro/opds.py:448 src/malferma_libro/opds.py:486
+#: src/malferma_libro/opds.py:210 src/malferma_libro/opds.py:214 src/malferma_libro/opds.py:224 src/malferma_libro/opds.py:460 src/malferma_libro/opds.py:500 src/malferma_libro/opds.py:562 src/malferma_libro/opds.py:600 src/malferma_libro/opds.py:642 src/malferma_libro/opds.py:710
 msgid "The catalog is too large."
 msgstr "فهرست بیش از حد بزرگ است."
 
-#: src/malferma_libro/opds.py:625
+#: src/malferma_libro/opds.py:802
 msgid "The catalogue requires additional search parameters."
 msgstr "این فهرست به پارامترهای جست‌وجوی بیشتری نیاز دارد."
 
@@ -1868,7 +1868,7 @@ msgstr "یادداشت بیش از حد طولانی است: حداکثر {limit
 msgid "The position in the book must be a nonnegative integer."
 msgstr "جای خواندن در کتاب باید عدد صحیح نامنفی باشد."
 
-#: src/malferma_libro/app.py:1426
+#: src/malferma_libro/app.py:1441
 msgid "The quick brown fox jumps over the lazy dog."
 msgstr "روباه قهوه‌ای چابک از روی سگ تنبل می‌پرد."
 
@@ -1876,31 +1876,31 @@ msgstr "روباه قهوه‌ای چابک از روی سگ تنبل می‌پ�
 msgid "The read-aloud language “{language}” is no longer supported. Automatic language detection has been selected."
 msgstr "زبان «{language}» دیگر برای خواندن با صدا پشتیبانی نمی‌شود. تشخیص خودکار زبان انتخاب شد."
 
-#: src/malferma_libro/opds.py:251 src/malferma_libro/opds.py:269
+#: src/malferma_libro/opds.py:264 src/malferma_libro/opds.py:282
 msgid "The response exceeds the size limit."
 msgstr "اندازهٔ پاسخ از حد مجاز بیشتر است."
 
-#: src/malferma_libro/opds.py:715
+#: src/malferma_libro/opds.py:981
 msgid "The response format does not match the book format."
 msgstr "قالب پاسخ با قالب کتاب یکسان نیست."
 
-#: src/malferma_libro/opds.py:282
+#: src/malferma_libro/opds.py:295
 msgid "The server returned HTTP error {code}."
 msgstr "کارساز خطای HTTP {code} برگرداند."
 
-#: src/malferma_libro/opds.py:464
+#: src/malferma_libro/opds.py:478 src/malferma_libro/opds.py:784
 msgid "The server returned a malformed XML catalog."
 msgstr "کارساز فهرست XML نامعتبری برگرداند."
 
-#: src/malferma_libro/opds.py:739
+#: src/malferma_libro/opds.py:1005
 msgid "The server returned an empty file."
 msgstr "کارساز پروندهٔ خالی برگرداند."
 
-#: src/malferma_libro/opds.py:324 src/malferma_libro/opds.py:331 src/malferma_libro/opds.py:713
+#: src/malferma_libro/opds.py:336 src/malferma_libro/opds.py:343 src/malferma_libro/opds.py:979
 msgid "The server returned an unsupported file type."
 msgstr "کارساز پرونده‌ای با نوع پشتیبانی‌نشده برگرداند."
 
-#: src/malferma_libro/opds.py:273 src/malferma_libro/opds.py:301 src/malferma_libro/opds.py:335 src/malferma_libro/opds.py:737 src/malferma_libro/opds.py:745
+#: src/malferma_libro/opds.py:1003 src/malferma_libro/opds.py:1011 src/malferma_libro/opds.py:286 src/malferma_libro/opds.py:313 src/malferma_libro/opds.py:347
 msgid "The server sent an incomplete file."
 msgstr "کارساز پروندهٔ ناقص فرستاد."
 
@@ -1916,7 +1916,7 @@ msgstr "پروندهٔ متنی خالی است"
 msgid "The uncompressed book exceeds the size limit"
 msgstr "اندازهٔ کتاب پس از استخراج از حد مجاز بیشتر است"
 
-#: src/malferma_libro/app.py:3129
+#: src/malferma_libro/app.py:3187
 msgid "There are no books in this section."
 msgstr "در این بخش کتابی وجود ندارد."
 
@@ -1924,7 +1924,7 @@ msgstr "در این بخش کتابی وجود ندارد."
 msgid "This MOBI book is protected by DRM."
 msgstr "این کتاب MOBI با DRM محافظت می‌شود."
 
-#: src/malferma_libro/opds.py:690
+#: src/malferma_libro/opds.py:956
 msgid "This book format is not supported."
 msgstr "این قالب کتاب پشتیبانی نمی‌شود."
 
@@ -1932,7 +1932,7 @@ msgstr "این قالب کتاب پشتیبانی نمی‌شود."
 msgid "This catalog has already been added."
 msgstr "این فهرست قبلاً افزوده شده است."
 
-#: src/malferma_libro/opds.py:551
+#: src/malferma_libro/opds.py:803
 msgid "This catalogue does not offer OPDS search."
 msgstr "این فهرست جست‌وجوی OPDS ندارد."
 
@@ -1940,11 +1940,11 @@ msgstr "این فهرست جست‌وجوی OPDS ندارد."
 msgid "This file is not a MOBI book."
 msgstr "این پرونده کتاب MOBI نیست."
 
-#: src/malferma_libro/app.py:1911
+#: src/malferma_libro/app.py:1926
 msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
 msgstr "این صفحه متن قابل خواندن با صدا ندارد. تشخیص متن تصاویر اسکن‌شده هنوز پشتیبانی نمی‌شود."
 
-#: src/malferma_libro/app.py:2507 src/malferma_libro/app.py:2518
+#: src/malferma_libro/app.py:2522 src/malferma_libro/app.py:2533
 msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 msgstr "صفحه لایهٔ متنی ندارد. تصویر اسکن‌شده قابل مشاهده است؛ تشخیص نوری نویسه‌ها (OCR) هنوز پشتیبانی نمی‌شود."
 
@@ -1980,7 +1980,7 @@ msgstr "برای خواندن با صدا، Piper را طبق دستورالعم
 msgid "Too many files in the book archive"
 msgstr "تعداد پرونده‌ها در بایگانی کتاب بیش از حد مجاز است"
 
-#: src/malferma_libro/app.py:1448
+#: src/malferma_libro/app.py:1463
 msgid "Toolbar rotation direction"
 msgstr "جهت چرخش با دکمهٔ نوار ابزار"
 
@@ -1988,7 +1988,11 @@ msgstr "جهت چرخش با دکمهٔ نوار ابزار"
 msgid "Top bar height, px"
 msgstr "ارتفاع نوار بالا به پیکسل"
 
-#: src/malferma_libro/app.py:1908
+#: src/malferma_libro/task_ui.py:219
+msgid "Try another format"
+msgstr "قالب دیگری را امتحان کنید"
+
+#: src/malferma_libro/app.py:1923
 msgid "Try loading the page again."
 msgstr "بارگیری صفحه را دوباره امتحان کنید."
 
@@ -2024,7 +2028,7 @@ msgstr "نوع سند DjVu پشتیبانی نمی‌شود"
 msgid "Unsupported EPUB chapter format: {media}"
 msgstr "قالب فصل EPUB پشتیبانی نمی‌شود: {media}"
 
-#: src/malferma_libro/opds.py:515
+#: src/malferma_libro/opds.py:529 src/malferma_libro/opds.py:681 src/malferma_libro/opds.py:721
 msgid "Untitled"
 msgstr "بدون عنوان"
 
@@ -2036,7 +2040,7 @@ msgstr "از Ctrl، Alt یا یک کلید تابع استفاده کنید."
 msgid "Use theme background"
 msgstr "استفاده از پس‌زمینهٔ پوسته"
 
-#: src/malferma_libro/app.py:486 src/malferma_libro/app.py:663 src/malferma_libro/app.py:684 src/malferma_libro/shortcuts.py:43
+#: src/malferma_libro/app.py:501 src/malferma_libro/app.py:678 src/malferma_libro/app.py:699 src/malferma_libro/shortcuts.py:43
 msgid "User guide"
 msgstr "راهنمای کاربر"
 
@@ -2056,7 +2060,7 @@ msgstr "مدل صدا نصب نیست"
 msgid "Voice ready: {voice}"
 msgstr "صدا آماده است: {voice}"
 
-#: src/malferma_libro/app.py:1908
+#: src/malferma_libro/app.py:1923
 msgid "Wait for the page to load."
 msgstr "منتظر بمانید تا صفحه بارگیری شود."
 
@@ -2064,7 +2068,7 @@ msgstr "منتظر بمانید تا صفحه بارگیری شود."
 msgid "Waiting for data…"
 msgstr "در انتظار داده‌ها…"
 
-#: src/malferma_libro/app.py:1392
+#: src/malferma_libro/app.py:1407
 msgid "Window appearance"
 msgstr "ظاهر پنجره"
 
@@ -2072,7 +2076,7 @@ msgstr "ظاهر پنجره"
 msgid "XML nesting is too deep"
 msgstr "عمق تودرتویی XML بیش از حد مجاز است"
 
-#: src/malferma_libro/app.py:1344
+#: src/malferma_libro/app.py:1359
 msgid "Your desktop environment controls system fonts, scaling, and window buttons. Widgets use libadwaita."
 msgstr "قلم‌های سیستم، مقیاس و دکمه‌های پنجره را محیط میزکار تعیین می‌کند. ابزارک‌ها از libadwaita استفاده می‌کنند."
 
@@ -2132,7 +2136,7 @@ msgstr "{label}: XML خراب است"
 msgid "{label}: the XML exceeds the size limit"
 msgstr "{label}: اندازهٔ XML از حد مجاز بیشتر است"
 
-#: src/malferma_libro/app.py:2838 src/malferma_libro/library_ui.py:138 src/malferma_libro/library_ui.py:209
+#: src/malferma_libro/app.py:2853 src/malferma_libro/library_ui.py:138 src/malferma_libro/library_ui.py:209
 msgid "{percent}% read"
 msgstr "{percent}% خوانده شده"
 

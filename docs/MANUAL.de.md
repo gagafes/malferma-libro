@@ -501,7 +501,7 @@ Suchschnittstelle filtern. Andere Kataloge bleiben durchsuchbar über ihre Rubri
 Rubriken und Bücher erscheinen daneben. In einem schmalen Fenster öffnet
 die Schaltfläche **Meine OPDS-Kataloge** die Seitenleiste.
 
-Um einen Katalog hinzuzufügen, klicken Sie in den Online-Bibliotheken auf „+“ und geben Sie den Namen und die vollständige OPDS-1.x-URL ein.
+Um einen Katalog hinzuzufügen, klicken Sie in den Online-Bibliotheken auf „+“ und geben Sie den Namen und die vollständige URL eines öffentlichen OPDS-1.x- oder OPDS-2.0-Katalogs ein.
 
 Öffnen Sie Katalogbereiche, nutzen Sie eine angebotene Suche und wechseln
 Sie mit den Navigationsschaltflächen zwischen Katalogseiten. Wenn mehrere
@@ -512,10 +512,14 @@ Buch bleibt in beiden Fällen ohne Verbindung zum Katalog verfügbar.
 Direkte Downloads werden für EPUB, MOBI, FB2, TXT, PDF, DjVu, HTML/XHTML,
 Markdown und CBZ unterstützt.
 
+**Zurück** stellt die bisherigen Ergebnisse und die Scrollposition ohne
+neue Anfrage wieder her. Schlägt ein Download fehl, können Sie ihn erneut
+versuchen oder mit **Anderes Format versuchen** ein verfügbares Format
+derselben Ausgabe wählen. Das Format wird nicht automatisch gewechselt.
+
 Mit „−“ entfernen Sie einen Katalog aus der Verbindungsliste.
 Bereits importierte Bücher bleiben erhalten. Unterstützt werden HTTP
-und HTTPS ohne Passwort in der Adresse. Kataloge mit Anmeldung, OPDS 2
-und DRM werden nicht unterstützt.
+und HTTPS ohne Passwort in der Adresse. Kataloge mit Anmeldung und Bücher mit DRM werden nicht unterstützt.
 
 ## Hintergrundvorgänge, Abbrechen und Fehler
 
@@ -781,7 +785,7 @@ Wenn das Vorlesen nicht funktioniert, prüfen Sie Piper in der ausgewählten
 Python-Umgebung, das installierte Modell für die gewünschte Sprache und
 `paplay` oder `aplay`. Falls die Suche in PDF/DjVu fehlt, prüfen Sie, ob eine
 Textebene vorhanden ist. Falls OPDS nicht geöffnet werden kann, prüfen
-Sie Netzwerk und URL: Benötigt wird eine OPDS-1.x-Adresse, nicht die
+Sie Netzwerk und URL: Benötigt wird eine OPDS-Adresse, nicht die
 gewöhnliche Webseite einer Bibliothek.
 
 ## Lizenzen und Programminformationen

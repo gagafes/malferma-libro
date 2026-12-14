@@ -1,4 +1,4 @@
-"""Read public OPDS 1.x catalogs and download supported ebook files.
+"""Read public OPDS 1.x/2.0 catalogs and download supported ebook files.
 
 Only HTTP(S) URLs without embedded credentials are accepted, including after
 redirects. HTTP remains available for local catalogs such as Calibre.
@@ -13,6 +13,7 @@ from time import monotonic
 from http.client import IncompleteRead
 from html.parser import HTMLParser
 from pathlib import Path
+import json
 import os
 import re
 import tempfile
@@ -41,6 +42,8 @@ MAX_BOOK_BYTES = 64 * 1024 * 1024
 MAX_CBZ_DOWNLOAD_BYTES = 512 * 1024 * 1024
 MAX_XML_DEPTH = 128
 MAX_XML_NODES = 200_000
+MAX_JSON_DEPTH = 128
+MAX_JSON_TOKENS = 200_000
 MAX_URL_CHARS = 8192
 MAX_CATALOG_ENTRIES = 2048
 MAX_ENTRY_LINKS = 128
@@ -54,6 +57,12 @@ _XML_BASE = "{http://www.w3.org/XML/1998/namespace}base"
 # The built-in root itself accepts a keyword query and returns Atom.
 _GUTENBERG_ROOT = "https://www.gutenberg.org/ebooks/search.opds/"
 _ATOM_TYPES = {"application/atom+xml", "application/xml", "text/xml"}
+_OPDS_JSON = "application/opds+json"
+_CATALOG_ACCEPT = "application/atom+xml, application/opds+json;q=0.95, application/xml;q=0.9"
+_JSON_CATALOG_TYPES = _ATOM_TYPES | {_OPDS_JSON, "application/json", ""}
+_JSON_STRUCTURE = re.compile(rb'["\\{}\[\],:]')
+_JSON_SEARCH_EXPR = re.compile(r"\{([?&]?)([A-Za-z0-9_,]+)\}")
+_JSON_TEXT_CONTROLS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff]")
 _CATALOG_RELS = {
     "subsection", "alternate", "http://opds-spec.org/subsection",
     "http://opds-spec.org/sort/popular", "http://opds-spec.org/sort/new",
@@ -288,11 +297,10 @@ def _network_error(exc: Exception) -> OPDSError:
 
 
 def fetch_catalog(url: str, *, cancel=None) -> CatalogPage:
-    """Fetch an Atom feed with a timeout and a bounded response size."""
+    """Fetch an Atom or OPDS JSON feed with bounded transfer and parsing."""
     try:
         check_cancel(cancel)
-        with _open_url(url, "application/atom+xml, application/xml;q=0.9",
-                       cancel=cancel) as response:
+        with _open_url(url, _CATALOG_ACCEPT, cancel=cancel) as response:
             check_cancel(cancel)
             final_url = _validate_url(response.geturl())
             data = _read_bounded(response, MAX_CATALOG_BYTES, cancel=cancel)
@@ -441,7 +449,7 @@ def _book_format(extension: str) -> str:
 
 
 def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
-    """Parse OPDS 1.x Atom; unsafe links and unsupported acquisition flows are omitted.
+    """Parse OPDS Atom or JSON; unsafe links and unsupported flows are omitted.
 
     A direct search template must contain a required or optional searchTerms variable.
     OpenSearch description documents are not fetched automatically.
@@ -450,6 +458,8 @@ def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
     base_url = _validate_url(base_url)
     if len(data) > MAX_CATALOG_BYTES:
         raise OPDSError(_("The catalog is too large."))
+    if data.removeprefix(b"\xef\xbb\xbf").lstrip().startswith(b"{"):
+        return _parse_json_catalog(data, base_url, cancel)
     # Removing NULs also detects declarations in UTF-16 and UTF-32 XML.
     if re.search(br"<!\s*(?:DOCTYPE|ENTITY)\b", data.replace(b"\x00", b""), re.I):
         raise OPDSError(_("Catalogs with DTDs or XML entities are not supported."))
@@ -524,6 +534,197 @@ def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
             cover_url=cover_url,
         ))
     return CatalogPage(_child_text(root, "title") or _("Catalog"), entries, next_url, search_url, search_description)
+
+
+def _parse_bounded_json(data, cancel):
+    # Bound depth and container work before allocating the decoded tree.
+    # A match immediately following an unescaped backslash is literal text.
+    in_string, escaped, depth, tokens = False, -1, 0, 0
+    for index, match in enumerate(_JSON_STRUCTURE.finditer(data)):
+        if index % 512 == 0:
+            check_cancel(cancel)
+        position = match.start()
+        character = data[position]
+        if position == escaped:
+            continue
+        if character == 34:  # '"'
+            in_string = not in_string
+        elif in_string:
+            if character == 92:  # '\\'
+                escaped = position + 1
+        else:
+            tokens += 1
+            if character in (123, 91):  # '{', '['
+                depth += 1
+            elif character in (125, 93):  # '}', ']'
+                depth -= 1
+            if tokens > MAX_JSON_TOKENS or depth > MAX_JSON_DEPTH:
+                raise OPDSError(_("The catalog is too large."))
+
+    def invalid_constant(_value):
+        raise ValueError("Nonstandard JSON constant")
+
+    check_cancel(cancel)
+    try:
+        feed = json.loads(data.decode("utf-8-sig"), parse_constant=invalid_constant)
+    except (ValueError, RecursionError) as error:
+        raise OPDSError(_("Invalid catalog.")) from error
+    if not isinstance(feed, dict) or not any(
+            isinstance(feed.get(role), list) for role in ("navigation", "publications", "groups")):
+        raise OPDSError(_("Invalid catalog."))
+    return feed
+
+
+def _json_text(value, limit=1024):
+    if isinstance(value, dict):
+        # Readium supports language maps. Select a deterministic readable
+        # fallback when the map does not provide an untagged/English value.
+        preferred = (value.get("und"), value.get("en"))
+        # Avoid materializing a tuple of all translations supplied by a feed.
+        value = next((item for item in preferred if isinstance(item, str) and item), None) or next(
+            (item for item in value.values() if isinstance(item, str) and item), "")
+    if not isinstance(value, str):
+        return ""
+    return " ".join(_JSON_TEXT_CONTROLS.sub("", value[:limit]).split())
+
+
+def _json_link_type(link):
+    value = link.get("type")
+    return _mime(value) if isinstance(value, str) else ""
+
+
+def _json_objects(value, limit):
+    if not isinstance(value, list):
+        return ()
+    if len(value) > limit:
+        raise OPDSError(_("The catalog is too large."))
+    return (entry for entry in value if isinstance(entry, dict))
+
+
+def _json_rels(link):
+    value = link.get("rel")
+    if isinstance(value, str):
+        return set(value.split())
+    return {entry for entry in value if isinstance(entry, str)} if isinstance(value, list) else set()
+
+
+def _json_search_template(href):
+    # Normalize basic RFC 6570 keyword templates to the internal token
+    # already used by the session cache and OPDS 1.x. Advanced variables are
+    # omitted only in query expansions; required path expressions stay invalid.
+    if len(href) > MAX_URL_CHARS:
+        return None
+
+    def keyword(match):
+        operator, variables = match.groups()
+        if operator:
+            return operator + "query={searchTerms}" if "query" in variables.split(",") else ""
+        return "{searchTerms}" if variables == "query" else match.group()
+
+    template = _JSON_SEARCH_EXPR.sub(keyword, href)
+    remainder = template.replace("{searchTerms}", "")
+    if remainder == template or "{" in remainder or "}" in remainder:
+        return None
+    try:
+        if "{searchTerms}" in urlsplit(template).netloc:
+            return None
+    except ValueError:
+        return None
+    return template
+
+
+def _json_publication(publication, base, urls):
+    metadata = publication.get("metadata")
+    metadata = metadata if isinstance(metadata, dict) else {}
+    people = metadata.get("author")
+    people = people if isinstance(people, list) else [people]
+    if len(people) > MAX_ENTRY_LINKS:
+        raise OPDSError(_("The catalog is too large."))
+    authors = [_json_text(person.get("name") if isinstance(person, dict) and "name" in person
+                          else person) for person in people]
+    summary = _HTMLText()
+    summary.feed(_json_text(metadata.get("description"), limit=16_384))
+    downloads, seen = [], set()
+    for link in _json_objects(publication.get("links"), MAX_ENTRY_LINKS):
+        href = link.get("href")
+        if not isinstance(href, str):
+            continue
+        url = urls.resolve(href, base)
+        rels = _json_rels(link)
+        if not url or url in seen or link.get("templated") or not rels & (_ACQUISITION_RELS | {"download", "acquisition"}):
+            continue
+        properties = link.get("properties")
+        if isinstance(properties, dict) and ("price" in properties or "indirectAcquisition" in properties):
+            continue
+        if rels & {"buy", "borrow", "preview", "subscribe"} or any(
+                rel.startswith(("http://opds-spec.org/acquisition/", "https://opds-spec.org/acquisition/"))
+                and rel not in _ACQUISITION_RELS for rel in rels):
+            continue
+        mime = _json_link_type(link)
+        if extension := _book_extension(mime, url):
+            downloads.append(Acquisition(url, mime, _json_text(link.get("title")) or extension[1:].upper()))
+            seen.add(url)
+
+    cover_url = None
+    cover_width = float("inf")
+    for image in _json_objects(publication.get("images"), MAX_ENTRY_LINKS):
+        href = image.get("href")
+        if not isinstance(href, str):
+            continue
+        url = urls.resolve(href, base)
+        if not url or _json_link_type(image) not in _COVER_MIMES.keys() | _OPAQUE_MIMES:
+            continue
+        width = image.get("width")
+        width = width if type(width) is int and width > 0 else float("inf")
+        if cover_url is None or width < cover_width:
+            cover_url, cover_width = url, width
+    return CatalogEntry(_json_text(metadata.get("title")) or _("Untitled"),
+                        ", ".join(filter(None, authors)), " ".join("".join(summary.parts).split()),
+                        None, downloads, cover_url)
+
+
+def _parse_json_catalog(data, base, cancel):
+    feed = _parse_bounded_json(data, cancel)
+    urls = _CatalogURLs(cancel)
+    next_url = search_url = None
+    for link in _json_objects(feed.get("links"), MAX_ENTRY_LINKS):
+        href = link.get("href")
+        if not isinstance(href, str) or _json_link_type(link) not in _JSON_CATALOG_TYPES:
+            continue
+        rels = _json_rels(link)
+        if "next" in rels and not next_url and not link.get("templated"):
+            next_url = urls.resolve(href, base)
+        if "search" in rels and not search_url and (template := _json_search_template(href)):
+            search_url = urls.resolve(template, base)
+
+    entries = []
+    remaining = MAX_CATALOG_ENTRIES
+
+    def visit(collection):
+        nonlocal remaining
+        for role in ("navigation", "publications", "groups"):
+            for item in _json_objects(collection.get(role), MAX_CATALOG_ENTRIES):
+                check_cancel(cancel)
+                remaining -= 1
+                if remaining < 0:
+                    raise OPDSError(_("The catalog is too large."))
+                if role == "groups":
+                    visit(item)
+                elif role == "publications":
+                    entries.append(_json_publication(item, base, urls))
+                else:
+                    href = item.get("href")
+                    if not isinstance(href, str) or item.get("templated"):
+                        continue
+                    url = urls.resolve(href, base)
+                    if url and _json_link_type(item) in _JSON_CATALOG_TYPES:
+                        title = _json_text(item.get("title")) or _("Untitled")
+                        entries.append(CatalogEntry(title, "", "", url, []))
+
+    visit(feed)
+    metadata = feed.get("metadata")
+    title = _json_text(metadata.get("title")) if isinstance(metadata, dict) else ""
+    return CatalogPage(title or _("Catalog"), entries, next_url, search_url)
 
 
 def _same_origin_https(root_url, url):
