@@ -59,6 +59,22 @@ class IllustrationUIMixin:
     _ILLUSTRATION_RESIDENT_LIMIT = 8
 
     def init_illustration_ui(self):
+        from gi.repository import Gtk
+        from .page_text_view import FIGURE_KEEP_TAG
+
+        self._caption_short = self.buffer.create_tag("illustration-caption-short", scale=0.9,
+                                                     indent=0, pixels_above_lines=2,
+                                                     pixels_below_lines=8,
+                                                     justification=Gtk.Justification.CENTER)
+        self._caption_long = self.buffer.create_tag("illustration-caption-long", scale=0.9,
+                                                    indent=0, pixels_above_lines=2,
+                                                    pixels_below_lines=8,
+                                                    justification=Gtk.Justification.LEFT)
+        self._caption_image = self.buffer.create_tag("illustration-captioned-image", indent=0,
+                                                     pixels_below_lines=0,
+                                                     justification=Gtk.Justification.CENTER)
+        self._caption_keep = self.buffer.create_tag(FIGURE_KEEP_TAG)
+        self._caption_gap = self.buffer.create_tag("illustration-caption-gap", invisible=True)
         self._illustrations_closed = False
         self._illustration_generation = 0
         self._illustration_viewer_generation = 0
@@ -145,24 +161,77 @@ class IllustrationUIMixin:
         for control, picture, placeholder in ((item.button, item.picture, item.placeholder), *item.copies):
             self.paint_inline_picture(item, control, picture, placeholder, texture)
 
-    def set_chapter_illustrations(self, images):
+    def set_chapter_illustrations(self, images, text):
         text_length = self._reader_image_offsets.text_length
         references = sorted((image for image in images
-                             if 0 <= image.offset <= text_length), key=lambda image: image.offset)
-        references = references[:2048]
-        self._reader_image_offsets = TextImageOffsets(text_length,
-                                                     [image.offset for image in references])
+                             if 0 <= image.offset <= text_length), key=lambda image: image.offset)[:2048]
+        # An image and its caption can map to the same canonical offset after
+        # whitespace normalization. Add a visual newline on the appropriate
+        # side, treating it like an image anchor for all canonical positions.
+        breaks = {}
+        for reference in references:
+            if reference.caption:
+                start, end = reference.caption
+                if reference.offset == end:
+                    breaks.setdefault(end, "before")
+                elif reference.offset == start:
+                    breaks[start] = "after"
+        self._reader_image_offsets = TextImageOffsets(
+            text_length, [image.offset for image in references] + list(breaks))
+        added = 0
+
+        def insert_break(position):
+            self.buffer.insert(self.buffer.get_iter_at_offset(position), "\n")
+
         for index, reference in enumerate(references):
-            offset = self._reader_prefix_length + reference.offset + index
+            offset = self._reader_prefix_length + reference.offset + added
+            if breaks.get(reference.offset) == "before" and (
+                    not index or references[index - 1].offset != reference.offset):
+                insert_break(offset)
+                offset += 1
+                added += 1
             anchor = self.buffer.create_child_anchor(self.buffer.get_iter_at_offset(offset))
+            added += 1
+            if breaks.get(reference.offset) == "after" and (
+                    index + 1 == len(references) or references[index + 1].offset != reference.offset):
+                insert_break(offset + 1)
+                added += 1
             control, picture, placeholder = self.illustration_widgets(reference)
             item = _InlineWidget(reference, anchor, control, picture, placeholder)
             self.text_view.add_child_at_anchor(control, anchor)
             self._illustration_items.append(item)
             self._illustration_anchor_offsets.append(offset)
+        self._style_illustration_captions(text)
         self.sync_illustration_columns()
         self.update_illustration_layout()
         self.schedule_illustration_scan()
+
+    def _style_illustration_captions(self, text):
+        for item in self._illustration_items:
+            if not item.reference.caption:
+                continue
+            start, end = item.reference.caption
+            # Do not let a before-image display newline become part of the
+            # caption range. It lives on the presentation side of the mapping.
+            begin = self.reader_iter_at_offset(start, after_images=True)
+            finish = self.reader_iter_at_offset(end)
+            short = end - start <= 56 and "\n" not in text[start:end]
+            tag = self._caption_short if short else self._caption_long
+            self.buffer.apply_tag(tag, begin, finish)
+            anchor = self.buffer.get_iter_at_child_anchor(item.anchor)
+            after_anchor = anchor.copy()
+            after_anchor.forward_char()
+            if anchor.starts_line() and after_anchor.ends_line():
+                self.buffer.apply_tag(self._caption_image, anchor, after_anchor)
+            offset = item.reference.offset
+            if 0 <= start - offset <= 2 and not text[offset:start].strip():
+                if text[offset:start] == "\n\n":
+                    self.buffer.apply_tag(self._caption_gap,
+                                          self.reader_iter_at_offset(start - 1),
+                                          self.reader_iter_at_offset(start))
+                self.buffer.apply_tag(self._caption_keep, anchor, finish)
+            elif 0 <= offset - end <= 2 and not text[end:offset].strip():
+                self.buffer.apply_tag(self._caption_keep, begin, after_anchor)
 
     def update_illustration_layout(self):
         if self._illustrations_closed or not self._illustration_items:

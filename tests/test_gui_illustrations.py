@@ -87,6 +87,88 @@ class IllustrationInterfaceTests(unittest.TestCase):
         self.window.show_book(record, book)
         self.pump()
 
+    def test_caption_has_own_line_without_shifting_book_offsets(self):
+        from malferma_libro.illustrations import InlineImage
+
+        text = "Таблица I 🙂\n\n" + "An extended caption to read. " * 7 + "\n\nOrdinary paragraph."
+        short_end = text.index("\n")
+        long_start = short_end + 2
+        long_end = text.index("\n", long_start) - 1
+        self.open_book(text, [
+            InlineImage(0, self.image(96, 42), caption=(0, short_end)),
+            InlineImage(long_start, self.image(180, 90), caption=(long_start, long_end)),
+        ])
+        window = self.window
+        self.wait_for(lambda: bool(window._illustration_resident))
+        view = window.text_view
+        first = window.reader_iter_at_offset(0, after_images=True)
+        other = window.reader_iter_at_offset(long_start, after_images=True)
+        short_tag = next(tag for tag in first.get_tags()
+                         if tag.get_property("name") == "illustration-caption-short")
+        long_tag = next(tag for tag in other.get_tags()
+                        if tag.get_property("name") == "illustration-caption-long")
+        self.assertAlmostEqual(short_tag.get_property("scale"), 0.9)
+        self.assertEqual(short_tag.get_property("justification"), self.Gtk.Justification.CENTER)
+        self.assertEqual(long_tag.get_property("justification"), self.Gtk.Justification.LEFT)
+        self.assertFalse(short_tag.get_property("foreground-set"))
+        self.assertFalse(window.reader_iter_at_offset(text.index("Ordinary")).has_tag(long_tag))
+        anchor = window.buffer.get_iter_at_child_anchor(window._illustration_items[0].anchor)
+        bounds = view.get_iter_location(anchor)
+        self.assertGreaterEqual(view.get_iter_location(first).y, bounds.y + bounds.height)
+        for offset in range(len(text) + 1):
+            self.assertEqual(window.reader_text_offset(window.reader_iter_at_offset(offset)), offset)
+            self.assertEqual(window.reader_text_offset(window.reader_iter_at_offset(offset, after_images=True)),
+                             offset)
+
+    def test_caption_group_respects_page_height_and_forward_progress(self):
+        from malferma_libro.illustrations import InlineImage
+
+        body = "Opening paragraph.\n\n"
+        text = body + "Artwork caption.\n\nFollowing paragraph."
+        offset = len(body)
+        self.open_book(text, [InlineImage(offset, self.image(90, 45),
+                                         caption=(offset, offset + len("Artwork caption.")))])
+        window = self.window
+        self.wait_for(lambda: bool(window._illustration_resident))
+        view = window.text_view
+        first = window.buffer.get_start_iter()
+        stop = window.reader_iter_at_offset(offset, after_images=True)
+        anchor = window.buffer.get_iter_at_child_anchor(window._illustration_items[0].anchor)
+        self.assertEqual(view.keep_group_before_break(first, stop, 800).get_offset(),
+                         anchor.get_offset())
+        self.assertIsNone(view.keep_group_before_break(first, stop, 30))
+        self.assertIsNone(view.keep_group_before_break(anchor, stop, 800))
+
+    def test_spread_moves_a_fitting_captioned_image_to_next_column(self):
+        from malferma_libro.illustrations import InlineImage
+
+        opening = "Opening paragraph.\n\n" * 7
+        caption = "An illustration caption."
+        text = opening + caption + "\n\n" + "More reading.\n\n" * 25
+        offset = len(opening)
+        window = self.window
+        window.set_default_size(1200, 780)
+        window.page_layout_options[1].set_active(True)
+        self.open_book(text, [InlineImage(offset, self.image(96, 80),
+                                         caption=(offset, offset + len(caption)))])
+        self.wait_for(lambda: bool(window._illustration_resident))
+        view = window.text_view
+        start = window.reader_iter_at_offset(offset)
+        description = window.reader_iter_at_offset(offset, after_images=True)
+        position = view.get_iter_location(description)
+        rect = view.get_visible_rect()
+        # The image fits at the bottom of the first column but its caption
+        # would be clipped there. A normal spread should break at the image.
+        height = window.get_height() + position.y + position.height // 2 - rect.y - rect.height
+        window.set_default_size(1200, height)
+        self.pump(0.65)
+        _first, stop, _top, _bottom = view.page_lines()
+        self.assertEqual(stop.get_offset(), start.get_offset())
+        next_column = window.extra_text_columns[0][1]
+        a, b = window.visible_text_offsets(next_column)
+        self.assertEqual(a, offset)
+        self.assertGreaterEqual(b, offset + len(caption))
+
     def test_inline_anchors_preserve_unicode_text_and_book_positions(self):
         from malferma_libro.illustrations import InlineImage
         text = "А🙂שعé\n\nAfter the picture.\n" * 10
@@ -290,7 +372,7 @@ class IllustrationInterfaceTests(unittest.TestCase):
             self.open_book("Before\n\nAfter\n", [InlineImage(8, self.image())])
             self.wait_for(entered.is_set)
             self.window.set_reader_text("New chapter without images")
-            self.window.set_chapter_illustrations([])
+            self.window.set_chapter_illustrations([], "")
             release.set()
             self.wait_for(lambda: not self.window._illustration_running)
         self.assertEqual(self.window._illustration_items, [])

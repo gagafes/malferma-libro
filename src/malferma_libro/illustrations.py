@@ -36,6 +36,7 @@ class InlineImage:
     offset: int
     image: ImageData
     alt: str = ""
+    caption: tuple[int, int] | None = None
 
 
 def validate_illustration(data: bytes) -> ImageData | None:

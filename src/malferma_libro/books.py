@@ -164,7 +164,9 @@ def _merge_image_only_chapters(chapters: list[Chapter], outline: list[Navigation
         delta = len(chapters[target].text) if target < index else 0
         deltas[index] = delta
         image_groups[new_indices[target]].extend(
-            InlineImage(image.offset + delta, image.image, image.alt) for image in chapter.images)
+            InlineImage(image.offset + delta, image.image, image.alt,
+                        tuple(position + delta for position in image.caption) if image.caption else None)
+            for image in chapter.images)
         if target != index:
             for anchor, offset in chapter.anchors.items():
                 chapters[target].anchors.setdefault(anchor, offset + delta)
@@ -385,6 +387,15 @@ class _ImageReference:
     offset: int
     path: str
     alt: str = ""
+    caption: tuple[int, int] | None = None
+
+
+@dataclass
+class _Figure:
+    depth: int
+    images: list[int] = field(default_factory=list)
+    caption: int | None = None
+    ambiguous: bool = False
 
 
 def _image_reference(base: str | None, value: str) -> str | None:
@@ -429,6 +440,9 @@ class _TextHTML(HTMLParser):
         self.image_limit = image_limit
         self.images: list[_ImageReference] = []
         self.image_contexts: list[tuple[str, str | None]] = []
+        self.figures: list[_Figure] = []
+        self.caption_count = 0
+        self.image_captions: dict[int, int] = {}
         self.element_count = 0
         self.note_positions: dict[object, int] = {}
         self.note_frames: dict[int, list[object]] = {}
@@ -456,6 +470,8 @@ class _TextHTML(HTMLParser):
         if source and allowed and base is not None and len(self.images) < self.image_limit:
             path = _image_reference(base, source)
             if path is not None:
+                if self.figures:
+                    self.figures[-1].images.append(len(self.images))
                 self.images.append(_ImageReference(self.length, path, (attributes.get("alt") or "")[:4096]))
         # The optional resolver stays bounded even inside ignored SVG markup.
         if tag not in self._void and len(self.image_contexts) < MAX_XML_DEPTH:
@@ -495,6 +511,19 @@ class _TextHTML(HTMLParser):
             self._append("\n")
         elif tag in {"td", "th"}:
             self._append(" | ")
+        if self.image_limit:
+            if tag == "figure":
+                self.figures.append(_Figure(len(self.elements)))
+            elif tag == "figcaption" and self.figures and self.figures[-1].depth + 1 == len(self.elements):
+                figure = self.figures[-1]
+                if figure.caption is not None:
+                    figure.ambiguous = True
+                else:
+                    index = self.caption_count
+                    self.caption_count += 1
+                    figure.caption = index
+                    self.note_positions[("caption-start", index)] = self.length
+                    self.note_frames.setdefault(len(self.elements), []).append(("caption-end", index))
         for anchor in (attributes.get("id"), attributes.get("name") if tag == "a" else None):
             if anchor and anchor not in self.anchors:
                 self.anchors[anchor] = self.length
@@ -564,6 +593,19 @@ class _TextHTML(HTMLParser):
                 for depth in range(index + 1, len(self.elements) + 1):
                     for key in self.note_frames.pop(depth, ()):
                         self.note_positions[key] = self.length
+                while self.figures and self.figures[-1].depth > index:
+                    figure = self.figures.pop()
+                    caption = figure.caption
+                    if caption is None or figure.ambiguous or not figure.images:
+                        continue
+                    start = self.note_positions[("caption-start", caption)]
+                    end = self.note_positions.get(("caption-end", caption), start)
+                    # A caption belongs to its own figure, not to an image in a
+                    # nested figure or to an icon inside the caption itself.
+                    before = [i for i in figure.images if self.images[i].offset < start]
+                    after = [i for i in figure.images if self.images[i].offset >= end]
+                    if before or after:
+                        self.image_captions[before[-1] if before else after[0]] = caption
                 del self.elements[index:]
                 break
 
@@ -641,7 +683,17 @@ def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLCont
     positions.update(parser.note_positions)
     positions.update({("image", index): image.offset for index, image in enumerate(parser.images)})
     text, mapped = _clean_positions("".join(parser.parts), positions)
-    images = [_ImageReference(mapped[("image", index)], image.path, image.alt)
+    captions = {}
+    for image_index, caption in parser.image_captions.items():
+        start = mapped[("caption-start", caption)]
+        end = mapped[("caption-end", caption)]
+        while start < end and text[start].isspace():
+            start += 1
+        while end > start and text[end - 1].isspace():
+            end -= 1
+        if start < end:
+            captions[image_index] = start, end
+    images = [_ImageReference(mapped[("image", index)], image.path, image.alt, captions.get(index))
               for index, image in enumerate(parser.images)]
     anchors = {key: offset for key, offset in mapped.items() if isinstance(key, str)}
     kind = parser.root_kind or ("notes" if parser.note_text and not parser.main_text else "")
@@ -888,7 +940,7 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
             for reference in content.images:
                 image = artwork.load(reference.path, lambda name=reference.path: image_bytes(name))
                 if image is not None:
-                    images.append(InlineImage(reference.offset, image, reference.alt))
+                    images.append(InlineImage(reference.offset, image, reference.alt, reference.caption))
             if not content.text and not images:
                 return
             text_chars += len(content.text)

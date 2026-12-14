@@ -6,6 +6,7 @@ from gi.repository import Gdk, Graphene, Gsk, Gtk
 
 
 HEADING_KEEP_TAG = "reader-heading-with-body"
+FIGURE_KEEP_TAG = "reader-figure-with-caption"
 
 
 def _gradient(stops):
@@ -140,31 +141,36 @@ class PageTextView(Gtk.TextView):
             elif not self.forward_display_line(last):
                 last = self.get_buffer().get_end_iter()
             if not self.continuous_scroll:
-                group = self.heading_before_break(first, last, visible.height)
+                group = self.keep_group_before_break(first, last, visible.height)
                 if group is not None:
                     return first, group, top, max(top, self.get_iter_location(group).y)
         elif not self.forward_display_line(last):
             last = self.get_buffer().get_end_iter()
         return first, last, top, bottom
 
-    def heading_before_break(self, first, stop, page_height):
-        """Move a split heading and its first body line, but never empty a page."""
-        tag = self.get_buffer().get_tag_table().lookup(HEADING_KEEP_TAG)
-        if tag is None or not stop.has_tag(tag) or stop.starts_tag(tag):
-            return None
-        heading = stop.copy()
-        heading.backward_to_tag_toggle(tag)
-        if not self.starts_display_line(heading):
-            self.backward_display_line_start(heading)
-        if heading.compare(first) <= 0:
-            return None
-        body = stop.copy()
-        body.forward_to_tag_toggle(tag)
-        body.backward_char()
-        line = self.get_iter_location(body)
-        if line.y + line.height - self.get_iter_location(heading).y > page_height:
-            return None
-        return heading
+    def keep_group_before_break(self, first, stop, page_height):
+        """Keep a fitting heading or figure together without emptying a page."""
+        table = self.get_buffer().get_tag_table()
+        candidate = None
+        for name in (HEADING_KEEP_TAG, FIGURE_KEEP_TAG):
+            tag = table.lookup(name)
+            if tag is None or not stop.has_tag(tag) or stop.starts_tag(tag):
+                continue
+            start = stop.copy()
+            start.backward_to_tag_toggle(tag)
+            if not self.starts_display_line(start):
+                self.backward_display_line_start(start)
+            if start.compare(first) <= 0:
+                continue
+            end = stop.copy()
+            end.forward_to_tag_toggle(tag)
+            end.backward_char()
+            line = self.get_iter_location(end)
+            if line.y + line.height - self.get_iter_location(start).y > page_height:
+                continue
+            if candidate is None or start.compare(candidate) < 0:
+                candidate = start
+        return candidate
 
     def do_snapshot(self, snapshot):
         if not self.whole_lines:

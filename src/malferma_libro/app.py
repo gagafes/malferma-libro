@@ -2287,7 +2287,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             return
         self._restoring = True
         self.set_reader_text(chapter.text, chapter)
-        self.set_chapter_illustrations(chapter.images)
+        self.set_chapter_illustrations(chapter.images, chapter.text)
         for note in (*chapter.footnotes, *chapter.links):
             self.buffer.apply_tag(self.footnote_tag, self.reader_iter_at_offset(note.start, after_images=True),
                                   self.reader_iter_at_offset(note.end))
