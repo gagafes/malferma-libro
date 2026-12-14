@@ -593,7 +593,7 @@ class Library:
         """Return records in a deterministic order without mutating the library."""
         if status != "all" and status not in READING_STATUSES:
             raise ValueError(_("Invalid book metadata."))
-        if sort not in {"recent", "author", "title"}:
+        if sort not in {"recent", "author", "title", "added"}:
             raise ValueError(_("Invalid book metadata."))
 
         def text(value: str) -> str:
@@ -611,11 +611,14 @@ class Library:
                     return author, title, book["id"]
                 if sort == "title":
                     return title, author, book["id"]
-                opened, added = _timestamp(book.get("last_opened_at")), _timestamp(book["added_at"])
+                added = _timestamp(book["added_at"])
+                by_added = (added is None, -(added if added is not None else 0.0), title, author, book["id"])
+                if sort == "added":
+                    return by_added
+                opened = _timestamp(book.get("last_opened_at"))
                 # An actually opened book precedes never-opened imports,
                 # including pre-epoch dates or malformed legacy added_at.
-                return (opened is None, -(opened if opened is not None else 0.0),
-                        added is None, -(added if added is not None else 0.0), title, author, book["id"])
+                return (opened is None, -(opened if opened is not None else 0.0), *by_added)
 
             books.sort(key=key)
             return books

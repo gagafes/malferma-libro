@@ -127,10 +127,10 @@ ausgewähltes Buch hat Vorrang.
 
 Filter und Sortierung befinden sich im aufklappbaren Menü der oberen
 Bibliotheksleiste. Sie können alle Bücher oder die Status „Nicht begonnen“,
-„Wird gelesen“ und „Gelesen“ anzeigen. Sortiert wird nach der letzten Öffnung,
-nach Autor oder nach Titel. Bei „Zuletzt verwendet“ stehen bereits geöffnete
-Bücher vor importierten Büchern, die noch nie geöffnet wurden. Die
-Bibliothekssuche berücksichtigt Titel, Autor und Format.
+„Wird gelesen“ und „Gelesen“ anzeigen. Sortieren Sie nach „Zuletzt geöffnet“,
+„Zuletzt hinzugefügt“, Autor oder Titel. „Zuletzt hinzugefügt“ zeigt neue
+Importe zuerst, auch wenn sie noch nicht geöffnet wurden. Die Bibliothekssuche
+berücksichtigt Titel, Autor und Format.
 
 Im Menü neben einem Buch können Sie seinen Lesestatus ändern oder
 „Buch löschen“ wählen. Nach der Bestätigung werden die Bibliothekskopie,

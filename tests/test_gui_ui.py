@@ -403,6 +403,33 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump()
         self.assertEqual(window.library_content.get_visible_child_name(), "no-results")
 
+    def test_recently_added_sort_keeps_the_continue_reading_card(self):
+        from malferma_libro.live_i18n import localized as _
+
+        self.open_text_book()
+        last_opened = self.window.record["id"]
+        path = self.root / "Just added.txt"
+        path.write_text("Not yet opened")
+        newest = self.library.import_book(path)
+        window = self.window
+        window.stack.set_visible_child_name("library")
+        window.refresh_library()
+        self.pump()
+        self.assertEqual(next(direct_children(window.library_list)).book_id, last_opened)
+        self.assertFalse(window.continue_button.get_visible())
+
+        model = window.library_sort.get_model()
+        labels = [model.get_string(index) for index in range(model.get_n_items())]
+        self.assertIn(str(_("Recently added")), labels)
+        window.library_sort.set_selected(labels.index(str(_("Recently added"))))
+        self.pump()
+        self.assertEqual(next(direct_children(window.library_list)).book_id, newest["id"])
+        self.assertTrue(window.continue_button.get_mapped())
+        window.continue_button.emit("clicked")
+        self.pump()
+        self.assertEqual(window.stack.get_visible_child_name(), "reader")
+        self.assertEqual(window.record["id"], last_opened)
+
     def test_library_book_can_be_removed_from_its_menu(self):
         from malferma_libro.live_i18n import localized as _
 

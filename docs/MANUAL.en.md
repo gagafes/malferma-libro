@@ -107,9 +107,9 @@ the book. If you have never opened a book, it shows the library. An explicitly
 selected book takes precedence.
 
 Filters and sorting are in a popover on the library's top bar. Show all books
-or filter by “Not started”, “Reading” or “Finished”; sort by recent opening,
-author or title. With “Recent” sorting, previously opened books appear before
-imports that have not yet been opened. Library search checks the title,
+or filter by “Not started”, “Reading” or “Finished”. Sort by “Recently opened”,
+“Recently added”, author or title. “Recently added” puts the newest imports
+first, whether or not you have opened them. Library search checks the title,
 author and format.
 
 Use the menu beside a book to change its status or choose “Delete book”.

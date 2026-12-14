@@ -74,6 +74,28 @@ class LibraryTests(unittest.TestCase):
         self.assertEqual(len(self.library.books), 1)
         self.assertEqual(len(list(self.library.books_dir.iterdir())), 1)
 
+    def test_recently_added_uses_import_time_independently_of_reading_history(self):
+        older = self.import_book()
+        newer_source = self.root / "New arrival.txt"
+        newer_source.write_text("A different book", encoding="utf-8")
+        newer = self.library.import_book(newer_source)
+        unknown_source = self.root / "Unknown date.txt"
+        unknown_source.write_text("Legacy book", encoding="utf-8")
+        unknown = self.library.import_book(unknown_source)
+        # Compare actual instants, not the lexicographic order of ISO strings.
+        older["added_at"] = "1969-12-31T23:00:00+02:00"
+        newer["added_at"] = "1969-12-31T22:00:00+00:00"
+        unknown["added_at"] = ""
+        self.library.mark_opened(older["id"])
+
+        reopened = Library(self.library.root)
+        self.assertEqual([book["id"] for book in reopened.filtered_books(sort="added")],
+                         [newer["id"], older["id"], unknown["id"]])
+        self.assertEqual(reopened.filtered_books()[0]["id"], older["id"])
+        self.assertEqual(reopened.last_opened_book()["id"], older["id"])
+        self.assertEqual([book["id"] for book in reopened.filtered_books(
+            "arrival", status="unread", sort="added")], [newer["id"]])
+
     def test_remove_book_deletes_only_managed_copy_and_updates_last_book(self):
         first = self.import_book()
         second_source = self.root / "second.txt"
