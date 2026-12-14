@@ -100,7 +100,10 @@ class ImmersiveMixin:
 
     def _immersive_visible_popup(self):
         _gdk, _glib, Gtk = self._immersive_gtk
-        pending = [self.header, self.reader_footer, self.reading_context_popover]
+        # In a narrow window the search and document controls are reparented
+        # from the header into the second toolbar row. The popup must still
+        # protect its anchor when the pointer leaves the main window for it.
+        pending = [self.top_bars, self.reader_footer, self.reading_context_popover]
         while pending:
             widget = pending.pop()
             if not widget.get_visible():

@@ -299,14 +299,71 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertIsNone(window._auto_scroll_tick)
 
 
-        window.page_layout_selector.set_selected(1)
+        window.set_default_size(1200, 750)
         self.pump()
-        self.assertTrue(window.auto_scroll_menu.get_mapped())
-        self.assertFalse(window.auto_scroll_toggle.get_sensitive())
-        self.assertTrue(window.auto_scroll_hint.get_visible())
-        window.page_layout_selector.set_selected(0)
+        for layout in (1, 2):
+            window.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
+            self.assertIsNotNone(window._auto_scroll_tick)
+            window.page_layout_selector.set_selected(layout)
+            self.pump()
+            self.assertFalse(window.auto_scroll_menu.get_visible())
+            self.assertIsNone(window._auto_scroll_tick)
+            window.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
+            self.assertIsNone(window._auto_scroll_tick)
+            window.page_layout_selector.set_selected(0)
+            self.pump()
+            self.assertTrue(window.auto_scroll_menu.get_mapped())
+            self.assertTrue(window.auto_scroll_toggle.get_sensitive())
+            self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 120)
+
+    def test_compact_search_popup_keeps_its_anchor_when_pointer_enters(self):
+        self.open_text_book()
+        window = self.window
+        window.set_default_size(620, 650)
+        self.pump(0.35)
+        self.assertTrue(window._compact_header)
+        self.assertTrue(window.search_button.is_ancestor(window.narrow_document_row))
+        self.library.settings["auto_hide_windowed"] = True
+        window._immersive_pointer_motion(None, 100, 1)
+        self.pump(0.15)
+        self.assertTrue(window.search_button.get_mapped())
+        window.search_button.popup()
         self.pump()
-        self.assertTrue(window.auto_scroll_toggle.get_sensitive())
+        self.assertTrue(window.search_popover.get_mapped())
+        window.set_focus_visible(False)
+        # Native pointer crossing into a popup emits leave on the parent surface.
+        window._immersive_pointer_leave(None)
+        self.assertTrue(window.search_button.get_mapped())
+        self.assertTrue(window.search_popover.get_mapped())
+        window.reader_search.set_text("Reading")
+        window.reader_search.emit("activate")
+        for _attempt in range(20):
+            self.pump(0.05)
+            if window._book_search_current is not None:
+                break
+        self.assertTrue(window.search_popover.get_mapped())
+        self.assertIsNotNone(window._book_search_current)
+        window.search_popover.popdown()
+        window.focus_reading_surface()
+        window.sync_immersive()
+        self.pump()
+        self.assertFalse(window.top_bars.get_visible())
+
+    def test_search_shortcut_opens_from_hidden_reader_header(self):
+        self.open_text_book()
+        window = self.window
+        self.library.settings["auto_hide_windowed"] = True
+        window._immersive_pointer_leave(None)
+        self.pump()
+        self.assertFalse(window.search_button.get_mapped())
+        self.assertTrue(window.on_key(None, self.Gdk.KEY_f, 0, self.Gdk.ModifierType.CONTROL_MASK))
+        self.pump(0.35)
+        self.assertTrue(window.search_popover.get_mapped())
+        self.assertTrue(window.get_focus().is_ancestor(window.reader_search))
+        window.search_popover.popdown()
+        window.focus_reading_surface()
+        self.pump(0.35)
+        self.assertFalse(window.top_bars.get_visible())
 
     def test_library_backup_and_restore_run_through_reader_window(self):
         from malferma_libro.storage import Library
@@ -1979,6 +2036,7 @@ class ReaderInterfaceTests(unittest.TestCase):
                 break
         self.assertTrue(window._document_ready)
         self.assertEqual(window.page_scale.get_adjustment().get_upper(), 2)
+        self.assertFalse(window.auto_scroll_menu.get_visible())
         window.page_scale.set_value(2)
         for _attempt in range(50):
             self.pump(0.1)

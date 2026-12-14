@@ -44,7 +44,9 @@ class AutoScrollMixin:
         available = self.book is not None and not self.is_paged() and self.reading_spread_size() == 1
         if not available:
             self.pause_auto_scroll()
-        self.auto_scroll_menu.set_visible(self.book is not None)
+            if self.auto_scroll_menu.get_popover().get_visible():
+                self.auto_scroll_menu.popdown()
+        self.auto_scroll_menu.set_visible(available)
         self.auto_scroll_toggle.set_sensitive(available)
         self.auto_scroll_speed.set_sensitive(available)
         self.auto_scroll_hint.set_visible(not available)
