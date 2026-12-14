@@ -9,7 +9,8 @@ Depends: libfontconfig1, python3 (>= 3.11), python3-gi, python3-markdown-it (>= 
 Recommends: fonts-noto-cjk, python3-venv, pulseaudio-utils | alsa-utils, xdg-desktop-portal, xdg-desktop-portal-gtk | xdg-desktop-portal-gnome | xdg-desktop-portal-kde
 Description: Malferma Libro GTK reader with OPDS catalogs
  Free e-book reader with a local library, reading progress, bookmarks,
- adaptive navigation, accessibility tools and public OPDS 1.x catalogs.
+ adaptive navigation, accessibility tools and library backups. Browse and
+ search public OPDS 1.x and 2.0 catalogs.
  Supports EPUB, MOBI, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ.
  Optional offline narration uses a separately installed Piper runtime and
  voice models. DRM, OCR and full EPUB layout are not supported.

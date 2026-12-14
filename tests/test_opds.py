@@ -11,7 +11,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request
 
-from malferma_libro import opds
+from malferma_libro import __version__, opds
 from malferma_libro.opds import (
     Acquisition, OPDSError, _SafeRedirects, download_book, download_cover,
     parse_catalog, fetch_catalog,
@@ -181,7 +181,8 @@ class CatalogTests(unittest.TestCase):
         request = transport.call_args.args[0]
         self.assertEqual(request.host, "xn--bcher-kva.example.org")
         request.selector.encode("ascii")
-        self.assertEqual(request.get_header("User-agent"), "MalfermaLibro/0.6.0 (+https://github.com/gagafes/malferma-libro)")
+        self.assertEqual(request.get_header("User-agent"),
+                         f"MalfermaLibro/{__version__} (+https://github.com/gagafes/malferma-libro)")
         self.assertEqual(page.title, "Відкрита бібліотека")
 
     def test_encoded_paths_and_local_ipv6_catalogs_are_preserved(self):

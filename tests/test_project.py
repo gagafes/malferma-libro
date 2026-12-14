@@ -28,9 +28,9 @@ class CommandLineTests(unittest.TestCase):
             env={**os.environ, "DISPLAY": "", "WAYLAND_DISPLAY": ""},
             capture_output=True, text=True, check=True,
         )
-        self.assertEqual(result.stdout, "Malferma Libro 0.6.0\n")
+        self.assertEqual(result.stdout, f"Malferma Libro {__version__}\n")
         self.assertEqual(result.stderr, "")
-        self.assertEqual(__version__, "0.6.0")
+        self.assertRegex(__version__, r"^\d+\.\d+\.\d+$")
 
     def test_dash_filename_after_separator_is_a_book(self):
         options = parse_arguments(["--", "-book.txt", "--version"])

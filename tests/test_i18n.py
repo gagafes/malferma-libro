@@ -15,7 +15,7 @@ import weakref
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from malferma_libro import i18n
+from malferma_libro import __version__, i18n
 from malferma_libro import live_i18n
 from malferma_libro.helptext import manual_language, short_help
 
@@ -180,7 +180,7 @@ msgstr "line\\nwith \\"quotes\\""
             with self.subTest(language=language):
                 self.assertEqual(manual_language(language), language)
                 self.assertIn(f"--manual={language}", short_help(language))
-                self.assertIn("0.6.0", short_help(language))
+                self.assertIn(__version__, short_help(language))
         self.assertIn("Использование:", short_help("ru"))
         self.assertIn("Verwendung:", short_help("de"))
         self.assertIn("Використання:", short_help("uk"))
