@@ -6,14 +6,15 @@ from contextlib import contextmanager
 import ctypes
 import errno
 import hashlib
-import io
 import json
 import os
 from pathlib import Path
 import re
 import stat
+import struct
 import tarfile
 import tempfile
+import zipfile
 
 from .books import file_size_limit
 from .i18n import _
@@ -28,6 +29,7 @@ _MANIFEST = "library.json"
 _FORMAT = "malferma-libro-library"
 _MAX_MANIFEST = 16 * 1024 * 1024
 _MAX_BOOKS = 10_000
+_MAX_ZIP_DIRECTORY = 2 * 1024 * 1024
 _BLOCK = tarfile.BLOCKSIZE
 _CHUNK = 1024 * 1024
 _AT_FDCWD = -100
@@ -63,24 +65,6 @@ def _member_name(record):
     return name
 
 
-def _header(name, size):
-    header = tarfile.TarInfo(name)
-    header.size, header.mode = size, 0o600
-    return header
-
-
-class _ExportReader:
-    def __init__(self, stream, cancel):
-        self.stream, self.cancel = stream, cancel
-        self.digest = hashlib.sha256()
-
-    def read(self, length):
-        check_cancel(self.cancel)
-        data = self.stream.read(length)
-        self.digest.update(data)
-        return data
-
-
 def _publish_archive(source, destination):
     try:
         os.link(source, destination)
@@ -102,7 +86,7 @@ def _publish_archive(source, destination):
 
 
 def export_library(library, destination, *, cancel=None):
-    """Write a standard uncompressed TAR, without overwriting an existing file."""
+    """Write a standard ZIP without recompressing books or replacing existing files."""
     check_cancel(cancel)
     destination = Path(destination).expanduser().absolute()
     if destination.resolve().is_relative_to(library.root):
@@ -130,17 +114,18 @@ def export_library(library, destination, *, cancel=None):
     try:
         with tempfile.NamedTemporaryFile(dir=destination.parent, prefix=".malferma-backup-", delete=False) as output:
             temp = Path(output.name)
-            with tarfile.open(fileobj=output, mode="w", format=tarfile.USTAR_FORMAT) as archive:
-                archive.addfile(_header(_MANIFEST, len(manifest)), io.BytesIO(manifest))
+            with zipfile.ZipFile(output, mode="w", compression=zipfile.ZIP_STORED) as archive:
+                archive.writestr(_MANIFEST, manifest)
                 for index, record in enumerate(records, 1):
                     name = record["path"]
                     with _regular_file(name, directory=directory) as (source, size):
                         if size > file_size_limit(name):
                             raise _invalid()
-                        reader = _ExportReader(source, cancel)
-                        archive.addfile(_header(f"books/{name}", size), reader)
-                        if source.read(1) or reader.digest.hexdigest() != record["id"]:
-                            raise _invalid()
+                        member = zipfile.ZipInfo(f"books/{name}")
+                        member.file_size = size
+                        member.external_attr = (stat.S_IFREG | 0o600) << 16
+                        with archive.open(member, "w") as target:
+                            _copy_verified_book(source, target, size, record["id"], cancel)
                     if cancel is not None:
                         cancel.progress(index, len(records))
             output.flush()
@@ -173,13 +158,11 @@ def _read_header(stream, name, maximum):
     return header.size
 
 
-def _read_manifest(stream, library):
-    length = _read_header(stream, _MANIFEST, _MAX_MANIFEST)
+def _parse_manifest(data, library):
     try:
-        manifest = json.loads(_read_exact(stream, length))
+        manifest = json.loads(data)
     except (ValueError, RecursionError, UnicodeError) as error:
         raise _invalid() from error
-    _read_exact(stream, -length % _BLOCK)
     if not isinstance(manifest, dict) or manifest.get("format") != _FORMAT or type(manifest.get("version")) is not int:
         raise _invalid()
     if manifest["version"] != 1:
@@ -207,6 +190,101 @@ def _empty(library):
         raise LibraryError(_("Restore is only available in an empty library."))
 
 
+def _copy_verified_book(source, target, size, book_id, cancel, *, check_end=True):
+    remaining, digest = size, hashlib.sha256()
+    while remaining:
+        check_cancel(cancel)
+        data = _read_exact(source, min(_CHUNK, remaining))
+        remaining -= len(data)
+        digest.update(data)
+        target.write(data)
+    if (check_end and source.read(1)) or digest.hexdigest() != book_id:
+        raise _invalid()
+
+
+@contextmanager
+def _tar_member(stream, name, maximum):
+    size = _read_header(stream, name, maximum)
+    yield stream, size
+    _read_exact(stream, -size % _BLOCK)
+
+
+class _BoundedZipStream:
+    """Bound ZIP directory allocation while preserving ZIP64 support."""
+
+    def __init__(self, stream):
+        self._stream = stream
+        self.seek, self.tell, self.seekable = stream.seek, stream.tell, stream.seekable
+
+    def read(self, size=-1):
+        # ZipFile reads the entire central directory in a single call, and
+        # may ask to read through EOF while locating its end record.
+        if size > _MAX_ZIP_DIRECTORY:
+            raise _invalid()
+        data = self._stream.read(_MAX_ZIP_DIRECTORY + 1 if size < 0 else size)
+        if len(data) > _MAX_ZIP_DIRECTORY:
+            raise _invalid()
+        return data
+
+
+@contextmanager
+def _zip_member(archive, name, maximum):
+    info = archive.getinfo(name)
+    mode = stat.S_IFMT(info.external_attr >> 16)
+    if (info.filename != info.orig_filename or info.is_dir() or mode not in {0, stat.S_IFREG}
+            or info.flag_bits & 1 or info.compress_type != zipfile.ZIP_STORED
+            or info.compress_size != info.file_size or not 0 <= info.file_size <= maximum):
+        raise _invalid()
+    with archive.open(info) as member:
+        yield member, info.file_size
+
+
+def _stage_books(library, staging, member, cancel, *, zip_members=None):
+    with member(_MANIFEST, _MAX_MANIFEST) as (stream, size):
+        records, last_book_id = _parse_manifest(
+            b"".join(_read_exact(stream, min(_CHUNK, size - start)) for start in range(0, size, _CHUNK)),
+            library,
+        )
+    if zip_members is not None:
+        expected = {_MANIFEST, *(f"books/{_member_name(record)}" for record in records)}
+        if len(zip_members) != len(expected) or set(zip_members) != expected:
+            raise _invalid()
+    for index, record in enumerate(records, 1):
+        check_cancel(cancel)
+        name = _member_name(record)
+        with member(f"books/{name}", file_size_limit(name)) as (stream, size):
+            with (staging / name).open("xb") as target:
+                _copy_verified_book(stream, target, size, record["id"], cancel,
+                                    check_end=zip_members is not None)
+                target.flush()
+                os.fsync(target.fileno())
+        if cancel is not None:
+            cancel.progress(index, len(records))
+    return records, last_book_id
+
+
+def _stage_archive(library, staging, stream, cancel):
+    signature = stream.read(4)
+    stream.seek(0)
+    if signature == b"PK\x03\x04":
+        try:
+            with zipfile.ZipFile(_BoundedZipStream(stream)) as archive:
+                return _stage_books(library, staging, lambda *args: _zip_member(archive, *args),
+                                    cancel, zip_members=archive.namelist())
+        except LibraryError:
+            raise
+        except (zipfile.BadZipFile, KeyError, ValueError, EOFError, NotImplementedError, struct.error) as error:
+            raise _invalid() from error
+
+    result = _stage_books(library, staging, lambda *args: _tar_member(stream, *args), cancel)
+    terminator = _read_exact(stream, 2 * _BLOCK)
+    # Legacy TAR writers may pad the last record with zero bytes.
+    padding = stream.read(tarfile.RECORDSIZE)
+    if any(terminator) or any(padding) or len(padding) >= tarfile.RECORDSIZE:
+        raise _invalid()
+    return result
+
+
 def restore_library(library, source, *, cancel=None):
     """Validate all files, then publish into an empty library without replacing anything."""
     check_cancel(cancel)
@@ -215,32 +293,8 @@ def restore_library(library, source, *, cancel=None):
     source = Path(source).expanduser().resolve(strict=True)
     with _regular_file(source) as (stream, _size), tempfile.TemporaryDirectory(
             dir=library.root, prefix=".restore-") as work:
-        records, last_book_id = _read_manifest(stream, library)
         staging = Path(work)
-        for index, record in enumerate(records, 1):
-            check_cancel(cancel)
-            name = _member_name(record)
-            size = _read_header(stream, f"books/{name}", file_size_limit(name))
-            remaining, digest = size, hashlib.sha256()
-            with (staging / name).open("xb") as target:
-                while remaining:
-                    check_cancel(cancel)
-                    data = _read_exact(stream, min(_CHUNK, remaining))
-                    remaining -= len(data)
-                    digest.update(data)
-                    target.write(data)
-                target.flush()
-                os.fsync(target.fileno())
-            if digest.hexdigest() != record["id"]:
-                raise _invalid()
-            _read_exact(stream, -size % _BLOCK)
-            if cancel is not None:
-                cancel.progress(index, len(records))
-        terminator = _read_exact(stream, 2 * _BLOCK)
-        # Standard TAR writers may pad the last record with zero bytes.
-        padding = stream.read(tarfile.RECORDSIZE)
-        if any(terminator) or any(padding) or len(padding) >= tarfile.RECORDSIZE:
-            raise _invalid()
+        records, last_book_id = _stage_archive(library, staging, stream, cancel)
         with library._lock:
             _empty(library)
             check_cancel(cancel)

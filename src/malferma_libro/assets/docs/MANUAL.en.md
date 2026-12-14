@@ -578,9 +578,9 @@ selected in a single invocation.
 
 ## Data storage and backups
 
-Choose **Back up library** in the main menu. One `.tar` file contains your
+Choose **Back up library** in the main menu. One `.zip` file contains your
 imported books, bookmarks, notes, and reading positions. On another computer,
-choose **Restore library from backup** and select that file. Restore is only
+choose **Restore library from backup** and select that file. Older TAR backups are also supported. Restore is only
 available in an empty library. Preferences, imported fonts, and Piper voices
 are not included.
 

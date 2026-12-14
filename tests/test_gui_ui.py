@@ -317,8 +317,8 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertIsNotNone(original.lookup_action("restore-library"))
         record = original.record
         self.library.add_bookmark(record["id"], 0, 0, "Opening", note="Keep this note")
-        backup = self.root / "library.tar"
-        self.assertEqual(original.transfer_library_backup(backup, restore=False).result(timeout=5), 1)
+        backup = self.root / "library.zip"
+        self.assertEqual(original.transfer_library_backup(backup.with_suffix(""), restore=False).result(timeout=5), 1)
         self.pump()
         self.assertTrue(backup.is_file())
 
@@ -1982,8 +1982,11 @@ class ReaderInterfaceTests(unittest.TestCase):
         window.page_scale.set_value(2)
         for _attempt in range(50):
             self.pump(0.1)
-            if window.chapter_index == 1 and window._document_ready and not window._document_render_pending:
+            # A rendered PDF can be ready before scroll restoration updates the footer.
+            if (window.chapter_index == 1 and window._document_ready and not window._document_render_pending
+                    and not window._restoring):
                 break
+        self.assertFalse(window._restoring)
         self.assertEqual(window.chapter_index, 1)
         self.assertEqual(window._current_page_span.first, 2)
         self.assertEqual(window.page_scale.get_value(), 2)

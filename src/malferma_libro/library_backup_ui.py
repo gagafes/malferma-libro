@@ -18,7 +18,7 @@ class LibraryBackupMixin:
         self.choose_library_backup(restore=True)
 
     def choose_library_backup(self, *, restore):
-        from .app import bind, translated
+        from .app import translated
 
         if (self._closing or self._native_chooser is not None
                 or (self._portal_chooser is not None and self._portal_chooser.active)):
@@ -32,12 +32,14 @@ class LibraryBackupMixin:
                              accept_label=_("Open") if restore else _("Save"), cancel_label=_("Cancel"))
         self._native_chooser = chooser
         archive_filter = Gtk.FileFilter()
-        bind(archive_filter, name="TAR (*.tar)")
-        archive_filter.add_pattern("*.tar")
+        archive_filter.set_name("ZIP / TAR" if restore else "ZIP")
+        archive_filter.add_suffix("zip")
+        if restore:
+            archive_filter.add_suffix("tar")
         chooser.add_filter(archive_filter)
         if not restore:
             stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-            chooser.set_current_name(f"malferma-libro-{stamp}.tar")
+            chooser.set_current_name(f"malferma-libro-{stamp}.zip")
 
         def selected(dialog, response):
             file = dialog.get_file() if response == Gtk.ResponseType.ACCEPT else None
@@ -60,8 +62,8 @@ class LibraryBackupMixin:
         operation = restore_library if restore else export_library
         if not restore:
             self.save_progress()
-            if path.suffix.casefold() != ".tar":
-                path = path.with_name(path.name + ".tar")
+            if path.suffix.casefold() != ".zip":
+                path = path.with_name(path.name + ".zip")
 
         def done(_count):
             if restore:

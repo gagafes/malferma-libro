@@ -5,6 +5,7 @@ import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
+import zipfile
 
 from malferma_libro.library_backup import export_library, restore_library
 from malferma_libro.storage import Library, LibraryError, _CommittedSaveError
@@ -18,7 +19,7 @@ class LibraryBackupTests(unittest.TestCase):
         self.root = Path(temporary.name)
         self.source = Library(self.root / "source")
         self.target = Library(self.root / "target")
-        self.archive = self.root / "backup.tar"
+        self.archive = self.root / "backup.zip"
         book = self.root / "Novel.txt"
         self.text = "A book worth keeping.\n" * 20
         book.write_text(self.text, encoding="utf-8")
@@ -30,8 +31,9 @@ class LibraryBackupTests(unittest.TestCase):
     def test_roundtrip_into_new_location_preserves_bookmarks_and_progress(self):
         self.target.update_settings({"font_size": 27})
         export_library(self.source, self.archive)
-        with tarfile.open(self.archive) as source:
-            manifest = source.extractfile("library.json").read()
+        with zipfile.ZipFile(self.archive) as source:
+            manifest = source.read("library.json")
+            self.assertTrue(all(info.compress_type == zipfile.ZIP_STORED for info in source.infolist()))
             self.assertNotIn(str(self.source.root).encode(), manifest)
         self.assertEqual(restore_library(self.target, self.archive), 1)
         fresh = Library(self.target.root)
@@ -55,13 +57,54 @@ class LibraryBackupTests(unittest.TestCase):
 
     def rewrite_archive(self, replacement):
         export_library(self.source, self.archive)
-        with tarfile.open(self.archive) as source:
-            members = [(member.name, source.extractfile(member).read()) for member in source]
-        with tarfile.open(self.archive, "w", format=tarfile.USTAR_FORMAT) as destination:
+        with zipfile.ZipFile(self.archive) as source:
+            members = [(name, source.read(name)) for name in source.namelist()]
+        with zipfile.ZipFile(self.archive, "w") as destination:
             for name, body in replacement(members):
+                destination.writestr(name, body)
+
+    def test_legacy_tar_restores_by_content_even_after_renaming(self):
+        self.rewrite_archive(lambda entries: entries)
+        with zipfile.ZipFile(self.archive) as source:
+            members = [(name, source.read(name)) for name in source.namelist()]
+        with tarfile.open(self.archive, "w", format=tarfile.USTAR_FORMAT) as destination:
+            for name, body in members:
                 header = tarfile.TarInfo(name)
                 header.size = len(body)
                 destination.addfile(header, io.BytesIO(body))
+        renamed = self.archive.with_suffix(".backup")
+        self.archive.rename(renamed)
+        self.assertEqual(restore_library(self.target, renamed), 1)
+        self.assertEqual(self.target.last_opened_book()["bookmarks"][0]["note"], "Keep this note")
+
+    def test_zip64_archive_and_chunked_manifest_restore(self):
+        with patch("zipfile.ZIP64_LIMIT", 256), patch("malferma_libro.library_backup._CHUNK", 128):
+            export_library(self.source, self.archive)
+            self.assertIn(b"PK\x06\x06", self.archive.read_bytes())
+            self.assertEqual(restore_library(self.target, self.archive), 1)
+        self.assertEqual(Path(self.target.books[0]["path"]).read_text(), self.text)
+
+    def test_backup_manifest_version_remains_explicit(self):
+        self.rewrite_archive(lambda entries: [
+            (entries[0][0], entries[0][1].replace(b'"version": 1', b'"version": 9')), entries[1],
+        ])
+        with self.assertRaisesRegex(LibraryError, "Unknown library file version"):
+            restore_library(self.target, self.archive)
+        self.assertEqual(list(self.target.books_dir.iterdir()), [])
+
+    def test_truncated_zip_does_not_modify_library(self):
+        export_library(self.source, self.archive)
+        self.archive.write_bytes(self.archive.read_bytes()[:-12])
+        with self.assertRaises(LibraryError):
+            restore_library(self.target, self.archive)
+        self.assertFalse(self.target.path.exists())
+        self.assertEqual(list(self.target.books_dir.iterdir()), [])
+
+    def test_zip_is_identified_by_content_not_extension(self):
+        export_library(self.source, self.archive)
+        renamed = self.archive.with_suffix(".tar")
+        self.archive.rename(renamed)
+        self.assertEqual(restore_library(self.target, renamed), 1)
 
     def test_corrupt_content_is_rejected_before_publication(self):
         self.rewrite_archive(lambda entries: [entries[0], (entries[1][0], b"Corrupted copy")])

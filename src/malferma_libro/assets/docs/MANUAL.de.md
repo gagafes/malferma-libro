@@ -666,10 +666,10 @@ Informationsmodi gewählt werden.
 
 ## Speicherort der Daten und Sicherungskopien
 
-Wählen Sie im Hauptmenü **Bibliothek sichern**. Eine `.tar`-Datei enthält
+Wählen Sie im Hauptmenü **Bibliothek sichern**. Eine `.zip`-Datei enthält
 die importierten Bücher, Lesezeichen, Notizen und Lesepositionen. Wählen
 Sie auf dem anderen Rechner **Bibliothek aus Sicherung wiederherstellen**
-und öffnen Sie diese Datei. Die Wiederherstellung ist nur in einer leeren
+und öffnen Sie diese Datei. Ältere TAR-Sicherungen lassen sich ebenfalls öffnen. Die Wiederherstellung ist nur in einer leeren
 Bibliothek möglich. Einstellungen, hinzugefügte Schriften und Piper-Stimmen
 sind nicht enthalten.
 
