@@ -258,6 +258,8 @@ Fensterdarstellung und Buchseite lassen sich getrennt anpassen:
 - Buchschriftart: Systemschrift, Noto Serif, Noto Sans oder Liberation Serif.
   Mitgelieferte ergänzende Schriftarten helfen bei anderen Schriftsystemen.
 - Maximale Textbreite: 480–2400 logische Pixel, standardmäßig 760.
+  Bei automatischen Seitenrändern richtet sich die Zeilenbreite nach der
+  Schriftart und Schriftgröße, ohne die eingestellte Obergrenze zu überschreiten.
   In breiten Fenstern steht die Textspalte mittig. In schmalen Fenstern wird
   sie an den verfügbaren Platz angepasst.
 - Seitenhelligkeit: 30–100 %. Damit wird der Buchinhalt gedämpft, nicht die

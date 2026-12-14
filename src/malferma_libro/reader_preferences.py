@@ -1,6 +1,6 @@
 """Saved reader layout and controls that can be hidden independently."""
 
-from gi.repository import Adw, Gdk, Gtk
+from gi.repository import Adw, Gdk, Gtk, Pango
 
 from .appearance import reading_palette
 from .live_i18n import localized as _
@@ -12,6 +12,9 @@ AUTOMATIC_PAGE_OPTION = 2
 PAGE_TURN_MODES = tuple(PAGE_TURN_DURATIONS_US)
 PAGE_GUTTER = 14
 PAGE_PADDING = 12
+TEXT_MEASURE_CHARACTERS = 68
+CJK_MEASURE_CHARACTERS = 36
+CJK_MEASURE_SAMPLES = {"ja": "読みやすい文章", "ko": "편안한독서", "zh": "舒適的閱讀體驗"}
 
 
 class ReaderPreferencesMixin:
@@ -302,6 +305,7 @@ class ReaderPreferencesMixin:
         self.extra_text_columns = []
         self.text_page_numbers = []
         self._spread_column_positions = ()
+        self._reader_measure_cache = None
         self.text_columns = Gtk.Box(homogeneous=True, spacing=PAGE_GUTTER, vexpand=True, hexpand=True)
         self.text_columns.set_direction(Gtk.TextDirection.LTR)
         column, number = self.numbered_spread_page(self.reader_scroll)
@@ -417,6 +421,38 @@ class ReaderPreferencesMixin:
             self._spread_column_positions = positions
             self.update_page_number()
 
+    def automatic_text_measure(self):
+        """Cache the normal prose measure in logical pixels, not device pixels."""
+        context = self.text_view.get_pango_context()
+        font_map = context.get_font_map()
+        language = self.reader_hyphens_tag.props.language if self.reader_hyphens_tag.props.language_set else "en"
+        size = self.library.settings["font_size"]
+        key = (context.get_serial(), font_map.get_serial() if font_map else 0, language, size)
+        cached = self._reader_measure_cache
+        if cached is not None and cached[0] == key:
+            return cached[1]
+
+        pango_language = Pango.Language.from_string(language)
+        sample = CJK_MEASURE_SAMPLES.get(language.split("-", 1)[0].lower())
+        if sample:
+            # Use full-width script glyphs rather than a Latin sample or a
+            # sample containing word spaces. Include the same fallback fonts.
+            layout = Pango.Layout.new(context)
+            attributes = Pango.AttrList()
+            attributes.insert(Pango.attr_language_new(pango_language))
+            layout.set_attributes(attributes)
+            layout.set_text(sample, -1)
+            measure = CJK_MEASURE_CHARACTERS * layout.get_size()[0] / (len(sample) * Pango.SCALE)
+            minimum = 30 * size
+        else:
+            width = context.get_metrics(None, pango_language).get_approximate_char_width()
+            measure = TEXT_MEASURE_CHARACTERS * width / Pango.SCALE if width > 0 else size * 36
+            minimum = 24 * size
+        # Avoid extreme columns with missing glyphs or unusually wide/narrow fonts.
+        measure = max(minimum, min(52 * size, round(measure)))
+        self._reader_measure_cache = (key, measure)
+        return measure
+
     def reader_text_padding(self, width):
         settings = self.library.settings
         minimum = (min(36, max(8, round(width * 0.045)))
@@ -425,5 +461,5 @@ class ReaderPreferencesMixin:
         minimum = min(minimum, max(0, (width - 100) // 2))
         line_width = settings["reader_width"]
         if settings["auto_text_layout"]:
-            line_width = min(line_width, settings["font_size"] * 36)
+            line_width = min(line_width, self.automatic_text_measure())
         return max(minimum, (width - line_width) // 2)

@@ -129,6 +129,62 @@ class ReaderInterfaceTests(unittest.TestCase):
         w.set_book_direction(True)
         self.assertEqual(w.toc.get_direction(), self.Gtk.TextDirection.RTL)
 
+    def test_automatic_line_width_follows_font_and_keeps_saved_passage(self):
+        self.open_text_book(repetitions=2000)
+        window = self.window
+        window.set_default_size(1200, 720)
+        window.page_layout_options[0].set_active(True)
+        window.auto_text_layout_switch.set_active(True)
+        window.reader_width.set_value(1200)
+        view = window.text_view
+
+        def column_width():
+            return view.get_width() - view.get_left_margin() - view.get_right_margin()
+
+        def select_font(key):
+            window.font_selector.set_selected(window.font_keys.index(key))
+            self.pump(0.55)
+
+        select_font("notoserif")
+        window.restore_position(6000)
+        self.pump(0.55)
+        anchor = window.current_offset()
+        regular = column_width()
+        select_font("liberationserif")
+        self.assertLess(column_width(), regular - 15)
+        first, stop = window.visible_text_offsets()
+        self.assertLessEqual(first, anchor)
+        self.assertGreater(stop, anchor)
+
+        window.reader_width.set_value(480)
+        self.pump(0.55)
+        self.assertLessEqual(column_width(), 481)
+        window.auto_text_layout_switch.set_active(False)
+        window.reader_width.set_value(650)
+        self.pump(0.55)
+        self.assertAlmostEqual(column_width(), 650, delta=1)
+        select_font("notoserif")
+        self.assertAlmostEqual(column_width(), 650, delta=1)
+
+    def test_automatic_line_width_uses_book_language_not_interface_locale(self):
+        self.open_text_book()
+        window = self.window
+        self.assertFalse(window.reader_hyphens_tag.props.language_set)
+        self.assertGreater(window.automatic_text_measure(), 0)
+        self.assertEqual(window._reader_measure_cache[0][2], "en")
+
+        # A book language also applies to the font fallback for ideographs.
+        window.book.language = "zh-Hant"
+        window.display_chapter(0, save=False)
+        self.pump(0.5)
+        measure = window.automatic_text_measure()
+        self.assertEqual(window._reader_measure_cache[0][2], "zh-hant")
+        self.assertGreaterEqual(measure, 30 * window.font_size.get_value_as_int())
+        window.apply_interface_language("de")
+        self.pump(0.5)
+        self.assertEqual(window.automatic_text_measure(), measure)
+        window.apply_interface_language("en")
+
     def test_fb2_literary_blocks_style_without_changing_text_positions(self):
         from malferma_libro.books import load_book
 
