@@ -240,6 +240,20 @@ class ReaderApplication(Adw.Application):
 
     def do_startup(self):
         Adw.Application.do_startup(self)
+        # Native GTK hinting with fractional positions can drop thin strokes,
+        # including in imported or fallback fonts. Keep grayscale antialiasing
+        # and fractional advances, but render the unhinted outlines. Apply the
+        # same policy before any widgets exist; these settings are process-local.
+        settings = Gtk.Settings.get_default()
+        if settings is not None:
+            if settings.find_property("gtk-font-rendering") is not None:
+                # GTK 4.16+ ignores the low-level settings in automatic mode.
+                settings.set_property("gtk-font-rendering", Gtk.FontRendering.MANUAL)
+            settings.set_property("gtk-xft-antialias", 1)
+            settings.set_property("gtk-xft-rgba", "none")
+            settings.set_property("gtk-xft-hinting", 0)
+            settings.set_property("gtk-xft-hintstyle", "hintnone")
+            settings.set_property("gtk-hint-font-metrics", False)
         GLib.set_application_name(APP_NAME)
         Gtk.Window.set_default_icon_name(APP_ID)
         display = Gdk.Display.get_default()

@@ -1,7 +1,5 @@
 """Check real font fallback through Pango without claiming GTK rendering."""
 
-import ctypes
-import ctypes.util
 import os
 import tempfile
 import unittest
@@ -29,38 +27,6 @@ class FontCoverageTests(unittest.TestCase):
             raise unittest.SkipTest("Bundled fonts could not be registered through Fontconfig")
         cls.Pango = Pango
         cls.font_map = PangoCairo.FontMap.get_default()
-
-    def test_liberation_serif_disables_hinting_for_cyrillic_strokes(self):
-        # Check the resolved face, not the catalogue entry (fontconfig applies
-        # rendering policy after matching). GTK coverage here cannot see ink.
-        fontconfig = ctypes.CDLL(ctypes.util.find_library("fontconfig"))
-        pointer = ctypes.c_void_p
-        integer = ctypes.c_int
-        functions = {
-            "FcNameParse": ([ctypes.c_char_p], pointer),
-            "FcConfigSubstitute": ([pointer, pointer, integer], integer),
-            "FcDefaultSubstitute": ([pointer], None),
-            "FcFontMatch": ([pointer, pointer, ctypes.POINTER(integer)], pointer),
-            "FcPatternGetBool": ([pointer, ctypes.c_char_p, integer, ctypes.POINTER(integer)], integer),
-            "FcPatternGetInteger": ([pointer, ctypes.c_char_p, integer, ctypes.POINTER(integer)], integer),
-            "FcPatternDestroy": ([pointer], None),
-        }
-        for name, (arguments, result) in functions.items():
-            function = getattr(fontconfig, name)
-            function.argtypes, function.restype = arguments, result
-        request = fontconfig.FcNameParse(b"Liberation Serif:hinting=true:hintstyle=hintfull")
-        self.assertTrue(request)
-        self.addCleanup(fontconfig.FcPatternDestroy, request)
-        self.assertTrue(fontconfig.FcConfigSubstitute(None, request, 0))  # FcMatchPattern
-        fontconfig.FcDefaultSubstitute(request)
-        value = integer()
-        face = fontconfig.FcFontMatch(None, request, ctypes.byref(value))
-        self.assertTrue(face)
-        self.addCleanup(fontconfig.FcPatternDestroy, face)
-        self.assertEqual(fontconfig.FcPatternGetBool(face, b"hinting", 0, ctypes.byref(value)), 0)
-        self.assertEqual(value.value, 0)
-        self.assertEqual(fontconfig.FcPatternGetInteger(face, b"hintstyle", 0, ctypes.byref(value)), 0)
-        self.assertEqual(value.value, 0)  # FC_HINT_NONE
 
     def test_reader_font_choices_cover_the_supported_scripts(self):
         samples = (

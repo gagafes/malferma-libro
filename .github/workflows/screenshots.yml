@@ -31,6 +31,15 @@ jobs:
           GTK_A11Y: none
           PYTHONPATH: src
         run: xvfb-run -a --server-args='-screen 0 1920x1200x24' dbus-run-session -- /usr/bin/python3 -B packaging/check_gui.py --pattern test_gui_ui.py
+      - name: Check Cyrillic glyph strokes with a system font alias
+        env:
+          GSK_RENDERER: cairo
+          GDK_BACKEND: x11
+          GTK_A11Y: none
+          PYTHONPATH: src
+        run: |
+          xvfb-run -a --server-args='-screen 0 1600x1200x24' dbus-run-session -- /usr/bin/python3 -B packaging/check_text_ink.py --output visual-checks/text-ink.png
+          GDK_SCALE=2 xvfb-run -a --server-args='-screen 0 2560x2048x24' dbus-run-session -- /usr/bin/python3 -B packaging/check_text_ink.py --pages 2 --output visual-checks/text-ink-hidpi.png
       - name: Capture actual application windows
         if: always()
         env:
