@@ -173,8 +173,8 @@ Ctrl+F opens search for the current section:
   in the page-text panel; it is not a highlighted region on the scanned image.
 - CBZ contains page images without a text layer. Searching their contents
   and OCR are not available.
-- In a catalog, search is available if the catalog supplies a compatible
-  search template.
+- Catalogs can be searched using a compatible OPDS template, or by title
+  and author in a complete list of books with no pagination or sections.
 
 Search and additional tools open when needed and do not permanently reduce
 the reading area's height. Escape closes an open popover.
@@ -418,7 +418,9 @@ Set the height of each toolbar and the width of the contents sidebar in their re
 
 ## Online OPDS libraries
 
-Use **Search one catalogue** to pick a single source or **Search all catalogues** for a combined search. A source must advertise OPDS search. Use **Remove catalogue…** to select and confirm a source to remove. Books already imported stay in your library.
+Use **Search one catalogue** to pick a single source or **Search all catalogues** for a combined search. Results appear as sources respond. A complete list of books without
+pagination or sections can be filtered even if the source has no search
+endpoint. Other catalogs can still be browsed. Use **Remove catalogue…** to select and confirm a source to remove. Books already imported stay in your library.
 
 Open **Online libraries** using the button on the left of the top bar. The default list includes Project Gutenberg, English Wikisource, Unglue.it, ManyBooks, Fireside Folio, Ebooks libres et gratuits, textos.info, Wolne Lektury, and Bokselskap.
 Select a catalogue in the sidebar. Its sections and books appear alongside it.

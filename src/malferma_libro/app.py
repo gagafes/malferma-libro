@@ -3081,7 +3081,7 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         self.refresh_catalogs()
         self.set_status(_("Catalog removed from the list."))
 
-    def open_catalog(self, url, remember=True, going_back=False, reset_history=False, source_url=None):
+    def open_catalog(self, url, remember=True, going_back=False, reset_history=False, source_url=None, *, prepared=None):
         self.cancel_catalog_search()
         if getattr(self, "_catalog_token", None) is not None:
             self._catalog_token.cancel()
@@ -3109,6 +3109,10 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
             self._catalog_pending_source_url = None
             self._catalog_search_sources.clear()
             self.render_catalog(page)
+
+        if prepared is not None:
+            loaded(prepared)
+            return
 
         self.run_task(lambda: self._catalog_session.load(requested_source or url, url, cancel=token),
                       loaded, _("Loading catalog…"),
@@ -3283,8 +3287,17 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
                 entries = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
                 group.append(entries)
                 self.append_catalog_entries(entries, page.entries[:30], source_url=url)
-            if page is not None and (len(page.entries) > 30 or page.next_url):
-                group.append(button(_("All catalogue results"), lambda _b: self.open_catalog(address, source_url=url)))
+            if page is None:
+                return
+            if page.next_url:
+                group.append(button(_("All catalogue results"), lambda _b: self.open_catalog(
+                    address, source_url=url, prepared=page)))
+            elif len(page.entries) > 30:
+                def expand(control):
+                    control.set_visible(False)
+                    self.append_catalog_entries(entries, page.entries[30:], source_url=url)
+
+                group.append(button(_("All catalogue results"), expand))
 
         self.run_task(search, ready, _("Book search") + " · " + name,
                       relevant=lambda: serial == self._catalog_serial, token=token,

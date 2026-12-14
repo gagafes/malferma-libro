@@ -203,8 +203,8 @@ Ctrl+F öffnet die Suche für den aktuellen Bereich:
   Seitentext angezeigt; er markiert keine Bildregion im Scan.
 - CBZ-Bildseiten enthalten für die Anwendung keinen Text. Wortsuche und
   Vorlesen stehen dafür nicht zur Verfügung; OCR wird nicht ausgeführt.
-- Im Katalog ist die Suche verfügbar, wenn der Katalog selbst eine
-  unterstützte Suchvorlage bereitstellt.
+- Die Katalogsuche nutzt eine kompatible OPDS-Suchvorlage oder filtert
+  eine vollständige Bücherliste ohne Unterkataloge oder Folgeseiten.
 
 Suche und zusätzliche Werkzeuge werden nur bei Bedarf geöffnet. Sie
 verkleinern die Höhe des Lesebereichs daher nicht dauerhaft. Escape schließt
@@ -493,7 +493,9 @@ Die Höhe der oberen und unteren Leiste und die Breite der Inhaltsleiste lassen 
 
 ## OPDS-Online-Bibliotheken
 
-Mit **Einen Katalog durchsuchen** lässt sich eine Quelle auswählen. Die Suche über alle Kataloge bleibt verfügbar. Die Quelle muss OPDS-Suche anbieten. Mit **Katalog entfernen…** lässt sich ein Katalog auswählen und nach Bestätigung entfernen. Bereits importierte Bücher bleiben in der Bibliothek.
+Mit **Einen Katalog durchsuchen** lässt sich eine Quelle auswählen. Die Suche über alle Kataloge bleibt verfügbar. Ergebnisse erscheinen, sobald die Quellen antworten. Eine vollständige
+Bücherliste ohne Folgeseiten oder Unterkataloge lässt sich auch ohne
+Suchschnittstelle filtern. Andere Kataloge bleiben durchsuchbar über ihre Rubriken. Mit **Katalog entfernen…** lässt sich ein Katalog auswählen und nach Bestätigung entfernen. Bereits importierte Bücher bleiben in der Bibliothek.
 
 Öffnen Sie **Online-Bibliotheken** über die Schaltfläche links in der oberen Leiste. Die Liste enthält Project Gutenberg, das englischsprachige Wikisource, Unglue.it, ManyBooks, Fireside Folio, Ebooks libres et gratuits, textos.info, Wolne Lektury und Bokselskap. Wählen Sie links einen Katalog aus. Seine
 Rubriken und Bücher erscheinen daneben. In einem schmalen Fenster öffnet

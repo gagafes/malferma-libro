@@ -797,6 +797,113 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.assertEqual(window.stack.get_visible_child_name(), "reader")
             self.assertIn("Reading from 2.txt.", window.book.chapters[0].text)
 
+    def test_show_all_search_results_reuses_the_received_page(self):
+        from malferma_libro.opds import CatalogEntry, CatalogPage
+
+        window = self.window
+        with patch.object(window, "restore_catalog"):
+            window.navigate_section("catalogs")
+        window.catalog_search_scope.set_selected(1)
+        window.catalog_search.set_text("Keyword")
+        page = CatalogPage("Matching books", [CatalogEntry(
+            f"Match {index}", "", "", None, []) for index in range(31)
+        ], "https://example.org/search?page=2", None)
+        with patch.object(window._catalog_session, "search", return_value=(page, "https://example.org/search")):
+            window.search_catalog(None)
+            for _attempt in range(30):
+                self.pump(0.1)
+                if not window._tasks:
+                    break
+        row = window.catalog_list.get_row_at_index(0)
+        control = next(child for child in descendants(row) if isinstance(child, self.Gtk.Button))
+        with patch.object(window._catalog_session, "load") as load:
+            control.emit("clicked")
+            self.pump()
+            load.assert_not_called()
+        self.assertIs(window.catalog_page, page)
+        self.assertEqual(len(list(direct_children(window.catalog_list))), 31)
+        self.assertTrue(window.catalog_next.get_sensitive())
+
+    def test_fast_opds_result_downloads_and_opens_while_another_source_waits(self):
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        from threading import Event, Thread
+
+        waiting, release = Event(), Event()
+
+        class CatalogFixture(BaseHTTPRequestHandler):
+            def log_message(self, *_args):
+                pass
+
+            def do_GET(self):
+                content_type = "application/atom+xml"
+                if self.path == "/slow":
+                    waiting.set()
+                    release.wait(10)
+                    body = b"<feed><title>Slow catalog</title></feed>"
+                elif self.path == "/fast":
+                    body = b'<feed><link rel="search" href="/find?q={searchTerms}"/></feed>'
+                elif self.path == "/find?q=Kafka":
+                    body = b"""<feed><entry><title>Kafka fixture</title><link
+                        rel="http://opds-spec.org/acquisition/open-access"
+                        type="text/plain" href="/story.txt"/></entry></feed>"""
+                elif self.path == "/story.txt":
+                    content_type = "text/plain"
+                    body = b"The book opened directly from the OPDS search."
+                else:
+                    self.send_error(404)
+                    return
+                self.send_response(200)
+                self.send_header("Content-Type", content_type)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), CatalogFixture) as server:
+            serving = Thread(target=server.serve_forever, daemon=True)
+            serving.start()
+            try:
+                base = f"http://127.0.0.1:{server.server_port}"
+                for catalog in tuple(self.library.catalogs):
+                    self.window.delete_catalog_url(catalog["url"])
+                self.library.add_catalog("Slow fixture", base + "/slow")
+                self.library.add_catalog("Fast fixture", base + "/fast")
+                window = self.window
+                window.refresh_catalogs()
+                with patch.object(window, "restore_catalog"):
+                    window.navigate_section("catalogs")
+                window.catalog_search.set_text("Kafka")
+                window.catalog_search.emit("activate")
+                self.assertTrue(waiting.wait(5))
+
+                def found_button():
+                    for child in descendants(window.catalog_list):
+                        if isinstance(child, self.Gtk.Button) and any(
+                            isinstance(label, self.Gtk.Label) and label.get_text() == "Download and read"
+                            for label in descendants(child)
+                        ):
+                            return child
+                    return None
+
+                for _attempt in range(50):
+                    self.pump(0.1)
+                    if found_button() is not None:
+                        break
+                control = found_button()
+                self.assertIsNotNone(control)
+                self.assertFalse(release.is_set())
+                control.emit("clicked")
+                for _attempt in range(50):
+                    self.pump(0.1)
+                    if window.stack.get_visible_child_name() == "reader":
+                        break
+                self.assertEqual(window.stack.get_visible_child_name(), "reader")
+                self.assertIn("The book opened directly", window.book.chapters[0].text)
+                self.assertEqual(len(self.library.books), 1)
+            finally:
+                release.set()
+                server.shutdown()
+                serving.join(timeout=3)
+
     def test_catalogue_search_scope_and_remove_dialog(self):
         from malferma_libro.opds import CatalogEntry, CatalogPage
 

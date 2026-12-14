@@ -7,7 +7,7 @@ redirects. HTTP remains available for local catalogs such as Calibre.
 from __future__ import annotations
 
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from threading import Lock
 from time import monotonic
 from http.client import IncompleteRead
@@ -16,6 +16,7 @@ from pathlib import Path
 import os
 import re
 import tempfile
+import unicodedata
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, unquote, urljoin, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request
@@ -49,6 +50,9 @@ MAX_FILENAME_BYTES = 255
 _COLLISION_SUFFIX = " (9999)"
 USER_AGENT = f"MalfermaLibro/{__version__} (+https://github.com/gagafes/malferma-libro)"
 _XML_BASE = "{http://www.w3.org/XML/1998/namespace}base"
+# The advertised Project Gutenberg descriptor currently returns HTTP 404.
+# The built-in root itself accepts a keyword query and returns Atom.
+_GUTENBERG_ROOT = "https://www.gutenberg.org/ebooks/search.opds/"
 _ATOM_TYPES = {"application/atom+xml", "application/xml", "text/xml"}
 _CATALOG_RELS = {
     "subsection", "alternate", "http://opds-spec.org/subsection",
@@ -522,44 +526,99 @@ def parse_catalog(data: bytes, base_url: str, *, cancel=None) -> CatalogPage:
     return CatalogPage(_child_text(root, "title") or _("Catalog"), entries, next_url, search_url, search_description)
 
 
-def _search_template(root_url, root, cancel):
-    template = root.search_url
-    defaults = {
+def _same_origin_https(root_url, url):
+    root, target = urlsplit(root_url), urlsplit(url)
+    if (root.scheme == "https" and target.scheme == "http"
+            and root.hostname == target.hostname and root.port in (None, 443)
+            and target.port is None):
+        return target._replace(scheme="https").geturl()
+    return url
+
+
+def _keyword_template(root_url, template, defaults=None):
+    if not template or not re.search(r"\{searchTerms\??\}", template):
+        return None
+    values = {
         "count": "100", "startIndex": "0", "startPage": "0",
         "language": "*", "inputEncoding": "UTF-8", "outputEncoding": "UTF-8",
     }
-    if not template and root.search_description:
-        limit = 128 * 1024
-        with _open_url(root.search_description, "application/opensearchdescription+xml",
-                       cancel=cancel, limit=limit) as response:
-            base = response.geturl()
-            raw = _read_bounded(response, limit, cancel=cancel)
-        description = parse_xml(raw, max_nodes=1024, max_depth=32)
-        if _local_name(description) == "OpenSearchDescription":
-            for node in _children(description, "Url"):
-                if _mime(node.get("type", "")) in _ATOM_TYPES and node.get("method", "GET").upper() == "GET":
-                    candidate = node.get("template", "")
-                    if "{searchTerms}" in candidate or "{searchTerms?}" in candidate:
-                        template = _resolve_url(candidate, base)
-                        if template:
-                            for key, attribute in (("startIndex", "indexOffset"), ("startPage", "pageOffset")):
-                                value = node.get(attribute, "")
-                                if re.fullmatch(r"[0-9]{1,9}", value):
-                                    defaults[key] = value
-                            break
-    if not template:
-        raise OPDSError(_("This catalogue does not offer OPDS search."))
+    values.update(defaults or {})
     template = template.replace("{searchTerms?}", "{searchTerms}")
-    for key, value in defaults.items():
+    for key, value in values.items():
         encoded = quote(value, safe="")
         template = template.replace("{" + key + "}", encoded).replace("{" + key + "?}", encoded)
+    parts = urlsplit(template)
+    # OPDS 1.2 explicitly allows keyword-only search with Atom metadata
+    # fields omitted. Do not remove arbitrary required extensions or path parts.
+    query = "&".join(pair for pair in parts.query.split("&") if not re.fullmatch(
+        r"[^=]*=\{atom:(?:author|contributor|title)\??\}", pair))
+    template = parts._replace(query=query).geturl()
     template = re.sub(r"\{[A-Za-z0-9_:.-]+\?\}", "", template)
-    root_parts, target = urlsplit(root_url), urlsplit(template)
-    if (root_parts.scheme == "https" and target.scheme == "http"
-            and root_parts.hostname == target.hostname and root_parts.port in (None, 443)
-            and target.port is None):
-        template = target._replace(scheme="https").geturl()
-    return template
+    remaining = template.replace("{searchTerms}", "")
+    if "{" in remaining or "}" in remaining:
+        return None
+    return _same_origin_https(root_url, template)
+
+
+def _search_template(root_url, root, cancel):
+    template = _keyword_template(root_url, root.search_url)
+    if template:
+        return template
+    if root.search_description:
+        limit = 128 * 1024
+        try:
+            with _open_url(_same_origin_https(root_url, root.search_description),
+                           "application/opensearchdescription+xml",
+                           cancel=cancel, limit=limit) as response:
+                base = _validate_url(response.geturl())
+                raw = _read_bounded(response, limit, cancel=cancel)
+            check_cancel(cancel)
+            description = parse_xml(raw, max_nodes=1024, max_depth=32)
+        except (URLError, OSError, TimeoutError) as exc:
+            check_cancel(cancel)
+            raise _network_error(exc) from exc
+        except OPDSError:
+            raise
+        except (ET.ParseError, LookupError, ValueError) as exc:
+            raise OPDSError(_("The server returned a malformed XML catalog.")) from exc
+        if _local_name(description) == "OpenSearchDescription":
+            urls = _CatalogURLs(cancel)
+            base = urls.base(description, base)
+            for node in _children(description, "Url"):
+                check_cancel(cancel)
+                if _mime(node.get("type", "")) not in _ATOM_TYPES or node.get("method", "GET").upper() != "GET":
+                    continue
+                candidate = urls.resolve(node.get("template", ""), urls.base(node, base))
+                defaults = {}
+                for key, attr in (("startIndex", "indexOffset"), ("startPage", "pageOffset")):
+                    value = node.get(attr, "")
+                    if re.fullmatch(r"[0-9]{1,9}", value):
+                        defaults[key] = value
+                template = _keyword_template(root_url, candidate, defaults)
+                if template:
+                    return template
+    if root.search_url or root.search_description:
+        raise OPDSError(_("The catalogue requires additional search parameters."))
+    raise OPDSError(_("This catalogue does not offer OPDS search."))
+
+
+def _flat_book_feed(page):
+    return bool(page.entries and not page.next_url and not page.search_url and not page.search_description
+                and all(entry.downloads for entry in page.entries))
+
+
+def _filter_book_feed(page, query, cancel):
+    def normalized(text):
+        return unicodedata.normalize("NFC", text).casefold()
+
+    tokens = normalized(query).split()
+    matches = []
+    for entry in page.entries:
+        check_cancel(cancel)
+        text = normalized(f"{entry.title} {entry.author}")
+        if tokens and all(token in text for token in tokens):
+            matches.append(entry)
+    return replace(page, entries=matches)
 
 
 class CatalogSession:
@@ -569,6 +628,7 @@ class CatalogSession:
         self._lock = Lock()
         self._templates = OrderedDict()
         self._pages = OrderedDict()
+        self._flat_feeds = OrderedDict()
 
     def _get(self, cache, key):
         with self._lock:
@@ -591,6 +651,7 @@ class CatalogSession:
     def forget(self, root_url):
         with self._lock:
             self._templates.pop(root_url, None)
+            self._flat_feeds.pop(root_url, None)
             for key in list(self._pages):
                 if key[0] == root_url:
                     del self._pages[key]
@@ -598,36 +659,40 @@ class CatalogSession:
     def load(self, root_url, url, *, cancel=None):
         check_cancel(cancel)
         key = (root_url, url)
+        is_root = root_url == url
         page = self._get(self._pages, key)
+        if page is None and is_root:
+            page = self._get(self._flat_feeds, root_url)
         if page is None:
             page = fetch_catalog(url, cancel=cancel)
             check_cancel(cancel)
-            if root_url == url and page.search_url:
-                template = _search_template(root_url, page, cancel)
+            if is_root and (template := _keyword_template(root_url, page.search_url)):
                 self._put(self._templates, root_url, template, 600, 64)
-            # Avoid retaining entire large feeds between visits.
+            # Retain small pages for revisits. A few complete book roots can
+            # also be reused as bounded local indexes until their short TTL.
             if len(page.entries) <= 100 and sum(len(e.summary) for e in page.entries) <= 100_000:
                 self._put(self._pages, key, page, 60, 16)
+            elif is_root and _flat_book_feed(page):
+                self._put(self._flat_feeds, root_url, page, 120, 3)
         return page
 
     def search(self, root_url, query, *, cancel=None):
         check_cancel(cancel)
+        if root_url == _GUTENBERG_ROOT:
+            url = root_url + "?query=" + quote(query, safe="")
+            return self.load(root_url, url, cancel=cancel), url
         template = self._get(self._templates, root_url)
         if template is None:
             root = self.load(root_url, root_url, cancel=cancel)
+            if _flat_book_feed(root):
+                return _filter_book_feed(root, query, cancel), root_url
             template = self._get(self._templates, root_url)
             if template is None:
                 template = _search_template(root_url, root, cancel)
                 check_cancel(cancel)
                 self._put(self._templates, root_url, template, 600, 64)
         url = template.replace("{searchTerms}", quote(query, safe=""))
-        if "{" in url or "}" in url:
-            raise OPDSError(_("The catalogue requires additional search parameters."))
-        try:
-            return self.load(root_url, url, cancel=cancel), url
-        except OPDSError:
-            self.forget(root_url)
-            raise
+        return self.load(root_url, url, cancel=cancel), url
 
 
 def search_source(root_url, query, *, cancel=None):
