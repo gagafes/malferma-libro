@@ -51,6 +51,7 @@ MAX_ZIP_ENTRIES = 10_000
 MAX_ZIP_DIRECTORY_BYTES = 8 * 1024 * 1024
 MAX_XML_DEPTH = 128
 MAX_XML_NODES = 200_000
+MAX_LITERARY_BLOCKS = 4096
 MAX_TEXT_CHARS = 32 * 1024 * 1024
 MAX_IMAGE_REFERENCE_CHARS = 4096
 _XML_TOKENS = re.compile(
@@ -107,6 +108,7 @@ class Chapter:
     links: list[BookLink] = field(default_factory=list)
     headings: list[tuple[int, int, int]] = field(default_factory=list)
     display_title: str = ""
+    literary_blocks: list[tuple[int, int, str]] = field(default_factory=list)
 
 
 @dataclass
@@ -411,6 +413,7 @@ class _TextHTML(HTMLParser):
         self.hidden: list[str] = []
         self.heading_parts: list[str] = []
         self.heading_levels: list[int] = []
+        self.literary_kinds: list[str] = []
         self.heading = ""
         self.heading_tag: str | None = None
         self.pre_depth = 0
@@ -518,6 +521,19 @@ class _TextHTML(HTMLParser):
             self.heading_levels.append(int(level) if level in {"1", "2", "3", "4", "5", "6"} else 2)
             self.note_positions[("heading-start", index)] = self.length
             self.note_frames.setdefault(len(self.elements), []).append(("heading-end", index))
+        if tag in {"article", "aside", "blockquote", "div", "p", "section"}:
+            roles = set((attributes.get("role") or "").split())
+            types = set((attributes.get("epub:type") or "").split())
+            literary = (
+                "epigraph" if "doc-epigraph" in roles or types & {"epigraph", "z3998:epigraph"}
+                else "verse" if types & {"poem", "verse", "stanza", "z3998:poem", "z3998:verse", "z3998:stanza"}
+                else "quote" if tag == "blockquote" else ""
+            )
+            if literary and len(self.literary_kinds) < MAX_LITERARY_BLOCKS:
+                index = len(self.literary_kinds)
+                self.literary_kinds.append(literary)
+                self.note_positions[("literary-start", index)] = self.length
+                self.note_frames.setdefault(len(self.elements), []).append(("literary-end", index))
         if tag in {"h1", "h2", "h3", "h4", "h5", "h6"} and not self.heading:
             self.heading_tag = tag
             self.heading_parts = []
@@ -581,18 +597,23 @@ class _HTMLContent:
     note_links: list[tuple[int, int, str, bool]] = field(default_factory=list)
     note_ends: dict[str, int] = field(default_factory=dict)
     headings: list[tuple[int, int, int]] = field(default_factory=list)
+    literary_blocks: list[tuple[int, int, str]] = field(default_factory=list)
 
 
-def heading_ranges(text, positions, levels):
+def _styled_ranges(text, positions, kinds, prefix):
     result = []
-    for index, level in enumerate(levels):
-        start = positions[("heading-start", index)]
-        end = positions.get(("heading-end", index), start)
+    for index, kind in enumerate(kinds):
+        start = positions[(prefix + "-start", index)]
+        end = positions.get((prefix + "-end", index), start)
         while end > start and text[end - 1].isspace():
             end -= 1
         if start < end:
-            result.append((start, end, level))
+            result.append((start, end, kind))
     return result
+
+
+def heading_ranges(text, positions, levels):
+    return _styled_ranges(text, positions, levels, "heading")
 
 
 def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLContent:
@@ -628,7 +649,8 @@ def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLCont
     ends = {key[1]: offset for key, offset in mapped.items()
             if isinstance(key, tuple) and key[0] == "target"}
     return _HTMLContent(text, parser.heading, anchors, parser.anchor_kinds, kind, images, links, ends,
-                        heading_ranges(text, mapped, parser.heading_levels))
+                        heading_ranges(text, mapped, parser.heading_levels),
+                        _styled_ranges(text, mapped, parser.literary_kinds, "literary"))
 
 
 def _html(data: bytes, label: str) -> tuple[str, str]:
@@ -881,7 +903,7 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
             kind = content.kind or _title_kind(content.heading) or title_kind or "chapter"
             levels = [link.level for link in document_links]
             chapters.append(Chapter(chapter_title, content.text, kind, min(levels, default=0), content.anchors, images,
-                                    headings=content.headings))
+                                    headings=content.headings, literary_blocks=content.literary_blocks))
             locations.setdefault(chapter_path, len(chapters) - 1)
             details[chapter_path] = content
 
@@ -1007,12 +1029,15 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                 image_loader: Callable[[str], ImageData | None] | None = None,
                 images: list[InlineImage] | None = None,
                 references: list[tuple[int, int, str]] | None = None,
-                note_targets: dict[str, str] | None = None) -> tuple[str, dict[str, int], dict[int, int]]:
+                note_targets: dict[str, str] | None = None,
+                literary_blocks: list[tuple[int, int, str]] | None = None) -> tuple[str, dict[str, int], dict[int, int]]:
     parts: list[str] = []
     positions: dict[object, int] = {}
     length = 0
     artwork: list[tuple[ImageData, str]] = []
     links: list[str] = []
+    kinds: list[str] = []
+    literary_tags = {"epigraph": "epigraph", "cite": "quote", "stanza": "stanza"}
     blocks = {"p", "title", "subtitle", "v", "stanza", "poem", "cite", "epigraph", "text-author", "annotation", "section"}
 
     def append(value: str) -> None:
@@ -1037,6 +1062,11 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
             return
         if tag in blocks:
             append("\n\n")
+        literary_index = None
+        if literary_blocks is not None and tag in literary_tags and len(kinds) < MAX_LITERARY_BLOCKS:
+            literary_index = len(kinds)
+            kinds.append(literary_tags[tag])
+            positions[("literary-start", literary_index)] = length
         if node.get("id"):
             positions.setdefault(node.attrib["id"], length)
         if tag == "section":
@@ -1059,6 +1089,8 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                 append(child.tail)
         if link is not None:
             positions[("link-end", link)] = length
+        if literary_index is not None:
+            positions[("literary-end", literary_index)] = length
         if note_targets is not None and tag == "section" and node.get("id"):
             positions[("note-end", node.attrib["id"])] = length
         if tag in blocks:
@@ -1066,6 +1098,8 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
 
     visit(element, is_root=True)
     text, mapped = _clean_positions("".join(parts), positions)
+    if literary_blocks is not None:
+        literary_blocks.extend(_styled_ranges(text, mapped, kinds, "literary"))
     anchors = {key: offset for key, offset in mapped.items() if isinstance(key, str)}
     sections = {key[1]: offset for key, offset in mapped.items() if isinstance(key, tuple) and key[0] == "section"}
     if images is not None:
@@ -1163,7 +1197,9 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
             return
         images: list[InlineImage] = []
         references: list[tuple[int, int, str]] = []
-        text, anchors, _positions = _fb2_render(node, image_loader=load_image, images=images, references=references)
+        literary_blocks: list[tuple[int, int, str]] = []
+        text, anchors, _positions = _fb2_render(node, image_loader=load_image, images=images,
+                                                references=references, literary_blocks=literary_blocks)
         chapter_index = len(chapters)
         entry = None
         if text or images:
@@ -1171,7 +1207,7 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
             # links, narration and reading positions count body characters.
             heading = source_title if source_title != text.partition("\n")[0] else ""
             chapter = Chapter(chapter_title, text, kind, max(0, level), anchors, images,
-                              display_title=heading)
+                              display_title=heading, literary_blocks=literary_blocks)
             append_chapter(chapter)
             if references:
                 pending_links.append((chapter, references))

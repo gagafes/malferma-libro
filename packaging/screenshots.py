@@ -271,6 +271,10 @@ def _check_fixture(root, scene):
         path = root / "Morning.fb2"
         content = ('<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">'
                    '<body><section><title><p>Утро в городе</p></title>'
+                   '<epigraph><p>Город ещё спал.</p></epigraph>'
+                   '<poem><stanza><v>Свет на крышах домов,</v><v>тихий шаг за окном.</v></stanza>'
+                   '<stanza><v>На пустой площади утро.</v></stanza></poem>'
+                   '<cite><p>В знакомом квартале открывалось первое кафе.</p></cite>'
                    + f"<p>{prose}</p>" * 10 + "</section></body></FictionBook>")
     else:
         path = root / "Morning.md"

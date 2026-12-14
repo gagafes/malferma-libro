@@ -129,6 +129,49 @@ class ReaderInterfaceTests(unittest.TestCase):
         w.set_book_direction(True)
         self.assertEqual(w.toc.get_direction(), self.Gtk.TextDirection.RTL)
 
+    def test_fb2_literary_blocks_style_without_changing_text_positions(self):
+        from malferma_libro.books import load_book
+
+        path = self.root / "typography.fb2"
+        path.write_text(
+            "<FictionBook><body><section><title><p>Chapter</p></title>"
+            "<epigraph><p>Opening epigraph</p></epigraph>"
+            "<poem><stanza><v>Verse one</v><v>Verse two</v></stanza>"
+            "<stanza><v>Verse three</v></stanza></poem>"
+            "<cite><p>Some quotation</p></cite><p id='after'>Ordinary prose</p>"
+            "</section></body></FictionBook>", encoding="utf-8")
+        book = load_book(path)
+        chapter = book.chapters[0]
+        record = self.library.import_book(path, book)
+        bookmark = chapter.anchors["after"]
+        self.library.add_bookmark(record["id"], 0, bookmark, "Prose", note="Keep this note")
+        window = self.window
+        window.show_book(record, book)
+        window.justify_switch.set_active(True)
+        window.font_size.set_value(window.font_size.get_value() + 4)
+        self.pump(0.5)
+
+        for sample, tag in (("Opening epigraph", "epigraph"), ("Some quotation", "quote"),
+                            ("Verse one", "stanza"), ("Verse two", "stanza"), ("Verse three", "stanza")):
+            iterator = window.reader_iter_at_offset(chapter.text.index(sample), after_images=True)
+            self.assertTrue(iterator.has_tag(window.literary_tags[tag]), sample)
+        self.assertEqual(window.literary_tags["stanza"].props.justification, self.Gtk.Justification.LEFT)
+        self.assertGreater(window.literary_tags["stanza"].props.left_margin, window.text_view.get_left_margin())
+        self.assertGreater(window.literary_tags["quote"].props.right_margin, window.text_view.get_right_margin())
+        start, end = window.buffer.get_bounds()
+        self.assertIn("Verse one\n\nVerse two\n\nVerse three", window.buffer.get_text(start, end, True))
+        self.assertIn("Verse one\nVerse two\n\nVerse three", window.buffer.get_text(start, end, False))
+        first, second, third = (
+            window.text_view.get_iter_location(window.reader_iter_at_offset(chapter.text.index(sample))).y
+            for sample in ("Verse one", "Verse two", "Verse three")
+        )
+        self.assertGreater(second, first)
+        self.assertGreater(third - second, second - first)
+        self.assertEqual(window.reader_text_offset(window.reader_iter_at_offset(bookmark)), bookmark)
+        mark = record["bookmarks"][0]
+        self.assertEqual((mark["offset"], mark["note"]), (bookmark, "Keep this note"))
+        self.assertEqual(chapter.text[mark["offset"]:], "Ordinary prose")
+
     def test_document_paintable_keeps_static_flags_and_logical_dimensions(self):
         from malferma_libro.app import DocumentPaintable
 

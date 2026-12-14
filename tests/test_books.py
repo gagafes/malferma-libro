@@ -92,6 +92,38 @@ class BookLoadingTests(unittest.TestCase):
         self.assertEqual(book.outline[-1].kind, "notes")
         self.assertIn("n1", book.chapters[-1].anchors)
 
+    def test_literary_blocks_in_fb2_keep_canonical_text_and_anchors(self):
+        xml = """<FictionBook><description><title-info><book-title>Fixture</book-title>
+        </title-info></description><body><section><title><p>Chapter</p></title>
+        <epigraph><p>Épigraphe.</p></epigraph><p>Prose <a href="#later">link</a>.</p>
+        <poem><stanza><v>Строка один</v><v>Строка два</v></stanza>
+        <stanza><v>Строка три</v></stanza></poem>
+        <cite><p>Quotation.</p></cite><p id="later">Continue.</p>
+        </section></body></FictionBook>"""
+        chapter = load_book(self.write("literary.fb2", xml)).chapters[0]
+        self.assertEqual(chapter.text,
+                         "Épigraphe.\n\nProse link.\n\nСтрока один\n\nСтрока два\n\nСтрока три"
+                         "\n\nQuotation.\n\nContinue.")
+        self.assertEqual([(kind, chapter.text[start:end]) for start, end, kind in chapter.literary_blocks],
+                         [("epigraph", "Épigraphe."), ("stanza", "Строка один\n\nСтрока два"),
+                          ("stanza", "Строка три"), ("quote", "Quotation.")])
+        self.assertEqual(chapter.anchors["later"], chapter.text.index("Continue."))
+        self.assertEqual(chapter.links[0].offset, chapter.anchors["later"])
+
+    def test_literary_blocks_in_epub_use_explicit_semantics_not_css_classes(self):
+        xhtml = """<html xmlns:epub="http://www.idpf.org/2007/ops"><body>
+        <blockquote epub:type="epigraph"><p>Épigraphe.</p></blockquote>
+        <blockquote><p>Quotation.</p></blockquote>
+        <div epub:type="z3998:poem">First<br/>Second</div>
+        <p class="verse" id="later">Ordinary paragraph.</p>
+        </body></html>"""
+        chapter = load_book(write_epub(self.root / "literary.epub", overrides={
+            "OPS/chapter.xhtml": xhtml,
+        })).chapters[0]
+        self.assertEqual([(kind, chapter.text[start:end]) for start, end, kind in chapter.literary_blocks],
+                         [("epigraph", "Épigraphe."), ("quote", "Quotation."), ("verse", "First\nSecond")])
+        self.assertEqual(chapter.anchors["later"], chapter.text.index("Ordinary paragraph."))
+
     def test_compressed_fb2_loads_without_extracting_files(self):
         path = self.root / "poem.fb2.zip"
         with zipfile.ZipFile(path, "w") as archive:

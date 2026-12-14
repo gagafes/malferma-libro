@@ -1065,6 +1065,17 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
             "rtl": self.buffer.create_tag("reader-rtl", direction=Gtk.TextDirection.RTL,
                                           justification=Gtk.Justification.LEFT),
         }
+        self.literary_tags = {
+            kind: self.buffer.create_tag(f"literary-{kind}", indent=0,
+                                         left_margin=20, right_margin=20,
+                                         justification=Gtk.Justification.LEFT,
+                                         pixels_above_lines=0, pixels_below_lines=0)
+            for kind in ("quote", "epigraph", "verse", "stanza")
+        }
+        self.literary_tags["epigraph"].set_property("style", Pango.Style.ITALIC)
+        for kind in ("verse", "stanza"):
+            self.literary_tags[kind].set_property("insert-hyphens", False)
+        self._verse_separator_tag = self.buffer.create_tag("literary-verse-separator", invisible=True)
         self.heading_tags = tuple(
             self.buffer.create_tag(f"heading-{level}", scale=scale, weight=Pango.Weight.MEDIUM,
                                    indent=0, pixels_above_lines=8, pixels_below_lines=6)
@@ -2175,6 +2186,19 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
             self.buffer.apply_tag(self.heading_tags[min(5, max(0, chapter.level))],
                                   self.buffer.get_start_iter(), self.buffer.get_iter_at_offset(len(prefix) - 1))
         if chapter:
+            for start, end, kind in chapter.literary_blocks:
+                self.buffer.apply_tag(self.literary_tags[kind],
+                                      self.reader_iter_at_offset(start, after_images=True),
+                                      self.reader_iter_at_offset(end))
+                if kind == "stanza":
+                    # FB2's canonical plain text has paragraph separators between
+                    # verse lines. Hide the extra separator only inside a stanza,
+                    # so bookmarks, links, search and saved offsets still agree.
+                    for gap in re.finditer(r"\n\n", chapter.text[start:end]):
+                        offset = start + gap.start() + 1
+                        self.buffer.apply_tag(self._verse_separator_tag,
+                                              self.reader_iter_at_offset(offset, after_images=True),
+                                              self.reader_iter_at_offset(offset + 1))
             for start, end, level in chapter.headings:
                 self.buffer.apply_tag(self.heading_tags[level - 1],
                                       self.reader_iter_at_offset(start, after_images=True),
@@ -2725,6 +2749,13 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
             self._reader_layout_key = key
             self._text_geometry = None
             _clock.request_phase(Gdk.FrameClockPhase.LAYOUT)
+            # TextTag paragraph margins override TextView's margins. Keep
+            # styled blocks inside the same column, including on wide windows.
+            inset = max(0, min(30, (width - 2 * padding - 96) // 2, width // 24))
+            for tag in self.literary_tags.values():
+                if tag.props.left_margin != padding + inset:
+                    tag.set_property("left-margin", padding + inset)
+                    tag.set_property("right-margin", padding + inset)
             for view, actual_width in zip(active_views, widths):
                 view.set_left_margin(padding)
                 view.set_right_margin(padding + max(0, actual_width - width))
