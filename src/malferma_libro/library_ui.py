@@ -333,7 +333,8 @@ class LibraryMixin:
 
         def load():
             token.check()
-            book = load_book(item["path"], cancel=token)
+            options = {"source_name": item["source_name"]} if item.get("source_name") else {}
+            book = load_book(item["path"], cancel=token, **options)
             token.check()
             return book
 

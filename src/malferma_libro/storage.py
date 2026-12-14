@@ -240,9 +240,21 @@ def _timestamp(value: Any) -> float | None:
         return None
 
 
+def _source_name(name: Any) -> str | None:
+    if (isinstance(name, str) and 0 < len(name) <= 255 and "/" not in name
+            and "\\" not in name and not any(ord(char) < 32 or ord(char) == 127 for char in name)
+            and Path(name).suffix.lower() in {".html", ".htm", ".xhtml"}):
+        return name
+    return None
+
+
 def _book_metadata(book: dict[str, Any]) -> dict[str, Any]:
     """Normalize optional additions without invalidating an older library."""
     result = dict(book)
+    if book["format"].casefold() == "html" and (source_name := _source_name(book.get("source_name"))):
+        result["source_name"] = source_name
+    else:
+        result.pop("source_name", None)
     default_status = "reading" if book["chapter"] or book["offset"] else "unread"
     status = book.get("reading_status")
     result["reading_status"] = status if isinstance(status, str) and status in READING_STATUSES else default_status
@@ -732,8 +744,10 @@ class Library:
             # Parse the managed copy outside the metadata lock in that case.
             from .books import load_book
 
-            book = (load_book(record["path"], cancel=cancel) if cancel is not None
-                    else load_book(record["path"]))
+            options = {"cancel": cancel} if cancel is not None else {}
+            if source_name := record.get("source_name"):
+                options["source_name"] = source_name
+            book = load_book(record["path"], **options)
         if book.pdf_document is not None:
             book.pdf_document = book.pdf_document.with_path(record["path"])
         if book.djvu_document is not None:
@@ -811,7 +825,10 @@ class Library:
                     # compressed FB2, even if the incoming file was renamed.
                     canonical = staging / (source.stem + parse_suffix)
                     temporary = temporary.rename(canonical)
-                book = load_book(temporary, cancel=cancel) if cancel is not None else load_book(temporary)
+                options = {"cancel": cancel} if cancel is not None else {}
+                if existing and (source_name := existing.get("source_name")):
+                    options["source_name"] = source_name
+                book = load_book(temporary, **options)
             check_cancel(cancel)
             with self._lock:
                 # This is the last cancellation boundary. A completed commit
@@ -835,6 +852,16 @@ class Library:
                         except Exception:
                             existing["path"] = previous_path
                             raise
+                    if (existing["format"].casefold() == "html" and not existing.get("source_name")
+                            and (source_name := _source_name(source.name))):
+                        existing["source_name"] = source_name
+                        try:
+                            self.save()
+                        except _CommittedSaveError:
+                            raise
+                        except Exception:
+                            existing.pop("source_name", None)
+                            raise
                     return existing, book
                 managed = self.books_dir / (book_id + suffix)
                 os.replace(temporary, managed)
@@ -854,6 +881,8 @@ class Library:
                     "last_opened_at": "",
                     "progress_percent": 0.0,
                 }
+                if book.format.casefold() == "html" and (source_name := _source_name(source.name)):
+                    record["source_name"] = source_name
                 self.books.append(record)
                 try:
                     self.save()

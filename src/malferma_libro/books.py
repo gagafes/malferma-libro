@@ -165,7 +165,8 @@ def _merge_image_only_chapters(chapters: list[Chapter], outline: list[Navigation
         deltas[index] = delta
         image_groups[new_indices[target]].extend(
             InlineImage(image.offset + delta, image.image, image.alt,
-                        tuple(position + delta for position in image.caption) if image.caption else None)
+                        tuple(position + delta for position in image.caption) if image.caption else None,
+                        image.caption_text)
             for image in chapter.images)
         if target != index:
             for anchor, offset in chapter.anchors.items():
@@ -1087,7 +1088,7 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
     parts: list[str] = []
     positions: dict[object, int] = {}
     length = 0
-    artwork: list[tuple[ImageData, str]] = []
+    artwork: list[tuple[ImageData, str, str]] = []
     links: list[str] = []
     kinds: list[str] = []
     literary_tags = {"epigraph": "epigraph", "cite": "quote", "stanza": "stanza"}
@@ -1098,17 +1099,21 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
         parts.append(value)
         length += len(value)
 
-    def visit(node: ET.Element, *, is_root: bool = False) -> None:
+    def visit(node: ET.Element, *, is_root: bool = False, parent: str = "") -> None:
         tag = _local(node.tag)
         if (tag == "section" and not is_root and not include_sections) or tag == "binary":
             return
         if tag == "image":
+            if identifier := node.get("id"):
+                positions.setdefault(identifier, length)
             if image_loader is not None and images is not None:
                 href = node.get("{http://www.w3.org/1999/xlink}href") or node.get("href", "")
                 image = image_loader(href)
                 if image is not None:
                     positions[("image", len(artwork))] = length
-                    artwork.append((image, node.get("alt", "")[:4096]))
+                    caption = (" ".join(node.get("title", "")[:4096].split())
+                               if parent in {"section", "body"} else "")
+                    artwork.append((image, node.get("alt", "")[:4096], caption))
             return
         if tag == "empty-line":
             append("\n\n")
@@ -1133,11 +1138,21 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                 positions[("link-start", link)] = length
         if node.text:
             append(node.text)
+        previous_image = None
         for child in node:
+            child_tag = _local(child.tag)
             # The root title supplies the chapter's navigation label. Nested
             # note/poem titles remain in the reading text exactly once.
-            if not (is_root and _local(child.tag) == "title"):
-                visit(child)
+            if not (is_root and child_tag == "title"):
+                previous_count, start = len(artwork), length
+                visit(child, parent=tag)
+                if previous_image is not None and child_tag in {"p", "subtitle"}:
+                    positions[("caption-start", previous_image)] = start
+                    positions[("caption-end", previous_image)] = length
+                previous_image = (previous_count if child_tag == "image" and len(artwork) > previous_count
+                                  and artwork[previous_count][2] and not (child.tail or "").strip() else None)
+            else:
+                previous_image = None
             if child.tail:
                 append(child.tail)
         if link is not None:
@@ -1156,7 +1171,17 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
     anchors = {key: offset for key, offset in mapped.items() if isinstance(key, str)}
     sections = {key[1]: offset for key, offset in mapped.items() if isinstance(key, tuple) and key[0] == "section"}
     if images is not None:
-        images.extend(InlineImage(mapped[("image", index)], image, alt) for index, (image, alt) in enumerate(artwork))
+        for index, (image, alt, title) in enumerate(artwork):
+            caption = None
+            if (start := mapped.get(("caption-start", index))) is not None:
+                end = mapped[("caption-end", index)]
+                while start < end and text[start].isspace():
+                    start += 1
+                while end > start and text[end - 1].isspace():
+                    end -= 1
+                if end - start == len(title) and text.startswith(title, start):
+                    caption, title = (start, end), ""
+            images.append(InlineImage(mapped[("image", index)], image, alt, caption, title))
     if references is not None:
         references.extend((mapped[("link-start", index)], mapped[("link-end", index)], target)
                           for index, target in enumerate(links))
@@ -1339,7 +1364,7 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
                 "FB2", outline=outline, cover=cover, language=language)
 
 
-def load_book(path: Path | str, *, cancel=None) -> Book:
+def load_book(path: Path | str, *, cancel=None, source_name: str | None = None) -> Book:
     """Load supported text books and fixed-layout documents, raising BookError.
 
     PDF and DjVu loading reads metadata only. Page text and raster images are
@@ -1389,7 +1414,7 @@ def load_book(path: Path | str, *, cancel=None) -> Book:
             return load_mobi(path, cancel=cancel)
         if suffix in {".html", ".htm", ".xhtml"}:
             from .markup import load_html
-            return load_html(path, cancel=cancel)
+            return load_html(path, cancel=cancel, source_name=source_name)
         if suffix in {".md", ".markdown"}:
             from .markup import load_markdown
             return load_markdown(path, cancel=cancel)

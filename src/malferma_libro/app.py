@@ -1812,6 +1812,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             ".catalog-page .catalog-actions image { -gtk-icon-size: 16px; }\n"
             ".catalog-page .catalog-summary { font-size: 0.92em; }\n"
             f"textview.reader-text {{ font-family: {family}; font-size: {size}px; font-weight: {weight}; color: {foreground}; background-color: {background}; }}\n"
+            f"textview.reader-text .illustration-metadata-caption {{ font-family: {family}; font-size: {size * .9}px; font-weight: {weight}; color: {foreground}; }}\n"
             f"textview.reader-text text {{ color: {foreground}; background-color: {background}; }}\n"
             f".reader-surface {{ background-color: {surrounding}; }}\n"
             f".reader-spread > .text-paper {{ background-color: {background}; "

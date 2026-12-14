@@ -17,7 +17,7 @@ import re
 import stat
 import unicodedata
 import uuid
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 from .books import (
     Book, BookError, BookLink, Chapter, NavigationEntry, web_link, MAX_FILE_BYTES, MAX_TEXT_CHARS,
@@ -235,7 +235,8 @@ class _MarkupHTML(_TextHTML):
         self.in_title = False
         self.authors = []
         self.slug_counts = {}
-        self.heading_aliases = {}
+        self.heading_aliases: dict[str, tuple[str, str]] = {}
+        self.generated_heading_families: dict[str, str] = {}
 
     def _append(self, value):
         super()._append(value)
@@ -254,13 +255,17 @@ class _MarkupHTML(_TextHTML):
             if not anchor:
                 slug = re.sub(r"[^\w\s-]", "", unicodedata.normalize("NFKC", title).casefold())
                 slug = re.sub(r"\s+", "-", slug).strip("-") or "section"
-                base, number = slug, self.slug_counts.get(slug, 1)
+                base, number = slug, self.slug_counts.get(slug, 0)
                 while slug in self.anchors:
                     number += 1
                     slug = base + "-" + str(number)
                 self.slug_counts[base] = number
-                if number == 2:
-                    self.heading_aliases[base + "-1"] = slug
+                if number:
+                    # Older Malferma Libro based its suffixes on the heading's
+                    # ordinal (second = -2). Fall back only if the conventional
+                    # anchor does not already resolve to a real destination.
+                    self.heading_aliases[f"{base}-{number + 1}"] = base, slug
+                self.generated_heading_families[slug] = base
                 self.anchors[slug] = self.positions[position]
                 self.anchor_kinds[slug] = kind
         self.capture = None
@@ -358,7 +363,23 @@ class _MarkupHTML(_TextHTML):
         return _clean_protected("".join(self.parts), positions, self.pre_spans)
 
 
-def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, contents_target=None) -> Book:
+def _local_link_fragment(href: str, self_name: str | None = None) -> str | None:
+    try:
+        parts = urlsplit(href)
+        if parts.scheme or parts.netloc or parts.query:
+            return None
+        name = unquote(parts.path, errors="strict")
+        if name and (self_name is None or name not in {self_name, "./" + self_name}):
+            return None
+        if not name and not href.startswith("#"):
+            return None
+        return unquote(parts.fragment, errors="strict")
+    except (UnicodeError, ValueError):
+        return None
+
+
+def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, contents_target=None,
+                    source_name: str | None = None) -> Book:
     check_cancel(cancel)
     _check_declarations(text, path.name, cancel=cancel)
     parser = _MarkupHTML(cancel=cancel)
@@ -381,6 +402,24 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, con
     anchors = {key: offset for key, offset in positions.items() if isinstance(key, str)}
     chapter = Chapter(chapter_title, rendered, kind=kind, anchors=anchors,
                       headings=heading_ranges(rendered, positions, parser.heading_levels))
+    def normalize_target(target):
+        if format_name == "Markdown" and target not in anchors:
+            return unicodedata.normalize("NFKC", target).casefold().replace(" ", "-")
+        return target
+
+    # A missing old terminal suffix is evidence of a published link family
+    # using the former ordinal convention. Merely seeing an overlapping suffix
+    # is not enough: #topic-2 could mean either the second or the third heading.
+    legacy_families = set()
+    if format_name == "Markdown" and parser.heading_aliases:
+        targets = {normalize_target(target) for href, _explicit in parser.note_links
+                   if (target := _local_link_fragment(href))}
+        legacy_families = {base for target in targets - anchors.keys()
+                           if target in parser.heading_aliases
+                           for base, _slug in (parser.heading_aliases[target],)
+                           if base not in targets}
+
+    self_name = (source_name or path.name) if format_name == "HTML" else None
     for index, (href, _explicit) in enumerate(parser.note_links):
         start = positions[("start", index)]
         end = positions.get(("end", index), start)
@@ -390,12 +429,19 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, con
             chapter.links.append(BookLink(start, end, show_contents=True))
         elif web_link(href):
             chapter.links.append(BookLink(start, end, url=href))
-        elif href.startswith("#"):
-            target = unquote(href[1:])
-            if format_name == "Markdown" and target not in anchors:
-                target = unicodedata.normalize("NFKC", target).casefold().replace(" ", "-")
-                if target not in anchors:
-                    target = parser.heading_aliases.get(target, target)
+        else:
+            target = _local_link_fragment(href, self_name)
+            if target is None:
+                continue
+            if not target:
+                chapter.links.append(BookLink(start, end, 0, 0))
+                continue
+            target = normalize_target(target)
+            if alias := parser.heading_aliases.get(target):
+                base, slug = alias
+                if target not in anchors or (
+                        base in legacy_families and parser.generated_heading_families.get(target) == base):
+                    target = slug
             if target in anchors:
                 chapter.links.append(BookLink(start, end, 0, anchors[target]))
     outline = [NavigationEntry(heading.title, 0, positions[heading.position], heading.level, heading.kind)
@@ -405,11 +451,11 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, con
     return Book(title, ", ".join(parser.authors), [chapter], format_name, outline=outline)
 
 
-def load_html(path: Path | str, *, cancel=None) -> Book:
+def load_html(path: Path | str, *, cancel=None, source_name: str | None = None) -> Book:
     """Load HTML/HTM/XHTML as text; no web engine or external resource access."""
     path = Path(path)
     text = _decode(_read(path, cancel=cancel), path.name, html=True)
-    return _book_from_html(text, path, "HTML", cancel=cancel)
+    return _book_from_html(text, path, "HTML", cancel=cancel, source_name=source_name)
 
 
 def load_markdown(path: Path | str, *, cancel=None) -> Book:

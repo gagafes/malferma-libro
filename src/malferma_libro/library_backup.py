@@ -38,7 +38,7 @@ _OPEN_REGULAR = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW
 _BOOK_NAME = re.compile(r"[0-9a-f]{64}\.(?:epub|mobi|fb2(?:\.zip)?|txt|pdf|djvu?|html?|xhtml|md|markdown|cbz)")
 _BOOK_FIELDS = (
     "id", "title", "author", "format", "added_at", "chapter", "offset", "bookmarks",
-    "reading_status", "last_opened_at", "progress_percent", "document_fit", "document_rotation",
+    "reading_status", "last_opened_at", "progress_percent", "document_fit", "document_rotation", "source_name",
 )
 _MARK_FIELDS = ("chapter", "offset", "label", "note", "page")
 

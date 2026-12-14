@@ -37,6 +37,7 @@ class InlineImage:
     image: ImageData
     alt: str = ""
     caption: tuple[int, int] | None = None
+    caption_text: str = ""  # FB2 block image title, outside canonical text.
 
 
 def validate_illustration(data: bytes) -> ImageData | None:

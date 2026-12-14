@@ -120,6 +120,46 @@ class IllustrationInterfaceTests(unittest.TestCase):
             self.assertEqual(window.reader_text_offset(window.reader_iter_at_offset(offset, after_images=True)),
                              offset)
 
+    def test_fb2_title_is_visible_below_image_without_inserting_it_into_book_text(self):
+        import base64
+
+        from malferma_libro.books import load_book
+
+        title = "Таблица I: западный фасад"
+        encoded = base64.b64encode(self.image(128, 45).data).decode()
+        path = self.root / "titled.fb2"
+        path.write_text('<FictionBook xmlns:xlink="http://www.w3.org/1999/xlink">'
+                        '<description><title-info><book-title>Fixture</book-title>'
+                        '</title-info></description><body><section><p>До 🙂</p>'
+                        f'<image xlink:href="#p" title="{title}" alt="Фасад"/>'
+                        '<p id="after">Текст после иллюстрации.</p></section></body>'
+                        f'<binary id="p" content-type="image/png">{encoded}</binary></FictionBook>')
+        book = load_book(path)
+        window = self.window
+        window.show_book(self.library.import_book(path, book), book)
+        self.wait_for(lambda: bool(window._illustration_resident))
+        chapter = book.chapters[0]
+        item = window._illustration_items[0]
+        caption = item.button.get_child().get_last_child()
+        self.assertIsInstance(caption, self.Gtk.Label)
+        self.assertEqual(caption.get_text(), title)
+        self.assertTrue(caption.get_mapped())
+        self.assertEqual(caption.get_justify(), self.Gtk.Justification.CENTER)
+        after = chapter.anchors["after"]
+        view = window.text_view
+        anchor = window.buffer.get_iter_at_child_anchor(item.anchor)
+        anchor_box = view.get_iter_location(anchor)
+        self.assertGreaterEqual(
+            view.get_iter_location(window.reader_iter_at_offset(after, after_images=True)).y,
+            anchor_box.y + anchor_box.height)
+        self.assertNotIn(title, window.buffer.get_text(window.buffer.get_start_iter(),
+                                                       window.buffer.get_end_iter(), True))
+        for pos in range(len(chapter.text) + 1):
+            self.assertEqual(window.reader_text_offset(window.reader_iter_at_offset(pos)), pos)
+        item.button.emit("clicked")
+        self.wait_for(lambda: window._illustration_viewer_state["caption"].get_mapped())
+        self.assertEqual(window._illustration_viewer_state["caption"].get_text(), title)
+
     def test_caption_group_respects_page_height_and_forward_progress(self):
         from malferma_libro.illustrations import InlineImage
 
