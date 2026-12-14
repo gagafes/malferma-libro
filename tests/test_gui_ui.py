@@ -714,6 +714,33 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump(0.7)
         self.assertEqual(window.reading_spread_size(), 2)
 
+    def test_escape_dismisses_only_narrow_reader_outline_without_moving(self):
+        self.open_text_book()
+        window = self.window
+        split = window.reader_split
+        window.set_default_size(850, 570)
+        self.pump(0.5)
+        self.assertTrue(split.get_collapsed())
+        window.restore_position(650)
+        self.pump(0.5)
+        offset = window.current_offset()
+        window.toc_button.set_active(True)
+        self.pump()
+        self.assertTrue(split.get_show_sidebar())
+        self.assertTrue(window.on_key(None, self.Gdk.KEY_Escape, 0, self.Gdk.ModifierType(0)))
+        self.pump()
+        self.assertFalse(split.get_show_sidebar())
+        self.assertFalse(window.toc_button.get_active())
+        self.assertEqual(window.current_offset(), offset)
+
+        window.set_default_size(1050, 570)
+        self.pump(0.5)
+        self.assertFalse(split.get_collapsed())
+        window.toc_button.set_active(True)
+        self.pump()
+        window.on_key(None, self.Gdk.KEY_Escape, 0, self.Gdk.ModifierType(0))
+        self.assertTrue(split.get_show_sidebar())
+
     def test_resize_round_trip_preserves_first_line_without_queued_scroll(self):
         self.open_text_book(repetitions=2000)
         window = self.window

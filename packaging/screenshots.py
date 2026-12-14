@@ -317,7 +317,7 @@ def _capture(scene: str, output: Path) -> dict:
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
     gi.require_version("GdkX11", "4.0")
-    from gi.repository import Adw, GdkX11, Gio, GLib, Gtk
+    from gi.repository import Adw, Gdk, GdkX11, Gio, GLib, Gtk
 
     if not Gtk.init_check():
         raise RuntimeError("A graphical X11 display is required; use xvfb-run.")
@@ -355,7 +355,14 @@ def _capture(scene: str, output: Path) -> dict:
         if scene in CHECKS:
             window.reader_split.set_show_sidebar(True)
             _pump(GLib, 0.6)
-            if scene == "preferences":
+            if compact:
+                assert window.reader_split.get_collapsed(), "Expected an overlay in the compact layout"
+                before = window.current_offset()
+                assert window.on_key(None, Gdk.KEY_Escape, 0, Gdk.ModifierType(0))
+                _pump(GLib, 0.6)
+                assert not window.reader_split.get_show_sidebar()
+                assert window.current_offset() == before, "Closing the outline moved the reading position"
+            elif scene == "preferences":
                 target = _check_wheel(window, GLib, Gtk, GdkX11)
             elif scene == "search":
                 window.open_search()

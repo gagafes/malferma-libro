@@ -3,7 +3,7 @@ name: Capture screenshots
 on:
   workflow_dispatch:
   push:
-    branches: [testing/0.6.1]
+    branches: [testing/0.7.0]
 
 permissions:
   contents: read

@@ -3279,6 +3279,10 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
                 if popover is not None and popover.get_visible():
                     popover.popdown()
                     return True
+            if (self.stack.get_visible_child_name() == "reader"
+                    and self.reader_split.get_collapsed() and self.reader_split.get_show_sidebar()):
+                self.reader_split.set_show_sidebar(False)
+                return True
             if self.is_fullscreen():
                 self.unfullscreen()
                 return True

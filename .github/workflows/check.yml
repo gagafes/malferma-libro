@@ -27,8 +27,8 @@ permissions:
   contents: read
 
 env:
-  UPGRADE_BASELINE_VERSION: '0.5.0-4'
-  UPGRADE_BASELINE_SHA256: '206eb5531facd797077262754fdf9cec1bb5d48de6ac2ff076dcce580fa10b42'
+  UPGRADE_BASELINE_VERSION: '0.6.0-1'
+  UPGRADE_BASELINE_SHA256: '5f30b6bcce2a97190b587083aae9f804bace4626e8373bf3ff353a33f5b6fbba'
 
 jobs:
   linux:
