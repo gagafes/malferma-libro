@@ -540,6 +540,10 @@ msgstr "No s'ha pogut desar el punt de llibre"
 msgid "Could not save the catalog list"
 msgstr "No s'ha pogut desar la llista de catàlegs"
 
+#: src/malferma_libro/illustration_ui.py:409
+msgid "Could not save the illustration."
+msgstr "No s’ha pogut desar la il·lustració."
+
 #: src/malferma_libro/app.py:2038 src/malferma_libro/app.py:2075 src/malferma_libro/app.py:2135 src/malferma_libro/app.py:2617 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:242
 msgid "Could not save the library"
 msgstr "No s'ha pogut desar la biblioteca"
@@ -839,6 +843,10 @@ msgstr "Ignora els diacrítics"
 #: src/malferma_libro/illustration_ui.py:111 src/malferma_libro/illustration_ui.py:319 src/malferma_libro/illustration_ui.py:325
 msgid "Illustration"
 msgstr "Il·lustració"
+
+#: src/malferma_libro/illustration_ui.py:420
+msgid "Illustration saved."
+msgstr "S’ha desat la il·lustració."
 
 #: src/malferma_libro/illustration_ui.py:139 src/malferma_libro/illustration_ui.py:140 src/malferma_libro/illustration_ui.py:287
 msgid "Illustration unavailable"
@@ -1507,6 +1515,10 @@ msgstr "Gira a la dreta"
 #: src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/keybindings_ui.py:252 src/malferma_libro/library_backup_ui.py:32
 msgid "Save"
 msgstr "Desa"
+
+#: src/malferma_libro/illustration_ui.py:335 src/malferma_libro/illustration_ui.py:396
+msgid "Save illustration…"
+msgstr "Desa la il·lustració…"
 
 #: src/malferma_libro/app.py:1041 src/malferma_libro/app.py:2889 src/malferma_libro/app.py:450 src/malferma_libro/app.py:451 src/malferma_libro/app.py:629 src/malferma_libro/shortcuts.py:32
 msgid "Search"

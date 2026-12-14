@@ -68,11 +68,11 @@ class IllustrationInterfaceTests(unittest.TestCase):
             self.pump(0.02)
         self.assertTrue(condition(), "Native illustration operation did not finish")
 
-    def image(self, width=640, height=320):
+    def image(self, width=640, height=320, kind="png"):
         from malferma_libro.illustrations import validate_illustration
         pixbuf = self.GdkPixbuf.Pixbuf.new(self.GdkPixbuf.Colorspace.RGB, False, 8, width, height)
         pixbuf.fill(0x90B0D0FF)
-        success, data = pixbuf.save_to_bufferv("png", [], [])
+        success, data = pixbuf.save_to_bufferv(kind, [], [])
         self.assertTrue(success)
         result = validate_illustration(bytes(data))
         self.assertIsNotNone(result)
@@ -186,6 +186,73 @@ class IllustrationInterfaceTests(unittest.TestCase):
         self.pump()
         self.assertIsNone(window._illustration_viewer)
         self.assertIsNone(window._illustration_viewer_state)
+
+    def test_save_illustration_preserves_format_and_full_image_and_honors_cancel(self):
+        from gi.repository import Gio
+
+        from malferma_libro.illustrations import InlineImage
+
+        for kind, suffix in (("png", "png"), ("jpeg", "jpg")):
+            with self.subTest(kind=kind):
+                image = self.image(1600, 800, kind)
+                self.open_book("An illustration.", [InlineImage(0, image)])
+                window = self.window
+                window._illustration_items[0].button.emit("clicked")
+                state = window._illustration_viewer_state
+                self.wait_for(lambda: state["picture"].get_paintable() is not None)
+                window._zoom_illustration(0.5)
+                position = window.current_offset()
+                destination = self.root / f"Иллюстрация.{suffix}"
+                destination.write_bytes(b"keep this until overwrite is approved")
+                with patch.object(self.Gtk.FileChooserNative, "show") as show:
+                    state["save_button"].emit("clicked")
+                    chooser = state["save_chooser"]
+                    self.assertTrue(chooser.get_current_name().endswith("." + suffix))
+                    self.assertTrue(chooser.get_modal())
+                    self.assertIs(chooser.get_transient_for(), window._illustration_viewer)
+                    state["save_button"].emit("clicked")
+                    self.assertEqual(show.call_count, 1)
+                    chooser.emit("response", self.Gtk.ResponseType.CANCEL)
+                    self.assertEqual(destination.read_bytes(), b"keep this until overwrite is approved")
+                    self.assertTrue(state["save_button"].get_sensitive())
+                    state["save_button"].emit("clicked")
+                    chooser = state["save_chooser"]
+                    with patch.object(self.Gtk.FileChooserNative, "get_file",
+                                      return_value=Gio.File.new_for_path(str(destination))):
+                        chooser.emit("response", self.Gtk.ResponseType.ACCEPT)
+                    self.wait_for(lambda: state["save_cancel"] is None)
+                self.assertEqual(destination.read_bytes(), image.data)
+                self.assertEqual(window.current_offset(), position)
+                self.assertIs(window._illustration_viewer_state, state)
+                self.assertTrue(state["save_button"].get_sensitive())
+                window._illustration_viewer.close()
+                self.pump()
+
+    def test_failed_illustration_save_keeps_viewer_available(self):
+        from gi.repository import Adw, Gio
+
+        from malferma_libro.illustrations import InlineImage
+
+        self.open_book("An illustration.", [InlineImage(0, self.image())])
+        window = self.window
+        window._illustration_items[0].button.emit("clicked")
+        state = window._illustration_viewer_state
+        self.wait_for(lambda: state["picture"].get_paintable() is not None)
+        with patch.object(self.Gtk.FileChooserNative, "show"):
+            state["save_button"].emit("clicked")
+            chooser = state["save_chooser"]
+            with patch.object(self.Gtk.FileChooserNative, "get_file",
+                              return_value=Gio.File.new_for_path(str(self.root / "missing" / "image.png"))):
+                chooser.emit("response", self.Gtk.ResponseType.ACCEPT)
+        self.wait_for(lambda: state["save_cancel"] is None)
+        self.assertTrue(state["save_button"].get_sensitive())
+        dialogs = [widget for widget in self.Gtk.Window.get_toplevels()
+                   if isinstance(widget, Adw.MessageDialog)
+                   and widget.get_transient_for() is window._illustration_viewer]
+        self.assertEqual(len(dialogs), 1)
+        self.assertFalse((self.root / "missing").exists())
+        dialogs[0].response("close")
+        self.assertIs(window._illustration_viewer_state, state)
 
     def test_viewer_waits_for_a_usable_allocation_before_fitting(self):
         from malferma_libro.illustrations import InlineImage

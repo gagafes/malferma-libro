@@ -283,6 +283,7 @@ class IllustrationUIMixin:
                 if state is not None:
                     if pixbuf is not None:
                         state["picture"].set_paintable(Gdk.Texture.new_for_pixbuf(pixbuf))
+                        state["save_button"].set_sensitive(True)
                     else:
                         bind(self._illustration_viewer, title=_("Illustration unavailable"))
         elif request[1] == self._illustration_generation:
@@ -310,7 +311,7 @@ class IllustrationUIMixin:
 
     def open_illustration(self, reference):
         from gi.repository import Adw, Gdk, Gtk
-        from .app import accessible_label, bind
+        from .app import accessible_label, bind, button
 
         if self._illustrations_closed:
             return
@@ -325,13 +326,22 @@ class IllustrationUIMixin:
         bind(picture, alternative_text=reference.alt or _("Illustration"))
         scroller = Gtk.ScrolledWindow(has_frame=False)
         scroller.set_child(picture)
-        toolbar.set_content(scroller)
+        overlay = Adw.ToastOverlay(child=scroller)
+        toolbar.set_content(overlay)
         window.set_content(toolbar)
         percentage = Gtk.Label(label="100 %")
         header.pack_end(percentage)
+        save_button = button(_("Save"), self._choose_illustration_destination,
+                             tooltip=_("Save illustration…"), icon="document-save-symbolic")
+        save_button.set_sensitive(False)
+        header.pack_end(save_button)
+        number = next((index for index, item in enumerate(self._illustration_items, 1)
+                       if item.reference is reference), 1)
         state = {"image": reference.image, "picture": picture, "scroller": scroller,
                  "zoom": 1.0, "fit": True, "size": None, "requested": False,
-                 "percentage": percentage, "tick": None}
+                 "percentage": percentage, "tick": None, "overlay": overlay,
+                 "save_button": save_button, "save_chooser": None, "save_cancel": None,
+                 "save_stem": f"illustration-{self.chapter_index + 1}-{number}"}
         self._illustration_viewer = window
         self._illustration_viewer_state = state
         for icon, caption, callback in (
@@ -350,6 +360,11 @@ class IllustrationUIMixin:
                 return True
             if modifiers & (Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SUPER_MASK):
                 return False
+            if (Gdk.keyval_to_lower(keyval) == Gdk.KEY_s
+                    and modifiers & Gdk.ModifierType.CONTROL_MASK
+                    and not modifiers & Gdk.ModifierType.SHIFT_MASK):
+                self._choose_illustration_destination()
+                return True
             if keyval in (Gdk.KEY_plus, Gdk.KEY_equal, Gdk.KEY_KP_Add):
                 self._zoom_illustration(1.25)
             elif keyval in (Gdk.KEY_minus, Gdk.KEY_KP_Subtract):
@@ -367,6 +382,68 @@ class IllustrationUIMixin:
         state["tick"] = scroller.add_tick_callback(self._illustration_viewer_tick)
         window.present()
         self.schedule_illustration_scan()
+
+    def _choose_illustration_destination(self, *_args):
+        from gi.repository import Adw, Gio, GLib, Gtk, Pango
+        from .app import bind, translated
+
+        state = self._illustration_viewer_state
+        if state is None or not state["save_button"].get_sensitive():
+            return
+        image = state["image"]
+        suffix = {"png": "png", "jpeg": "jpg", "webp": "webp"}[image.kind]
+        window = self._illustration_viewer
+        chooser = translated(Gtk.FileChooserNative, title=_("Save illustration…"), transient_for=window,
+                             modal=True, action=Gtk.FileChooserAction.SAVE,
+                             accept_label=_("Save"), cancel_label=_("Cancel"))
+        chooser.set_current_name(f'{state["save_stem"]}.{suffix}')
+        state["save_chooser"] = chooser
+        state["save_button"].set_sensitive(False)
+
+        def completed(file, result, _user_data):
+            try:
+                file.replace_contents_finish(result)
+            except GLib.Error as error:
+                if state is self._illustration_viewer_state:
+                    dialog = translated(Adw.MessageDialog, transient_for=window, modal=True,
+                                        destroy_with_parent=True, heading=_("Could not save the illustration."))
+                    details = Gtk.Label(label=error.message, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
+                                        max_width_chars=42, selectable=True, xalign=0)
+                    dialog.set_extra_child(details)
+                    dialog.add_response("close", str(_("Close")))
+                    dialog.set_default_response("close")
+                    dialog.set_close_response("close")
+                    dialog.connect("response", lambda alert, _response: alert.destroy())
+                    dialog.present()
+            else:
+                if state is self._illustration_viewer_state:
+                    caption = _("Illustration saved.")
+                    state["overlay"].add_toast(bind(Adw.Toast.new(str(caption)), title=caption))
+            finally:
+                state["save_cancel"] = None
+                if state is self._illustration_viewer_state:
+                    state["save_button"].set_sensitive(True)
+
+        def selected(dialog, response):
+            file = dialog.get_file() if response == Gtk.ResponseType.ACCEPT else None
+            state["save_chooser"] = None
+            dialog.destroy()
+            if state is not self._illustration_viewer_state:
+                return
+            if file is None:
+                state["save_button"].set_sensitive(True)
+                return
+            # The save chooser confirms existing targets. Write the validated
+            # book image, not the scaled viewer texture or a re-encoded copy.
+            # Replace a selected symlink itself instead of following its target.
+            state["save_cancel"] = Gio.Cancellable()
+            file.replace_contents_bytes_async(
+                GLib.Bytes.new(image.data), None, False, Gio.FileCreateFlags.REPLACE_DESTINATION,
+                state["save_cancel"], completed, None,
+            )
+
+        chooser.connect("response", selected)
+        chooser.show()
 
     def _zoom_illustration(self, factor):
         state = self._illustration_viewer_state
@@ -416,6 +493,12 @@ class IllustrationUIMixin:
             self._illustration_viewer_generation += 1
             self._illustration_viewer = None
             self._illustration_viewer_state = None
+            if state is not None:
+                if state["save_chooser"] is not None:
+                    state["save_chooser"].destroy()
+                    state["save_chooser"] = None
+                if state["save_cancel"] is not None:
+                    state["save_cancel"].cancel()
         return False
 
     def _close_illustration_viewer(self):
