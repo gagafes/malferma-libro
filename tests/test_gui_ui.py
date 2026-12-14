@@ -130,8 +130,12 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(w.toc.get_direction(), self.Gtk.TextDirection.RTL)
 
     def test_automatic_line_width_follows_font_and_keeps_saved_passage(self):
-        self.open_text_book(repetitions=2000)
         window = self.window
+        # The GUI test starts ReaderWindow directly, bypassing the launcher
+        # that registers bundled fonts before GTK starts. Without registration,
+        # a minimal Debian image substitutes Noto for Liberation Serif.
+        window.reload_reader_fonts()
+        self.open_text_book(repetitions=2000)
         window.set_default_size(1200, 720)
         window.page_layout_options[0].set_active(True)
         window.auto_text_layout_switch.set_active(True)
@@ -141,16 +145,19 @@ class ReaderInterfaceTests(unittest.TestCase):
         def column_width():
             return view.get_width() - view.get_left_margin() - view.get_right_margin()
 
-        def select_font(key):
+        def select_font(key, family):
             window.font_selector.set_selected(window.font_keys.index(key))
             self.pump(0.55)
+            context = view.get_pango_context()
+            resolved = context.load_font(context.get_font_description())
+            self.assertEqual(resolved.describe().get_family(), family)
 
-        select_font("notoserif")
+        select_font("notoserif", "Noto Serif")
         window.restore_position(6000)
         self.pump(0.55)
         anchor = window.current_offset()
         regular = column_width()
-        select_font("liberationserif")
+        select_font("liberationserif", "Liberation Serif")
         self.assertLess(column_width(), regular - 15)
         first, stop = window.visible_text_offsets()
         self.assertLessEqual(first, anchor)
@@ -163,7 +170,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         window.reader_width.set_value(650)
         self.pump(0.55)
         self.assertAlmostEqual(column_width(), 650, delta=1)
-        select_font("notoserif")
+        select_font("notoserif", "Noto Serif")
         self.assertAlmostEqual(column_width(), 650, delta=1)
 
     def test_automatic_line_width_uses_book_language_not_interface_locale(self):

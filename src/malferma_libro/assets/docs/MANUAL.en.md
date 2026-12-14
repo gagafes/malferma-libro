@@ -219,6 +219,8 @@ appearance are configured separately:
 - Book font: system, Noto Serif, Noto Sans or Liberation Serif. Additional
   bundled fonts help display other writing systems.
 - Maximum text width: 480–2400 logical pixels, with a default of 760.
+  With automatic page margins, the target line width follows the font and
+  text size without exceeding the chosen maximum.
   Text is centered on a wide monitor; in a narrow window the column shrinks
   to the available width.
 - Page brightness: 30–100%. This dims the book's content rather than changing
