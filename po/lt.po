@@ -2123,3 +2123,18 @@ msgstr "Perskaityta {percent}%"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ Žymelė"
+
+msgid "Back up library"
+msgstr "Kurti bibliotekos atsarginę kopiją"
+
+msgid "Restore library from backup"
+msgstr "Atkurti biblioteką iš atsarginės kopijos"
+
+msgid "Restore is only available in an empty library."
+msgstr "Atkurti galima tik į tuščią biblioteką."
+
+msgid "Library backup saved."
+msgstr "Bibliotekos atsarginė kopija išsaugota."
+
+msgid "Library restored."
+msgstr "Biblioteka atkurta."

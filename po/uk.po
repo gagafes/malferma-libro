@@ -2123,3 +2123,18 @@ msgstr "{percent}% прочитано"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ Закладка"
+
+msgid "Back up library"
+msgstr "Створити резервну копію бібліотеки"
+
+msgid "Restore library from backup"
+msgstr "Відновити бібліотеку з резервної копії"
+
+msgid "Restore is only available in an empty library."
+msgstr "Відновити копію можна лише в порожню бібліотеку."
+
+msgid "Library backup saved."
+msgstr "Резервну копію бібліотеки збережено."
+
+msgid "Library restored."
+msgstr "Бібліотеку відновлено."

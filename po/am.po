@@ -2123,3 +2123,18 @@ msgstr "{percent}% ተነብቧል"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ ዕልባት"
+
+msgid "Back up library"
+msgstr "ቤተ መጻሕፍትን ምትኬ አስቀምጥ"
+
+msgid "Restore library from backup"
+msgstr "ቤተ መጻሕፍትን ከምትኬ መልስ"
+
+msgid "Restore is only available in an empty library."
+msgstr "ምትኬ ማስመለስ የሚቻለው ባዶ ቤተ መጻሕፍት ውስጥ ብቻ ነው።"
+
+msgid "Library backup saved."
+msgstr "የቤተ መጻሕፍት ምትኬ ተቀምጧል።"
+
+msgid "Library restored."
+msgstr "ቤተ መጻሕፍቱ ተመልሷል።"

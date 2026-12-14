@@ -2123,3 +2123,18 @@ msgstr "{percent}% خوانده شده"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ نشانک"
+
+msgid "Back up library"
+msgstr "پشتیبان‌گیری از کتابخانه"
+
+msgid "Restore library from backup"
+msgstr "بازیابی کتابخانه از پشتیبان"
+
+msgid "Restore is only available in an empty library."
+msgstr "بازیابی فقط در کتابخانهٔ خالی امکان‌پذیر است."
+
+msgid "Library backup saved."
+msgstr "نسخهٔ پشتیبان کتابخانه ذخیره شد."
+
+msgid "Library restored."
+msgstr "کتابخانه بازیابی شد."

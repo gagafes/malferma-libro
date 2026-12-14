@@ -2123,3 +2123,18 @@ msgstr "已读 {percent}%"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ 书签"
+
+msgid "Back up library"
+msgstr "备份书库"
+
+msgid "Restore library from backup"
+msgstr "从备份恢复书库"
+
+msgid "Restore is only available in an empty library."
+msgstr "只能恢复到空书库。"
+
+msgid "Library backup saved."
+msgstr "书库备份已保存。"
+
+msgid "Library restored."
+msgstr "书库已恢复。"

@@ -2123,3 +2123,18 @@ msgstr "{percent}% 읽음"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ 책갈피"
+
+msgid "Back up library"
+msgstr "라이브러리 백업"
+
+msgid "Restore library from backup"
+msgstr "백업에서 라이브러리 복원"
+
+msgid "Restore is only available in an empty library."
+msgstr "빈 라이브러리에만 복원할 수 있습니다."
+
+msgid "Library backup saved."
+msgstr "라이브러리 백업을 저장했습니다."
+
+msgid "Library restored."
+msgstr "라이브러리를 복원했습니다."

@@ -2123,3 +2123,18 @@ msgstr "{percent}% e lexuar"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ Faqerojtës"
+
+msgid "Back up library"
+msgstr "Krijo kopje rezervë të bibliotekës"
+
+msgid "Restore library from backup"
+msgstr "Rikthe bibliotekën nga kopja rezervë"
+
+msgid "Restore is only available in an empty library."
+msgstr "Rikthimi mund të bëhet vetëm në një bibliotekë të zbrazët."
+
+msgid "Library backup saved."
+msgstr "Kopja rezervë e bibliotekës u ruajt."
+
+msgid "Library restored."
+msgstr "Biblioteka u rikthye."

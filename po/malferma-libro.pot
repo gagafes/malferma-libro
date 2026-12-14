@@ -2123,3 +2123,18 @@ msgstr ""
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr ""
+
+msgid "Back up library"
+msgstr ""
+
+msgid "Restore library from backup"
+msgstr ""
+
+msgid "Restore is only available in an empty library."
+msgstr ""
+
+msgid "Library backup saved."
+msgstr ""
+
+msgid "Library restored."
+msgstr ""

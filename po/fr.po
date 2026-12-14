@@ -2123,3 +2123,18 @@ msgstr "{percent}% lu"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ Marque-page"
+
+msgid "Back up library"
+msgstr "Sauvegarder la bibliothèque"
+
+msgid "Restore library from backup"
+msgstr "Restaurer la bibliothèque depuis une sauvegarde"
+
+msgid "Restore is only available in an empty library."
+msgstr "La restauration est possible uniquement dans une bibliothèque vide."
+
+msgid "Library backup saved."
+msgstr "La sauvegarde de la bibliothèque a été enregistrée."
+
+msgid "Library restored."
+msgstr "La bibliothèque a été restaurée."

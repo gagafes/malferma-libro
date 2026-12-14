@@ -308,6 +308,32 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump()
         self.assertTrue(window.auto_scroll_toggle.get_sensitive())
 
+    def test_library_backup_and_restore_run_through_reader_window(self):
+        from malferma_libro.storage import Library
+
+        self.open_text_book()
+        original = self.window
+        self.assertIsNotNone(original.lookup_action("backup-library"))
+        self.assertIsNotNone(original.lookup_action("restore-library"))
+        record = original.record
+        self.library.add_bookmark(record["id"], 0, 0, "Opening", note="Keep this note")
+        backup = self.root / "library.tar"
+        self.assertEqual(original.transfer_library_backup(backup, restore=False).result(timeout=5), 1)
+        self.pump()
+        self.assertTrue(backup.is_file())
+
+        arriving = Library(self.root / "arriving")
+        with patch("malferma_libro.app.Library", return_value=arriving):
+            window = self.ReaderWindow(self.application)
+        self.addCleanup(window.close)
+        window.present()
+        self.pump()
+        self.assertEqual(window.transfer_library_backup(backup, restore=True).result(timeout=5), 1)
+        self.pump(0.35)
+        self.assertEqual(window.stack.get_visible_child_name(), "library")
+        self.assertEqual(window.library_content.get_visible_child_name(), "books")
+        self.assertEqual(arriving.last_opened_book()["bookmarks"][0]["note"], "Keep this note")
+
     def test_reading_recovers_position_on_startup_or_explicit_action(self):
         window = self.window
         self.open_text_book(repetitions=2000)

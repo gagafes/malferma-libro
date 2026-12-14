@@ -2123,3 +2123,18 @@ msgstr "تمت قراءة {percent}%"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ علامة مرجعية"
+
+msgid "Back up library"
+msgstr "إنشاء نسخة احتياطية للمكتبة"
+
+msgid "Restore library from backup"
+msgstr "استعادة المكتبة من نسخة احتياطية"
+
+msgid "Restore is only available in an empty library."
+msgstr "لا يمكن الاستعادة إلا في مكتبة فارغة."
+
+msgid "Library backup saved."
+msgstr "تم حفظ النسخة الاحتياطية للمكتبة."
+
+msgid "Library restored."
+msgstr "تمت استعادة المكتبة."

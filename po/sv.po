@@ -2123,3 +2123,18 @@ msgstr "{percent}% läst"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ Bokmärke"
+
+msgid "Back up library"
+msgstr "Säkerhetskopiera biblioteket"
+
+msgid "Restore library from backup"
+msgstr "Återställ biblioteket från en säkerhetskopia"
+
+msgid "Restore is only available in an empty library."
+msgstr "Det går bara att återställa till ett tomt bibliotek."
+
+msgid "Library backup saved."
+msgstr "Bibliotekets säkerhetskopia har sparats."
+
+msgid "Library restored."
+msgstr "Biblioteket har återställts."

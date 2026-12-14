@@ -2123,3 +2123,18 @@ msgstr "{percent}% llegit"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ Punt de llibre"
+
+msgid "Back up library"
+msgstr "Crea una còpia de seguretat de la biblioteca"
+
+msgid "Restore library from backup"
+msgstr "Restaura la biblioteca des d’una còpia de seguretat"
+
+msgid "Restore is only available in an empty library."
+msgstr "Només es pot restaurar en una biblioteca buida."
+
+msgid "Library backup saved."
+msgstr "S’ha desat la còpia de seguretat de la biblioteca."
+
+msgid "Library restored."
+msgstr "S’ha restaurat la biblioteca."

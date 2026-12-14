@@ -2123,3 +2123,18 @@ msgstr "Izlasīti {percent}%"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ Grāmatzīme"
+
+msgid "Back up library"
+msgstr "Dublēt bibliotēku"
+
+msgid "Restore library from backup"
+msgstr "Atjaunot bibliotēku no dublējuma"
+
+msgid "Restore is only available in an empty library."
+msgstr "Atjaunot var tikai tukšā bibliotēkā."
+
+msgid "Library backup saved."
+msgstr "Bibliotēkas dublējums ir saglabāts."
+
+msgid "Library restored."
+msgstr "Bibliotēka ir atjaunota."

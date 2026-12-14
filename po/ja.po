@@ -2123,3 +2123,18 @@ msgstr "{percent}%読了"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ しおり"
+
+msgid "Back up library"
+msgstr "ライブラリをバックアップ"
+
+msgid "Restore library from backup"
+msgstr "バックアップからライブラリを復元"
+
+msgid "Restore is only available in an empty library."
+msgstr "復元できるのは空のライブラリのみです。"
+
+msgid "Library backup saved."
+msgstr "ライブラリのバックアップを保存しました。"
+
+msgid "Library restored."
+msgstr "ライブラリを復元しました。"

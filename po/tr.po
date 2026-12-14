@@ -2123,3 +2123,18 @@ msgstr "%{percent} okundu"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ Yer imi"
+
+msgid "Back up library"
+msgstr "Kitaplığı yedekle"
+
+msgid "Restore library from backup"
+msgstr "Kitaplığı yedekten geri yükle"
+
+msgid "Restore is only available in an empty library."
+msgstr "Geri yükleme yalnızca boş bir kitaplıkta yapılabilir."
+
+msgid "Library backup saved."
+msgstr "Kitaplık yedeği kaydedildi."
+
+msgid "Library restored."
+msgstr "Kitaplık geri yüklendi."
