@@ -36,6 +36,21 @@ _SCRIPT_FONT_FILES = ("NotoNaskhArabic-Regular.ttf", "NotoSansArabic-Regular.ttf
                       "NotoSerifEthiopic-Regular.ttf", "NotoSansEthiopic-Regular.ttf")
 _FONT_FILES = _LATIN_FONT_FILES + _SCRIPT_FONT_FILES
 
+# Native hinting can erase the top stroke of Cyrillic П at small sizes.
+# Keep the selected face and its antialiasing; don't change other fonts or
+# the desktop's Fontconfig settings. Match the face after fallback.
+_LIBERATION_SERIF_RENDERING = b"""<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+  <match target="font">
+    <test name="family" compare="eq"><string>Liberation Serif</string></test>
+    <edit name="hinting" mode="assign"><bool>false</bool></edit>
+    <edit name="hintstyle" mode="assign"><const>hintnone</const></edit>
+  </match>
+</fontconfig>
+"""
+_rendering_config: int | None = None
+
 
 def font_css(key: str) -> str:
     """Return a trusted CSS font-family value, falling back to Noto Serif."""
@@ -138,6 +153,24 @@ def reader_colors(theme: str, brightness: float, high_contrast: bool = False) ->
     return _dim(palette[0], amount), _dim(palette[1], amount)
 
 
+def _configure_font_rendering(fontconfig, config: int) -> None:
+    global _rendering_config
+    # Font imports also call register_fonts(). Don't append the same rules
+    # every time; reapply only if Fontconfig replaced its current config.
+    if _rendering_config == config:
+        return
+    parse = getattr(fontconfig, "FcConfigParseAndLoadFromMemory", None)
+    if parse is None:
+        LOG.warning("Fontconfig cannot load the reader's font rendering settings")
+        return
+    parse.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+    parse.restype = ctypes.c_int
+    if parse(config, _LIBERATION_SERIF_RENDERING, 1):
+        _rendering_config = config
+    else:
+        LOG.warning("Fontconfig could not apply the reader's font rendering settings")
+
+
 def register_fonts() -> bool:
     """Register packaged fonts with the current process before Pango starts.
 
@@ -161,6 +194,7 @@ def register_fonts() -> bool:
         if not config:
             LOG.warning("Fontconfig could not open its current configuration")
             return False
+        _configure_font_rendering(fontconfig, config)
         from .user_fonts import custom_font_files
 
         fontconfig.FcConfigAppFontClear.argtypes = [ctypes.c_void_p]
