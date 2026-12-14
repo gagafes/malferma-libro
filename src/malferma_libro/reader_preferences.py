@@ -322,6 +322,7 @@ class ReaderPreferencesMixin:
         scroll = Gtk.ScrolledWindow(child=view, vexpand=True, hexpand=True, visible=False,
                                     kinetic_scrolling=False)
         scroll.add_css_class("text-page-scroll")
+        scroll.get_vadjustment().connect("changed", self.text_layout_range_changed, scroll)
         wheel = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
         wheel.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         wheel.connect("scroll", self.scroll_from_text_column)

@@ -377,6 +377,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self._native_chooser = None
         self._reader_layout_key = None
         self._text_geometry = None
+        self._text_realign_pending = False
         self._layout_clock = None
         self._reader_last_top = None
         self._reader_visible_anchor = None
@@ -1151,7 +1152,9 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.reader_scroll.add_tick_callback(self.reader_layout_tick)
         self.text_view.connect("map", self.watch_text_layout)
         self.text_view.connect("unmap", self.unwatch_text_layout)
-        self.reader_scroll.get_vadjustment().connect("value-changed", self.scroll_changed)
+        adjustment = self.reader_scroll.get_vadjustment()
+        adjustment.connect("changed", self.text_layout_range_changed)
+        adjustment.connect("value-changed", self.scroll_changed)
         scroll_input = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
         scroll_input.connect("scroll", self.scroll_reader_surface)
         scroll_input.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
@@ -2766,10 +2769,11 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             return self._speech_offset
         if self._restoring:
             return self._pending_offset
-        offset = self.visible_offset()
         if self.is_paged():
-            return self.document_position.current(self.document_geometry(), offset)
-        return offset
+            return self.document_position.current(self.document_geometry(), self.visible_offset())
+        if self._text_realign_pending and self._reader_visible_anchor is not None:
+            return self._reader_visible_anchor
+        return self.visible_offset()
 
     def change_chapter(self, delta):
         if self.book:
@@ -2826,7 +2830,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
                 view.set_top_margin(vertical)
                 view.set_bottom_margin(height)
         self.update_illustration_layout()
-        if self.book and not self._restoring and self._text_geometry == self.text_geometry():
+        if (self.book and not self._restoring and not self._text_realign_pending
+                and self._text_geometry == self.text_geometry()):
             self.sync_text_spread()
             self.remember_text_top()
         return GLib.SOURCE_CONTINUE
@@ -2834,7 +2839,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
     def scroll_changed(self, _adjustment):
         if self.book is None or self._restoring or self._closing:
             return
-        if not self.is_paged() and self._text_geometry != self.text_geometry():
+        if not self.is_paged() and (self._text_realign_pending or self._text_geometry != self.text_geometry()):
             return
         self.update_progress_label(self.current_offset())
         self.queue_progress_save()

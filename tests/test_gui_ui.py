@@ -1312,6 +1312,52 @@ class ReaderInterfaceTests(unittest.TestCase):
             restore.assert_not_called()
         self.assertEqual(window.visible_offset(), anchor)
 
+    def test_resize_paints_current_passage_and_aligned_spread_on_every_frame(self):
+        from malferma_libro.books import Book, Chapter
+
+        text = "\n\n".join(f"Section {i}. " + "Part of a variable length paragraph. " * (1 + i % 9)
+                           for i in range(160))
+        book = Book("Resize fixture", "", [Chapter("One", text)], "TXT")
+        path = self.root / "resize.txt"
+        path.write_text(text)
+        window = self.window
+        window.page_layout_selector.set_selected(2)
+        window.set_default_size(1200, 715)
+        window.show_book(self.library.import_book(path, book), book)
+        self.pump(0.65)
+        window.restore_position(text.index("Section 88."))
+        self.pump(0.55)
+        anchor = window._reader_visible_anchor
+        self.assertIsNotNone(anchor)
+        self.assertGreater(anchor, len(text) // 3)
+        view = window.text_view
+        clock = view.get_frame_clock()
+        frames = []
+
+        def observe(_clock):
+            first, next_line, _top, _bottom = view.page_lines()
+            wanted = view.get_iter_location(window.reader_iter_at_offset(anchor)).y
+            painted = view.get_iter_location(first).y
+            expected_right = window.reader_text_offset(next_line)
+            right = next((window.text_view_start_offset(v) for scroll, v in window.extra_text_columns
+                          if scroll.get_visible() and scroll.get_opacity() > 0), None)
+            geometry = (view.get_width(), view.get_height())
+            frames.append((geometry, wanted - painted, expected_right, right))
+
+        handler = clock.connect_after("after-paint", observe)
+        try:
+            for width, height in ((960, 585), (630, 760), (550, 675), (780, 530),
+                                  (1080, 820), (1200, 715)):
+                window.set_default_size(width, height)
+                self.pump(0.17)
+        finally:
+            clock.disconnect(handler)
+
+        self.assertGreaterEqual(len(set(frame[0] for frame in frames)), 5, frames)
+        self.assertTrue(any(frame[3] is not None for frame in frames), frames)
+        self.assertEqual([frame for frame in frames if abs(frame[1]) > 1
+                          or (frame[3] is not None and frame[2] != frame[3])], [], frames)
+
     def test_arrows_after_using_toolbar_and_page_scale(self):
         self.open_text_book(repetitions=2000)
         window = self.window

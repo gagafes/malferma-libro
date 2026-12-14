@@ -410,16 +410,27 @@ class PageNumberMixin:
             self._reader_visible_anchor = top
             self._reader_last_top = top
 
+    def text_layout_range_changed(self, _adjustment, column=None):
+        """Keep the text anchor through GTK's deferred paragraph validation."""
+        from gi.repository import Gdk
+
+        if (self._layout_clock is None or self._closing or not self.book or self.is_paged()
+                or (column is not None and not column.get_visible())):
+            return
+        self._text_realign_pending = True
+        self._layout_clock.request_phase(Gdk.FrameClockPhase.LAYOUT)
+
     def align_resized_text(self, _clock):
         """Align both columns after allocation, before GTK paints this frame."""
         if self._closing or not self.book or self.is_paged() or self._restoring:
             return
         geometry = self.text_geometry()
-        if geometry == self._text_geometry or min(geometry[:2]) <= 0:
+        if min(geometry[:2]) <= 0 or (geometry == self._text_geometry and not self._text_realign_pending):
             return
         if self._reader_visible_anchor is None:
             self.remember_text_top()
         anchor = self._reader_visible_anchor
+        self._text_realign_pending = False
         self._restoring = True
         self._pending_offset = anchor
         try:
