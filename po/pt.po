@@ -2123,3 +2123,12 @@ msgstr "{percent}% lido"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ Marcador"
+
+msgid "Add to My Books"
+msgstr "Adicionar aos meus livros"
+
+msgid "Download and read"
+msgstr "Descarregar e ler"
+
+msgid "File format"
+msgstr "Formato do ficheiro"

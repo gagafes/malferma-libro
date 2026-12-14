@@ -2123,3 +2123,12 @@ msgstr "Perskaityta {percent}%"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ Žymelė"
+
+msgid "Add to My Books"
+msgstr "Pridėti prie mano knygų"
+
+msgid "Download and read"
+msgstr "Atsisiųsti ir skaityti"
+
+msgid "File format"
+msgstr "Failo formatas"

@@ -2123,3 +2123,12 @@ msgstr "{percent}% ተነብቧል"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ ዕልባት"
+
+msgid "Add to My Books"
+msgstr "ወደ መጻሕፍቴ አክል"
+
+msgid "Download and read"
+msgstr "አውርድና አንብብ"
+
+msgid "File format"
+msgstr "የፋይል ቅርጸት"

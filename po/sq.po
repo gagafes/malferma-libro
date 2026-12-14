@@ -2123,3 +2123,12 @@ msgstr "{percent}% e lexuar"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ Faqerojtës"
+
+msgid "Add to My Books"
+msgstr "Shto te librat e mi"
+
+msgid "Download and read"
+msgstr "Shkarko dhe lexo"
+
+msgid "File format"
+msgstr "Formati i skedarit"

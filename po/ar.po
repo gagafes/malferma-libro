@@ -2123,3 +2123,12 @@ msgstr "تمت قراءة {percent}%"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ علامة مرجعية"
+
+msgid "Add to My Books"
+msgstr "إضافة إلى كتبي"
+
+msgid "Download and read"
+msgstr "تنزيل وقراءة"
+
+msgid "File format"
+msgstr "تنسيق الملف"

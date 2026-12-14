@@ -3176,16 +3176,37 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
         actions.add_css_class("catalog-actions")
         if entry.catalog_url:
             actions.append(button(_("Open section"), lambda _b, url=entry.catalog_url: self.open_catalog(url, source_url=source_url)))
-        for acquisition in entry.downloads:
-            actions.append(button(_("Download {format}").format(format=acquisition.label),
-                lambda _b, item=acquisition, cover=getattr(entry, "cover_url", None): self.acquire_book(item, cover),
-                icon="document-save-symbolic"))
+        if entry.downloads:
+            self.append_catalog_download_actions(actions, entry)
         if not entry.catalog_url and not entry.downloads:
             actions.append(label(_("No supported direct download"), "dim-label", True))
         box.append(actions)
         horizontal.append(box)
         row.set_child(horizontal)
         target.append(row)
+
+    def append_catalog_download_actions(self, actions, entry):
+        acquisitions = entry.downloads
+        formats = [item.label for item in acquisitions]
+        chooser = None
+        if len(formats) > 1:
+            chooser = Gtk.DropDown.new_from_strings(formats)
+            accessible_label(chooser, _("File format"))
+            actions.append(chooser)
+        else:
+            actions.append(label(formats[0], "dim-label"))
+
+        def select(read):
+            index = chooser.get_selected() if chooser is not None else 0
+            if index < len(acquisitions):
+                self.acquire_book(acquisitions[index], getattr(entry, "cover_url", None), read=read)
+
+        add = button(_("Add to My Books"), lambda _button: select(False), icon="document-save-symbolic")
+        read = button(_("Download and read"), lambda _button: select(True))
+        if chooser is None:
+            bind(add, tooltip_text=_("Download {format}").format(format=formats[0]))
+        actions.append(add)
+        actions.append(read)
 
     def catalog_go_back(self, _button):
         if self.catalog_history:
@@ -3270,9 +3291,18 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
                       executor=self._search_executor,
                       on_cancel=lambda: bind(status, label=_("Search cancelled.")))
 
-    def acquire_book(self, acquisition, cover_url=None):
-        token, serial, navigation = self.begin_book_operation()
-        known_ids = {item["id"] for item in self.library.books}
+    def acquire_book(self, acquisition, cover_url=None, *, read=True):
+        if read:
+            token, serial, navigation = self.begin_book_operation()
+        else:
+            # Adding several books is independent of navigation and should
+            # never cancel a preceding download or a pending local open.
+            token, serial, navigation = OperationToken(), None, None
+
+        def relevant():
+            return not read or serial == self._book_serial
+
+        known_ids = {item["id"] for item in self.library.books} if read else set()
 
         def download_and_import():
             path = download_book(acquisition, self.library.downloads_dir, cancel=token)
@@ -3287,16 +3317,17 @@ class ReaderWindow(AutoScrollMixin, LibraryMixin, SearchMixin, ImmersiveMixin, T
             if cover_url and book.cover is None:
                 self.remember_catalog_cover(item, cover_url)
             self.refresh_library()
-            if serial == self._book_serial:
-                if duplicate:
-                    self.confirm_duplicate(item, book, navigation)
-                else:
-                    self.complete_book(item, book, navigation)
+            if not read:
+                self.set_status(_("The book is ready to read in your library."))
+            elif duplicate:
+                self.confirm_duplicate(item, book, navigation)
+            else:
+                self.complete_book(item, book, navigation)
 
         self.run_task(download_and_import, ready, _("Downloading book…"),
-                      relevant=lambda: serial == self._book_serial, on_stale=self.refresh_library,
+                      relevant=relevant, on_stale=self.refresh_library,
                       on_cancel=self.refresh_library, token=token,
-                      retry=lambda: self.acquire_book(acquisition, cover_url))
+                      retry=lambda: self.acquire_book(acquisition, cover_url, read=read))
 
     def on_key(self, _controller, key, _code, state):
         modifiers = frozenset(

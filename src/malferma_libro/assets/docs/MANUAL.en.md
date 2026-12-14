@@ -427,9 +427,10 @@ In a narrow window, use the **My OPDS catalogues** button to open the sidebar.
 To add a catalogue, select “+” in Online libraries and enter its name and full OPDS 1.x URL.
 
 Browse the catalog's sections, use its search if available and move between
-pages with the navigation buttons. Choose an appropriate book download.
-Once downloaded, the book is imported into your personal library and is
-available without a connection to the catalog.
+pages with the navigation buttons. If several formats are offered, pick one.
+**Add to My Books** saves the book without leaving the catalog.
+**Download and read** saves it and opens it right away. Either way, the book
+remains available without a connection to the catalog.
 Supported download formats match those for local file imports.
 
 Removing a catalog with “−” removes it from the connection list; previously

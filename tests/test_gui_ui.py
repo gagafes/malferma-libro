@@ -700,6 +700,76 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.assertFalse(self.library.settings["auto_hide_header"])
             self.assertFalse(self.library.settings["auto_hide_footer"])
 
+    def test_catalog_add_keeps_results_and_read_opens_the_book(self):
+        from malferma_libro.opds import Acquisition, CatalogEntry, CatalogPage
+
+        window = self.window
+        self.window.set_default_size(1100, 700)
+        with patch.object(window, "restore_catalog"):
+            window.navigate_section("catalogs")
+        acquisitions = [Acquisition(f"https://example.org/{i}.txt", "text/plain", "TXT")
+                        for i in range(3)]
+        alternative = Acquisition("https://example.org/alt.epub", "application/epub+zip", "EPUB")
+        page = CatalogPage("Results", [
+            CatalogEntry("First", "", "", None, [alternative, acquisitions[0]]),
+            CatalogEntry("Second", "", "", None, [acquisitions[1]]),
+            CatalogEntry("Third", "", "", None, [acquisitions[2]]),
+        ], None, None)
+        window.render_catalog(page)
+        self.pump()
+        window.catalog_search.set_text("example")
+        rows = [window.catalog_list.get_row_at_index(i) for i in range(3)]
+        window.set_default_size(620, 560)
+        self.pump(0.5)
+        self.assertTrue(window.catalog_split.get_collapsed())
+        self.assertTrue(all(row.get_width() <= window.get_width() for row in rows))
+
+        def click(row, text):
+            labels = [child for child in descendants(row) if isinstance(child, self.Gtk.Button)]
+            button = next((child for child in labels if any(
+                isinstance(label, self.Gtk.Label) and label.get_text() == text
+                for label in descendants(child))), None)
+            self.assertIsNotNone(button, text)
+            button.emit("clicked")
+
+        def local_download(acquisition, directory, *, cancel):
+            cancel.check()
+            path = directory / acquisition.url.rsplit("/", 1)[-1]
+            path.write_text(f"Reading from {path.name}. " * 10)
+            return path
+
+        def settle():
+            for _attempt in range(40):
+                self.pump(0.1)
+                if not window._tasks:
+                    break
+            self.assertFalse(window._tasks)
+
+        format_choice = next((child for child in descendants(rows[0])
+                              if isinstance(child, self.Gtk.DropDown)), None)
+        self.assertIsNotNone(format_choice)
+        format_choice.set_selected(1)
+        with patch("malferma_libro.app.download_book", side_effect=local_download) as download:
+            click(rows[0], "Add to My Books")
+            click(rows[1], "Add to My Books")
+            settle()
+            self.assertEqual(len(self.library.books), 2)
+            self.assertEqual(window.stack.get_visible_child_name(), "catalogs")
+            self.assertEqual(window.catalog_search.get_text(), "example")
+            self.assertIs(window.catalog_list.get_row_at_index(0), rows[0])
+            self.assertIsNone(self.library.last_opened_book())
+            self.assertCountEqual([c.args[0] for c in download.call_args_list], acquisitions[:2])
+            click(rows[0], "Add to My Books")
+            settle()
+            self.assertEqual(len(self.library.books), 2)
+            self.assertEqual(window.stack.get_visible_child_name(), "catalogs")
+
+            click(rows[2], "Download and read")
+            settle()
+            self.assertEqual(len(self.library.books), 3)
+            self.assertEqual(window.stack.get_visible_child_name(), "reader")
+            self.assertIn("Reading from 2.txt.", window.book.chapters[0].text)
+
     def test_catalogue_search_scope_and_remove_dialog(self):
         from malferma_libro.opds import CatalogEntry, CatalogPage
 

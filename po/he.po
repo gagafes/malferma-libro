@@ -2123,3 +2123,12 @@ msgstr "נקראו {percent}%"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ סימנייה"
+
+msgid "Add to My Books"
+msgstr "הוספה לספרים שלי"
+
+msgid "Download and read"
+msgstr "הורדה וקריאה"
+
+msgid "File format"
+msgstr "תבנית הקובץ"

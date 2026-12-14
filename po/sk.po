@@ -2123,3 +2123,12 @@ msgstr "{percent}% prečítané"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ Záložka"
+
+msgid "Add to My Books"
+msgstr "Pridať do mojich kníh"
+
+msgid "Download and read"
+msgstr "Stiahnuť a čítať"
+
+msgid "File format"
+msgstr "Formát súboru"

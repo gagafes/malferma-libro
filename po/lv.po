@@ -2123,3 +2123,12 @@ msgstr "Izlasīti {percent}%"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ Grāmatzīme"
+
+msgid "Add to My Books"
+msgstr "Pievienot manām grāmatām"
+
+msgid "Download and read"
+msgstr "Lejupielādēt un lasīt"
+
+msgid "File format"
+msgstr "Faila formāts"

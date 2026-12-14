@@ -2123,3 +2123,12 @@ msgstr "{percent}% 읽음"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ 책갈피"
+
+msgid "Add to My Books"
+msgstr "내 책에 추가"
+
+msgid "Download and read"
+msgstr "다운로드하여 읽기"
+
+msgid "File format"
+msgstr "파일 형식"

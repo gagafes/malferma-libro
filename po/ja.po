@@ -2123,3 +2123,12 @@ msgstr "{percent}%読了"
 #: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
 msgid "＋ Bookmark"
 msgstr "＋ しおり"
+
+msgid "Add to My Books"
+msgstr "マイブックに追加"
+
+msgid "Download and read"
+msgstr "ダウンロードして読む"
+
+msgid "File format"
+msgstr "ファイル形式"

@@ -502,10 +502,11 @@ die Schaltfläche **Meine OPDS-Kataloge** die Seitenleiste.
 Um einen Katalog hinzuzufügen, klicken Sie in den Online-Bibliotheken auf „+“ und geben Sie den Namen und die vollständige OPDS-1.x-URL ein.
 
 Öffnen Sie Katalogbereiche, nutzen Sie eine angebotene Suche und wechseln
-Sie mit den Navigationsschaltflächen zwischen Katalogseiten. Wählen Sie
-eine passende Downloadvariante des Buches. Nach dem Herunterladen wird
-es in Ihre persönliche Bibliothek importiert und ist ohne Verbindung zum
-Katalog verfügbar.
+Sie mit den Navigationsschaltflächen zwischen Katalogseiten. Wenn mehrere
+Formate angeboten werden, wählen Sie das gewünschte aus.
+**Zu „Meine Bücher“ hinzufügen** speichert das Buch, ohne den Katalog zu
+verlassen. **Herunterladen und lesen** speichert und öffnet es sofort. Das
+Buch bleibt in beiden Fällen ohne Verbindung zum Katalog verfügbar.
 Direkte Downloads werden für EPUB, MOBI, FB2, TXT, PDF, DjVu, HTML/XHTML,
 Markdown und CBZ unterstützt.
 
