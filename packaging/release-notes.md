@@ -9,7 +9,7 @@ Malferma Libro 0.7.0 improves reading continuity and brings library backups, emb
 - Footnote windows fit short notes and scroll long ones without moving the book. Markdown `[^1]` notes and marked HTML/XHTML footnotes open the same way, without return links in the window.
 - Markdown lists, quotes, code, tables and heading links are easier to read. A standalone `[TOC]` opens the contents. Whole-book search displays results in batches without waiting for layout to finish.
 
-- In continuous single-page reading, Space or F8 toggles auto-scroll. It starts at 9 px/s, can be adjusted while running, and moves continuously past illustrations. Shift+Space controls narration.
+- In continuous single-page reading, Space or F8 toggles auto-scroll. It starts at 14 px/s, can be adjusted while running, and moves continuously past illustrations. Shift+Space controls narration.
 
 ## My Books and online libraries
 

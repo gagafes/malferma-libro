@@ -5,7 +5,7 @@ from gi.repository import GLib, Gtk
 from .live_i18n import localized as _
 
 
-START_SPEED = 9
+START_SPEED = 14
 
 
 class AutoScrollMixin:

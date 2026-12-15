@@ -96,7 +96,10 @@ def seed(profile: Path) -> None:
     source.write_text(BOOK_TEXT, encoding="utf-8")
     library = Library(profile / "library")
     book = library.import_book(source)
-    library.update_settings({"font_size": 28, "theme": "dark", "interface_language": "de"})
+    # Keep a non-default legacy auto-scroll setting in the fixture, independent
+    # of the live speed used when a reading session starts.
+    library.update_settings({"font_size": 28, "theme": "dark", "interface_language": "de",
+                             "auto_scroll_speed": 120})
     library.update_reading_progress(book["id"], 0, 97, 12.5)
     library.add_bookmark(book["id"], 0, 97, "Upgrade bookmark", note="Збережена нотатка")
     library.add_catalog("Test catalog", "https://example.org/opds.xml")

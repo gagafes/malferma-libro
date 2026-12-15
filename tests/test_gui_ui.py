@@ -272,6 +272,7 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.assertEqual(create.call_count, 2)
 
     def test_auto_scroll_moves_and_pauses_on_manual_input(self):
+        self.library.update_settings({"auto_scroll_speed": 73})
         self.open_text_book(repetitions=800)
         window = self.window
         self.pump()
@@ -282,7 +283,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         space_label = self.Gtk.accelerator_get_label(self.Gdk.KEY_space, self.Gdk.ModifierType(0))
         self.assertIn(space_label, window.auto_scroll_menu.get_tooltip_text())
         window.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
-        self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 9)
+        self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 14)
         self.assertTrue(window.auto_scroll_speed.get_sensitive())
         self.pump(0.35)
         self.assertGreater(adjustment.get_value(), 0)
@@ -296,9 +297,10 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(adjustment.get_value(), stopped)
         self.assertIsNone(window._auto_scroll_tick)
         self.assertFalse(window.auto_scroll_speed.get_sensitive())
+        self.assertEqual(self.library.settings["auto_scroll_speed"], 73)
         window.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
         self.assertIsNotNone(window._auto_scroll_tick)
-        self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 9)
+        self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 14)
         window.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
         self.assertIsNone(window._auto_scroll_tick)
         adjustment.set_value(adjustment.get_upper() - adjustment.get_page_size())
@@ -322,7 +324,7 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.pump()
             self.assertTrue(window.auto_scroll_menu.get_mapped())
             self.assertTrue(window.auto_scroll_toggle.get_sensitive())
-            self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 9)
+            self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 14)
 
     def test_space_toggles_auto_scroll_without_capturing_other_controls(self):
         self.open_text_book(repetitions=800)
