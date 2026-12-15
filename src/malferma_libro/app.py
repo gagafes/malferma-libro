@@ -1399,7 +1399,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.close_to_tray_switch = Gtk.Switch(active=self.library.settings["close_to_tray"])
         self.close_to_tray_switch.connect("notify::active", self.tray_preference_changed)
 
-        def row(group, title, widget, subtitle=None):
+        def row(group, title, widget, subtitle=None, *, full_value=False):
             # Leave wheel and touchpad scrolling to the preferences viewport.
             # Drag, click, keyboard and accessibility actions remain native.
             if isinstance(widget, (Gtk.Scale, Gtk.SpinButton, Gtk.DropDown)):
@@ -1421,7 +1421,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
                 item.set_child(fields)
                 compact.add_setter(fields, "orientation", Gtk.Orientation.VERTICAL)
                 if isinstance(widget, Gtk.DropDown):
-                    self._fit_preference_dropdown(widget)
+                    self._fit_preference_dropdown(widget, full_label=full_value)
                 group.add(item)
                 return
             item = translated(Adw.ActionRow, title=title)
@@ -1541,16 +1541,45 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.pin_header_switch.connect("notify::active", self.reading_preferences_changed)
         self.pin_footer_switch.connect("notify::active", self.reading_preferences_changed)
         self.build_shortcut_preferences(window)
+        self._wrap_preference_tabs(window)
         window.add_breakpoint(compact)
         return window
 
     @staticmethod
-    def _fit_preference_dropdown(widget):
+    def _wrap_preference_tabs(window):
+        # Adwaita owns both switchers (header and compact bottom bar). Keep
+        # their native navigation, but let localized titles occupy two lines
+        # rather than telling the reader only the first half of a tab's name.
+        def visit(widget, in_switcher=False):
+            if isinstance(widget, Adw.ViewSwitcher):
+                # Icons above titles leave more horizontal space for the text,
+                # including on systems with window controls on both sides.
+                widget.set_policy(Adw.ViewSwitcherPolicy.NARROW)
+                in_switcher = True
+            if in_switcher and isinstance(widget, Gtk.Label):
+                widget.set_ellipsize(Pango.EllipsizeMode.NONE)
+                widget.set_wrap(True)
+                widget.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+                widget.set_justify(Gtk.Justification.CENTER)
+            child = widget.get_first_child()
+            while child is not None:
+                visit(child, in_switcher)
+                child = child.get_next_sibling()
+
+        visit(window)
+
+    @staticmethod
+    def _fit_preference_dropdown(widget, *, full_label=False):
         # A long imported voice name must not determine the width of its row.
         widget.set_list_factory(widget.get_factory())
         factory = Gtk.SignalListItemFactory()
-        factory.connect("setup", lambda _factory, item: item.set_child(
-            Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=24)))
+
+        def setup(_factory, item):
+            child = (Gtk.Label(xalign=0, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR, width_chars=21)
+                     if full_label else Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, max_width_chars=24))
+            item.set_child(child)
+
+        factory.connect("setup", setup)
 
         def bind_item(_factory, item):
             child, value = item.get_child(), item.get_item().get_string()
@@ -1797,7 +1826,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             ".reader-preferences headerbar viewswitcher button.toggle > stack > box.wide { padding: 0 6px; }\n"
             ".reader-preferences headerbar viewswitcher button.toggle > stack > box.narrow { padding-top: 0; }\n"
             ".reader-preferences headerbar viewswitcher button.toggle > stack > box.narrow > label { "
-            "font-size: 0.7rem; min-height: 0; padding-bottom: 0; }\n"
+            "font-size: 0.85rem; min-height: 0; padding-bottom: 0; }\n"
             ".reader-preferences headerbar viewswitcher box.narrow image { -gtk-icon-size: 12px; }\n"
             ".compact-reader-header button.compact-toolbar-button, "
             ".compact-reader-header menubutton.compact-toolbar-button > button, "

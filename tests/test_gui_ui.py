@@ -1866,6 +1866,60 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertLess(window.speech_voice.get_width(), layout.get_width() - 40)
         prefs.set_visible(False)
 
+    def assert_visible_settings_label(self, labels, description):
+        self.assertTrue(labels, description)
+        for label in labels:
+            layout = label.get_layout()
+            width, height = layout.get_pixel_size()
+            if (not layout.is_ellipsized() and width <= label.get_width() + 1
+                    and height <= label.get_height() + 1):
+                return
+        self.fail(f"Settings label does not fit: {description}")
+
+    def test_preferences_tab_titles_fit_at_compact_widths(self):
+        window = self.window
+        prefs = window.preferences_window
+        prefs.present()
+        self.addCleanup(prefs.set_visible, False)
+        for language in ("ru", "uk", "de", "he"):
+            window.apply_interface_language(language)
+            for width in (640, 480):
+                with self.subTest(width=width, language=language):
+                    prefs.set_default_size(width, 660)
+                    self.pump(0.35)
+                    for page in (window.general_preferences_page, window.narration_page,
+                                 window.shortcut_preferences_page):
+                        labels = [
+                            widget for widget in descendants(prefs)
+                            if isinstance(widget, self.Gtk.Label) and widget.get_mapped()
+                            and widget.get_text() == page.get_title()
+                            and widget.get_ancestor(self.Gtk.ToggleButton) is not None
+                        ]
+                        self.assert_visible_settings_label(labels, page.get_title())
+
+    def test_selected_page_layout_names_fit_in_settings(self):
+        window = self.window
+        prefs = window.preferences_window
+        control = window.page_layout_selector
+        self.addCleanup(prefs.set_visible, False)
+        prefs.present()
+        for language in ("ru", "de", "he"):
+            window.apply_interface_language(language)
+            for width in (640, 480):
+                prefs.set_default_size(width, 660)
+                self.pump(0.25)
+                for index in range(control.get_model().get_n_items()):
+                    with self.subTest(language=language, width=width, selection=index):
+                        control.set_selected(index)
+                        self.pump(0.10)
+                        selected = control.get_selected_item().get_string()
+                        labels = [
+                            widget for widget in descendants(control)
+                            if isinstance(widget, self.Gtk.Label) and widget.get_mapped()
+                            and widget.get_text() == selected
+                        ]
+                        self.assert_visible_settings_label(labels, selected)
+
     def test_voice_preferences_leave_space_between_button_rows(self):
         window = self.window
         prefs = window.preferences_window

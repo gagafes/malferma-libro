@@ -72,7 +72,7 @@ class ReaderPreferencesMixin:
         self.reader_margin.set_sensitive(not settings["auto_text_layout"])
         self.text_hyphenation_switch = Gtk.Switch(active=settings["text_hyphenation"])
         row(reading, _("Pages side by side"), self.page_layout_selector,
-            _("Automatic mode adjusts the page count to the reading area."))
+            _("Automatic mode adjusts the page count to the reading area."), full_value=True)
         self.turn_animation_selector = translated_dropdown(
             [_("Disabled"), _("Fast"), _("Smooth"), _("Slow")])
         self.turn_animation_selector.set_selected(PAGE_TURN_MODES.index(settings["page_turn_animation"]))
