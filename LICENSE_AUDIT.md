@@ -35,7 +35,7 @@ relicensed under the GPL. The owner confirmed the logo's free license on
 17 October 2026; no legal copyright holder's name has been invented.
 
 The DEB uses separate system packages for GTK, libadwaita, Python/PyGObject,
-markdown-it-py, defusedxml, Poppler, DjVuLibre and libmobi. Portable AppImage and
+markdown-it-py, mdit-py-plugins (MIT), defusedxml, Poppler, DjVuLibre and libmobi. Portable AppImage and
 `.run` bundles include copies of the required runtime components. The packaged
 distribution copyright notices and `usr/share/doc/malferma-libro/runtime-packages.tsv`
 identify their versions and source locations. The AppImage also includes

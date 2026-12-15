@@ -88,7 +88,7 @@ class AutoScrollMixin:
             return GLib.SOURCE_CONTINUE
         adjustment = self.reader_scroll.get_vadjustment()
         limit = adjustment.get_upper() - adjustment.get_page_size()
-        if adjustment.get_value() < limit - 0.01 and self.visible_text_offsets()[1] < len(self.book.chapters[self.chapter_index].text):
+        if adjustment.get_value() < limit - 0.01:
             step = min(elapsed, 0.1) * self.library.settings["auto_scroll_speed"]
             adjustment.set_value(min(limit, adjustment.get_value() + step))
         elif self.chapter_index + 1 < len(self.book.chapters):

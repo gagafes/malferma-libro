@@ -47,7 +47,7 @@ The guides cover library backups, accessibility, and optional [Piper narration](
 ## Run from source
 
 ```sh
-sudo apt install make python3 python3-gi python3-markdown-it python3-defusedxml \
+sudo apt install make python3 python3-gi python3-markdown-it python3-mdit-py-plugins python3-defusedxml \
   gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools librsvg2-common libfontconfig1
 make run
 ```

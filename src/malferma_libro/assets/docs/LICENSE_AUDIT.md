@@ -34,7 +34,7 @@ Copyright notices and license terms are preserved in `packaging/copyright`,
 relicensed under the GPL. The owner confirmed the logo's free license on
 17 October 2026; no legal copyright holder's name has been invented.
 
-GTK, libadwaita, Python/PyGObject, markdown-it-py, defusedxml, Poppler and
+GTK, libadwaita, Python/PyGObject, markdown-it-py, mdit-py-plugins (MIT), defusedxml, Poppler and
 DjVuLibre are installed as separate system dependencies. The Piper runtime
 and model weights are also excluded from the current artifacts. Verification
 of the model catalog relies on retained upstream information; it does not

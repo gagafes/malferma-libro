@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 import base64
 import binascii
+from bisect import bisect_left
 from dataclasses import dataclass, field
 import hashlib
 from html.parser import HTMLParser
@@ -450,6 +451,7 @@ class _TextHTML(HTMLParser):
         self.note_positions: dict[object, int] = {}
         self.note_frames: dict[int, list[object]] = {}
         self.note_links: list[tuple[str, bool]] = []
+        self.backlink_indices: set[int] = set()
 
     def _image_start(self, tag: str, attributes: dict[str, str | None]) -> None:
         if not self.image_limit:
@@ -537,6 +539,9 @@ class _TextHTML(HTMLParser):
             tokens = (attributes.get("epub:type") or "").split() + (attributes.get("role") or "").split()
             index = len(self.note_links)
             self.note_links.append((href, bool({"noteref", "doc-noteref"}.intersection(tokens))))
+            classes = (attributes.get("class") or "").split()
+            if {"backlink", "doc-backlink", "footnote-backref", "footnote-backlink"}.intersection(tokens + classes):
+                self.backlink_indices.add(index)
             self.note_positions[("start", index)] = self.length
             self.note_frames.setdefault(len(self.elements), []).append(("end", index))
         level = tag[1:] if tag in {"h1", "h2", "h3", "h4", "h5", "h6"} else None
@@ -625,6 +630,13 @@ class _TextHTML(HTMLParser):
             if self.heading_tag:
                 self.heading_parts.append(value)
 
+    def popup_backlinks(self, text, positions):
+        return _popup_backlinks(text, (
+            (positions[("start", i)], positions.get(("end", i), positions[("start", i)]),
+             href, i in self.backlink_indices)
+            for i, (href, _explicit) in enumerate(self.note_links)
+        ))
+
     def unknown_decl(self, data: str) -> None:
         if data.startswith("CDATA["):
             # HTMLParser reports XML CDATA through this callback rather than
@@ -644,6 +656,7 @@ class _HTMLContent:
     note_ends: dict[str, int] = field(default_factory=dict)
     headings: list[tuple[int, int, int]] = field(default_factory=list)
     literary_blocks: list[tuple[int, int, str]] = field(default_factory=list)
+    backlinks: list[tuple[int, int]] = field(default_factory=list)
 
 
 def _styled_ranges(text, positions, kinds, prefix):
@@ -706,7 +719,8 @@ def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLCont
             if isinstance(key, tuple) and key[0] == "target"}
     return _HTMLContent(text, parser.heading, anchors, parser.anchor_kinds, kind, images, links, ends,
                         heading_ranges(text, mapped, parser.heading_levels),
-                        _styled_ranges(text, mapped, parser.literary_kinds, "literary"))
+                        _styled_ranges(text, mapped, parser.literary_kinds, "literary"),
+                        parser.popup_backlinks(text, mapped))
 
 
 def _html(data: bytes, label: str) -> tuple[str, str]:
@@ -715,12 +729,46 @@ def _html(data: bytes, label: str) -> tuple[str, str]:
     return content.text, content.heading
 
 
-def _footnote_text(text: str, start: int, end: int) -> str:
+_RETURN_LABELS = frozenset({
+    "вернуться", "вернуться к тексту", "вернуться к чтению", "вернуться назад",
+    "повернутися", "повернутися до тексту", "back", "return", "back to text",
+    "return to text", "back to reference", "return to reference", "zurück",
+    "zurück zum text", "↩", "↵", "↑", "⏎",
+})
+
+
+def _return_label(label):
+    label = " ".join(label.casefold().split()).strip(" []().\ufe0e\ufe0f")
+    return label in _RETURN_LABELS or label.strip(" ←↩↵↑⏎") in _RETURN_LABELS
+
+
+def _popup_backlinks(text, links):
+    return sorted((start, end) for start, end, href, explicit in links if start < end and (
+        explicit or (end - start <= 100 and "#" in href and not web_link(href)
+                     and _return_label(text[start:end]))
+    ))
+
+
+def _footnote_text(text: str, start: int, end: int, backlinks=()) -> str:
     if end <= start:
         end = text.find("\n\n", start)
         if end == -1:
             end = len(text)
-    return text[start:end].strip()
+    # Backlinks remain navigable in the source chapter. Only the detached
+    # note text omits them, so saved offsets and ordinary prose do not change.
+    parts = []
+    cursor = start
+    for index in range(bisect_left(backlinks, (start, -1)), len(backlinks)):
+        left, right = backlinks[index]
+        if left >= end:
+            break
+        if right > end:
+            continue
+        if left >= cursor:
+            parts.append(text[cursor:left])
+            cursor = right
+    parts.append(text[cursor:end])
+    return "".join(parts).strip()
 
 
 class _Archive:
@@ -1046,7 +1094,7 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
                 if key not in resolved_notes:
                     note_start = target.anchors[fragment]
                     resolved_notes[key] = _footnote_text(
-                        target.text, note_start, target.note_ends.get(fragment, note_start),
+                        target.text, note_start, target.note_ends.get(fragment, note_start), target.backlinks,
                     )
                 if note := resolved_notes[key]:
                     chapter.footnotes.append(Footnote(start, end, note))
@@ -1097,7 +1145,7 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
     positions: dict[object, int] = {}
     length = 0
     artwork: list[tuple[ImageData, str, str]] = []
-    links: list[str] = []
+    links: list[tuple[str, bool]] = []
     kinds: list[str] = []
     literary_tags = {"epigraph": "epigraph", "cite": "quote", "stanza": "stanza"}
     blocks = {"p", "title", "subtitle", "v", "stanza", "poem", "cite", "epigraph", "text-author", "annotation", "section"}
@@ -1142,7 +1190,7 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
             href = node.get("{http://www.w3.org/1999/xlink}href") or node.get("href", "")
             if href.startswith("#") or web_link(href):
                 link = len(links)
-                links.append(href)
+                links.append((href, node.get("type") == "backlink"))
                 positions[("link-start", link)] = length
         if node.text:
             append(node.text)
@@ -1190,14 +1238,16 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                 if end - start == len(title) and text.startswith(title, start):
                     caption, title = (start, end), ""
             images.append(InlineImage(mapped[("image", index)], image, alt, caption, title))
+    mapped_links = [(mapped[("link-start", i)], mapped[("link-end", i)], href, backlink)
+                    for i, (href, backlink) in enumerate(links)]
     if references is not None:
-        references.extend((mapped[("link-start", index)], mapped[("link-end", index)], target)
-                          for index, target in enumerate(links))
+        references.extend((start, end, href) for start, end, href, _backlink in mapped_links)
     if note_targets is not None:
+        backlinks = _popup_backlinks(text, mapped_links)
         for identifier, start in anchors.items():
             end = mapped.get(("note-end", identifier))
-            if end is not None:
-                note_targets.setdefault(identifier, text[start:end].strip())
+            if end is not None and end > start:
+                note_targets.setdefault(identifier, _footnote_text(text, start, end, backlinks))
     return text, anchors, sections
 
 

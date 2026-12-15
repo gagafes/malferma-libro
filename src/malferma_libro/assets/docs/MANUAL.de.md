@@ -31,7 +31,7 @@ Die Dateiauswahl verwendet das Systemportal. Falls dieses
 nicht verfügbar ist, öffnet die Anwendung den GTK-Dateidialog.
 
 HTML/XHTML und Markdown werden als Text eingelesen. Markdown verwendet
-CommonMark mit einfacher Darstellung von Pipe-Tabellen, aber ohne GFM-Fußnoten.
+CommonMark mit einfacher Darstellung von Pipe-Tabellen, und Fußnoten wie `[^1]`.
 Die Anwendung führt keine Skripte aus und
 lädt keine verknüpften Webseiten, Bilder oder anderen externen Ressourcen.
 CBZ ist ein ZIP-Archiv mit Bildseiten. Seine Seiten werden bei Bedarf
@@ -732,7 +732,7 @@ gesondert aufbereitet.
 
 TXT, HTML/XHTML und Markdown werden als Text dargestellt; das ursprüngliche
 Webseitenlayout und CSS werden nicht nachgebildet. Markdown wird nach
-CommonMark eingelesen. Pipe-Tabellen werden zeilenweise angezeigt; GFM-Fußnoten werden nicht unterstützt.
+CommonMark eingelesen. Pipe-Tabellen werden zeilenweise angezeigt; Fußnoten wie `[^1]` öffnen sich in einem passenden Fenster ohne Rücksprunglink.
 In Markdown enthaltenes rohes HTML bleibt wörtlicher Text. Bilder liefern
 nur ihren Alternativtext. Unterstützte Links sind anklickbar. Ein alleinstehender `[TOC]`-Absatz öffnet das Inhaltsverzeichnis. Eingerückte und mit Codezäunen markierte Codeblöcke bleiben als Text erhalten. JavaScript,
 externe Bilder und Netzwerkressourcen werden nicht ausgeführt oder geladen.
@@ -756,7 +756,7 @@ Eingebettete PDF- und DjVu-Links führen zu Dokumentseiten. Zurück und Vorwärt
 
 Prüfen Sie bei Fehlern beim Öffnen das Format, die Zugriffsrechte und die
 Meldung der Anwendung. Für PDF wird `poppler-utils` benötigt, für DjVu
-`djvulibre-bin`, für Markdown `python3-markdown-it` (mindestens Version 3.0.0).
+`djvulibre-bin`, für Markdown `python3-markdown-it` (mindestens Version 3.0.0) und `python3-mdit-py-plugins`.
 Installieren Sie dieses Debian-Paket auch beim Start aus dem Quellcode.
 PDF-/DjVu-Quelldateien sind auf 64 MiB und 10 000 Seiten
 begrenzt. Diese Grenzen schützen die Ressourcen der Anwendung und

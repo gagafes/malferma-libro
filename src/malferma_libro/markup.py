@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import codecs
 from dataclasses import dataclass
+from html import escape
 from html.parser import HTMLParser
 import os
 from pathlib import Path
@@ -510,6 +511,7 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, con
                            if base not in targets}
 
     resolved_notes = {}
+    backlinks = None
     for index, (href, explicit) in enumerate(parser.note_links):
         start = positions[("start", index)]
         end = positions.get(("end", index), start)
@@ -536,8 +538,10 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, con
                 anchor = anchors[target]
                 if explicit:
                     if target not in resolved_notes:
+                        if backlinks is None:
+                            backlinks = parser.popup_backlinks(rendered, positions)
                         resolved_notes[target] = _footnote_text(
-                            rendered, anchor, positions.get(("target", target), anchor),
+                            rendered, anchor, positions.get(("target", target), anchor), backlinks,
                         )
                     if note := resolved_notes[target]:
                         chapter.footnotes.append(Footnote(start, end, note))
@@ -557,6 +561,15 @@ def load_html(path: Path | str, *, cancel=None, source_name: str | None = None) 
     return _book_from_html(text, path, "HTML", cancel=cancel, source_name=source_name)
 
 
+def _markdown_footnote_reference(tokens, index, _options, env):
+    meta = tokens[index].meta
+    note_id = f"-{env['docId']}-{meta['id'] + 1}"
+    number = meta.get("subId", 0)
+    ref_id = f"{note_id}:{number}" if number > 0 else note_id
+    marker = escape(f"[^{meta['label']}]")
+    return f'<a role="doc-noteref" href="#fn{note_id}" id="fnref{ref_id}">{marker}</a>'
+
+
 def load_markdown(path: Path | str, *, cancel=None, source_name: str | None = None) -> Book:
     """Read CommonMark and pipe tables, with raw HTML disabled."""
     path = Path(path)
@@ -573,6 +586,13 @@ def load_markdown(path: Path | str, *, cancel=None, source_name: str | None = No
     except ImportError as error:
         raise BookError(_("To read Markdown, install the python3-markdown-it package.")) from error
     parser = MarkdownIt("commonmark", {"html": False, "maxNesting": MAX_XML_DEPTH}).enable("table")
+    try:
+        from mdit_py_plugins.footnote import footnote_plugin
+    except ImportError:
+        pass  # A manually run source tree may have only the CommonMark parser.
+    else:
+        parser.use(footnote_plugin).disable("footnote_inline")
+        parser.renderer.rules["footnote_ref"] = _markdown_footnote_reference
     # Keep one text line per row while preserving inline rendering and cell separators.
     parser.renderer.rules["tr_open"] = lambda *_args: ""
     parser.renderer.rules["tr_close"] = lambda *_args: "<br>"
@@ -611,7 +631,8 @@ def load_markdown(path: Path | str, *, cancel=None, source_name: str | None = No
 
     parser.block.parse, parser.inline.parse = bounded_block, bounded_inline
     try:
-        tokens = parser.parse(text)
+        env = {"docId": uuid.uuid4().hex}
+        tokens = parser.parse(text, env)
         check_cancel(cancel)
         # Mark only real top-level paragraphs, not quoted, escaped or literal
         # copies of the directive. Keep canonical text and offsets identical.
@@ -626,7 +647,7 @@ def load_markdown(path: Path | str, *, cancel=None, source_name: str | None = No
                 opener = Token("link_open", "a", 1)
                 opener.attrSet("href", contents_target)
                 body.children = [opener, *body.children, Token("link_close", "a", -1)]
-        rendered = parser.renderer.render(tokens, parser.options, {})
+        rendered = parser.renderer.render(tokens, parser.options, env)
         check_cancel(cancel)
     except (RecursionError, ValueError) as error:
         if isinstance(error, BookError):

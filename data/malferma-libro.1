@@ -387,8 +387,8 @@ malferma-libro \-\-license
 .SH LIMITATIONS
 HTML/XHTML (.html, .htm, .xhtml) is read as text without JavaScript, CSS,
 browser layout or external-resource loading. Markdown (.md, .markdown) uses
-CommonMark through markdown-it-py, version 3.0.0 or newer; GFM table and
-footnote extensions are not enabled. Links retain labels, images retain
+CommonMark through markdown-it-py, version 3.0.0 or newer, with pipe tables
+and footnotes such as [^1]. Footnotes open in a fitted window. Links retain labels, images retain
 alt text and raw HTML is displayed literally. Each HTML/Markdown source file
 is limited to 64 MiB and decoded text to 32 times 1024 times 1024 characters.
 Markup complexity limits may reject a smaller file.

@@ -27,10 +27,11 @@ class ReaderTests(unittest.TestCase):
                 <item id="n" href="notes.xhtml" media-type="application/xhtml+xml"/></manifest>
                 <spine><itemref idref="c"/><itemref idref="n" linear="no"/></spine></package>""")
                 archive.writestr("p/chapter.xhtml", """<html xmlns:epub="http://www.idpf.org/2007/ops"><body>
-                <p>Text <a epub:type="noteref" href="notes.xhtml#n">[1]</a>
+                <p>Text <a id="ref" epub:type="noteref" href="notes.xhtml#n">[1]</a>
                 <a epub:type="noteref" href="https://example.org/#n">[2]</a></p></body></html>""")
                 archive.writestr("p/notes.xhtml", """<html xmlns:epub="http://www.idpf.org/2007/ops"><body>
-                <aside epub:type="footnote" id="n"><p>Target note.</p></aside><p>Unrelated text.</p>
+                <aside epub:type="footnote" id="n"><p>Target note.</p>
+                <p><a href="chapter.xhtml#ref">Вернуться</a></p></aside><p>Unrelated text.</p>
                 </body></html>""")
             book = load_book(path)
             self.assertEqual(len(book.chapters), 1)

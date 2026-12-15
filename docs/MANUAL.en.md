@@ -649,7 +649,7 @@ protect application resources without changing the original book.
 HTML/XHTML is converted to text without JavaScript execution, browser layout,
 CSS or external file/image loading. Markdown uses CommonMark through
 `markdown-it-py`: headings, lists, quotations, code blocks and emphasized
-content become readable text. Supported links are active; pictures contribute their alt text, and raw HTML remains literal. A standalone `[TOC]` paragraph opens the reader's contents. Pipe tables are displayed row by row. GFM footnotes are not supported. HTML/XHTML and Markdown files are limited
+content become readable text. Supported links are active; pictures contribute their alt text, and raw HTML remains literal. A standalone `[TOC]` paragraph opens the reader's contents. Pipe tables are displayed row by row. Footnotes such as `[^1]` open in a fitted window without the return link. HTML/XHTML and Markdown files are limited
 to 64 MiB, with at most 32 × 1024 × 1024 decoded characters.
 Complex markup nesting can exceed separate parser limits even in a smaller file.
 
@@ -677,7 +677,7 @@ above; later pages remain available for reading.
 If the interface will not start, Debian 13 and Ubuntu 24.04 require `python3-gi`,
 `gir1.2-gtk-4.0` and `gir1.2-adw-1`; the vector logo requires
 `librsvg2-common`. When running from source, use the system
-`/usr/bin/python3`; Markdown requires `python3-markdown-it`.
+`/usr/bin/python3`; Markdown uses `python3-markdown-it` and `python3-mdit-py-plugins`.
 Concise help and the guide are available without these
 graphical dependencies. If narration is unavailable, check Piper in the
 selected Python environment, the installed model for the required language,

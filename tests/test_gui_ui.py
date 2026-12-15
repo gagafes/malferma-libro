@@ -316,6 +316,26 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.assertTrue(window.auto_scroll_toggle.get_sensitive())
             self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 120)
 
+    def test_auto_scroll_moves_when_last_text_is_visible_but_page_has_room(self):
+        self.open_text_book(repetitions=800)
+        window = self.window
+        adjustment = window.reader_scroll.get_vadjustment()
+        limit = adjustment.get_upper() - adjustment.get_page_size()
+        self.assertGreater(limit, 200)
+        length = len(window.book.chapters[0].text)
+        # A visible final text line does not mean the page has reached the
+        # bottom: the remaining area can contain an illustration or padding.
+        with patch.object(window, "visible_text_offsets", return_value=(0, length)):
+            window.auto_scroll_menu.popup()
+            self.pump()
+            adjustment.set_value(min(limit - 120, adjustment.get_upper() - adjustment.get_page_size()))
+            before = adjustment.get_value()
+            window.auto_scroll_toggle.emit("clicked")
+            self.pump(0.35)
+            self.assertGreater(adjustment.get_value(), before)
+            self.assertIsNotNone(window._auto_scroll_tick)
+        window.manual_scroll()
+
     def test_compact_search_popup_keeps_its_anchor_when_pointer_enters(self):
         self.open_text_book()
         window = self.window
@@ -436,6 +456,31 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(window.stack.get_visible_child_name(), "library")
         self.assertEqual(window.library_content.get_visible_child_name(), "books")
         self.assertEqual(arriving.last_opened_book()["bookmarks"][0]["note"], "Keep this note")
+
+    def test_markdown_footnote_opens_without_return_link_or_reader_jump(self):
+        from malferma_libro.markup import load_markdown
+
+        path = self.root / "footnotes.md"
+        path.write_text("# Start\n\nRead the note[^one].\n\n[^one]: First note.\n", encoding="utf-8")
+        book = load_markdown(path)
+        window = self.window
+        window.page_layout_selector.set_selected(0)
+        record = self.library.import_book(path, book)
+        window.show_book(record, book)
+        self.pump(0.35)
+        note, = book.chapters[0].footnotes
+        before = window.current_offset()
+        iterator = window.reader_iter_at_offset(note.start)
+        self.assertTrue(window.show_footnote_at(iterator))
+        self.pump()
+        dialog = next(item for item in self.Gtk.Window.get_toplevels()
+                      if isinstance(item, self.Gtk.Dialog) and item.get_visible()
+                      and item.get_transient_for() is window)
+        buffer = next(w for w in descendants(dialog) if isinstance(w, self.Gtk.TextView)).get_buffer()
+        self.assertEqual(buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False), "First note.")
+        dialog.response(self.Gtk.ResponseType.CLOSE)
+        self.pump()
+        self.assertEqual(window.current_offset(), before)
 
     def test_footnote_dialog_grows_then_scrolls_without_moving_the_book(self):
         from malferma_libro.books import Footnote

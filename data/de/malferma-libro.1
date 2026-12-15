@@ -18,7 +18,7 @@ verwendet.
 Lesepositionen, Lesezeichen und Einstellungen werden lokal gespeichert.
 PDF und DjVu behalten ihr Seitenlayout; CBZ zeigt Bildseiten aus einem ZIP-Archiv.
 Die übrigen Formate erscheinen als Text. Markdown verwendet CommonMark
-mit einfacher Darstellung von Pipe-Tabellen, aber ohne GFM-Fußnoten; Skripte und externe Ressourcen
+mit einfacher Darstellung von Pipe-Tabellen, und Fußnoten wie [^1]; Skripte und externe Ressourcen
 werden nicht ausgeführt oder geladen.
 Öffentliche OPDS-1.x- und OPDS-2.0-Kataloge können zum Herunterladen von Büchern durchsucht werden.
 .PP
@@ -421,7 +421,7 @@ malferma-libro \-\-license
 EPUB-CSS, Bilder im Text und interaktive Funktionen werden im Textmodus nicht nachgebildet.
 Die gesonderte Anzeige von Titelbildern bedeutet keine Unterstützung von Bildern im EPUB-Text.
 HTML/XHTML und Markdown erscheinen als Text statt mit ursprünglichem Browserlayout.
-Markdown wird nach CommonMark eingelesen, mit einfacher Darstellung von Pipe-Tabellen, aber ohne GFM-Fußnoten.
+Markdown wird nach CommonMark eingelesen, mit einfacher Darstellung von Pipe-Tabellen, und Fußnoten wie [^1].
 Rohes HTML in Markdown bleibt wörtlicher Text; Bilder liefern nur ihren
 Alternativtext und Links ihre Beschriftung. Eingerückte oder durch Codezäune
 markierte Codeblöcke bleiben als Text erhalten.
@@ -429,7 +429,8 @@ JavaScript, externe Bilder und Netzwerkressourcen werden nicht geladen oder ausg
 HTML-/Markdown-Quelldateien sind auf 64 MiB begrenzt, der dekodierte Text
 auf 32 × 1024 × 1024 Zeichen. Zu große Verschachtelung oder Komplexität
 kann auch kleinere Dateien ausschließen.
-Für Markdown wird python3-markdown-it ab Version 3.0.0 benötigt,
+Für Markdown werden python3-markdown-it ab Version 3.0.0 und
+python3-mdit-py-plugins benötigt,
 auch beim Start aus dem Quellcode.
 .PP
 UTF-8 wird empfohlen. Eine Byte-Reihenfolge-Markierung erkennt UTF-8,
