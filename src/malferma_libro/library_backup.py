@@ -91,6 +91,15 @@ def export_library(library, destination, *, cancel=None):
     destination = Path(destination).expanduser().absolute()
     if destination.resolve().is_relative_to(library.root):
         raise _invalid()
+    # The save chooser may append .zip after the user chose a name. Check
+    # the final path before copying, but keep atomic no-replace publication
+    # for a destination that appears while the archive is being written.
+    try:
+        destination.lstat()
+    except FileNotFoundError:
+        pass
+    else:
+        raise FileExistsError(errno.EEXIST, os.strerror(errno.EEXIST), destination)
     with library._lock:
         document = _validate_document(library._data)
         records = []

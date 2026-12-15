@@ -144,6 +144,25 @@ class LibraryBackupTests(unittest.TestCase):
             restore_library(self.target, self.archive, cancel=token)
         self.assertEqual(list(self.target.books_dir.iterdir()), [])
 
+    def test_existing_destination_rejects_archive_before_copying_books(self):
+        self.archive.write_bytes(b"Previous backup")
+        from malferma_libro.library_backup import _copy_verified_book
+
+        with patch("malferma_libro.library_backup._copy_verified_book", wraps=_copy_verified_book) as copy_book:
+            with self.assertRaises(FileExistsError):
+                export_library(self.source, self.archive)
+            copy_book.assert_not_called()
+        self.assertEqual(self.archive.read_bytes(), b"Previous backup")
+        self.assertEqual(list(self.root.glob(".malferma-backup-*")), [])
+
+    def test_destination_created_during_export_is_never_replaced(self):
+        token = OperationToken()
+        token.add_progress_callback(lambda *_progress: self.archive.write_bytes(b"Another backup"))
+        with self.assertRaises(FileExistsError):
+            export_library(self.source, self.archive, cancel=token)
+        self.assertEqual(self.archive.read_bytes(), b"Another backup")
+        self.assertEqual(list(self.root.glob(".malferma-backup-*")), [])
+
     def test_export_without_hardlink_support_still_never_replaces_existing_archive(self):
         unsupported = OSError(errno.EOPNOTSUPP, "filesystem has no hardlinks")
         with patch("malferma_libro.library_backup.os.link", side_effect=unsupported):

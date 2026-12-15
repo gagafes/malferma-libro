@@ -2,7 +2,7 @@ Malferma Libro 0.7.0 improves reading continuity and brings library backups, emb
 
 ## Reading
 
-- Keep your place when reopening an EPUB or resizing the reading window. One-page and facing-page layouts stay aligned.
+- Keep your place when reopening an EPUB or resizing the reading window. One-page and facing-page layouts stay aligned. Clicking before a text chapter appears after a PDF no longer leaves the reader blank.
 - Completed background operations no longer retain page images or text from a closed book.
 - Follow embedded links in PDF and DjVu and use Back and Forward to revisit your reading position. External HTTP(S) links open only when clicked.
 - EPUB and FB2 show explicit illustration captions. Save the original image as PNG, JPEG or WebP from the viewer without re-encoding it.
@@ -10,7 +10,7 @@ Malferma Libro 0.7.0 improves reading continuity and brings library backups, emb
 
 ## My Books and online libraries
 
-- Back up imported books, bookmarks, notes, and reading positions to one ZIP. Older TAR backups can still be restored. Restore into an empty library; preferences, added fonts, and Piper voices are not included.
+- Back up imported books, bookmarks, notes, and reading positions to one ZIP. An existing ZIP name is reported before copying books, without overwriting the file. Older TAR backups can still be restored. Restore into an empty library; preferences, added fonts, and Piper voices are not included.
 - Use one search control for all OPDS sources or just one. Results appear as catalogs respond. Add a book without leaving the results, or download and open it directly.
 
 ## Download and install

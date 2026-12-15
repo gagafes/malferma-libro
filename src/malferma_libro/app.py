@@ -333,6 +333,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self._chapter_switch = False
         self._restoring = False
         self._restore_serial = 0
+        self._text_open_tick = None
         self._pending_offset = 0
         self._book_serial = 0
         self._navigation_serial = 0
@@ -1967,7 +1968,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         if hasattr(self, "speech"):
             self.speech.pause()
         self._speech_offset = None
-        if self.is_paged() and not self._document_ready:
+        # There is no text position to change until the first chapter has landed.
+        if self._text_open_tick is not None or (self.is_paged() and not self._document_ready):
             return False
         if self.is_paged():
             self._fixed_pending_view = None
@@ -2138,6 +2140,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         return True
 
     def clear_open_book(self):
+        self.cancel_pending_text_open()
         self.record = self.book = self.page_document = None
         self.set_book_direction(False)
         self.reset_link_history()
@@ -2178,6 +2181,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.reading_context_popover.popdown()
         document = book.page_document.with_path(record["path"]) if book.page_document is not None else None
         self.save_progress()
+        waiting_for_text_frame = self._text_open_tick is not None
+        self.cancel_pending_text_open()
         self.speech.stop()
         self._speech_offset = None
         self.cancel_restore()
@@ -2244,7 +2249,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             if not self.is_paged():
                 self.set_status(_("Book opened. Your reading position is saved automatically."))
 
-        if was_paged and not self.is_paged():
+        if (was_paged or waiting_for_text_frame) and not self.is_paged():
             # GtkScrolledWindow has just replaced its raster viewport with
             # GtkTextView. Let the empty text viewport receive an allocation
             # before inserting the chapter; an unresolved bottom during its
@@ -2252,24 +2257,31 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             self.chapter_index = self._layout_page_anchor = anchor
             self._pending_offset = max(0, min(offset, len(book.chapters[anchor].text)))
             self.set_reader_text("")
-            serial = self._restore_serial
             allocated = False
 
             def show_after_allocation(view, _clock):
                 nonlocal allocated
-                if self._closing or serial != self._restore_serial or self.book is not book:
+                if self._closing or self.book is not book:
+                    self._text_open_tick = None
                     return GLib.SOURCE_REMOVE
                 if not view.get_mapped() or min(view.get_width(), view.get_height()) <= 0:
                     return GLib.SOURCE_CONTINUE
                 if not allocated:
                     allocated = True
                     return GLib.SOURCE_CONTINUE
+                self._text_open_tick = None
                 show_contents()
                 return GLib.SOURCE_REMOVE
 
-            self.text_view.add_tick_callback(show_after_allocation)
+            # Content installation is independent of scroll restoration.
+            self._text_open_tick = self.text_view.add_tick_callback(show_after_allocation)
         else:
             show_contents()
+
+    def cancel_pending_text_open(self):
+        if self._text_open_tick is not None:
+            self.text_view.remove_tick_callback(self._text_open_tick)
+            self._text_open_tick = None
 
     def reader_iter_at_offset(self, offset, *, after_images=False):
         """Translate stable book positions to the buffer's image-anchor positions."""
@@ -2343,6 +2355,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             self._book_search_pending = None
         if save:
             self.save_progress()
+        self.cancel_pending_text_open()
         if not autoplay:
             self._speech_intent += 1
         self.speech.stop()
@@ -3742,6 +3755,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         if self._status_toast is not None:
             self._status_toast.dismiss()
         self._closing = True
+        self.cancel_pending_text_open()
         self.unwatch_text_layout(self.text_view)
         self.close_narration_ui()
         self.close_shortcut_ui()

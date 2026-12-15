@@ -1446,6 +1446,31 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertIs(window.reader_scroll.get_child(), view)
         self.assertIs(view.get_buffer(), window.buffer)
 
+    @unittest.skipUnless(shutil.which("pdfinfo") and shutil.which("pdftoppm"), "Poppler is unavailable")
+    def test_click_before_first_text_frame_does_not_cancel_loading_after_pdf(self):
+        from malferma_libro.books import load_book
+        from test_document_links import linked_pdf
+
+        window = self.window
+        path = linked_pdf(self.root / "switch.pdf")
+        book = load_book(path)
+        window.show_book(self.library.import_book(path, book), book)
+        self.pump()
+        self.assertTrue(window.is_paged())
+
+        text = self.root / "reading.txt"
+        text.write_text("A page of ordinary reading.\n\n" * 100, encoding="utf-8")
+        book = load_book(text)
+        record = self.library.import_book(text, book)
+        window.show_book(record, book)
+        self.assertEqual(window.buffer.get_char_count(), 0)
+        # Deliver input to the real reader controller before GTK's frame tick.
+        for controller in window.reader_scroll.observe_controllers():
+            if isinstance(controller, self.Gtk.GestureClick):
+                controller.emit("pressed", 1, 5., 5.)
+        self.pump(0.35)
+        self.assertEqual(window.buffer.get_char_count(), len(book.chapters[0].text))
+
     def test_long_book_search_delivers_rows_while_native_layout_is_pending(self):
         from malferma_libro.books import load_book
 
