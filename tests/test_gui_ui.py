@@ -349,6 +349,52 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump()
         self.assertFalse(window.top_bars.get_visible())
 
+    def test_common_word_results_yield_and_replaced_rows_never_reappear(self):
+        from malferma_libro.search import DEFAULT_RESULT_LIMIT, BookMatch, SearchReport
+
+        self.open_text_book(repetitions=2000)
+        window = self.window
+        window.open_search()
+        self.pump()
+        matches = tuple(BookMatch(0, i * 14, i * 14 + 7, f"Hit {i}", "Reading text.")
+                        for i in range(DEFAULT_RESULT_LIMIT))
+        window._book_search_report = SearchReport(matches, truncated=True)
+        window._show_book_search_results()
+        first_rows = list(direct_children(window.book_search_list))
+        self.assertGreater(len(first_rows), 0)
+        self.assertLess(len(first_rows), len(matches), "GTK must not build 200 result rows in one callback")
+        self.assertEqual(first_rows[0].book_match, matches[0])
+        self.assertTrue(window.book_search_next.get_sensitive())
+
+        self.pump(0.7)
+        self.assertEqual([row.book_match for row in direct_children(window.book_search_list)], list(matches))
+
+        window._show_book_search_results()
+        replacement = BookMatch(0, 0, 4, "New result", "Read")
+        window._book_search_report = SearchReport((replacement,))
+        window._show_book_search_results()
+        self.pump(0.7)
+        self.assertEqual([row.book_match for row in direct_children(window.book_search_list)], [replacement])
+
+        window._book_search_report = SearchReport(matches)
+        window._show_book_search_results()
+        window.reset_book_search()
+        self.pump(0.7)
+        self.assertFalse(window.book_search_scroll.get_visible())
+        self.assertEqual(list(direct_children(window.book_search_list)), [])
+
+        # Real search + Enter: the first result is selectable even while the
+        # remaining widgets are being built.
+        window.reader_search.set_text("Reading")
+        window.reader_search.emit("activate")
+        for _attempt in range(30):
+            self.pump(0.1)
+            if window._book_search_current is not None:
+                break
+        self.assertIsNotNone(window._book_search_current)
+        self.assertEqual(window._book_search_current.start, 0)
+        self.assertTrue(window._book_search_report.truncated)
+
     def test_search_shortcut_opens_from_hidden_reader_header(self):
         self.open_text_book()
         window = self.window

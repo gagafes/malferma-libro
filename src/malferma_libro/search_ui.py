@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gi.repository import Gdk, Gtk, Pango
+from gi.repository import Gdk, GLib, Gtk, Pango
 
 from .live_i18n import localized as _
 from .search import MAX_QUERY_CHARS, SearchReport, search_book
@@ -51,6 +51,7 @@ class SearchMixin:
         self._book_search_serial = 0
         self._book_search_token = None
         self._book_search_future = None
+        self._book_search_rows_source = None
         self._book_search_query = ""
         self._book_search_report = SearchReport(())
         self._book_search_origin = None
@@ -106,8 +107,7 @@ class SearchMixin:
         finally:
             self._book_search_resetting = False
         self._clear_book_search_highlight()
-        self.clear_list(self.book_search_list)
-        self.book_search_scroll.set_visible(False)
+        self._queue_book_search_rows(())
         bind(self.book_search_status, label="")
         self.book_search_previous.set_sensitive(False)
         self.book_search_next.set_sensitive(False)
@@ -144,8 +144,7 @@ class SearchMixin:
         self._cancel_book_search_work()
         self._book_search_query = query
         self._book_search_report = SearchReport(())
-        self.clear_list(self.book_search_list)
-        self.book_search_scroll.set_visible(False)
+        self._queue_book_search_rows(())
         self.book_search_previous.set_sensitive(False)
         self.book_search_next.set_sensitive(False)
         if not query or self.book is None or self.record is None:
@@ -195,29 +194,71 @@ class SearchMixin:
             token=token, retry=lambda: self.start_book_search(query), on_cancel=cancelled,
         )
 
+    def _queue_book_search_rows(self, matches):
+        if self._book_search_rows_source is not None:
+            GLib.source_remove(self._book_search_rows_source)
+            self._book_search_rows_source = None
+        self.book_search_scroll.set_visible(False)
+        if self._closing:
+            return
+
+        clearing = True
+        pending = iter(matches)
+        book_id = self.record["id"] if self.record else None
+
+        def populate():
+            nonlocal clearing
+            deadline = GLib.get_monotonic_time() + 4_000
+            for index in range(12):
+                if index and GLib.get_monotonic_time() >= deadline:
+                    break
+                if clearing:
+                    first = self.book_search_list.get_first_child()
+                    if first is not None:
+                        self.book_search_list.remove(first)
+                        continue
+                    clearing = False
+                match = next(pending, None)
+                if match is None:
+                    self._book_search_rows_source = None
+                    return GLib.SOURCE_REMOVE
+                self._append_book_search_row(match, book_id)
+                self.book_search_scroll.set_visible(True)
+            return GLib.SOURCE_CONTINUE
+
+        # GTK still owns all widget work. Yield to input and redraws instead
+        # of building or removing all 200 rows in a single callback.
+        if populate():
+            self._book_search_rows_source = GLib.idle_add(
+                populate, priority=GLib.PRIORITY_DEFAULT_IDLE,
+            )
+
+    def _append_book_search_row(self, match, book_id):
+        from .app import label, margins
+
+        row = Gtk.ListBoxRow(activatable=True)
+        row.book_match = match
+        row.book_search_book_id = book_id
+        row.book_search_serial = self._book_search_serial
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+        title = label(match.title, "heading", True)
+        title.set_max_width_chars(44)
+        title.set_ellipsize(Pango.EllipsizeMode.END)
+        title.set_lines(2)
+        content.append(title)
+        excerpt = label(match.snippet, "dim-label", True)
+        excerpt.set_max_width_chars(44)
+        excerpt.set_ellipsize(Pango.EllipsizeMode.END)
+        excerpt.set_lines(3)
+        content.append(excerpt)
+        row.set_child(margins(content, 6))
+        self.book_search_list.append(row)
+
     def _show_book_search_results(self):
-        from .app import bind, label, margins
+        from .app import bind
 
         report = self._book_search_report
-        self.clear_list(self.book_search_list)
-        for match in report.matches:
-            row = Gtk.ListBoxRow(activatable=True)
-            row.book_match = match
-            row.book_search_book_id = self.record["id"] if self.record else None
-            content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
-            title = label(match.title, "heading", True)
-            title.set_max_width_chars(44)
-            title.set_ellipsize(Pango.EllipsizeMode.END)
-            title.set_lines(2)
-            content.append(title)
-            excerpt = label(match.snippet, "dim-label", True)
-            excerpt.set_max_width_chars(44)
-            excerpt.set_ellipsize(Pango.EllipsizeMode.END)
-            excerpt.set_lines(3)
-            content.append(excerpt)
-            row.set_child(margins(content, 6))
-            self.book_search_list.append(row)
-        self.book_search_scroll.set_visible(bool(report.matches))
+        self._queue_book_search_rows(report.matches)
         status = (_("Showing the first {count} matches. Refine your search.").format(count=len(report.matches))
                   if report.truncated else _("Matches: {count}").format(count=len(report.matches))
                   if report.matches else _("No results found."))
@@ -230,7 +271,8 @@ class SearchMixin:
     def book_search_row_activated(self, _list, row):
         match = getattr(row, "book_match", None)
         if (match is not None and self.record is not None
-                and getattr(row, "book_search_book_id", None) == self.record["id"]):
+                and getattr(row, "book_search_book_id", None) == self.record["id"]
+                and getattr(row, "book_search_serial", None) == self._book_search_serial):
             self._show_book_search_match(match)
 
     @staticmethod
