@@ -3,9 +3,10 @@ Malferma Libro 0.7.0 improves reading continuity and brings library backups, emb
 ## Reading
 
 - Keep your place when reopening an EPUB or resizing the reading window. One-page and facing-page layouts stay aligned.
+- Completed background operations no longer retain page images or text from a closed book.
 - Follow embedded links in PDF and DjVu and use Back and Forward to revisit your reading position. External HTTP(S) links open only when clicked.
 - EPUB and FB2 show explicit illustration captions. Save the original image as PNG, JPEG or WebP from the viewer without re-encoding it.
-- Markdown lists, quotes, code, tables and heading links are easier to read. A standalone `[TOC]` opens the contents. Whole-book search displays long result lists in batches.
+- Markdown lists, quotes, code, tables and heading links are easier to read. A standalone `[TOC]` opens the contents. Whole-book search displays results in batches without waiting for layout to finish.
 
 ## My Books and online libraries
 

@@ -192,6 +192,7 @@ class SearchMixin:
         self._book_search_future = self.run_task(
             search, ready, _("Searching the book…"), relevant=relevant, on_error=failed,
             token=token, retry=lambda: self.start_book_search(query), on_cancel=cancelled,
+            completion_priority=GLib.PRIORITY_DEFAULT,
         )
 
     def _queue_book_search_rows(self, matches):
@@ -226,12 +227,11 @@ class SearchMixin:
                 self.book_search_scroll.set_visible(True)
             return GLib.SOURCE_CONTINUE
 
-        # GTK still owns all widget work. Yield to input and redraws instead
-        # of building or removing all 200 rows in a single callback.
+        # GtkTextView can keep validation sources ready for a long chapter,
+        # starving a default-idle callback after the worker has finished.
+        # Space out bounded batches so input and redraws get time between them.
         if populate():
-            self._book_search_rows_source = GLib.idle_add(
-                populate, priority=GLib.PRIORITY_DEFAULT_IDLE,
-            )
+            self._book_search_rows_source = GLib.timeout_add(8, populate)
 
     def _append_book_search_row(self, match, book_id):
         from .app import label, margins
@@ -348,8 +348,15 @@ class SearchMixin:
             self.document_text_expander.set_expanded(True)
             self.search_popover.popdown()
             self.reader_tools_popover.popup()
-        text_view = self.document_text_view if self.is_paged() else self.text_view
-        text_view.scroll_to_mark(self.buffer.get_insert(), 0.15, True, 0, 0.3)
+            self.document_text_view.scroll_to_mark(self.buffer.get_insert(), 0.15, True, 0, 0.3)
+        else:
+            start, end = self.visible_text_offsets()
+            if not start <= match.start < end:
+                # Keep the requested offset when GTK expands its estimated
+                # scrollbar range during validation of the destination.
+                self._reader_visible_anchor = match.start
+                self._reader_last_top = start
+                self.text_view.scroll_to_mark(self.buffer.get_insert(), 0.15, True, 0, 0.3)
         matches = self._book_search_report.matches
         index = next((index for index, item in enumerate(matches)
                       if self._match_identity(item) == self._match_identity(match)), None)

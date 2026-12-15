@@ -29,6 +29,7 @@ class _Task:
     progress: object = None
     detail: object = None
     cancel_button: object = None
+    cancel_handler: int | None = None
     unsubscribe: list = field(default_factory=list)
     queue_lock: Lock = field(default_factory=Lock)
     ui_queued: bool = False
@@ -97,7 +98,9 @@ class TaskMixin:
         task.cancel_button = Gtk.Button(icon_name="process-stop-symbolic")
         self._task_bindings.bind(task.cancel_button, tooltip_text=_("Cancel operation"))
         self._bind_task_accessible_label(task.cancel_button, _("Cancel operation"))
-        task.cancel_button.connect("clicked", lambda _button: self.cancel_task(task.token))
+        task.cancel_handler = task.cancel_button.connect(
+            "clicked", lambda _button: self.cancel_task(task.token),
+        )
         heading.append(task.cancel_button)
         task.row.append(heading)
         task.progress = Gtk.ProgressBar(visible=False)
@@ -175,14 +178,26 @@ class TaskMixin:
                 return True
         return False
 
-    def _remove_task(self, task):
+    def _detach_task(self, task):
+        # Break the GTK button -> task -> widget cycle and release the result
+        # and cancellation closures, which may own a page image or whole book.
+        future, task.future = task.future, None
+        task.on_cancel = None
         for unsubscribe in task.unsubscribe:
             unsubscribe()
         task.unsubscribe.clear()
-        self._tasks.pop(task.identifier, None)
+        if task.cancel_handler is not None:
+            task.cancel_button.disconnect(task.cancel_handler)
+            task.cancel_handler = None
         if task.row is not None:
             task.spinner.stop()
             self.operation_rows.remove(task.row)
+        task.row = task.spinner = task.progress = task.detail = task.cancel_button = None
+        return future
+
+    def _remove_task(self, task):
+        self._tasks.pop(task.identifier, None)
+        self._detach_task(task)
         self._refresh_tasks()
 
     def _show_task_error(self, description, error, retry=None, *, alternatives=()):
@@ -238,7 +253,8 @@ class TaskMixin:
         dialog.present()
 
     def run_task(self, operation, done, description, relevant=None, on_stale=None, on_error=None,
-                 *, retry=None, token=None, on_cancel=None, executor=None):
+                 *, retry=None, token=None, on_cancel=None, executor=None,
+                 completion_priority=GLib.PRIORITY_DEFAULT_IDLE):
         token = token if token is not None else OperationToken()
         self._task_serial += 1
         task = _Task(self._task_serial, description, token, on_cancel=on_cancel)
@@ -298,7 +314,7 @@ class TaskMixin:
                     LOG.exception("Could not apply background-operation result")
                     self._show_task_error(description, failure, retry)
                 return GLib.SOURCE_REMOVE
-            GLib.idle_add(deliver)
+            GLib.idle_add(deliver, priority=completion_priority)
 
         future.add_done_callback(finish)
         return future
@@ -306,12 +322,10 @@ class TaskMixin:
     def close_tasks(self):
         self._tasks_closed = True
         for task in tuple(self._tasks.values()):
-            for unsubscribe in task.unsubscribe:
-                unsubscribe()
-            task.unsubscribe.clear()
+            future = self._detach_task(task)
             task.token.cancel()
-            if task.future is not None:
-                task.future.cancel()
+            if future is not None:
+                future.cancel()
         self._tasks.clear()
         self._busy_count = 0
         self.spinner.stop()

@@ -1446,6 +1446,70 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertIs(window.reader_scroll.get_child(), view)
         self.assertIs(view.get_buffer(), window.buffer)
 
+    def test_long_book_search_delivers_rows_while_native_layout_is_pending(self):
+        from malferma_libro.books import load_book
+
+        window = self.window
+        path = self.root / "long-search.txt"
+        paragraph = "каменная арка ведёт через двор к библиотеке. Commonneedle. "
+        path.write_text("".join(
+            f"{index:05d} {paragraph * 2}"
+            + (" Historiographneedle." if index == 9_200 else "") + "\n\n"
+            for index in range(10_000)
+        ), encoding="utf-8")
+        book = load_book(path)
+        window.show_book(self.library.import_book(path, book), book)
+        context = self.GLib.MainContext.default()
+
+        def wait_until(condition, seconds=4):
+            deadline = time.monotonic() + seconds
+            while not condition() and time.monotonic() < deadline:
+                context.iteration(False)
+                time.sleep(0.001)
+            return condition()
+
+        self.assertTrue(wait_until(lambda: not window._restoring and window.text_view.get_mapped()))
+        window.open_search()
+        self.assertTrue(wait_until(window.reader_search.get_mapped))
+
+        # Deterministically model a lengthy GTK validation pass, for which an
+        # ordinary idle callback may have no opportunity to deliver results.
+        # Let the real event loop dispatch keyboard/default-priority sources.
+        validation = self.GLib.idle_add(lambda: True, priority=self.GLib.PRIORITY_HIGH_IDLE)
+        try:
+            def assert_search(query, expected):
+                window.reader_search.set_text(query)
+                self.assertTrue(wait_until(lambda: window._book_search_query == query))
+                self.assertTrue(wait_until(lambda: window._book_search_future is None),
+                                f"Search result delivery stalled for {query}")
+                self.assertEqual(len(window._book_search_report.matches), expected)
+                self.assertTrue(wait_until(lambda: window._book_search_rows_source is None),
+                                f"Search rows stalled for {query}")
+                if expected:
+                    self.assertTrue(window.book_search_scroll.get_visible())
+                    self.assertIsNotNone(window.book_search_list.get_row_at_index(expected - 1))
+                    self.assertIsNone(window.book_search_list.get_row_at_index(expected))
+                else:
+                    self.assertFalse(window.book_search_scroll.get_visible())
+                    self.assertIsNone(window.book_search_list.get_first_child())
+
+            assert_search("Commonneedle", 200)
+            assert_search("Missingneedle", 0)
+            assert_search("Historiographneedle", 1)
+        finally:
+            self.GLib.source_remove(validation)
+
+        row = window.book_search_list.get_first_child()
+        self.assertTrue(wait_until(row.get_mapped))
+        window.book_search_list.emit("row-activated", row)
+        self.assertEqual(window._book_search_current, row.book_match)
+        start, end = window.buffer.get_selection_bounds()
+        self.assertEqual(window.buffer.get_text(start, end, False), "Historiographneedle")
+        target = row.book_match.start
+        self.assertTrue(wait_until(lambda: window.visible_text_offsets()[0] <= target
+                                  < window.visible_text_offsets()[1]),
+                        f"Result offset {target} is outside {window.visible_text_offsets()}")
+
     def test_resize_round_trip_preserves_first_line_without_queued_scroll(self):
         self.open_text_book(repetitions=2000)
         window = self.window
@@ -2337,6 +2401,53 @@ class ReaderInterfaceTests(unittest.TestCase):
         window.accessibility_popover.popdown()
         self.pump()
         self.assertIsNone(window._accessibility_resize_tick)
+
+    def test_finished_background_task_releases_its_render_payload(self):
+        import gc
+        import weakref
+
+        class Payload:
+            pass
+
+        window = self.window
+        delivered = []
+        future = window.run_task(Payload, lambda result: delivered.append(weakref.ref(result)), "Render test")
+        task = next(item for item in window._tasks.values() if item.future is future)
+        future.result(timeout=3)
+        for _attempt in range(30):
+            self.pump(0.1)
+            if delivered:
+                break
+        self.assertEqual(len(delivered), 1)
+        self.assertFalse(window._tasks)
+        del future
+        gc.collect()
+        self.assertIsNone(delivered[0]())
+        self.assertIsNone(task.future)
+
+    def test_removed_task_does_not_keep_its_cancel_callback_or_widgets(self):
+        import gc
+        import weakref
+
+        class BookPayload:
+            pass
+
+        window = self.window
+        before = len(window._task_bindings._bindings)
+        payload = BookPayload()
+        payload_ref = weakref.ref(payload)
+        future = window.run_task(lambda: True, lambda _result: None, "Search",
+                                 on_cancel=lambda retained=payload: retained)
+        task = next(item for item in window._tasks.values() if item.future is future)
+        del payload, future
+        for _attempt in range(30):
+            self.pump(0.1)
+            if task.identifier not in window._tasks:
+                break
+        self.assertNotIn(task.identifier, window._tasks)
+        gc.collect()
+        self.assertIsNone(payload_ref(), "The detached task retains its cancellation context")
+        self.assertEqual(len(window._task_bindings._bindings), before)
 
     def test_escape_closes_library_and_operation_menus_without_focus(self):
         window = self.window
