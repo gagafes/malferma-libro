@@ -138,6 +138,22 @@ class CustomShortcutTests(unittest.TestCase):
         self.assertEqual(find_conflict("open", {"key": "Cyrillic_a", "modifiers": ["control"]}),
                          "search")
 
+    def test_space_controls_auto_scroll_only_at_the_reading_surface(self):
+        reader = {"reading": True, "has_book": True, "reading_focus": True}
+        self.assertEqual(shortcut_for("space", (), **reader), "auto-scroll")
+        self.assertEqual(shortcut_for("F8", (), **reader), "auto-scroll")
+        self.assertEqual(shortcut_for("space", {"shift"}, **reader), "speech")
+        self.assertIsNone(shortcut_for("space", (), **(reader | {"reading_focus": False})))
+        self.assertIsNone(shortcut_for("space", (), **(reader | {"reading": False})))
+        self.assertEqual(validate_binding({"key": "space", "modifiers": []}, action="auto-scroll"),
+                         {"key": "space", "modifiers": []})
+
+    def test_modified_space_keeps_explicit_global_binding(self):
+        settings = {"shortcut_mode": "custom", "custom_shortcuts": {
+            "open": {"key": "space", "modifiers": ["control"]},
+        }}
+        self.assertEqual(shortcut_for("space", {"control"}, settings=settings), "open")
+
     def test_custom_profile_can_swap_two_actions_and_disable_narration(self):
         profile = {"open": {"key": "f", "modifiers": ["control"]},
                    "search": {"key": "o", "modifiers": ["control"]}, "speech": None}
@@ -145,8 +161,10 @@ class CustomShortcutTests(unittest.TestCase):
         settings = {"shortcut_mode": "custom", "custom_shortcuts": profile}
         self.assertEqual(shortcut_for("f", {"control"}, settings=settings), "open")
         self.assertEqual(shortcut_for("Cyrillic_shcha", {"control"}, settings=settings), "search")
-        self.assertIsNone(shortcut_for("space", (), reading=True, has_book=True,
+        self.assertIsNone(shortcut_for("space", {"shift"}, reading=True, has_book=True,
                                       reading_focus=True, settings=settings))
+        self.assertEqual(shortcut_for("space", (), reading=True, has_book=True,
+                                      reading_focus=True, settings=settings), "auto-scroll")
 
 
 if __name__ == "__main__":

@@ -569,7 +569,10 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.key_controller = Gtk.EventControllerKey()
         # Observe navigation before TextView consumes its keyboard bindings.
         self.key_controller.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        self._auto_scroll_space_held = False
         self.key_controller.connect("key-pressed", self.on_key)
+        self.key_controller.connect("key-released", self.on_key_released)
+        self.connect("notify::is-active", self.clear_held_auto_scroll_key)
         self.add_controller(self.key_controller)
         if self.library.warning:
             self.set_status(self.library.warning)
@@ -3671,6 +3674,13 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
                       relevant=relevant, on_stale=self.refresh_library,
                       on_error=failed, on_cancel=self.refresh_library, token=token, retry=retry)
 
+    def clear_held_auto_scroll_key(self, *_args):
+        self._auto_scroll_space_held = False
+
+    def on_key_released(self, _controller, key, _code, _state):
+        if key == Gdk.KEY_space:
+            self.clear_held_auto_scroll_key()
+
     def on_key(self, _controller, key, _code, state):
         modifiers = frozenset(
             name for name, flag in (
@@ -3720,6 +3730,12 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         action = shortcut_for(Gdk.keyval_name(key), modifiers, reading=reading,
                               has_book=self.book is not None, reading_focus=reading_focus,
                               settings=self.library.settings)
+        if action == "auto-scroll" and key == Gdk.KEY_space:
+            if not self.auto_scroll_toggle.get_sensitive() or not self.reading_navigation_has_focus():
+                return False
+            if self._auto_scroll_space_held:
+                return True
+            self._auto_scroll_space_held = True
         if (action is None and key == Gdk.KEY_BackSpace and self.reading_navigation_has_focus()
                 and modifiers <= {"shift"}):
             return self.visit_history(bool(modifiers))

@@ -440,7 +440,7 @@ Fehlt Piper oder die benötigte Stimme, bleibt eine Meldung bis zum Schließen
 sichtbar. Ihre Schaltfläche führt zur Installationsanleitung oder Stimmenwahl.
 Ohne Ihre Aktion wird nichts heruntergeladen.
 
-Die Leertaste startet, pausiert und setzt das Vorlesen fort, wenn der Fokus
+Umschalt+Leertaste startet, pausiert und setzt das Vorlesen fort, wenn der Fokus
 im Lesebereich liegt. Ctrl+Shift+S beendet es. Beim Verlassen des Bereichs
 „Lesen“ wird das Vorlesen pausiert; ein manueller Kapitelwechsel beendet es.
 
@@ -563,7 +563,7 @@ derselben physischen Taste berücksichtigt. Escape, Tab, die üblichen
 Bearbeitungsbefehle Ctrl+C/V/X/A/Z/Y, normale Texteingaben und Navigationstasten
 ohne Zusatztaste bleiben reserviert. Verwenden Sie Strg (Ctrl), Alt oder eine
 Funktionstaste; Kombinationen mit Super werden nicht unterstützt. Die
-Leertaste allein ist nur für das Vorlesen zulässig und wirkt bei Fokus
+Leertaste allein ist für automatisches Scrollen und Vorlesen zulässig und wirkt bei Fokus
 im Lesebereich.
 
 Ein Wechsel des „Modus“ gilt sofort. Beim Zurückwechseln zu „Standard“ bleibt
@@ -598,7 +598,8 @@ Strg-Taste, Shift der Umschalttaste.
 | F11 | Vollbildmodus ein- oder ausschalten |
 | F10 | Ausgeblendete obere Leiste zeigen und ihre Schaltflächen fokussieren |
 | Escape | Menü schließen, Geste abbrechen oder Vollbildmodus verlassen |
-| Leertaste | Vorlesen / pausieren / fortsetzen bei Fokus im Lesebereich |
+| Leertaste / F8 | Automatisches Scrollen im fortlaufenden Einzelseitenmodus starten oder pausieren |
+| Umschalt+Leertaste | Vorlesen / pausieren / fortsetzen bei Fokus im Lesebereich |
 | Ctrl+Shift+S | Vorlesen beenden |
 | F1 | Dieses Handbuch öffnen |
 | Ctrl+? (Ctrl+Shift+/) | Tastaturbefehle anzeigen |

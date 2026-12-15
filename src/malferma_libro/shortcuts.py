@@ -57,11 +57,11 @@ SHORTCUTS = (
              keys("Left", "alt"), True),
     Shortcut("next", "<Alt>Right", N_("Next chapter, page or spread"), READING,
              keys("Right", "alt"), True),
-    Shortcut("auto-scroll", "F8", N_("Auto-scroll"), READING, keys("F8"), True),
+    Shortcut("auto-scroll", "space", N_("Auto-scroll"), READING, keys("space F8"), True),
     Shortcut("contents", "F9", N_("Contents"), READING, keys("F9"), True),
     Shortcut("bookmark", "<Control>b", N_("＋ Bookmark"), READING,
              keys("b B Cyrillic_i Cyrillic_I", "control"), True),
-    Shortcut("speech", "space", N_("Start, pause or resume narration"), READING, keys("space"), True),
+    Shortcut("speech", "<Shift>space", N_("Start, pause or resume narration"), READING, keys("space", "shift"), True),
     Shortcut("stop-speech", "<Control><Shift>s", N_("Stop narration"), READING,
              keys("s S Cyrillic_yeru Cyrillic_YERU Ukrainian_i Ukrainian_I", "control", "shift"), True),
 )
@@ -471,8 +471,8 @@ def validate_binding(binding, *, action=None):
     if flags == {"control", "shift"} and key == "z":
         raise BindingError("reserved")
     if not flags or flags == {"shift"}:
-        if key == "space" and not flags:
-            if action not in {None, "speech"}:
+        if key == "space":
+            if action not in {None, "speech", "auto-scroll"}:
                 raise BindingError("space")
         elif not _FUNCTION_KEY.fullmatch(key):
             raise BindingError("typing")
@@ -593,7 +593,7 @@ def shortcut_for(key_name, modifiers, *, reading=False, has_book=False, reading_
     """Resolve exact meaningful modifiers; locks are removed by the GTK adapter.
 
     Space is deliberately scoped to the reading surface so it cannot consume
-    text input, activate a toolbar button, or start narration from a menu.
+    text input, activate a toolbar button, or toggle a reader feature from a menu.
     """
     combination = (key_name, frozenset(modifiers))
     for shortcut in effective_bindings(settings):
@@ -601,7 +601,7 @@ def shortcut_for(key_name, modifiers, *, reading=False, has_book=False, reading_
             continue
         if shortcut.reader_only and (not reading or not has_book):
             return None
-        if shortcut.action == "speech" and not reading_focus:
+        if not reading_focus and (shortcut.action == "speech" or (shortcut.action == "auto-scroll" and key_name == "space")):
             return None
         return shortcut.action
     return None

@@ -369,7 +369,7 @@ If Piper or the required voice is missing, a message stays visible until
 dismissed and offers a button leading to installation instructions or voice
 selection. Nothing is downloaded without your action.
 
-Space starts, pauses and resumes narration when focus is in the reading area
+Shift+Space starts, pauses and resumes narration when focus is in the reading area
 rather than an input field or button. Ctrl+Shift+S also stops narration.
 Leaving the reader section pauses narration.
 Manually switching to a different chapter stops the previous narration.
@@ -479,7 +479,7 @@ their Russian-layout aliases. Conflicting shortcuts are rejected, including
 Latin and Cyrillic bindings on the same physical key. Escape, Tab, standard
 Ctrl+C/V/X/A/Z/Y editing commands, ordinary typing and unmodified navigation
 keys are reserved. Use Ctrl, Alt or a function key; Super combinations are
-not supported. Unmodified Space is available only for narration and acts
+not supported. Unmodified Space is available for auto-scroll and narration and acts
 when the reading area has focus.
 
 Changing “Mode” takes effect immediately. Switching back to “Default” keeps
@@ -513,7 +513,8 @@ a book open.
 | F11 | Enter or leave fullscreen mode |
 | F10 | Reveal the hidden top bar and focus its buttons |
 | Escape | Close a menu, cancel a gesture or leave fullscreen |
-| Space | Narrate / pause / resume with focus in the reading area |
+| Space / F8 | Start or pause continuous single-page auto-scroll |
+| Shift+Space | Narrate / pause / resume with focus in the reading area |
 | Ctrl+Shift+S | Stop narration |
 | F1 | Open this guide |
 | Ctrl+? (Ctrl+Shift+/) | Show keyboard shortcuts |

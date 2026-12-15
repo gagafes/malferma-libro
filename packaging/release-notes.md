@@ -9,6 +9,8 @@ Malferma Libro 0.7.0 improves reading continuity and brings library backups, emb
 - Footnote windows fit short notes and scroll long ones without moving the book. Markdown `[^1]` notes and marked HTML/XHTML footnotes open the same way, without return links in the window.
 - Markdown lists, quotes, code, tables and heading links are easier to read. A standalone `[TOC]` opens the contents. Whole-book search displays results in batches without waiting for layout to finish.
 
+- In continuous single-page reading, Space or F8 toggles auto-scroll. Shift+Space controls narration.
+
 ## My Books and online libraries
 
 - Back up imported books, bookmarks, notes, and reading positions to one ZIP. An existing ZIP name is reported before copying books, without overwriting the file. Older TAR backups can still be restored. Restore into an empty library; preferences, added fonts, and Piper voices are not included.

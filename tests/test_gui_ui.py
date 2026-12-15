@@ -279,7 +279,8 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertTrue(window.auto_scroll_menu.get_visible())
         self.assertIsNone(window._auto_scroll_tick)
         window.auto_scroll_speed.set_value(120)
-        self.assertIn("F8", window.auto_scroll_menu.get_tooltip_text())
+        space_label = self.Gtk.accelerator_get_label(self.Gdk.KEY_space, self.Gdk.ModifierType(0))
+        self.assertIn(space_label, window.auto_scroll_menu.get_tooltip_text())
         window.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
         self.pump(0.35)
         self.assertGreater(adjustment.get_value(), 0)
@@ -315,6 +316,41 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.assertTrue(window.auto_scroll_menu.get_mapped())
             self.assertTrue(window.auto_scroll_toggle.get_sensitive())
             self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 120)
+
+    def test_space_toggles_auto_scroll_without_capturing_other_controls(self):
+        self.open_text_book(repetitions=800)
+        window = self.window
+        key = self.Gdk.KEY_space
+        flags = self.Gdk.ModifierType(0)
+        window.page_layout_selector.set_selected(0)
+        self.pump()
+        window.focus_reading_surface()
+        with patch.object(window, "toggle_speech") as narration:
+            self.assertTrue(window.on_key(None, key, 0, flags))
+            self.pump()
+            self.assertIsNotNone(window._auto_scroll_tick)
+            before = window.reader_scroll.get_vadjustment().get_value()
+            self.assertTrue(window.on_key(None, key, 0, flags))  # key repeat
+            self.pump(0.25)
+            self.assertGreater(window.reader_scroll.get_vadjustment().get_value(), before)
+            window.key_controller.emit("key-released", key, 0, flags)
+            self.assertTrue(window.on_key(None, key, 0, flags))
+            self.assertIsNone(window._auto_scroll_tick)
+            window.key_controller.emit("key-released", key, 0, flags)
+            narration.assert_not_called()
+            self.assertTrue(window.on_key(None, key, 0, self.Gdk.ModifierType.SHIFT_MASK))
+            narration.assert_called_once()
+
+        window.open_search()
+        self.pump()
+        self.assertTrue(window.get_focus().is_ancestor(window.reader_search))
+        self.assertFalse(window.on_key(None, key, 0, flags))
+        window.search_button.popdown()
+        window.page_layout_selector.set_selected(1)
+        self.pump()
+        window.focus_reading_surface()
+        self.assertFalse(window.on_key(None, key, 0, flags))
+        self.assertIsNone(window._auto_scroll_tick)
 
     def test_auto_scroll_moves_when_last_text_is_visible_but_page_has_room(self):
         self.open_text_book(repetitions=800)
