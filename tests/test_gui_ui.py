@@ -437,6 +437,42 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(window.library_content.get_visible_child_name(), "books")
         self.assertEqual(arriving.last_opened_book()["bookmarks"][0]["note"], "Keep this note")
 
+    def test_footnote_dialog_grows_then_scrolls_without_moving_the_book(self):
+        from malferma_libro.books import Footnote
+
+        self.open_text_book()
+        window = self.window
+        self.assertFalse(window._restoring)
+        chapter = window.book.chapters[0]
+        iterator = window.reader_iter_at_offset(1)
+        window.buffer.apply_tag(window.footnote_tag, window.reader_iter_at_offset(0),
+                                window.reader_iter_at_offset(7))
+        initial = window.current_offset()
+        sizes = []
+        for note_text in ("Short note.", "A somewhat longer line with more text.\n" * 7,
+                          "A long note that needs room.\n" * 400):
+            chapter.footnotes[:] = [Footnote(0, 7, note_text)]
+            self.assertTrue(window.show_footnote_at(iterator))
+            self.pump(0.35)
+            dialog = next(item for item in self.Gtk.Window.get_toplevels()
+                          if isinstance(item, self.Gtk.Dialog) and item.get_visible()
+                          and item.get_transient_for() is window)
+            scroll = next(w for w in descendants(dialog) if isinstance(w, self.Gtk.ScrolledWindow))
+            adjustment = scroll.get_vadjustment()
+            can_scroll = adjustment.get_upper() > adjustment.get_page_size() + 1
+            sizes.append((dialog.get_width(), dialog.get_height(), can_scroll))
+            dialog.response(self.Gtk.ResponseType.CLOSE)
+            self.pump()
+            self.assertEqual(window.current_offset(), initial)
+        short, medium, long = sizes
+        self.assertLess(short[0], medium[0], sizes)
+        self.assertLess(short[1], medium[1], sizes)
+        self.assertLess(medium[1], long[1], sizes)
+        self.assertLessEqual(long[1], window.get_height(), sizes)
+        self.assertFalse(short[2])
+        self.assertFalse(medium[2], sizes)
+        self.assertTrue(long[2])
+
     def test_markdown_contents_link_opens_outline_without_changing_text(self):
         from malferma_libro.markup import load_markdown
 

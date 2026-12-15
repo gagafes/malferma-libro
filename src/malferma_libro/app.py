@@ -2500,18 +2500,36 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             else:
                 self.jump_to_link(link.chapter, link.offset)
             return True
-        dialog = translated(Gtk.Dialog, title=_("Footnote"), transient_for=self, modal=True,
-                            default_width=460, default_height=180)
+        self.show_footnote(note.text)
+        return True
+
+    def show_footnote(self, value):
+        dialog = translated(Gtk.Dialog, title=_("Footnote"), transient_for=self, modal=True)
         translated_dialog_button(dialog, _("Close"), Gtk.ResponseType.CLOSE)
         dialog.set_default_response(Gtk.ResponseType.CLOSE)
         text = Gtk.TextView(editable=False, wrap_mode=Gtk.WrapMode.WORD_CHAR,
                             left_margin=12, right_margin=12, top_margin=12, bottom_margin=12)
-        text.get_buffer().set_text(note.text)
-        scroll = Gtk.ScrolledWindow(vexpand=True, child=text)
+        scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER, child=text)
         dialog.get_content_area().append(scroll)
+
+        # Measure a bounded sample. A large note stays in a scrolling TextView
+        # rather than making the window (or the sizing work) grow indefinitely.
+        sample_limit = 4096
+        layout = text.create_pango_layout(value[:sample_limit])
+        natural_width, _height = layout.get_pixel_size()
+        width_limit = max(200, min(620, self.get_width() - 48))
+        width = min(width_limit, max(200, natural_width + 40))
+        layout.set_width((width - 40) * Pango.SCALE)
+        layout.set_wrap(Pango.WrapMode.WORD_CHAR)
+        _width, wrapped_height = layout.get_pixel_size()
+        height_limit = max(96, min(440, int(self.get_height() * 0.62)))
+        height = height_limit if len(value) > sample_limit else min(height_limit, wrapped_height + 28)
+        scroll.set_min_content_height(height)
+        dialog.set_default_size(width, -1)
+
+        text.get_buffer().set_text(value)
         dialog.connect("response", lambda window, _response: window.destroy())
         dialog.present()
-        return True
 
     def link_iterator(self, view, x, y):
         if not self.book or self.is_paged() or self._restoring:

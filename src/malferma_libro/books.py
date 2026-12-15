@@ -715,6 +715,14 @@ def _html(data: bytes, label: str) -> tuple[str, str]:
     return content.text, content.heading
 
 
+def _footnote_text(text: str, start: int, end: int) -> str:
+    if end <= start:
+        end = text.find("\n\n", start)
+        if end == -1:
+            end = len(text)
+    return text[start:end].strip()
+
+
 class _Archive:
     def __init__(self, path: Path) -> None:
         self._stream = None
@@ -1037,11 +1045,9 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
                 key = (target_path, fragment)
                 if key not in resolved_notes:
                     note_start = target.anchors[fragment]
-                    note_end = target.note_ends.get(fragment, note_start)
-                    if note_end <= note_start:
-                        paragraph_end = target.text.find("\n\n", note_start)
-                        note_end = len(target.text) if paragraph_end == -1 else paragraph_end
-                    resolved_notes[key] = target.text[note_start:note_end].strip()
+                    resolved_notes[key] = _footnote_text(
+                        target.text, note_start, target.note_ends.get(fragment, note_start),
+                    )
                 if note := resolved_notes[key]:
                     chapter.footnotes.append(Footnote(start, end, note))
         outline: list[NavigationEntry] = []

@@ -20,9 +20,9 @@ import uuid
 from urllib.parse import unquote, urlsplit
 
 from .books import (
-    Book, BookError, BookLink, Chapter, NavigationEntry, web_link, MAX_FILE_BYTES, MAX_TEXT_CHARS,
+    Book, BookError, BookLink, Chapter, Footnote, NavigationEntry, web_link, MAX_FILE_BYTES, MAX_TEXT_CHARS,
     MAX_XML_DEPTH, MAX_XML_NODES, _TextHTML, _clean_positions,
-    _title_kind, _SAFE_DOCTYPE, heading_ranges, _styled_ranges,
+    _title_kind, _SAFE_DOCTYPE, heading_ranges, _styled_ranges, _footnote_text,
 )
 from .i18n import _
 from .tasks import check_cancel
@@ -509,7 +509,8 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, con
                            for base, _slug in (parser.heading_aliases[target],)
                            if base not in targets}
 
-    for index, (href, _explicit) in enumerate(parser.note_links):
+    resolved_notes = {}
+    for index, (href, explicit) in enumerate(parser.note_links):
         start = positions[("start", index)]
         end = positions.get(("end", index), start)
         if start >= end:
@@ -532,7 +533,16 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, con
                         base in legacy_families and parser.generated_heading_families.get(target) == base):
                     target = slug
             if target in anchors:
-                chapter.links.append(BookLink(start, end, 0, anchors[target]))
+                anchor = anchors[target]
+                if explicit:
+                    if target not in resolved_notes:
+                        resolved_notes[target] = _footnote_text(
+                            rendered, anchor, positions.get(("target", target), anchor),
+                        )
+                    if note := resolved_notes[target]:
+                        chapter.footnotes.append(Footnote(start, end, note))
+                        continue
+                chapter.links.append(BookLink(start, end, 0, anchor))
     outline = [NavigationEntry(heading.title, 0, positions[heading.position], heading.level, heading.kind)
                for heading in parser.headings]
     if not outline:

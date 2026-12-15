@@ -653,6 +653,10 @@ content become readable text. Supported links are active; pictures contribute th
 to 64 MiB, with at most 32 × 1024 × 1024 decoded characters.
 Complex markup nesting can exceed separate parser limits even in a smaller file.
 
+Recognized EPUB and FB2 footnotes, and HTML/XHTML links marked as footnote
+references, open in a separate window without moving the book. The window fits
+short notes and scrolls long ones.
+
 CBZ is a ZIP archive of page images. PNG and JPEG are supported; WebP requires
 a suitable installed GdkPixbuf loader. Pages use natural path/filename order,
 so 2 comes before 10. Hidden files and `__MACOSX` entries are skipped.

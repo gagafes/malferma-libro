@@ -6,6 +6,7 @@ Malferma Libro 0.7.0 improves reading continuity and brings library backups, emb
 - Completed background operations no longer retain page images or text from a closed book.
 - Follow embedded links in PDF and DjVu and use Back and Forward to revisit your reading position. External HTTP(S) links open only when clicked.
 - EPUB and FB2 show explicit illustration captions. Save the original image as PNG, JPEG or WebP from the viewer without re-encoding it.
+- Footnote windows fit short notes and scroll long ones without moving the book. Explicitly marked HTML/XHTML footnotes open in the same window.
 - Markdown lists, quotes, code, tables and heading links are easier to read. A standalone `[TOC]` opens the contents. Whole-book search displays results in batches without waiting for layout to finish.
 
 ## My Books and online libraries
