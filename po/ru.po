@@ -1082,7 +1082,7 @@ msgstr "Многофайловый DjVu не поддерживается. Сн�
 
 #: src/malferma_libro/app.py:2911 src/malferma_libro/app.py:2912 src/malferma_libro/app.py:2914
 msgid "My OPDS catalogues"
-msgstr "Мои OPDS-каталоги"
+msgstr "Каталоги"
 
 #: src/malferma_libro/app.py:420 src/malferma_libro/app.py:442 src/malferma_libro/app.py:498 src/malferma_libro/shortcuts.py:38
 msgid "My books"

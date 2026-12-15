@@ -72,6 +72,10 @@ class CatalogTests(unittest.TestCase):
         i18n.configure_language("system", {"LC_ALL": "xx_XX.UTF-8"})
         self.assertEqual(i18n._("Online libraries"), "Online libraries")
 
+    def test_russian_catalogue_sidebar_has_short_label(self):
+        i18n.configure_language("ru")
+        self.assertEqual(i18n._("My OPDS catalogues"), "Каталоги")
+
     def test_serbian_latin_omissions_fall_back_to_english(self):
         message = "Online libraries"
         with tempfile.TemporaryDirectory() as directory:
