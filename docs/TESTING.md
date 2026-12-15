@@ -27,9 +27,13 @@ Record the package version or commit, distribution, desktop, display server, sca
 
 Use the [test report form](https://github.com/gagafes/malferma-libro/issues/new?template=03_test_report.yml). Include step IDs, expected and actual results, with personal data removed. See [VALIDATION.md](../VALIDATION.md) for completed checks.
 
-## 0.6 upgrade and reading checks
+## 0.7 upgrade and reading checks
 
-- Upgrade a disposable profile from 0.5.0-4. Verify the last book opens once, then disable automatic reopening and restart twice. Check bookmarks, notes, position and custom OPDS sources.
+- Upgrade a disposable profile from `0.6.0-1`. Verify the last book, saved passage, bookmarks, notes, custom OPDS sources and imported fonts. Check automatic reopening both enabled and disabled.
+- Back up a disposable library to ZIP and restore it into an empty profile; also restore an older TAR. Confirm a non-empty profile is not overwritten.
+- Follow an embedded internal link in PDF and DjVu, then return to the same viewport. Reflow an EPUB in a wide/narrow window and verify the original passage remains visible.
+- Search a single OPDS catalog and all catalogs; download, open and return to the results. Check large match lists with keyboard and mouse at normal and 200% scale.
+- In EPUB and FB2, save an illustration from the viewer and compare it with the original file. In Markdown test standalone `[TOC]`, links across headings, and reopen to the saved paragraph.
 - Load a DRM-free MOBI, follow an internal link and return. Change the text size and alternate between one page, facing pages and continuous reading. Toggle auto-scroll with F8 and interrupt it by hand.
 - Check rotation and page seeking with PDF, DjVu and CBZ. Import and remove a test font, restart, and check that system fonts remain available.
 - Switch between English, Cyrillic, Japanese, Chinese and Korean. Check the translated auto-scroll, page layout and font controls. Test English fallback with a missing catalog in a disposable profile.

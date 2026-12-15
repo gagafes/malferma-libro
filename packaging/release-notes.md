@@ -1,36 +1,27 @@
-Malferma Libro 0.6.0 adds support for DRM-free MOBI books, facing pages, and automatic scrolling. You can also import your own fonts and search across nine built-in OPDS catalogs.
-
-**Upgrading from 0.5.0-4?** The reader will reopen your last book at its saved position, even if you previously turned this option off. To start in the library instead, turn off **Open the last book at startup** in Settings. Your choice will be saved.
+Malferma Libro 0.7.0 improves reading continuity and brings library backups, embedded PDF and DjVu links, and a simpler online library.
 
 ## Reading
 
-- Choose a single page, two facing pages, or an automatic layout that adapts to the window width.
-- Press **F8** to start or pause auto-scroll in continuous text mode. Adjust the speed from the bottom bar.
-- Follow internal links and use Back and Forward to retrace your steps.
-- Rotate PDF, DjVu, and CBZ pages or fit them to the window. The reader remembers the rotation for each document.
-- Preview installed fonts, import TTF or OTF files, and adjust margins, hyphenation, page colors, and toolbar sizes.
+- Keep your place when reopening an EPUB or resizing the reading window. One-page and facing-page layouts stay aligned.
+- Follow embedded links in PDF and DjVu and use Back and Forward to revisit your reading position. External HTTP(S) links open only when clicked.
+- EPUB and FB2 show explicit illustration captions. Save the original image as PNG, JPEG or WebP from the viewer without re-encoding it.
+- Markdown lists, quotes, code, tables and heading links are easier to read. A standalone `[TOC]` opens the contents. Whole-book search displays long result lists in batches.
 
-## Library and interface
+## My Books and online libraries
 
-- Resume a book from the **Continue reading** card. The library switches to two columns in wider windows.
-- Search a single OPDS catalog or all catalogs that support search. Removing a catalog keeps your downloaded books.
-- Open Piper narration settings from the **⏏** button. Voice models are installed separately.
-- Choose from 31 interface languages, including Japanese, Simplified Chinese, and Korean.
+- Back up imported books, bookmarks, notes, and reading positions to one ZIP. Older TAR backups can still be restored. Restore into an empty library; preferences, added fonts, and Piper voices are not included.
+- Use one search control for all OPDS sources or just one. Results appear as catalogs respond. Add a book without leaving the results, or download and open it directly.
 
 ## Download and install
 
-**Debian 13 and Ubuntu 24.04** — Download `malferma-libro_0.6.0-1_all.deb` and `SHA256SUMS`. Run these commands in the download directory.
+On Debian 13 or Ubuntu 24.04, download the DEB and `SHA256SUMS` from this release. In the download directory, replace `VERSION` with the full package version from the downloaded filename.
 
 ```sh
-sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./malferma-libro_0.6.0-1_all.deb
+file=malferma-libro_VERSION_all.deb
+awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
+  sudo apt install "./$file"
 ```
 
-**Portable Linux builds** — Run `uname -m` to choose `x86_64` or `aarch64` (ARM64). Download the matching AppImage, or choose the self-extracting `.run` file if FUSE is unavailable. Verify the file with the checksum command above, make it executable, and launch it. This example launches the x86_64 AppImage.
+Choose the portable AppImage or `.run` for your architecture (`x86_64` or `aarch64`) and verify its own entry in `SHA256SUMS` before running it. Use `.run` if FUSE is unavailable. Portable builds include their own document libraries; download a new bundle when those libraries are updated. The DEB uses the libraries supplied by your distribution. Keep them up to date.
 
-```sh
-chmod +x malferma-libro_0.6.0-1_x86_64.AppImage
-./malferma-libro_0.6.0-1_x86_64.AppImage
-```
-
-[User guide](https://github.com/gagafes/malferma-libro/blob/v0.6.0-1/docs/MANUAL.en.md) · [Changes since 0.5.0-4](https://github.com/gagafes/malferma-libro/compare/v0.5.0-4...v0.6.0-1)
+See the [English user guide](https://github.com/gagafes/malferma-libro/blob/main/docs/MANUAL.en.md) and [changelog](https://github.com/gagafes/malferma-libro/blob/main/CHANGELOG.md).

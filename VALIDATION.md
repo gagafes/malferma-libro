@@ -1,5 +1,19 @@
 # Release validation
 
+## Malferma Libro 0.7.0 · release preparation
+
+The published upgrade baseline is `0.6.0-1`. RC18 (`4f6e7478`) passed
+[Check and build](https://github.com/gagafes/malferma-libro/actions/runs/49460166149)
+and [screenshot validation](https://github.com/gagafes/malferma-libro/actions/runs/49460165546).
+Its local DEB and CI artifacts are not the final 0.7.0 package.
+
+Before stable publication, record the exact final commit and DEB checksum, the
+automated install/upgrade and portable results, and desktop acceptance for
+that same build. Check the latest distro advisories and the versions in the
+portable runtime manifests; document any residual risk and the scope of the
+tested workflows. See the [release checklist](docs/RELEASE_CHECKLIST.md).
+
+
 ## Malferma Libro 0.6.0-1 · 12 December 2026
 
 The release series started from local41. The upgrade baseline is the published DEB 0.5.0-4.

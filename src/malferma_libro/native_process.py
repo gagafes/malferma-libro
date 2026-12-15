@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 import os
 from pathlib import Path
+import shutil
 import signal
 import subprocess
 import sys
@@ -21,6 +22,20 @@ from .tasks import check_cancel
 
 _CURRENT_CANCELLATION = ContextVar("document_process_cancellation", default=None)
 _POLL_SECONDS = 0.05
+
+
+def find_native_tool(name: str) -> str | None:
+    """Keep portable decoder binaries and their bundled libraries together."""
+    application = Path(__file__).resolve().parents[1]
+    if (application / "portable_entry.py").is_file() and application.parent.name == "share":
+        program = application.parents[1] / "bin" / name
+        # A partial bundle must not substitute a host binary that may have
+        # different security patches or an incompatible shared-library ABI.
+        return str(program) if program.is_file() and os.access(program, os.X_OK) else None
+    packaged = Path("/usr/bin") / name
+    if packaged.is_file() and os.access(packaged, os.X_OK):
+        return str(packaged)
+    return shutil.which(name)
 
 
 @contextmanager

@@ -4,20 +4,21 @@ Free GTK 4 ebook reader for Debian 13 and Ubuntu 24.04. Read offline, organize a
 
 **Formats** · EPUB, MOBI (DRM-free), FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, XHTML, Markdown and CBZ.
 
-## New in 0.6
+## What's new in 0.7
 
-Read DRM-free MOBI files, resume the last book on startup and choose single or facing pages. Continuous text mode supports adjustable auto-scroll. Import TTF or OTF fonts, rotate scanned pages and search across nine built-in OPDS catalogs. You can also add public OPDS 1.x and 2.0 catalogs.
+Reading keeps its place more reliably when you resize the window or reopen an EPUB. PDF and DjVu support embedded links, and EPUB and FB2 illustrations can be saved from the viewer. The online library has one search control for one source or all sources. Library backups are ZIP archives; existing TAR backups can still be restored.
 
-The interface offers 31 languages. All 30 translation catalogs cover the 527 English interface messages. See the [release notes](packaging/release-notes.md).
+The interface offers 31 languages. See the [release notes](packaging/release-notes.md) and [changelog](CHANGELOG.md). These notes describe the upcoming release; the download link below points to the current stable release.
 
 ## Installation and launch
 
 Download the DEB and `SHA256SUMS` from the [latest release]. In the download directory, replace `VERSION` with the version in the filename.
 
 ```sh
-sha256sum --ignore-missing --check SHA256SUMS
-sudo apt install ./malferma-libro_VERSION_all.deb
-malferma-libro
+file=malferma-libro_VERSION_all.deb
+awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
+  sudo apt install "./$file" &&
+  malferma-libro
 ```
 
 For a portable installation, download the **AppImage** or **.run** for your
@@ -25,9 +26,9 @@ architecture (`x86_64` or `aarch64`). These builds include Python, GTK and the
 document tools. CI builds target glibc 2.39 or later. Local Debian 13 builds may require glibc 2.41.
 
 ```sh
-sha256sum --ignore-missing --check SHA256SUMS
-chmod +x malferma-libro_VERSION_x86_64.AppImage
-./malferma-libro_VERSION_x86_64.AppImage
+file=malferma-libro_VERSION_x86_64.AppImage
+awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
+  chmod +x "$file" && "./$file"
 ```
 
 On systems without FUSE, use the matching `.run` file or set
@@ -47,7 +48,7 @@ The guides cover library backups, accessibility, and optional [Piper narration](
 
 ```sh
 sudo apt install make python3 python3-gi python3-markdown-it python3-defusedxml \
-  gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin libmobi-tools librsvg2-common libfontconfig1
+  gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools librsvg2-common libfontconfig1
 make run
 ```
 

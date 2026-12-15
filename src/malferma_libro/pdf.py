@@ -16,7 +16,6 @@ import math
 import os
 from pathlib import Path
 import re
-import shutil
 import stat
 import struct
 import subprocess
@@ -25,7 +24,7 @@ import tempfile
 import threading
 
 from .i18n import _
-from .native_process import run_native_command
+from .native_process import find_native_tool, run_native_command
 from .document_links import checked_link
 
 
@@ -77,15 +76,9 @@ def _local_file(path: Path | str) -> tuple[Path, os.stat_result]:
 
 
 def _engine(name: str) -> str:
-    # On Debian use the package executable directly.  Some launchers wrap PATH
-    # commands for unrelated export workflows and do not expose Poppler's CLI.
-    packaged = Path("/usr/bin") / name
-    if packaged.is_file() and os.access(packaged, os.X_OK):
-        return str(packaged)
-    found = shutil.which(name)
-    if not found:
-        raise PdfError(_engine_help())
-    return found
+    if program := find_native_tool(name):
+        return program
+    raise PdfError(_engine_help())
 
 
 def _run(name: str, arguments: list[str], *, limit: int = MAX_INFO_BYTES) -> bytes:

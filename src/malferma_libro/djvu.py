@@ -13,7 +13,6 @@ import math
 import os
 from pathlib import Path
 import re
-import shutil
 import stat
 import struct
 import subprocess
@@ -22,7 +21,7 @@ import threading
 import zlib
 
 from .i18n import _
-from .native_process import run_native_command
+from .native_process import find_native_tool, run_native_command
 
 
 MAX_FILE_BYTES = 64 * 1024 * 1024
@@ -134,13 +133,9 @@ def _validate_container(data: bytes) -> None:
 
 
 def _engine(name: str) -> str:
-    packaged = Path("/usr/bin") / name
-    if packaged.is_file() and os.access(packaged, os.X_OK):
-        return str(packaged)
-    found = shutil.which(name)
-    if not found:
-        raise DjvuError(_engine_help())
-    return found
+    if program := find_native_tool(name):
+        return program
+    raise DjvuError(_engine_help())
 
 
 def _run(

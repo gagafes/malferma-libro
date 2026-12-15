@@ -1,6 +1,6 @@
 # Malferma Libro — user guide
 
-Version 0.6.0. An application for Debian 13 and Ubuntu 24.04 built with GTK 4
+An application for Debian 13 and Ubuntu 24.04 built with GTK 4
 and libadwaita.
 This English guide is bundled with the application and is available without
 an internet connection. Open it from the main menu, with F1 by default, or with
@@ -620,6 +620,8 @@ perform the same actions, respectively. Escape closes the viewer
 and returns to the book. Illustrations do not change the text used by search,
 narration, bookmarks or the page count across the book.
 
+Use **Save** (Ctrl+S) to export the original PNG, JPEG or WebP without resizing or re-encoding. Explicit EPUB and FB2 captions appear with their illustrations.
+
 EPUB supports local PNG and JPEG images, including raster images inside SVG
 wrappers; FB2 and FB2.ZIP support embedded images from binary blocks. WebP
 requires a suitable installed GdkPixbuf loader. Vector SVG artwork, external
@@ -637,6 +639,8 @@ does not yet provide password entry for protected PDFs. Standalone DjVu
 files and bundled books are supported; external-component documents must
 be bundled beforehand.
 
+Embedded PDF and DjVu links can jump to another page; Back and Forward revisit those positions. Clicking an HTTP(S) link opens it in your browser. PDF links also require `gir1.2-poppler-0.18`.
+
 If a book will not open, check its format, file access and the application's
 message. PDF requires `poppler-utils`; DjVu requires `djvulibre-bin`.
 PDF/DjVu source files are limited to 64 MiB and 10,000 pages. These limits
@@ -645,8 +649,7 @@ protect application resources without changing the original book.
 HTML/XHTML is converted to text without JavaScript execution, browser layout,
 CSS or external file/image loading. Markdown uses CommonMark through
 `markdown-it-py`: headings, lists, quotations, code blocks and emphasized
-content become readable text. Links retain their labels, images their alt
-text, and raw HTML is displayed literally. Pipe tables are displayed row by row. GFM footnotes are not supported. HTML/XHTML and Markdown files are limited
+content become readable text. Supported links are active; pictures contribute their alt text, and raw HTML remains literal. A standalone `[TOC]` paragraph opens the reader's contents. Pipe tables are displayed row by row. GFM footnotes are not supported. HTML/XHTML and Markdown files are limited
 to 64 MiB, with at most 32 × 1024 × 1024 decoded characters.
 Complex markup nesting can exceed separate parser limits even in a smaller file.
 

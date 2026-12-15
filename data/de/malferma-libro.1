@@ -1,4 +1,4 @@
-.TH MALFERMA-LIBRO 1 "2026-12-12" "Malferma Libro 0.6.0" "Benutzerbefehle"
+.TH MALFERMA-LIBRO 1 "2026-12-15" "Malferma Libro" "Benutzerbefehle"
 .SH BEZEICHNUNG
 malferma-libro \- GTK-Buchleseprogramm mit OPDS-Katalogen und Offline-Vorlesen
 .SH ÜBERSICHT
@@ -18,9 +18,14 @@ verwendet.
 Lesepositionen, Lesezeichen und Einstellungen werden lokal gespeichert.
 PDF und DjVu behalten ihr Seitenlayout; CBZ zeigt Bildseiten aus einem ZIP-Archiv.
 Die übrigen Formate erscheinen als Text. Markdown verwendet CommonMark
-ohne GFM-Tabellen oder Fußnotenerweiterungen; Skripte und externe Ressourcen
+mit einfacher Darstellung von Pipe-Tabellen, aber ohne GFM-Fußnoten; Skripte und externe Ressourcen
 werden nicht ausgeführt oder geladen.
 Öffentliche OPDS-1.x- und OPDS-2.0-Kataloge können zum Herunterladen von Büchern durchsucht werden.
+.PP
+Mit der Suche lassen sich ein einzelner oder alle OPDS-Kataloge durchsuchen.
+Eingebettete PDF- und DjVu-Links führen zu Seiten oder HTTP(S)-Adressen.
+Mit Strg+S speichert die Bildansicht EPUB- und FB2-Abbildungen unverändert.
+Bibliothekssicherungen werden als ZIP gespeichert; ältere TAR-Sicherungen lassen sich wiederherstellen.
 .PP
 Der erste Abschnitt des Hauptmenüs öffnet Meine Bücher, Lesen und Online-Bibliotheken.
 Die Standardkürzel dafür sind Ctrl+1, Ctrl+2 und Ctrl+3.
@@ -416,7 +421,7 @@ malferma-libro \-\-license
 EPUB-CSS, Bilder im Text und interaktive Funktionen werden im Textmodus nicht nachgebildet.
 Die gesonderte Anzeige von Titelbildern bedeutet keine Unterstützung von Bildern im EPUB-Text.
 HTML/XHTML und Markdown erscheinen als Text statt mit ursprünglichem Browserlayout.
-Markdown wird nach CommonMark eingelesen, ohne GFM-Tabellen oder Fußnotenerweiterungen.
+Markdown wird nach CommonMark eingelesen, mit einfacher Darstellung von Pipe-Tabellen, aber ohne GFM-Fußnoten.
 Rohes HTML in Markdown bleibt wörtlicher Text; Bilder liefern nur ihren
 Alternativtext und Links ihre Beschriftung. Eingerückte oder durch Codezäune
 markierte Codeblöcke bleiben als Text erhalten.

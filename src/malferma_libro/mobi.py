@@ -8,7 +8,7 @@ import tempfile
 
 from .books import BookError, MAX_FILE_BYTES, _Archive, _epub, file_size_error
 from .i18n import _
-from .native_process import native_process_cancellation, run_native_command
+from .native_process import find_native_tool, native_process_cancellation, run_native_command
 from .tasks import check_cancel
 
 
@@ -61,10 +61,13 @@ def load_mobi(path: Path, *, cancel=None):
                         raise BookError(file_size_error(path))
                     target.write(data)
                     remaining -= len(data)
+        engine = find_native_tool("mobitool")
+        if engine is None:
+            raise BookError(_("MOBI support requires libmobi-tools."))
         try:
             with native_process_cancellation(cancel):
                 result = run_native_command(
-                    ["mobitool", "-e", "-o", str(root), str(source)],
+                    [engine, "-e", "-o", str(root), str(source)],
                     timeout=45, cwd=root, stdin=subprocess.DEVNULL,
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )

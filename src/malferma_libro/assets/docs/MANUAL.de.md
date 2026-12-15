@@ -1,6 +1,6 @@
 # Malferma Libro — Benutzerhandbuch
 
-Version 0.6.0. Eine Anwendung für Debian 13 und Ubuntu 24.04 mit GTK 4
+Eine Anwendung für Debian 13 und Ubuntu 24.04 mit GTK 4
 und libadwaita.
 Dieses vollständige deutsche Handbuch wird mit der Anwendung geliefert und
 ist ohne Internetverbindung verfügbar. Öffnen Sie es im Hauptmenü, standardmäßig mit F1
@@ -714,6 +714,8 @@ anpassen“ ändern Sie seine Größe. Dieselben Funktionen sind über die Taste
 Buch zurück. Abbildungen verändern nicht den Text, auf dem Suche, Vorlesen,
 Lesezeichen und die Seitenzählung des gesamten Buches beruhen.
 
+Mit „Speichern“ (Ctrl+S) speichern Sie das ursprüngliche PNG, JPEG oder WebP unverändert. Ausdrücklich angegebene EPUB- und FB2-Bildunterschriften stehen bei den Abbildungen.
+
 EPUB unterstützt lokale PNG- und JPEG-Bilder, auch Rasterbilder innerhalb
 von SVG-Hüllen. FB2 und FB2.ZIP unterstützen eingebettete Bilder aus
 binary-Blöcken. Für WebP wird ein geeigneter installierter GdkPixbuf-Lader
@@ -732,8 +734,7 @@ TXT, HTML/XHTML und Markdown werden als Text dargestellt; das ursprüngliche
 Webseitenlayout und CSS werden nicht nachgebildet. Markdown wird nach
 CommonMark eingelesen. Pipe-Tabellen werden zeilenweise angezeigt; GFM-Fußnoten werden nicht unterstützt.
 In Markdown enthaltenes rohes HTML bleibt wörtlicher Text. Bilder liefern
-nur ihren Alternativtext, Links ihre Beschriftung; eingerückte und mit
-Codezäunen markierte Codeblöcke bleiben als Text erhalten. JavaScript,
+nur ihren Alternativtext. Unterstützte Links sind anklickbar. Ein alleinstehender `[TOC]`-Absatz öffnet das Inhaltsverzeichnis. Eingerückte und mit Codezäunen markierte Codeblöcke bleiben als Text erhalten. JavaScript,
 externe Bilder und Netzwerkressourcen werden nicht ausgeführt oder geladen.
 HTML-/Markdown-Quelldateien dürfen bis zu 64 MiB groß sein; der dekodierte
 Text ist auf 32 × 1024 × 1024 Zeichen begrenzt. Auch kleinere Dateien können
@@ -750,6 +751,8 @@ werden nicht unterstützt. Die Eingabe eines Passworts für geschützte PDFs
 ist in der grafischen Oberfläche noch nicht vorgesehen. DjVu unterstützt
 eigenständige Dateien und gebündelte Bücher; externe Teildateien müssen
 vorher zu einer Datei zusammengefasst werden.
+
+Eingebettete PDF- und DjVu-Links führen zu Dokumentseiten. Zurück und Vorwärts stellen die Sprungposition wieder her. Ein Klick auf einen HTTP(S)-Link öffnet den Browser. PDF-Links benötigen zusätzlich `gir1.2-poppler-0.18`.
 
 Prüfen Sie bei Fehlern beim Öffnen das Format, die Zugriffsrechte und die
 Meldung der Anwendung. Für PDF wird `poppler-utils` benötigt, für DjVu

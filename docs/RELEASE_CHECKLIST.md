@@ -4,16 +4,18 @@
 
 ## Current release candidate
 
-Candidate `0.6.0-1` follows `0.5.0-4`. Verify the DEB digest against the CI artifact before publication.
+The latest stable release, `0.6.0-1`, is the upgrade baseline for 0.7.0. Use the exact candidate commit and its CI artifacts. Record the full package version, commit SHA, tested DEB SHA-256 and manual desktop results in [VALIDATION.md](../VALIDATION.md).
 
 ## Publication steps
 
 1. Set an unused full package version and update the [release notes](../packaging/release-notes.md).
 2. Review the upgrade baseline and its SHA-256 in [check.yml](../.github/workflows/check.yml).
-3. Confirm **Check and build** passes on the candidate commit, including clean installation and upgrade on Debian 13 and Ubuntu 24.04 and portable startup on x86_64 and aarch64. Review **Python quality and security** for the same commit.
+3. Confirm **Check and build** passes on the candidate commit, including clean installation and upgrade on Debian 13 and Ubuntu 24.04 and portable startup on x86_64 and aarch64. Require **Python quality and security** for the same commit. Check the distro security trackers and compare the actual portable manifests with package advisories; pip-audit does not cover native packages.
 4. Test the candidate DEB with the [desktop checklist](TESTING.md). Record the environment, results and DEB SHA-256 in [VALIDATION.md](../VALIDATION.md).
 5. Check the [publication controls](RELEASE_SECURITY.md). On protected `main`, manually run **Check and build** with **Publish the checked build** enabled. Enter the tested DEB SHA-256 as `expected_deb_sha256`. Select `release` for a stable release.
 6. Confirm the [release page](https://github.com/gagafes/malferma-libro/releases/latest) has the expected tag, DEB, both source archives, both AppImages, both `.run` bundles and `SHA256SUMS` from the publishing run.
+
+Do not publish from a draft or use the previous candidate's checksum. The application version and packaging revision still need to be set for the final 0.7.0 candidate.
 
 The portable jobs build on Ubuntu 24.04 using the distribution packages
 listed in [check.yml](../.github/workflows/check.yml). Install those dependencies
