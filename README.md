@@ -8,20 +8,22 @@ Free GTK 4 ebook reader for Linux, with DEB packages for Debian 13 and Ubuntu 24
 
 Reading keeps its place more reliably when you resize the window or reopen an EPUB. PDF and DjVu support embedded links, and EPUB and FB2 illustrations can be saved from the viewer. The online library has one search control for one source or all sources. Library backups are ZIP archives; existing TAR backups can still be restored.
 
-The interface offers 31 languages. See the [release notes](packaging/release-notes.md) and [changelog](CHANGELOG.md). These notes describe 0.7.0. The download link always points to the latest published release.
+The interface offers 31 languages. See the [release notes](packaging/release-notes.md) and [changelog](CHANGELOG.md). These notes describe 0.7.0. For other versions, see the [latest release].
 
 ## Installation and launch
 
-Download the DEB and `SHA256SUMS` from the [latest release]. In the download directory, replace `VERSION` with the version in the filename.
+**Malferma Libro 0.7.0:** [Download DEB for Debian 13 and Ubuntu 24.04][deb 0.7.0] · [Download RPM for Fedora 45][rpm 0.7.0] · [SHA256SUMS][checksums 0.7.0].
+
+On Debian 13 or Ubuntu 24.04, save the DEB and `SHA256SUMS` to the same directory:
 
 ```sh
-file=malferma-libro_VERSION_all.deb
+file=malferma-libro_0.7.0-1_all.deb
 awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
   sudo apt install "./$file" &&
   malferma-libro
 ```
 
-On Fedora 45, download the RPM and its matching `SHA256SUMS`. For 0.7.0-1:
+On Fedora 45, save the RPM and the same `SHA256SUMS` file to one directory:
 
 ```sh
 file=malferma-libro-0.7.0-1.noarch.rpm
@@ -69,3 +71,6 @@ make run
 Project by Andrey Popovich, developed with assistance from OpenAI Codex.
 
 [latest release]: https://github.com/gagafes/malferma-libro/releases/latest
+[deb 0.7.0]: https://github.com/gagafes/malferma-libro/releases/download/v0.7.0-1/malferma-libro_0.7.0-1_all.deb
+[rpm 0.7.0]: https://github.com/gagafes/malferma-libro/releases/download/v0.7.0-1/malferma-libro-0.7.0-1.noarch.rpm
+[checksums 0.7.0]: https://github.com/gagafes/malferma-libro/releases/download/v0.7.0-1/SHA256SUMS

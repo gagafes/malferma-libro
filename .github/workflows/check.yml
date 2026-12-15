@@ -512,7 +512,7 @@ jobs:
           version=$(/usr/bin/python3 -c 'import runpy; build = runpy.run_path("packaging/build.py"); print(build["package_version"]())')
           case "$RELEASE_CHANNEL" in
             release)
-              release_title="Malferma Libro $version"
+              release_title="Malferma Libro ${version%-*}"
               release_flags=(--latest)
               ;;
             prerelease)
