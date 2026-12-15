@@ -10,6 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
+from collections import Counter
 from dataclasses import dataclass
 from typing import Iterable
 import zlib
@@ -95,22 +96,33 @@ class TextImageOffsets:
     are ignored; text and buffer positions are clamped to their respective ends.
     """
 
-    __slots__ = ("text_length", "image_offsets", "buffer_length", "_anchor_offsets")
+    __slots__ = ("text_length", "image_offsets", "buffer_length", "_boundaries",
+                 "_starts", "_prefix_counts")
 
-    def __init__(self, text_length: int, offsets: Iterable[int]):
+    def __init__(self, text_length: int, offsets: Iterable[int], extra_runs=()):
         if type(text_length) is not int or text_length < 0:
             raise ValueError("Text length must be a nonnegative integer")
         self.text_length = text_length
         self.image_offsets = tuple(sorted(offset for offset in offsets
                                           if type(offset) is int and 0 <= offset <= text_length))
-        self._anchor_offsets = tuple(offset + index for index, offset in enumerate(self.image_offsets))
-        self.buffer_length = text_length + len(self.image_offsets)
+        counts = Counter(self.image_offsets)
+        for offset, length in extra_runs:
+            if type(offset) is int and 0 <= offset <= text_length and type(length) is int and length > 0:
+                counts[offset] += length
+        self._boundaries = tuple(sorted(counts))
+        starts, prefix = [], [0]
+        for offset in self._boundaries:
+            starts.append(offset + prefix[-1])
+            prefix.append(prefix[-1] + counts[offset])
+        self._starts, self._prefix_counts = tuple(starts), tuple(prefix)
+        self.buffer_length = text_length + prefix[-1]
 
     def to_buffer(self, offset: int, after_images: bool = False) -> int:
         offset = _clamp_offset(offset, self.text_length)
-        count = bisect_right(self.image_offsets, offset) if after_images else bisect_left(self.image_offsets, offset)
-        return offset + count
+        locate = bisect_right if after_images else bisect_left
+        return offset + self._prefix_counts[locate(self._boundaries, offset)]
 
     def to_text(self, buffer_offset: int) -> int:
         offset = _clamp_offset(buffer_offset, self.buffer_length)
-        return offset - bisect_left(self._anchor_offsets, offset)
+        index = bisect_right(self._starts, offset)
+        return max(self._boundaries[index - 1], offset - self._prefix_counts[index]) if index else offset

@@ -646,8 +646,7 @@ HTML/XHTML is converted to text without JavaScript execution, browser layout,
 CSS or external file/image loading. Markdown uses CommonMark through
 `markdown-it-py`: headings, lists, quotations, code blocks and emphasized
 content become readable text. Links retain their labels, images their alt
-text, and raw HTML is displayed literally. GFM extensions, including tables
-and footnotes, are not claimed. HTML/XHTML and Markdown files are limited
+text, and raw HTML is displayed literally. Pipe tables are displayed row by row. GFM footnotes are not supported. HTML/XHTML and Markdown files are limited
 to 64 MiB, with at most 32 × 1024 × 1024 decoded characters.
 Complex markup nesting can exceed separate parser limits even in a smaller file.
 

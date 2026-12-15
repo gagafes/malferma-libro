@@ -2,8 +2,8 @@
 
 HTML is parsed as inert text: scripts, styles and embedded documents are not
 executed or fetched. CommonMark uses markdown-it-py with raw HTML disabled;
-the generated markup goes through the same inert text reader. No parser
-extension or external resource loader is enabled.
+the generated markup goes through the same inert text reader. No
+external resource loader is enabled; pipe tables are supported.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from urllib.parse import unquote, urlsplit
 from .books import (
     Book, BookError, BookLink, Chapter, NavigationEntry, web_link, MAX_FILE_BYTES, MAX_TEXT_CHARS,
     MAX_XML_DEPTH, MAX_XML_NODES, _TextHTML, _clean_positions,
-    _title_kind, _SAFE_DOCTYPE, heading_ranges,
+    _title_kind, _SAFE_DOCTYPE, heading_ranges, _styled_ranges,
 )
 from .i18n import _
 from .tasks import check_cancel
@@ -220,9 +220,15 @@ class _Heading:
 class _MarkupHTML(_TextHTML):
     _hidden = _TextHTML._hidden | {"iframe", "object", "canvas"}
 
-    def __init__(self, *, cancel=None):
+    def __init__(self, *, cancel=None, markdown=False):
         super().__init__()
         self.cancel = cancel
+        self.markdown = markdown
+        self.markdown_lists = []
+        self.list_frames = []
+        self.list_markers = []
+        self.code_spans = []
+        self.inline_code = None
         self.nodes = 0
         self.nesting: list[str] = []
         self.suppressed: list[str] = []
@@ -323,8 +329,40 @@ class _MarkupHTML(_TextHTML):
             self.positions[position] = self.length
             kind = self.elements[-1][1] if self.elements else ""
             self.capture = (tag, position, [], kind, attributes.get("id"))
+        if self.markdown:
+            self._markdown_start(tag, attributes)
         if tag == "img" and attributes.get("alt"):
             self.handle_data(attributes["alt"])
+
+    def _markdown_start(self, tag, attributes):
+        if tag in {"ol", "ul"}:
+            self.markdown_lists.append(int(attributes.get("start") or "1") if tag == "ol" else None)
+        elif tag == "li" and self.markdown_lists:
+            index = len(self.list_markers)
+            number = self.markdown_lists[-1]
+            prefix = "  " * (len(self.markdown_lists) - 1)
+            self.list_markers.append(prefix + (f"{number}. " if number is not None else "• "))
+            self.list_frames.append(index)
+            self.positions[("md-item-start", index)] = self.length
+            if number is not None:
+                self.markdown_lists[-1] += 1
+        elif tag == "pre" or (tag == "code" and not self.pre_depth):
+            index = len(self.code_spans)
+            self.code_spans.append(None if tag == "pre" else [])
+            self.positions[("md-code-start", index)] = self.length
+            if tag == "code":
+                self.inline_code = index
+
+    def _markdown_end(self, tag):
+        if tag in {"ol", "ul"} and self.markdown_lists:
+            self.markdown_lists.pop()
+        elif tag == "li" and self.list_frames:
+            self.positions[("md-item-end", self.list_frames.pop())] = self.length
+        elif tag == "code" and self.inline_code is not None:
+            self.positions[("md-code-end", self.inline_code)] = self.length
+            self.inline_code = None
+        elif tag == "pre" and self.pre_depth == 1 and self.code_spans:
+            self.positions[("md-code-end", len(self.code_spans) - 1)] = self.length
 
     def handle_endtag(self, tag):
         check_cancel(self.cancel)
@@ -333,6 +371,8 @@ class _MarkupHTML(_TextHTML):
                 index = len(self.suppressed) - 1 - self.suppressed[::-1].index(tag)
                 del self.suppressed[index:]
         else:
+            if self.markdown and not self.hidden:
+                self._markdown_end(tag)
             if self.capture is not None and self.capture[0] == tag:
                 self._finish_heading()
             if tag == "pre" and self.pre_depth == 1 and self.pre_start is not None:
@@ -353,6 +393,8 @@ class _MarkupHTML(_TextHTML):
             return
         if self.capture is not None and not self.hidden:
             self.capture[2].append(data)
+        if self.inline_code is not None and not self.hidden:
+            self.code_spans[self.inline_code].append(data)
         super().handle_data(data)
 
     def finish(self):
@@ -361,6 +403,50 @@ class _MarkupHTML(_TextHTML):
             self.pre_spans.append((self.pre_start, self.length))
         positions = self.positions | self.anchors | self.note_positions
         return _clean_protected("".join(self.parts), positions, self.pre_spans)
+
+
+def _decorate_markdown(chapter, positions, parser):
+    """Style the view without changing the saved text's Unicode offsets."""
+    text = chapter.text
+    # Retain exact canonical text. Insert prefixes in the display buffer only;
+    # if an otherwise empty parent contains only a sublist, prefer the child.
+    markers = {}
+    remaining = 128 * 1024
+    for i, marker in enumerate(parser.list_markers[:8192]):
+        start = positions[("md-item-start", i)]
+        end = positions.get(("md-item-end", i), start)
+        while start < end and text[start].isspace():
+            start += 1
+        if start < end:
+            if len(marker) > remaining:
+                break
+            markers[start] = marker
+            remaining -= len(marker)
+    inserts = list(markers.items())
+    # Bound presentation insertions independently of the size of the source.
+    for i, pieces in enumerate(parser.code_spans[:8192]):
+        start = positions[("md-code-start", i)]
+        end = positions.get(("md-code-end", i), start)
+        if start >= end:
+            continue
+        chapter.code_ranges.append((start, end))
+        if not pieces or remaining <= 0 or len(inserts) >= 8192:
+            continue
+        raw = "".join(pieces)
+        if text[start:end] != re.sub(r"\s+", " ", raw):
+            continue
+        removed = 0
+        for match in re.finditer(r"\s+", raw):
+            count = match.end() - match.start() - 1
+            if count > 0 and match.group() == " " * (count + 1):
+                extra = min(count, remaining)
+                if extra == 0 or len(inserts) >= 8192:
+                    break
+                inserts.append((start + match.start() + 1 - removed, " " * extra))
+                remaining -= extra
+            removed += count
+    chapter.display_inserts = sorted(inserts)
+    chapter.literary_blocks = _styled_ranges(text, positions, parser.literary_kinds, "literary")
 
 
 def _local_link_fragment(href: str, self_name: str | None = None) -> str | None:
@@ -382,7 +468,7 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, con
                     source_name: str | None = None) -> Book:
     check_cancel(cancel)
     _check_declarations(text, path.name, cancel=cancel)
-    parser = _MarkupHTML(cancel=cancel)
+    parser = _MarkupHTML(cancel=cancel, markdown=format_name == "Markdown")
     try:
         parser.feed(text)
         parser.close()
@@ -402,6 +488,9 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, con
     anchors = {key: offset for key, offset in positions.items() if isinstance(key, str)}
     chapter = Chapter(chapter_title, rendered, kind=kind, anchors=anchors,
                       headings=heading_ranges(rendered, positions, parser.heading_levels))
+    if format_name == "Markdown":
+        _decorate_markdown(chapter, positions, parser)
+
     def normalize_target(target):
         if format_name == "Markdown" and target not in anchors:
             return unicodedata.normalize("NFKC", target).casefold().replace(" ", "-")
@@ -410,16 +499,16 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, con
     # A missing old terminal suffix is evidence of a published link family
     # using the former ordinal convention. Merely seeing an overlapping suffix
     # is not enough: #topic-2 could mean either the second or the third heading.
+    self_name = source_name or path.name
     legacy_families = set()
     if format_name == "Markdown" and parser.heading_aliases:
         targets = {normalize_target(target) for href, _explicit in parser.note_links
-                   if (target := _local_link_fragment(href))}
+                   if (target := _local_link_fragment(href, self_name))}
         legacy_families = {base for target in targets - anchors.keys()
                            if target in parser.heading_aliases
                            for base, _slug in (parser.heading_aliases[target],)
                            if base not in targets}
 
-    self_name = (source_name or path.name) if format_name == "HTML" else None
     for index, (href, _explicit) in enumerate(parser.note_links):
         start = positions[("start", index)]
         end = positions.get(("end", index), start)
@@ -458,7 +547,7 @@ def load_html(path: Path | str, *, cancel=None, source_name: str | None = None) 
     return _book_from_html(text, path, "HTML", cancel=cancel, source_name=source_name)
 
 
-def load_markdown(path: Path | str, *, cancel=None) -> Book:
+def load_markdown(path: Path | str, *, cancel=None, source_name: str | None = None) -> Book:
     """Read CommonMark and pipe tables, with raw HTML disabled."""
     path = Path(path)
     text = _decode(_read(path, cancel=cancel), path.name, html=False)
@@ -470,6 +559,7 @@ def load_markdown(path: Path | str, *, cancel=None) -> Book:
         _too_complex()
     try:
         from markdown_it import MarkdownIt
+        from markdown_it.token import Token
     except ImportError as error:
         raise BookError(_("To read Markdown, install the python3-markdown-it package.")) from error
     parser = MarkdownIt("commonmark", {"html": False, "maxNesting": MAX_XML_DEPTH}).enable("table")
@@ -513,6 +603,19 @@ def load_markdown(path: Path | str, *, cancel=None) -> Book:
     try:
         tokens = parser.parse(text)
         check_cancel(cancel)
+        # Mark only real top-level paragraphs, not quoted, escaped or literal
+        # copies of the directive. Keep canonical text and offsets identical.
+        contents_target = "#malferma-toc-" + uuid.uuid4().hex
+        for index, token in enumerate(tokens[:-1]):
+            if token.type != "paragraph_open" or token.level != 0:
+                continue
+            check_cancel(cancel)
+            body = tokens[index + 1]
+            if (body.type == "inline" and body.content.casefold() == "[toc]" and body.children
+                    and len(body.children) == 1 and body.children[0].type == "text"):
+                opener = Token("link_open", "a", 1)
+                opener.attrSet("href", contents_target)
+                body.children = [opener, *body.children, Token("link_close", "a", -1)]
         rendered = parser.renderer.render(tokens, parser.options, {})
         check_cancel(cancel)
     except (RecursionError, ValueError) as error:
@@ -521,16 +624,5 @@ def load_markdown(path: Path | str, *, cancel=None) -> Book:
         raise BookError(_("{label}: could not read the text.").format(label=path.name)) from error
     if len(rendered) > MAX_TEXT_CHARS:
         raise BookError(_("The book text exceeds the size limit"))
-    # Keep the canonical text identical to previous releases so every stored
-    # position after [TOC] still points to the same part of the book.
-    contents_target = None
-    marker = re.search(r"<p>(\[toc\])</p>", rendered, re.IGNORECASE)
-    if marker:
-        contents_target = "#malferma-inline-contents"
-        if contents_target not in rendered:
-            start, end = marker.span(1)
-            rendered = (rendered[:start] + f'<a href="{contents_target}">' + rendered[start:end]
-                        + "</a>" + rendered[end:])
-        else:
-            contents_target = None
-    return _book_from_html(rendered, path, "Markdown", cancel=cancel, contents_target=contents_target)
+    return _book_from_html(rendered, path, "Markdown", cancel=cancel, contents_target=contents_target,
+                           source_name=source_name)

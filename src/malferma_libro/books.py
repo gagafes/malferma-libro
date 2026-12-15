@@ -110,6 +110,8 @@ class Chapter:
     headings: list[tuple[int, int, int]] = field(default_factory=list)
     display_title: str = ""
     literary_blocks: list[tuple[int, int, str]] = field(default_factory=list)
+    code_ranges: list[tuple[int, int]] = field(default_factory=list)
+    display_inserts: list[tuple[int, str]] = field(default_factory=list)
 
 
 @dataclass
@@ -1417,7 +1419,7 @@ def load_book(path: Path | str, *, cancel=None, source_name: str | None = None) 
             return load_html(path, cancel=cancel, source_name=source_name)
         if suffix in {".md", ".markdown"}:
             from .markup import load_markdown
-            return load_markdown(path, cancel=cancel)
+            return load_markdown(path, cancel=cancel, source_name=source_name)
         if suffix == ".cbz":
             from .cbz import CbzError, load_cbz
             try:

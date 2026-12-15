@@ -1118,6 +1118,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             self.literary_tags[kind].set_property("insert-hyphens", False)
         self._verse_separator_tag = self.buffer.create_tag("literary-verse-separator", invisible=True)
         self.heading_keep_tag = self.buffer.create_tag(HEADING_KEEP_TAG)
+        self.code_tag = self.buffer.create_tag("markdown-code", family="monospace", insert_hyphens=False)
         self.heading_tags = tuple(
             self.buffer.create_tag(f"heading-{level}", scale=scale, weight=Pango.Weight.MEDIUM,
                                    indent=0, pixels_above_lines=8, pixels_below_lines=6)
@@ -2295,7 +2296,10 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             return
         self._restoring = True
         self.set_reader_text(chapter.text, chapter)
-        self.set_chapter_illustrations(chapter.images, chapter.text)
+        self.set_chapter_illustrations(chapter.images, chapter.text, chapter.display_inserts)
+        for start, end in chapter.code_ranges:
+            self.buffer.apply_tag(self.code_tag, self.reader_iter_at_offset(start, after_images=True),
+                                  self.reader_iter_at_offset(end))
         for note in (*chapter.footnotes, *chapter.links):
             self.buffer.apply_tag(self.footnote_tag, self.reader_iter_at_offset(note.start, after_images=True),
                                   self.reader_iter_at_offset(note.end))
@@ -2791,8 +2795,18 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             if not mark.get_deleted():
                 self.buffer.delete_mark(mark)
             self._restore_mark = None
-            self._reader_last_top = self._reader_visible_anchor = self.visible_offset()
-            self._text_geometry = self.text_geometry()
+            # GTK can still revise paragraph heights after this first seek.
+            # Do not replace the authored/saved target with a transient line.
+            self._reader_last_top = self.visible_offset()
+            requested = self.reader_iter_at_offset(self._pending_offset)
+            first = self.reader_iter_at_offset(self._reader_last_top)
+            if (self._reader_last_top <= self._pending_offset
+                    and widget.get_iter_location(first).y == widget.get_iter_location(requested).y):
+                self._reader_visible_anchor = self._reader_last_top
+            else:
+                self._reader_visible_anchor = self._pending_offset
+            self._text_geometry = None
+            _clock.request_phase(Gdk.FrameClockPhase.LAYOUT)
             self.update_progress_label(self._pending_offset)
             return GLib.SOURCE_REMOVE
 

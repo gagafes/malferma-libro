@@ -189,7 +189,7 @@ class IllustrationUIMixin:
         for control, picture, placeholder in ((item.button, item.picture, item.placeholder), *item.copies):
             self.paint_inline_picture(item, control, picture, placeholder, texture)
 
-    def set_chapter_illustrations(self, images, text):
+    def set_chapter_illustrations(self, images, text, display_inserts=()):
         text_length = self._reader_image_offsets.text_length
         references = sorted((image for image in images
                              if 0 <= image.offset <= text_length), key=lambda image: image.offset)[:2048]
@@ -209,14 +209,22 @@ class IllustrationUIMixin:
             if (any(r.caption and offset == r.caption[0] for r in group)
                     or (group[-1].caption_text and offset < text_length and text[offset] != "\n")):
                 inserts.append((offset, None))
-        self._reader_image_offsets = TextImageOffsets(text_length, [offset for offset, _reference in inserts])
-        for added, (offset, reference) in enumerate(inserts):
+        extra_runs = [(offset, len(content)) for offset, content in display_inserts]
+        self._reader_image_offsets = TextImageOffsets(text_length, [offset for offset, _reference in inserts],
+                                                      extra_runs)
+        inserts.extend(display_inserts)
+        inserts.sort(key=lambda pair: pair[0])
+        added = 0
+        for offset, reference in inserts:
             offset += self._reader_prefix_length + added
             position = self.buffer.get_iter_at_offset(offset)
-            if reference is None:
-                self.buffer.insert(position, "\n")
+            if reference is None or isinstance(reference, str):
+                content = "\n" if reference is None else reference
+                self.buffer.insert(position, content)
+                added += len(content)
                 continue
             anchor = self.buffer.create_child_anchor(position)
+            added += 1
             control, picture, placeholder = self.illustration_widgets(reference)
             item = _InlineWidget(reference, anchor, control, picture, placeholder)
             self.text_view.add_child_at_anchor(control, anchor)

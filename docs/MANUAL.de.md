@@ -31,7 +31,7 @@ Die Dateiauswahl verwendet das Systemportal. Falls dieses
 nicht verfügbar ist, öffnet die Anwendung den GTK-Dateidialog.
 
 HTML/XHTML und Markdown werden als Text eingelesen. Markdown verwendet
-CommonMark ohne zusätzliche GFM-Tabellen oder Fußnotenerweiterungen.
+CommonMark mit einfacher Darstellung von Pipe-Tabellen, aber ohne GFM-Fußnoten.
 Die Anwendung führt keine Skripte aus und
 lädt keine verknüpften Webseiten, Bilder oder anderen externen Ressourcen.
 CBZ ist ein ZIP-Archiv mit Bildseiten. Seine Seiten werden bei Bedarf
@@ -730,7 +730,7 @@ gesondert aufbereitet.
 
 TXT, HTML/XHTML und Markdown werden als Text dargestellt; das ursprüngliche
 Webseitenlayout und CSS werden nicht nachgebildet. Markdown wird nach
-CommonMark eingelesen, ohne Erweiterungen für GFM-Tabellen oder Fußnoten.
+CommonMark eingelesen. Pipe-Tabellen werden zeilenweise angezeigt; GFM-Fußnoten werden nicht unterstützt.
 In Markdown enthaltenes rohes HTML bleibt wörtlicher Text. Bilder liefern
 nur ihren Alternativtext, Links ihre Beschriftung; eingerückte und mit
 Codezäunen markierte Codeblöcke bleiben als Text erhalten. JavaScript,

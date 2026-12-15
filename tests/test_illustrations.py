@@ -69,6 +69,15 @@ class TextImageOffsetTests(unittest.TestCase):
                 self.assertEqual(text_positions, sorted(text_positions))
                 self.assertEqual(set(text_positions), set(range(9)))
 
+    def test_compact_display_runs_can_share_positions_with_child_anchors(self):
+        offsets = TextImageOffsets(8, [0, 3, 3, 8], [(0, 2), (3, 4), (7, 100000), (8, 3)])
+        self.assertEqual(offsets.buffer_length, 100021)
+        for offset in range(9):
+            self.assertEqual(offsets.to_text(offsets.to_buffer(offset)), offset)
+            self.assertEqual(offsets.to_text(offsets.to_buffer(offset, after_images=True)), offset)
+        first = offsets.to_buffer(7)
+        self.assertEqual(offsets.to_text(first + 75000), 7)
+
     def test_clamps_and_ignores_invalid_image_offsets(self):
         positions = TextImageOffsets(3, [-1, 4, 1, True, "1", None, 1.0])
         self.assertEqual(positions.image_offsets, (1,))

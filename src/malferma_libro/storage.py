@@ -240,10 +240,12 @@ def _timestamp(value: Any) -> float | None:
         return None
 
 
-def _source_name(name: Any) -> str | None:
-    if (isinstance(name, str) and 0 < len(name) <= 255 and "/" not in name
+def _source_name(name: Any, format_name: str) -> str | None:
+    suffixes = {".html", ".htm", ".xhtml"} if format_name.casefold() == "html" else (
+        {".md", ".markdown"} if format_name.casefold() == "markdown" else set())
+    if (suffixes and isinstance(name, str) and 0 < len(name) <= 255 and "/" not in name
             and "\\" not in name and not any(ord(char) < 32 or ord(char) == 127 for char in name)
-            and Path(name).suffix.lower() in {".html", ".htm", ".xhtml"}):
+            and Path(name).suffix.lower() in suffixes):
         return name
     return None
 
@@ -251,7 +253,7 @@ def _source_name(name: Any) -> str | None:
 def _book_metadata(book: dict[str, Any]) -> dict[str, Any]:
     """Normalize optional additions without invalidating an older library."""
     result = dict(book)
-    if book["format"].casefold() == "html" and (source_name := _source_name(book.get("source_name"))):
+    if source_name := _source_name(book.get("source_name"), book["format"]):
         result["source_name"] = source_name
     else:
         result.pop("source_name", None)
@@ -852,8 +854,8 @@ class Library:
                         except Exception:
                             existing["path"] = previous_path
                             raise
-                    if (existing["format"].casefold() == "html" and not existing.get("source_name")
-                            and (source_name := _source_name(source.name))):
+                    if (not existing.get("source_name")
+                            and (source_name := _source_name(source.name, existing["format"]))):
                         existing["source_name"] = source_name
                         try:
                             self.save()
@@ -881,7 +883,7 @@ class Library:
                     "last_opened_at": "",
                     "progress_percent": 0.0,
                 }
-                if book.format.casefold() == "html" and (source_name := _source_name(source.name)):
+                if source_name := _source_name(source.name, book.format):
                     record["source_name"] = source_name
                 self.books.append(record)
                 try:
