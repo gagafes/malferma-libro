@@ -493,7 +493,7 @@ Die Höhe der oberen und unteren Leiste und die Breite der Inhaltsleiste lassen 
 
 ## OPDS-Online-Bibliotheken
 
-Mit **Einen Katalog durchsuchen** lässt sich eine Quelle auswählen. Die Suche über alle Kataloge bleibt verfügbar. Ergebnisse erscheinen, sobald die Quellen antworten. Eine vollständige
+Klicken Sie auf die Lupe in der oberen Leiste. Lassen Sie in der **Suche** „Alle Kataloge“ ausgewählt oder wählen Sie eine einzelne Quelle. Geben Sie einen Titel oder Autor ein und drücken Sie die Eingabetaste. Ergebnisse erscheinen, sobald die Quellen antworten. Eine vollständige
 Bücherliste ohne Folgeseiten oder Unterkataloge lässt sich auch ohne
 Suchschnittstelle filtern. Andere Kataloge bleiben durchsuchbar über ihre Rubriken. Mit **Katalog entfernen…** lässt sich ein Katalog auswählen und nach Bestätigung entfernen. Bereits importierte Bücher bleiben in der Bibliothek.
 

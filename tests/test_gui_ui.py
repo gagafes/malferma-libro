@@ -1107,6 +1107,52 @@ class ReaderInterfaceTests(unittest.TestCase):
                 server.shutdown()
                 serving.join(timeout=3)
 
+    def test_catalogue_has_one_search_entry_point_at_both_widths(self):
+        window = self.window
+        with patch.object(window, "restore_catalog"):
+            window.navigate_section("catalogs")
+        self.addCleanup(window.search_popover.popdown)
+        for width in (1100, 560):
+            with self.subTest(width=width):
+                window.set_default_size(width, 600)
+                self.pump(0.35)
+                shelf = window.catalog_sidebar_button.get_parent()
+                self.assertTrue(window.search_button.is_ancestor(window.header))
+                self.assertFalse(window.narrow_document_row.get_visible())
+                self.assertFalse(any(
+                    isinstance(item, self.Gtk.Button) and item.get_mapped()
+                    and (item.get_tooltip_text() or "").startswith("Search")
+                    for item in descendants(shelf)
+                ), "The catalogue shelf must not repeat the search control")
+                buttons = [
+                    child for child in direct_children(shelf)
+                    if isinstance(child, self.Gtk.Button) and child.get_mapped()
+                ]
+                self.assertGreaterEqual(len(buttons), 3)
+                sizes = {(c.get_width(), c.get_height()) for c in buttons}
+                self.assertEqual(len(sizes), 1, sizes)
+                window.search_button.popup()
+                self.pump(0.2)
+                focus = window.get_focus()
+                self.assertTrue(focus is window.catalog_search or focus.is_ancestor(window.catalog_search))
+                self.assertEqual(window.catalog_search_scope.get_selected(), 0)
+                window.catalog_search.set_text("Kafka")
+                sources = self.library.catalogs
+                with patch.object(window, "search_one_catalog") as search:
+                    window.catalog_search_scope.set_selected(0)
+                    window.catalog_search_button.emit("clicked")
+                    self.assertCountEqual([c.args[1] for c in search.call_args_list],
+                                          [source["url"] for source in sources])
+                    search.reset_mock()
+                    window.open_search()
+                    self.pump(0.15)
+                    window.catalog_search_scope.set_selected(1)
+                    window.catalog_search.emit("activate")
+                    search.assert_called_once()
+                    self.assertEqual(search.call_args.args[1], sources[0]["url"])
+                self.assertFalse(window.search_popover.get_visible())
+                window.catalog_search_scope.set_selected(0)
+
     def test_catalogue_search_scope_and_remove_dialog(self):
         from malferma_libro.opds import CatalogEntry, CatalogPage
 
@@ -1137,7 +1183,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         shelf_bounds = frame.get_sidebar().compute_bounds(frame)[1]
         content_bounds = window.catalog_content.compute_bounds(frame)[1]
         self.assertLessEqual(shelf_bounds.get_x() + shelf_bounds.get_width(), content_bounds.get_x())
-        actions = (window.global_search_button, window.single_catalog_search_button, window.catalog_remove_button)
+        actions = (window.catalog_sidebar_button, window.catalog_add_button, window.catalog_remove_button)
         shelf_toolbar = actions[0].get_parent()
         self.assertEqual(len({control.compute_bounds(shelf_toolbar)[1].get_y() for control in actions}), 1)
         with patch.object(window, "open_catalog") as open_catalog:
@@ -1153,10 +1199,9 @@ class ReaderInterfaceTests(unittest.TestCase):
         heading = window.catalog_heading
         book_title = next(widget for widget in descendants(window.catalog_list)
                           if isinstance(widget, self.Gtk.Label) and widget.get_text() == "Section 0")
-        search_label = window.global_search_button.get_child().get_last_child()
         author = book_title.get_next_sibling()
         description = author.get_next_sibling()
-        for widget in (heading, book_title, source.get_child(), first.get_child(), author, description, search_label):
+        for widget in (heading, book_title, source.get_child(), first.get_child(), author, description):
             self.assertEqual(widget.get_pango_context().get_font_description().get_weight(),
                              self.Pango.Weight.NORMAL)
         header_size = window.reader_panel_sizes["reader_header_height"]
@@ -1188,10 +1233,11 @@ class ReaderInterfaceTests(unittest.TestCase):
         with patch.object(window, "open_catalog"):
             window.catalog_sources.emit("row-activated", source)
         self.assertFalse(frame.get_show_sidebar())
-        window.single_catalog_search_button.emit("clicked")
+        window.search_button.popup()
         self.pump()
-        self.assertEqual(window.catalog_search_scope.get_selected(), index + 1)
         self.assertTrue(window.search_popover.get_visible())
+        window.catalog_search_scope.set_selected(index + 1)
+        self.assertEqual(window.catalog_search_button.get_tooltip_text(), "Search one catalogue")
         window.search_popover.popdown()
         window.catalog_remove_button.emit("clicked")
         self.pump()

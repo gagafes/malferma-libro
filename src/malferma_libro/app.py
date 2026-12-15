@@ -866,6 +866,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         page = self.stack.get_visible_child_name() or "library"
         self.header_titles.set_visible_child_name(page)
         self.header_titles.set_visible(page == "library" or not self._compact_header)
+        self._place_document_controls(page)
         self.page_layout_button.set_visible(page == "reader"
                                             and "page_layout" not in self.library.settings["hidden_reader_elements"])
         self.page_layout_button.set_sensitive(self.book is not None)
@@ -1241,16 +1242,22 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
 
     def arrange_document_controls(self, _breakpoint, narrow):
         self._compact_header = narrow
-        self.header_titles.set_visible(self.stack.get_visible_child_name() == "library" or not narrow)
-        if narrow:
-            self.header_end.remove(self.document_controls)
-            self.narrow_document_row.append(self.document_controls)
-        else:
-            self.narrow_document_row.remove(self.document_controls)
-            self.header_end.prepend(self.document_controls)
-        self.narrow_document_row.set_visible(narrow)
+        page = self.stack.get_visible_child_name()
+        self.header_titles.set_visible(page == "library" or not narrow)
+        self._place_document_controls(page)
         self.apply_reader_panel_sizes()
         self.refresh_reader_style()
+
+    def _place_document_controls(self, page):
+        # The catalogue has only the search button here. Keep it in the main
+        # header instead of giving a single icon a whole row at compact widths.
+        lower = self._compact_header and page != "catalogs"
+        target = self.narrow_document_row if lower else self.header_end
+        parent = self.document_controls.get_parent()
+        if parent is not target:
+            parent.remove(self.document_controls)
+            target.prepend(self.document_controls)
+        self.narrow_document_row.set_visible(lower)
 
     def adjust_text_size(self, direction):
         if self.book is None:
@@ -1838,6 +1845,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             f"{{ -gtk-icon-size: {max(8, top_icon - 4)}px; }}\n"
             f".reader-header-titles label.scalable-header-title {{ font-size: {header_title_size}px; }}\n"
             ".catalog-page .navigation-sidebar row { min-height: 28px; padding: 0 4px; margin: 1px 3px; }\n"
+            ".catalog-page button.catalog-icon-button { min-width: 34px; min-height: 34px; padding: 0; }\n"
+            ".catalog-page button.catalog-icon-button image { -gtk-icon-size: 16px; }\n"
             ".catalog-page .catalog-entry { padding: 0; }\n"
             ".catalog-page .catalog-actions flowboxchild { padding: 0; }\n"
             ".catalog-page .catalog-actions button { min-height: 24px; padding: 1px 8px; }\n"
@@ -2989,14 +2998,17 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.catalog_search.connect("activate", self.search_catalog)
         search.append(self.catalog_search)
         self.catalog_search_button = button(_("Search"), self.search_catalog, compact=True)
+        self.catalog_search_button.add_css_class("catalog-icon-button")
         self.catalog_search_button.set_sensitive(False)
         search.append(self.catalog_search_button)
         search_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         self.catalog_search_scope = translated_dropdown([_("All catalogues")])
         self._fit_preference_dropdown(self.catalog_search_scope)
         accessible_label(self.catalog_search_scope, _("Catalogue to search"))
-        search_box.append(self.catalog_search_scope)
+        self.catalog_search_scope.connect("notify::selected", self.update_catalog_search_hint)
+        self.update_catalog_search_hint()
         search_box.append(search)
+        search_box.append(self.catalog_search_scope)
         search_box.add_css_class("catalog-page")
         self.search_stack.add_named(search_box, "catalogs")
         self.catalog_list = self.new_catalog_list()
@@ -3013,24 +3025,20 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             Gtk.ToggleButton, icon_name="sidebar-show-symbolic", tooltip_text=_("My OPDS catalogues"))
         accessible_label(self.catalog_sidebar_button, _("My OPDS catalogues"))
         controls.append(self.catalog_sidebar_button)
+        self.catalog_sidebar_button.add_css_class("catalog-icon-button")
         shelf_heading = label(_("My OPDS catalogues"), "heading")
         shelf_heading.set_hexpand(True)
         shelf_heading.set_ellipsize(Pango.EllipsizeMode.END)
         controls.append(shelf_heading)
-        self.global_search_button = button(_("Search all catalogues"), lambda _b: self.open_catalog_search(0),
-                                           tooltip=_("Search all catalogues"), icon="edit-find-symbolic")
-        self.single_catalog_search_button = button(_("Search one catalogue"), self.open_single_catalog_search,
-                                                   tooltip=_("Search one catalogue"), icon="folder-saved-search-symbolic")
-        for search_action in (self.global_search_button, self.single_catalog_search_button):
-            search_action.get_child().get_last_child().set_ellipsize(Pango.EllipsizeMode.END)
-            controls.append(search_action)
-        controls.append(button(_("Add catalog"), self.add_catalog_dialog, compact=True, icon="list-add-symbolic"))
+        self.catalog_add_button = button(_("Add catalog"), self.add_catalog_dialog,
+                                         compact=True, icon="list-add-symbolic")
         self.catalog_remove_button = button(_("Remove catalogue…"), self.remove_catalog,
                                             compact=True, icon="list-remove-symbolic")
-        controls.append(self.catalog_remove_button)
         self.gutenberg_button = button(_("Add Project Gutenberg"), self.add_gutenberg,
                                        compact=True, icon="bookmark-new-symbolic")
-        controls.append(self.gutenberg_button)
+        for control in (self.catalog_add_button, self.catalog_remove_button, self.gutenberg_button):
+            control.add_css_class("catalog-icon-button")
+            controls.append(control)
 
         self.catalog_sources = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=True)
         self.catalog_sources.add_css_class("navigation-sidebar")
@@ -3121,8 +3129,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
 
     def refresh_catalogs(self):
         available = bool(self.library.catalogs)
-        for control in (self.global_search_button, self.catalog_search, self.catalog_search_button,
-                        self.single_catalog_search_button, self.catalog_search_scope, self.catalog_remove_button):
+        for control in (self.catalog_search, self.catalog_search_button,
+                        self.catalog_search_scope, self.catalog_remove_button):
             control.set_sensitive(available)
         self.clear_list(self.catalog_sources)
         for source in self.library.catalogs:
@@ -3148,14 +3156,12 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             self._catalog_scope_urls.index(old_url) if old_url in self._catalog_scope_urls else 0
         )
 
-    def open_catalog_search(self, scope):
-        self.catalog_search_scope.set_selected(scope)
-        self.open_search()
-
-    def open_single_catalog_search(self, _button):
-        if self.library.catalogs:
-            index = min(self.catalog_selector.get_selected(), len(self.library.catalogs) - 1)
-            self.open_catalog_search(index + 1)
+    def update_catalog_search_hint(self, *_args):
+        index = self.catalog_search_scope.get_selected()
+        single_catalog = 0 < index < self.catalog_search_scope.get_model().get_n_items()
+        hint = _("Search one catalogue") if single_catalog else _("Search all catalogues")
+        bind(self.catalog_search_button, tooltip_text=hint)
+        accessible_label(self.catalog_search_button, hint)
 
     def add_catalog_dialog(self, _button):
         dialog = translated(Gtk.Dialog, title=_("Add an OPDS catalog"), transient_for=self, modal=True)
@@ -3383,7 +3389,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
                                   alternatives=acquisitions)
 
         add = button(_("Add to My Books"), lambda _button: select(False), icon="document-save-symbolic")
-        read = button(_("Download and read"), lambda _button: select(True))
+        read = button(_("Download and read"), lambda _button: select(True), icon="document-open-symbolic")
         if chooser is None:
             bind(add, tooltip_text=_("Download {format}").format(format=formats[0]))
         actions.append(add)

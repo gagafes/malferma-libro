@@ -418,7 +418,7 @@ Set the height of each toolbar and the width of the contents sidebar in their re
 
 ## Online OPDS libraries
 
-Use **Search one catalogue** to pick a single source or **Search all catalogues** for a combined search. Results appear as sources respond. A complete list of books without
+Click the magnifying glass in the top bar. In **Search**, leave “All catalogues” selected or pick one source. Enter a title or author and press Enter. Results appear as sources respond. A complete list of books without
 pagination or sections can be filtered even if the source has no search
 endpoint. Other catalogs can still be browsed. Use **Remove catalogue…** to select and confirm a source to remove. Books already imported stay in your library.
 
