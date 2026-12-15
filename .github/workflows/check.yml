@@ -333,7 +333,7 @@ jobs:
             libglib2.0-bin curl squashfs-tools xvfb xauth xdotool dbus-x11 fuse3 \
             python3.12 python3.12-minimal libpython3.12-stdlib libpython3.12-minimal \
             libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0 libcairo2 \
-            libpoppler-glib8 libdjvulibre21
+            libpoppler-glib8t64 libdjvulibre21
       - name: Build and verify both portable formats
         env:
           ARCH: ${{ matrix.arch }}
@@ -351,7 +351,11 @@ jobs:
           check_runtime() {
             local name=$1 minimum=$2 actual
             actual=$(awk -F '\t' -v package="$name" '$1 == package { print $4 }' "$manifest")
-            if [[ -z "$actual" ]] || ! dpkg --compare-versions "$actual" ge "$minimum"; then
+            if [[ -z "$actual" ]]; then
+              printf 'Bundled manifest is missing %s.\n' "$name" >&2
+              return 1
+            fi
+            if ! dpkg --compare-versions "$actual" ge "$minimum"; then
               printf 'Bundled %s (%s) is older than the reviewed security update (%s).\n' "$name" "$actual" "$minimum" >&2
               return 1
             fi
@@ -362,7 +366,7 @@ jobs:
           check_runtime python3.12 3.12.3-1ubuntu0.18
           check_runtime libpango-1.0-0 1.52.1+ds-1ubuntu0.24.04.1
           check_runtime libdjvulibre21 3.5.28-2ubuntu0.24.04.3
-          check_runtime libpoppler-glib8 24.02.0-1ubuntu9.11
+          check_runtime libpoppler-glib8t64 24.02.0-1ubuntu9.11
           for extension in run AppImage; do
             xvfb-run -a dbus-run-session -- bash packaging/check_portable.sh \
               "dist-portable/malferma-libro_${version}_${ARCH}.${extension}" "$version"
