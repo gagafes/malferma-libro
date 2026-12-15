@@ -1199,6 +1199,49 @@ class ReaderInterfaceTests(unittest.TestCase):
                 self.assertFalse(window.search_popover.get_visible())
                 window.catalog_search_scope.set_selected(0)
 
+    def test_catalogue_search_dismisses_without_grabbing_the_window(self):
+        window = self.window
+        with patch.object(window, "restore_catalog"):
+            window.navigate_section("catalogs")
+        self.addCleanup(window.search_popover.popdown)
+        for width in (1080, 560):
+            with self.subTest(width=width):
+                window.set_default_size(width, 700)
+                self.pump(0.35)
+                window.search_button.popup()
+                self.pump()
+                self.assertTrue(window.search_popover.get_mapped())
+                self.assertFalse(window.search_popover.get_autohide(),
+                                 "The outer catalogue popup must not grab beside the scope dropdown")
+                focus = window.get_focus()
+                self.assertTrue(focus is window.catalog_search or focus.is_ancestor(window.catalog_search))
+                window.catalog_search.set_text("Kafka")
+                scope_button = next(w for w in descendants(window.catalog_search_scope)
+                                    if isinstance(w, self.Gtk.ToggleButton))
+                scope_button.set_active(True)
+                self.pump()
+                scope_popup = next(w for w in descendants(window.catalog_search_scope)
+                                   if isinstance(w, self.Gtk.Popover))
+                self.assertTrue(scope_popup.get_mapped())
+                self.assertTrue(window.on_key(None, self.Gdk.KEY_Escape, 0, self.Gdk.ModifierType(0)))
+                self.pump()
+                self.assertFalse(scope_popup.get_mapped())
+                self.assertTrue(window.search_popover.get_mapped())
+                self.assertTrue(window.on_key(None, self.Gdk.KEY_Escape, 0, self.Gdk.ModifierType(0)))
+                self.pump()
+                self.assertFalse(window.search_popover.get_mapped())
+                window.open_search()
+                self.pump()
+                self.assertEqual(window.catalog_search.get_text(), "Kafka")
+                self.assertTrue(window.search_popover.get_mapped())
+                window.navigate_section("library")
+                self.pump()
+                self.assertFalse(window.search_popover.get_mapped())
+                self.assertTrue(window.search_popover.get_autohide())
+                with patch.object(window, "restore_catalog"):
+                    window.navigate_section("catalogs")
+                self.pump()
+
     def test_catalogue_search_scope_and_remove_dialog(self):
         from malferma_libro.opds import CatalogEntry, CatalogPage
 

@@ -465,10 +465,14 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.section_controls.append(self.catalog_navigation)
         self.search_popover = Gtk.Popover(child=margins(self.search_stack, 12))
         self.search_popover.set_size_request(300, -1)
+        self.search_popover.connect("map", self.focus_catalog_search)
         self.search_button = translated(Gtk.MenuButton, icon_name="edit-find-symbolic", tooltip_text=_("Search"))
         accessible_label(self.search_button, _("Search"))
         self.search_button.set_popover(self.search_popover)
         self.document_controls.append(self.search_button)
+        outside_search = Gtk.GestureClick(button=0, propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        outside_search.connect("pressed", self.dismiss_catalog_search_outside)
+        self.add_controller(outside_search)
         self.document_controls.append(self.reader_actions)
         self.page_rotation_button = button(_("Rotate page"), self.rotate_from_toolbar,
                                            compact=True, icon="object-rotate-right-symbolic")
@@ -872,6 +876,9 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
                                             and "page_layout" not in self.library.settings["hidden_reader_elements"])
         self.page_layout_button.set_sensitive(self.book is not None)
         self.search_stack.set_visible_child_name(page)
+        # GtkDropDown opens its own grabbing popup. Do not stack an X11 input
+        # grab under it: the search popup can stay mapped after dismissal.
+        self.search_popover.set_autohide(page != "catalogs")
         self.reader_navigation.set_visible(page == "reader")
         self.reader_actions.set_visible(page == "reader")
         self.apply_reader_panels(page == "reader")
@@ -891,10 +898,26 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.library_controls.set_visible(page == "library")
         self.sync_immersive()
 
+    def focus_catalog_search(self, _popover):
+        if self.stack.get_visible_child_name() == "catalogs":
+            self.catalog_search.grab_focus()
+
+    def dismiss_catalog_search_outside(self, gesture, _presses, x, y):
+        if (self.stack.get_visible_child_name() != "catalogs"
+                or not self.search_popover.get_mapped()):
+            return
+        event = gesture.get_current_event()
+        if event is None or event.get_surface() != self.get_surface():
+            return  # Keep interactions on either popup surface intact.
+        target = self.pick(x, y, Gtk.PickFlags.DEFAULT)
+        if target is self.search_button or (target is not None and target.is_ancestor(self.search_button)):
+            return  # The menu button toggles its own popup.
+        self.search_button.popdown()
+
     def open_search(self):
         if not self.search_button.get_sensitive() or not self.search_button.get_visible():
             return
-        self.search_popover.popup()
+        self.search_button.popup()
         entry = {"library": self.library_search, "reader": self.reader_search,
                  "catalogs": self.catalog_search}[self.stack.get_visible_child_name()]
         entry.grab_focus()

@@ -11,7 +11,7 @@ Malferma Libro 0.7.0 improves reading continuity and brings library backups, emb
 ## My Books and online libraries
 
 - Back up imported books, bookmarks, notes, and reading positions to one ZIP. An existing ZIP name is reported before copying books, without overwriting the file. Older TAR backups can still be restored. Restore into an empty library; preferences, added fonts, and Piper voices are not included.
-- Use one search control for all OPDS sources or just one. Results appear as catalogs respond. Add a book without leaving the results, or download and open it directly.
+- Use one search control for all OPDS sources or just one. Results appear as catalogs respond. Add a book without leaving the results, or download and open it directly. The search popup dismisses correctly after using the catalogue selector.
 
 ## Download and install
 
