@@ -254,6 +254,31 @@ class InlineBookImagesTests(unittest.TestCase):
         self.assertEqual(book.chapters[1].images[0].offset, len("Nested text"))
         self.assertEqual(book.chapters[2].anchors["note"], 0)
 
+    def test_fb2_explicit_block_title_and_duplicate_do_not_change_canonical_text(self):
+        body = ('<body><section><p id="start">До 🙂</p>'
+                '<image xlink:href="#one" title="Таблица I: Собор" alt="Фасад"/>'
+                '<p id="after">Обычный абзац.</p>'
+                '<image xlink:href="#one" title="Таблица II"/>'
+                '<p id="caption"><emphasis>Таблица II</emphasis></p>'
+                '<p>Значок <image xlink:href="#one" title="Not a block caption"/> в тексте.</p>'
+                '<image xlink:href="#one" alt="Only alternative text"/>'
+                '<subtitle>Не подпись.</subtitle></section></body>')
+        assets = {"one": base64.b64encode(png()).decode()}
+        for compressed in (False, True):
+            with self.subTest(compressed=compressed):
+                chapter = load_book(self.fb2(body, assets, compressed=compressed)).chapters[0]
+                self.assertEqual(chapter.text,
+                                 "До 🙂\n\nОбычный абзац.\n\nТаблица II\n\nЗначок в тексте.\n\nНе подпись.")
+                title, duplicate, inline, alt_only = chapter.images
+                self.assertEqual(getattr(title, "caption_text", ""), "Таблица I: Собор")
+                self.assertEqual(title.alt, "Фасад")
+                self.assertEqual(duplicate.caption_text, "")
+                start, end = duplicate.caption
+                self.assertEqual((start, chapter.text[start:end]), (chapter.anchors["caption"], "Таблица II"))
+                self.assertEqual(chapter.anchors["after"], chapter.text.index("Обычный"))
+                self.assertEqual((inline.caption_text, inline.caption, alt_only.caption_text, alt_only.caption),
+                                 ("", None, "", None))
+
     def test_fb2_whitespace_base64_and_compressed_book(self):
         encoded = base64.b64encode(png()).decode()
         payload = "\n  ".join(encoded[index:index + 12] for index in range(0, len(encoded), 12))

@@ -18,6 +18,8 @@ class CatalogShelfTests(unittest.TestCase):
                 library.add_catalog(name, f"https://{name.lower()}.example/opds")
             w = Mock()
             w.library = Library(Path(temp))
+            w._catalog_scope_urls = (None,)
+            w.catalog_search_scope.get_selected.return_value = 0
             w.catalog_select_source = lambda index: app.ReaderWindow.catalog_select_source(w, index)
             w.catalog_split.get_collapsed.return_value = False
             with (

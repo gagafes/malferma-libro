@@ -12,6 +12,12 @@ from .books import load_book
 
 STATUS_LABELS = (("unread", N_("Not started")), ("reading", N_("In progress")),
                  ("finished", N_("Finished")))
+LIBRARY_SORT_OPTIONS = (
+    ("recent", N_("Recently opened")),
+    ("author", N_("By author")),
+    ("title", N_("By title")),
+    ("added", N_("Recently added")),
+)
 
 
 class LibraryMixin:
@@ -45,7 +51,7 @@ class LibraryMixin:
 
         controls = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8), 12)
         self.library_filter = translated_dropdown([_("All books"), *(_(text) for _code, text in STATUS_LABELS)])
-        self.library_sort = translated_dropdown([_("Recent"), _("By author"), _("By title")])
+        self.library_sort = translated_dropdown([_(text) for _code, text in LIBRARY_SORT_OPTIONS])
         accessible_label(self.library_filter, _("Library filter"))
         accessible_label(self.library_sort, _("Library sort order"))
         for title, widget in ((_("Library filter"), self.library_filter),
@@ -107,11 +113,13 @@ class LibraryMixin:
             self._cancel_library_render()
             query = self.library_search.get_text().strip()
             statuses = ("all", "unread", "reading", "finished")
-            sorts = ("recent", "author", "title")
+            sort_index = self.library_sort.get_selected()
+            if sort_index >= len(LIBRARY_SORT_OPTIONS):
+                sort_index = 0
             filter_index = min(3, self.library_filter.get_selected())
             books = self.library.filtered_books(
                 query, status=statuses[filter_index],
-                sort=sorts[min(2, self.library_sort.get_selected())],
+                sort=LIBRARY_SORT_OPTIONS[sort_index][0],
             )
             self._library_render = iter(books)
             self._library_clearing = True
@@ -325,7 +333,8 @@ class LibraryMixin:
 
         def load():
             token.check()
-            book = load_book(item["path"], cancel=token)
+            options = {"source_name": item["source_name"]} if item.get("source_name") else {}
+            book = load_book(item["path"], cancel=token, **options)
             token.check()
             return book
 

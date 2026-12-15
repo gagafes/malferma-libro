@@ -15,7 +15,7 @@ import weakref
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from malferma_libro import i18n
+from malferma_libro import __version__, i18n
 from malferma_libro import live_i18n
 from malferma_libro.helptext import manual_language, short_help
 
@@ -27,7 +27,7 @@ SPEC.loader.exec_module(translations)
 
 def header(language="en", plurals="nplurals=2; plural=(n != 1);"):
     return translations.Entry("", {0: (
-        "Project-Id-Version: Malferma Libro 0.6.0\n"
+        "Project-Id-Version: Malferma Libro 0.7.0\n"
         f"Language: {language}\n"
         "MIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\n"
         "Content-Transfer-Encoding: 8bit\n"
@@ -72,6 +72,10 @@ class CatalogTests(unittest.TestCase):
         i18n.configure_language("system", {"LC_ALL": "xx_XX.UTF-8"})
         self.assertEqual(i18n._("Online libraries"), "Online libraries")
 
+    def test_russian_catalogue_sidebar_has_short_label(self):
+        i18n.configure_language("ru")
+        self.assertEqual(i18n._("My OPDS catalogues"), "Каталоги")
+
     def test_serbian_latin_omissions_fall_back_to_english(self):
         message = "Online libraries"
         with tempfile.TemporaryDirectory() as directory:
@@ -90,7 +94,7 @@ class CatalogTests(unittest.TestCase):
 
     def test_standard_po_multiline_context_and_plural_round_trip(self):
         fixture = '''msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.6.0\\n"
+msgstr "Project-Id-Version: Malferma Libro 0.7.0\\n"
 "Language: en\\n"
 "Content-Type: text/plain; charset=UTF-8\\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\\n"
@@ -180,7 +184,7 @@ msgstr "line\\nwith \\"quotes\\""
             with self.subTest(language=language):
                 self.assertEqual(manual_language(language), language)
                 self.assertIn(f"--manual={language}", short_help(language))
-                self.assertIn("0.6.0", short_help(language))
+                self.assertIn(__version__, short_help(language))
         self.assertIn("Использование:", short_help("ru"))
         self.assertIn("Verwendung:", short_help("de"))
         self.assertIn("Використання:", short_help("uk"))

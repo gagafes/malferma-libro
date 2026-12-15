@@ -29,6 +29,7 @@ class _Task:
     progress: object = None
     detail: object = None
     cancel_button: object = None
+    cancel_handler: int | None = None
     unsubscribe: list = field(default_factory=list)
     queue_lock: Lock = field(default_factory=Lock)
     ui_queued: bool = False
@@ -97,7 +98,9 @@ class TaskMixin:
         task.cancel_button = Gtk.Button(icon_name="process-stop-symbolic")
         self._task_bindings.bind(task.cancel_button, tooltip_text=_("Cancel operation"))
         self._bind_task_accessible_label(task.cancel_button, _("Cancel operation"))
-        task.cancel_button.connect("clicked", lambda _button: self.cancel_task(task.token))
+        task.cancel_handler = task.cancel_button.connect(
+            "clicked", lambda _button: self.cancel_task(task.token),
+        )
         heading.append(task.cancel_button)
         task.row.append(heading)
         task.progress = Gtk.ProgressBar(visible=False)
@@ -175,17 +178,29 @@ class TaskMixin:
                 return True
         return False
 
-    def _remove_task(self, task):
+    def _detach_task(self, task):
+        # Break the GTK button -> task -> widget cycle and release the result
+        # and cancellation closures, which may own a page image or whole book.
+        future, task.future = task.future, None
+        task.on_cancel = None
         for unsubscribe in task.unsubscribe:
             unsubscribe()
         task.unsubscribe.clear()
-        self._tasks.pop(task.identifier, None)
+        if task.cancel_handler is not None:
+            task.cancel_button.disconnect(task.cancel_handler)
+            task.cancel_handler = None
         if task.row is not None:
             task.spinner.stop()
             self.operation_rows.remove(task.row)
+        task.row = task.spinner = task.progress = task.detail = task.cancel_button = None
+        return future
+
+    def _remove_task(self, task):
+        self._tasks.pop(task.identifier, None)
+        self._detach_task(task)
         self._refresh_tasks()
 
-    def _show_task_error(self, description, error, retry=None):
+    def _show_task_error(self, description, error, retry=None, *, alternatives=()):
         if self._closing or self._tasks_closed:
             return
         category = error_category(error)
@@ -204,15 +219,33 @@ class TaskMixin:
         self._task_bindings.bind(dialog.add_button(str(_("Close")), Gtk.ResponseType.CLOSE), label=_("Close"))
         if retry is not None:
             self._task_bindings.bind(dialog.add_button(str(_("Retry")), Gtk.ResponseType.APPLY), label=_("Retry"))
-        choose_file = (category in {"missing", "permission"} or isinstance(error, BookError)) and callable(getattr(self, "choose_files", None))
+        format_choice = None
+        if alternatives:
+            from .app import accessible_label
+
+            alternatives = tuple(alternatives)
+            format_choice = Gtk.DropDown.new_from_strings([name for name, _action in alternatives])
+            format_choice.set_margin_start(18)
+            format_choice.set_margin_end(18)
+            format_choice.set_margin_bottom(12)
+            format_choice.set_selected(0)
+            accessible_label(format_choice, _("File format"))
+            dialog.get_content_area().append(format_choice)
+            action = _("Try another format")
+            self._task_bindings.bind(dialog.add_button(str(action), Gtk.ResponseType.YES), label=action)
+        choose_file = (not alternatives and (category in {"missing", "permission"} or isinstance(error, BookError))
+                       and callable(getattr(self, "choose_files", None)))
         if choose_file:
             self._task_bindings.bind(dialog.add_button(str(_("Choose a book…")), Gtk.ResponseType.ACCEPT), label=_("Choose a book…"))
         def response(item, answer):
+            selected = format_choice.get_selected() if format_choice is not None else -1
             item.destroy()
             if self._closing or self._tasks_closed:
                 return
             if answer == Gtk.ResponseType.APPLY and retry is not None:
                 retry()
+            elif answer == Gtk.ResponseType.YES and 0 <= selected < len(alternatives):
+                alternatives[selected][1]()
             elif answer == Gtk.ResponseType.ACCEPT and choose_file:
                 self.choose_files()
         dialog.connect("response", response)
@@ -220,7 +253,8 @@ class TaskMixin:
         dialog.present()
 
     def run_task(self, operation, done, description, relevant=None, on_stale=None, on_error=None,
-                 *, retry=None, token=None, on_cancel=None, executor=None):
+                 *, retry=None, token=None, on_cancel=None, executor=None,
+                 completion_priority=GLib.PRIORITY_DEFAULT_IDLE):
         token = token if token is not None else OperationToken()
         self._task_serial += 1
         task = _Task(self._task_serial, description, token, on_cancel=on_cancel)
@@ -270,16 +304,17 @@ class TaskMixin:
                         if on_stale is not None:
                             on_stale()
                     elif error is not None:
-                        if on_error is not None:
-                            on_error(error)
-                        self._show_task_error(description, error, retry)
+                        # A handler that presents its own recovery UI can
+                        # explicitly suppress the generic dialog.
+                        if on_error is None or on_error(error) is not True:
+                            self._show_task_error(description, error, retry)
                     else:
                         done(result)
                 except Exception as failure:
                     LOG.exception("Could not apply background-operation result")
                     self._show_task_error(description, failure, retry)
                 return GLib.SOURCE_REMOVE
-            GLib.idle_add(deliver)
+            GLib.idle_add(deliver, priority=completion_priority)
 
         future.add_done_callback(finish)
         return future
@@ -287,12 +322,10 @@ class TaskMixin:
     def close_tasks(self):
         self._tasks_closed = True
         for task in tuple(self._tasks.values()):
-            for unsubscribe in task.unsubscribe:
-                unsubscribe()
-            task.unsubscribe.clear()
+            future = self._detach_task(task)
             task.token.cancel()
-            if task.future is not None:
-                task.future.cancel()
+            if future is not None:
+                future.cancel()
         self._tasks.clear()
         self._busy_count = 0
         self.spinner.stop()

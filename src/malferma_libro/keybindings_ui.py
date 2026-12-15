@@ -149,9 +149,9 @@ class KeybindingsMixin:
         for name, flag in _MODIFIER_FLAGS:
             if name in binding["modifiers"]:
                 modifiers |= getattr(Gdk.ModifierType, flag, 0)
-        # Unmodified Space is intentionally scoped to the reading surface by
-        # the model. GTK's global-accelerator policy must not disable it.
-        if not Gtk.accelerator_valid(key, modifiers) and not (key == Gdk.KEY_space and not modifiers):
+        # Space and Shift+Space are reader-only, not global text accelerators.
+        reader_space = key == Gdk.KEY_space and modifiers in (0, Gdk.ModifierType.SHIFT_MASK)
+        if not Gtk.accelerator_valid(key, modifiers) and not reader_space:
             raise BindingError("invalid")
         return Gtk.accelerator_name(key, modifiers)
 

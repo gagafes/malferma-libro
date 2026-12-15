@@ -126,16 +126,12 @@ class PageNumberMixin:
         self._page_number_state = None
         self._current_page_span = None
         self._page_scale_handler = self.page_scale.connect("value-changed", self.queue_page_seek)
-        self.reader_footer = Gtk.Box(spacing=10, margin_start=12, margin_end=12,
-                                     visible=False)
+        self.reader_footer = Gtk.Box(spacing=10, visible=False)
         self.reader_footer.add_css_class("reader-footer")
         self.reader_footer.append(self.page_scale)
         self.reader_footer.append(position)
-        # A bottom bar sits outside the toast overlay: notifications must not
-        # intercept clicks on the track or the narration controls.
         self.bottom_bars = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.bottom_bars.append(self.reader_footer)
-        self.toolbar_view.add_bottom_bar(self.bottom_bars)
         reader_overlay.set_child(None)
         self.reader_surface = Gtk.Box(vexpand=True, hexpand=True)
         self.reader_surface.set_direction(Gtk.TextDirection.LTR)
@@ -414,16 +410,33 @@ class PageNumberMixin:
             self._reader_visible_anchor = top
             self._reader_last_top = top
 
+    def text_layout_range_changed(self, _adjustment, column=None):
+        """Keep the text anchor through GTK's deferred paragraph validation."""
+        from gi.repository import Gdk
+
+        if (self._layout_clock is None or self._closing or not self.book or self.is_paged()
+                or (column is not None and not column.get_visible())):
+            return
+        self._text_realign_pending = True
+        self._layout_clock.request_phase(Gdk.FrameClockPhase.LAYOUT)
+
     def align_resized_text(self, _clock):
         """Align both columns after allocation, before GTK paints this frame."""
         if self._closing or not self.book or self.is_paged() or self._restoring:
             return
         geometry = self.text_geometry()
-        if geometry == self._text_geometry or min(geometry[:2]) <= 0:
+        if min(geometry[:2]) <= 0 or (geometry == self._text_geometry and not self._text_realign_pending):
+            return
+        if self.text_view.continuous_scroll and geometry == self._text_geometry:
+            # GTK is validating more content at the existing viewport size,
+            # not resizing the page. Do not snap pixel motion back to a
+            # text line (an illustration can occupy hundreds of pixels).
+            self._text_realign_pending = False
             return
         if self._reader_visible_anchor is None:
             self.remember_text_top()
         anchor = self._reader_visible_anchor
+        self._text_realign_pending = False
         self._restoring = True
         self._pending_offset = anchor
         try:

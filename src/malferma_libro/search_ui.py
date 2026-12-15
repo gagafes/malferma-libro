@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from gi.repository import Gdk, Gtk, Pango
+from gi.repository import Gdk, GLib, Gtk, Pango
 
 from .live_i18n import localized as _
 from .search import MAX_QUERY_CHARS, SearchReport, search_book
@@ -13,7 +13,7 @@ class SearchMixin:
     def build_book_search_controls(self, container):
         # Import widget helpers lazily: app imports this mixin before defining
         # its widgets, while this method runs only after module initialization.
-        from .app import bind, button, label
+        from .app import bind, button, label, translated
 
         actions = Gtk.Box(spacing=2)
         self.book_search_previous = button(_("Previous match"), lambda _b: self.find_text(True),
@@ -28,6 +28,9 @@ class SearchMixin:
                         self.book_search_cancel):
             actions.append(control)
         container.append(actions)
+        self.ignore_diacritics = translated(Gtk.CheckButton, label=_("Ignore diacritics"))
+        self.ignore_diacritics.connect("toggled", lambda _button: self.start_book_search())
+        container.append(self.ignore_diacritics)
         self.book_search_status = label("", "dim-label", True)
         self.book_search_status.set_max_width_chars(44)
         container.append(self.book_search_status)
@@ -48,6 +51,7 @@ class SearchMixin:
         self._book_search_serial = 0
         self._book_search_token = None
         self._book_search_future = None
+        self._book_search_rows_source = None
         self._book_search_query = ""
         self._book_search_report = SearchReport(())
         self._book_search_origin = None
@@ -103,8 +107,7 @@ class SearchMixin:
         finally:
             self._book_search_resetting = False
         self._clear_book_search_highlight()
-        self.clear_list(self.book_search_list)
-        self.book_search_scroll.set_visible(False)
+        self._queue_book_search_rows(())
         bind(self.book_search_status, label="")
         self.book_search_previous.set_sensitive(False)
         self.book_search_next.set_sensitive(False)
@@ -141,8 +144,7 @@ class SearchMixin:
         self._cancel_book_search_work()
         self._book_search_query = query
         self._book_search_report = SearchReport(())
-        self.clear_list(self.book_search_list)
-        self.book_search_scroll.set_visible(False)
+        self._queue_book_search_rows(())
         self.book_search_previous.set_sensitive(False)
         self.book_search_next.set_sensitive(False)
         if not query or self.book is None or self.record is None:
@@ -159,8 +161,10 @@ class SearchMixin:
             return (not self._closing and self._book_search_serial == serial
                     and self.book is book and self.record is not None and self.record["id"] == book_id)
 
+        ignore_marks = self.ignore_diacritics.get_active()
+
         def search():
-            return search_book(book, query, document=document,
+            return search_book(book, query, document=document, ignore_diacritics=ignore_marks,
                                cancelled=token.check, progress=token.progress)
 
         def ready(report):
@@ -188,31 +192,73 @@ class SearchMixin:
         self._book_search_future = self.run_task(
             search, ready, _("Searching the book…"), relevant=relevant, on_error=failed,
             token=token, retry=lambda: self.start_book_search(query), on_cancel=cancelled,
+            completion_priority=GLib.PRIORITY_DEFAULT,
         )
 
+    def _queue_book_search_rows(self, matches):
+        if self._book_search_rows_source is not None:
+            GLib.source_remove(self._book_search_rows_source)
+            self._book_search_rows_source = None
+        self.book_search_scroll.set_visible(False)
+        if self._closing:
+            return
+
+        clearing = True
+        pending = iter(matches)
+        book_id = self.record["id"] if self.record else None
+
+        def populate():
+            nonlocal clearing
+            deadline = GLib.get_monotonic_time() + 4_000
+            for index in range(12):
+                if index and GLib.get_monotonic_time() >= deadline:
+                    break
+                if clearing:
+                    first = self.book_search_list.get_first_child()
+                    if first is not None:
+                        self.book_search_list.remove(first)
+                        continue
+                    clearing = False
+                match = next(pending, None)
+                if match is None:
+                    self._book_search_rows_source = None
+                    return GLib.SOURCE_REMOVE
+                self._append_book_search_row(match, book_id)
+                self.book_search_scroll.set_visible(True)
+            return GLib.SOURCE_CONTINUE
+
+        # GtkTextView can keep validation sources ready for a long chapter,
+        # starving a default-idle callback after the worker has finished.
+        # Space out bounded batches so input and redraws get time between them.
+        if populate():
+            self._book_search_rows_source = GLib.timeout_add(8, populate)
+
+    def _append_book_search_row(self, match, book_id):
+        from .app import label, margins
+
+        row = Gtk.ListBoxRow(activatable=True)
+        row.book_match = match
+        row.book_search_book_id = book_id
+        row.book_search_serial = self._book_search_serial
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+        title = label(match.title, "heading", True)
+        title.set_max_width_chars(44)
+        title.set_ellipsize(Pango.EllipsizeMode.END)
+        title.set_lines(2)
+        content.append(title)
+        excerpt = label(match.snippet, "dim-label", True)
+        excerpt.set_max_width_chars(44)
+        excerpt.set_ellipsize(Pango.EllipsizeMode.END)
+        excerpt.set_lines(3)
+        content.append(excerpt)
+        row.set_child(margins(content, 6))
+        self.book_search_list.append(row)
+
     def _show_book_search_results(self):
-        from .app import bind, label, margins
+        from .app import bind
 
         report = self._book_search_report
-        self.clear_list(self.book_search_list)
-        for match in report.matches:
-            row = Gtk.ListBoxRow(activatable=True)
-            row.book_match = match
-            row.book_search_book_id = self.record["id"] if self.record else None
-            content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
-            title = label(match.title, "heading", True)
-            title.set_max_width_chars(44)
-            title.set_ellipsize(Pango.EllipsizeMode.END)
-            title.set_lines(2)
-            content.append(title)
-            excerpt = label(match.snippet, "dim-label", True)
-            excerpt.set_max_width_chars(44)
-            excerpt.set_ellipsize(Pango.EllipsizeMode.END)
-            excerpt.set_lines(3)
-            content.append(excerpt)
-            row.set_child(margins(content, 6))
-            self.book_search_list.append(row)
-        self.book_search_scroll.set_visible(bool(report.matches))
+        self._queue_book_search_rows(report.matches)
         status = (_("Showing the first {count} matches. Refine your search.").format(count=len(report.matches))
                   if report.truncated else _("Matches: {count}").format(count=len(report.matches))
                   if report.matches else _("No results found."))
@@ -225,7 +271,8 @@ class SearchMixin:
     def book_search_row_activated(self, _list, row):
         match = getattr(row, "book_match", None)
         if (match is not None and self.record is not None
-                and getattr(row, "book_search_book_id", None) == self.record["id"]):
+                and getattr(row, "book_search_book_id", None) == self.record["id"]
+                and getattr(row, "book_search_serial", None) == self._book_search_serial):
             self._show_book_search_match(match)
 
     @staticmethod
@@ -301,8 +348,15 @@ class SearchMixin:
             self.document_text_expander.set_expanded(True)
             self.search_popover.popdown()
             self.reader_tools_popover.popup()
-        text_view = self.document_text_view if self.is_paged() else self.text_view
-        text_view.scroll_to_mark(self.buffer.get_insert(), 0.15, True, 0, 0.3)
+            self.document_text_view.scroll_to_mark(self.buffer.get_insert(), 0.15, True, 0, 0.3)
+        else:
+            start, end = self.visible_text_offsets()
+            if not start <= match.start < end:
+                # Keep the requested offset when GTK expands its estimated
+                # scrollbar range during validation of the destination.
+                self._reader_visible_anchor = match.start
+                self._reader_last_top = start
+                self.text_view.scroll_to_mark(self.buffer.get_insert(), 0.15, True, 0, 0.3)
         matches = self._book_search_report.matches
         index = next((index for index, item in enumerate(matches)
                       if self._match_identity(item) == self._match_identity(match)), None)

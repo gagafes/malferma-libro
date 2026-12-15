@@ -32,3 +32,26 @@ class PortableEntryTests(unittest.TestCase):
                     self.assertTrue(invoke.call_args.kwargs["check"])
                     launch.assert_called_once_with("malferma_libro", run_name="__main__", alter_sys=True)
                     self.assertFalse(Path(os.environ["GDK_PIXBUF_MODULE_FILE"]).exists())
+
+    def test_document_helpers_use_bundled_binaries_not_host_path(self):
+        from malferma_libro import djvu, native_process, pdf
+
+        with tempfile.TemporaryDirectory() as root:
+            usr = Path(root) / "Bundle/usr"
+            application = usr / "share/malferma-libro"
+            package = application / "malferma_libro"
+            package.mkdir(parents=True)
+            (application / "portable_entry.py").touch()
+            bundled = usr / "bin"
+            bundled.mkdir()
+            for name in ("pdfinfo", "djvused", "mobitool"):
+                candidate = bundled / name
+                candidate.touch()
+                candidate.chmod(0o755)
+            with patch.object(native_process, "__file__", str(package / "native_process.py")):
+                self.assertEqual(pdf._engine("pdfinfo"), str(bundled / "pdfinfo"))
+                self.assertEqual(djvu._engine("djvused"), str(bundled / "djvused"))
+                self.assertEqual(native_process.find_native_tool("mobitool"), str(bundled / "mobitool"))
+                (bundled / "pdfinfo").unlink()
+                with self.assertRaises(pdf.PdfError):
+                    pdf._engine("pdfinfo")

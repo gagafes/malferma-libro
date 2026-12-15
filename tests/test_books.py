@@ -92,6 +92,38 @@ class BookLoadingTests(unittest.TestCase):
         self.assertEqual(book.outline[-1].kind, "notes")
         self.assertIn("n1", book.chapters[-1].anchors)
 
+    def test_literary_blocks_in_fb2_keep_canonical_text_and_anchors(self):
+        xml = """<FictionBook><description><title-info><book-title>Fixture</book-title>
+        </title-info></description><body><section><title><p>Chapter</p></title>
+        <epigraph><p>Épigraphe.</p></epigraph><p>Prose <a href="#later">link</a>.</p>
+        <poem><stanza><v>Строка один</v><v>Строка два</v></stanza>
+        <stanza><v>Строка три</v></stanza></poem>
+        <cite><p>Quotation.</p></cite><p id="later">Continue.</p>
+        </section></body></FictionBook>"""
+        chapter = load_book(self.write("literary.fb2", xml)).chapters[0]
+        self.assertEqual(chapter.text,
+                         "Épigraphe.\n\nProse link.\n\nСтрока один\n\nСтрока два\n\nСтрока три"
+                         "\n\nQuotation.\n\nContinue.")
+        self.assertEqual([(kind, chapter.text[start:end]) for start, end, kind in chapter.literary_blocks],
+                         [("epigraph", "Épigraphe."), ("stanza", "Строка один\n\nСтрока два"),
+                          ("stanza", "Строка три"), ("quote", "Quotation.")])
+        self.assertEqual(chapter.anchors["later"], chapter.text.index("Continue."))
+        self.assertEqual(chapter.links[0].offset, chapter.anchors["later"])
+
+    def test_literary_blocks_in_epub_use_explicit_semantics_not_css_classes(self):
+        xhtml = """<html xmlns:epub="http://www.idpf.org/2007/ops"><body>
+        <blockquote epub:type="epigraph"><p>Épigraphe.</p></blockquote>
+        <blockquote><p>Quotation.</p></blockquote>
+        <div epub:type="z3998:poem">First<br/>Second</div>
+        <p class="verse" id="later">Ordinary paragraph.</p>
+        </body></html>"""
+        chapter = load_book(write_epub(self.root / "literary.epub", overrides={
+            "OPS/chapter.xhtml": xhtml,
+        })).chapters[0]
+        self.assertEqual([(kind, chapter.text[start:end]) for start, end, kind in chapter.literary_blocks],
+                         [("epigraph", "Épigraphe."), ("quote", "Quotation."), ("verse", "First\nSecond")])
+        self.assertEqual(chapter.anchors["later"], chapter.text.index("Ordinary paragraph."))
+
     def test_compressed_fb2_loads_without_extracting_files(self):
         path = self.root / "poem.fb2.zip"
         with zipfile.ZipFile(path, "w") as archive:
@@ -112,6 +144,41 @@ class BookLoadingTests(unittest.TestCase):
         for xml in ('<document><p>Text</p></document>', '<!DOCTYPE FictionBook [<!ENTITY x "expanded">]><FictionBook><body><p>&x;</p></body></FictionBook>'):
             with self.subTest(xml=xml), self.assertRaises(BookError):
                 load_book(self.write("unsafe.fb2", xml))
+
+    def test_epub_figure_keeps_caption_text_and_offsets(self):
+        from test_illustrations import png
+
+        markup = ('<html><body><p id="before">До 🙂</p>'
+                  '<figure><img alt="Alt is not a caption" src="plate.png"/>'
+                  '<figcaption id="caption"><p>Таблица I: <em>Собор</em></p>'
+                  '<p>Описание.</p></figcaption></figure>'
+                  '<p id="after">Обычный абзац.</p>'
+                  '<figure><img src="plate.png"/><p>Not a caption.</p></figure></body></html>')
+        book = load_book(write_epub(self.root / "captions.epub",
+                                    extra=(("OPS/plate.png", png()),),
+                                    overrides={"OPS/chapter.xhtml": markup}))
+        chapter = book.chapters[0]
+        self.assertEqual(chapter.text, "До 🙂\n\nТаблица I: Собор\n\nОписание.\n\nОбычный абзац.\n\nNot a caption.")
+        start, end = getattr(chapter.images[0], "caption", None) or (0, 0)
+        self.assertEqual(chapter.text[start:end], "Таблица I: Собор\n\nОписание.")
+        self.assertEqual(chapter.anchors["caption"], start)
+        self.assertEqual(chapter.anchors["after"], chapter.text.index("Обычный"))
+        self.assertIsNone(chapter.images[1].caption)
+
+    def test_epub_nested_figures_and_missing_image_do_not_steal_captions(self):
+        from test_illustrations import png
+
+        markup = ('<html><body><figure><figure><img src="plate.png"/>'
+                  '<figcaption>Inner</figcaption></figure><figcaption>Outer</figcaption>'
+                  '</figure><figure><figcaption>Before the image</figcaption><img src="plate.png"/>'
+                  '</figure><figure><img src="missing.png"/><figcaption>Still text</figcaption>'
+                  '</figure></body></html>')
+        chapter = load_book(write_epub(self.root / "nested.epub",
+                                       extra=(("OPS/plate.png", png()),),
+                                       overrides={"OPS/chapter.xhtml": markup})).chapters[0]
+        self.assertEqual(chapter.text, "Inner\n\nOuter\n\nBefore the image\n\nStill text")
+        self.assertEqual([chapter.text[a:b] for a, b in
+                          (image.caption for image in chapter.images)], ["Inner", "Before the image"])
 
     def test_epub_links_and_notes_are_distinct(self):
         path = write_epub(self.root / "links.epub", overrides={

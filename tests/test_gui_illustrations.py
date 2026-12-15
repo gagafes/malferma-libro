@@ -68,11 +68,11 @@ class IllustrationInterfaceTests(unittest.TestCase):
             self.pump(0.02)
         self.assertTrue(condition(), "Native illustration operation did not finish")
 
-    def image(self, width=640, height=320):
+    def image(self, width=640, height=320, kind="png"):
         from malferma_libro.illustrations import validate_illustration
         pixbuf = self.GdkPixbuf.Pixbuf.new(self.GdkPixbuf.Colorspace.RGB, False, 8, width, height)
         pixbuf.fill(0x90B0D0FF)
-        success, data = pixbuf.save_to_bufferv("png", [], [])
+        success, data = pixbuf.save_to_bufferv(kind, [], [])
         self.assertTrue(success)
         result = validate_illustration(bytes(data))
         self.assertIsNotNone(result)
@@ -86,6 +86,172 @@ class IllustrationInterfaceTests(unittest.TestCase):
         record = self.library.import_book(path, book)
         self.window.show_book(record, book)
         self.pump()
+
+    def test_auto_scroll_keeps_partly_visible_tall_illustration_on_screen(self):
+        from malferma_libro.illustrations import InlineImage
+
+        window = self.window
+        window.set_default_size(700, 500)
+        window.page_layout_selector.set_selected(0)
+        prefix = "A paragraph before the illustration.\n\n" * 22
+        text = prefix + "A paragraph after the illustration.\n\n" * 24
+        self.open_book(text, [InlineImage(len(prefix), self.image(210, 900))])
+        self.wait_for(lambda: not window._restoring and bool(window._illustration_resident))
+        view = window.text_view
+        item = window._illustration_items[0]
+        anchor = window.buffer.get_iter_at_child_anchor(item.anchor)
+        image_line = view.get_iter_location(anchor)
+        viewport = view.get_visible_rect()
+        self.assertGreater(image_line.height, viewport.height)
+        adjustment = window.reader_scroll.get_vadjustment()
+        window.toggle_auto_scroll()
+        self.pump()
+        # Focus and footer changes are complete; position 120 visible pixels
+        # of the actual image at the bottom of the viewport.
+        viewport = view.get_visible_rect()
+        image_line = view.get_iter_location(anchor)
+        adjustment.set_value(adjustment.get_value() + image_line.y - viewport.y - viewport.height + 120)
+        before = adjustment.get_value()
+        self.pump(0.60)
+        # Subpixel requests may be rounded away repeatedly at 200%.
+        self.assertGreater(adjustment.get_value() - before, 2)
+        self.assertIsNotNone(window._auto_scroll_tick)
+        viewport = view.get_visible_rect()
+        image_line = view.get_iter_location(anchor)
+        self.assertLess(viewport.y, image_line.y)
+        self.assertGreater(viewport.y + viewport.height, image_line.y)
+        self.assertLess(viewport.y + viewport.height, image_line.y + image_line.height)
+        self.assertEqual(view.page_lines()[2:], (viewport.y, viewport.y + viewport.height))
+        window.toggle_auto_scroll()
+        paused = adjustment.get_value()
+        self.pump()
+        self.assertEqual(adjustment.get_value(), paused)
+        self.assertEqual(view.page_lines()[2:], (viewport.y, viewport.y + viewport.height))
+        window.manual_scroll()
+        self.assertLess(view.page_lines()[3], viewport.y + viewport.height,
+                        "Paged reading still clips the partial line")
+
+    def test_caption_has_own_line_without_shifting_book_offsets(self):
+        from malferma_libro.illustrations import InlineImage
+
+        text = "Таблица I 🙂\n\n" + "An extended caption to read. " * 7 + "\n\nOrdinary paragraph."
+        short_end = text.index("\n")
+        long_start = short_end + 2
+        long_end = text.index("\n", long_start) - 1
+        self.open_book(text, [
+            InlineImage(0, self.image(96, 42), caption=(0, short_end)),
+            InlineImage(long_start, self.image(180, 90), caption=(long_start, long_end)),
+        ])
+        window = self.window
+        self.wait_for(lambda: bool(window._illustration_resident))
+        view = window.text_view
+        first = window.reader_iter_at_offset(0, after_images=True)
+        other = window.reader_iter_at_offset(long_start, after_images=True)
+        short_tag = next(tag for tag in first.get_tags()
+                         if tag.get_property("name") == "illustration-caption-short")
+        long_tag = next(tag for tag in other.get_tags()
+                        if tag.get_property("name") == "illustration-caption-long")
+        self.assertAlmostEqual(short_tag.get_property("scale"), 0.9)
+        self.assertEqual(short_tag.get_property("justification"), self.Gtk.Justification.CENTER)
+        self.assertEqual(long_tag.get_property("justification"), self.Gtk.Justification.LEFT)
+        self.assertFalse(short_tag.get_property("foreground-set"))
+        self.assertFalse(window.reader_iter_at_offset(text.index("Ordinary")).has_tag(long_tag))
+        anchor = window.buffer.get_iter_at_child_anchor(window._illustration_items[0].anchor)
+        bounds = view.get_iter_location(anchor)
+        self.assertGreaterEqual(view.get_iter_location(first).y, bounds.y + bounds.height)
+        for offset in range(len(text) + 1):
+            self.assertEqual(window.reader_text_offset(window.reader_iter_at_offset(offset)), offset)
+            self.assertEqual(window.reader_text_offset(window.reader_iter_at_offset(offset, after_images=True)),
+                             offset)
+
+    def test_fb2_title_is_visible_below_image_without_inserting_it_into_book_text(self):
+        import base64
+
+        from malferma_libro.books import load_book
+
+        title = "Таблица I: западный фасад"
+        encoded = base64.b64encode(self.image(128, 45).data).decode()
+        path = self.root / "titled.fb2"
+        path.write_text('<FictionBook xmlns:xlink="http://www.w3.org/1999/xlink">'
+                        '<description><title-info><book-title>Fixture</book-title>'
+                        '</title-info></description><body><section><p>До 🙂</p>'
+                        f'<image xlink:href="#p" title="{title}" alt="Фасад"/>'
+                        '<p id="after">Текст после иллюстрации.</p></section></body>'
+                        f'<binary id="p" content-type="image/png">{encoded}</binary></FictionBook>')
+        book = load_book(path)
+        window = self.window
+        window.show_book(self.library.import_book(path, book), book)
+        self.wait_for(lambda: bool(window._illustration_resident))
+        chapter = book.chapters[0]
+        item = window._illustration_items[0]
+        caption = item.button.get_child().get_last_child()
+        self.assertIsInstance(caption, self.Gtk.Label)
+        self.assertEqual(caption.get_text(), title)
+        self.assertTrue(caption.get_mapped())
+        self.assertEqual(caption.get_justify(), self.Gtk.Justification.CENTER)
+        after = chapter.anchors["after"]
+        view = window.text_view
+        anchor = window.buffer.get_iter_at_child_anchor(item.anchor)
+        anchor_box = view.get_iter_location(anchor)
+        self.assertGreaterEqual(
+            view.get_iter_location(window.reader_iter_at_offset(after, after_images=True)).y,
+            anchor_box.y + anchor_box.height)
+        self.assertNotIn(title, window.buffer.get_text(window.buffer.get_start_iter(),
+                                                       window.buffer.get_end_iter(), True))
+        for pos in range(len(chapter.text) + 1):
+            self.assertEqual(window.reader_text_offset(window.reader_iter_at_offset(pos)), pos)
+        item.button.emit("clicked")
+        self.wait_for(lambda: window._illustration_viewer_state["caption"].get_mapped())
+        self.assertEqual(window._illustration_viewer_state["caption"].get_text(), title)
+
+    def test_caption_group_respects_page_height_and_forward_progress(self):
+        from malferma_libro.illustrations import InlineImage
+
+        body = "Opening paragraph.\n\n"
+        text = body + "Artwork caption.\n\nFollowing paragraph."
+        offset = len(body)
+        self.open_book(text, [InlineImage(offset, self.image(90, 45),
+                                         caption=(offset, offset + len("Artwork caption.")))])
+        window = self.window
+        self.wait_for(lambda: bool(window._illustration_resident))
+        view = window.text_view
+        first = window.buffer.get_start_iter()
+        stop = window.reader_iter_at_offset(offset, after_images=True)
+        anchor = window.buffer.get_iter_at_child_anchor(window._illustration_items[0].anchor)
+        self.assertEqual(view.keep_group_before_break(first, stop, 800).get_offset(),
+                         anchor.get_offset())
+        self.assertIsNone(view.keep_group_before_break(first, stop, 30))
+        self.assertIsNone(view.keep_group_before_break(anchor, stop, 800))
+
+    def test_spread_moves_a_fitting_captioned_image_to_next_column(self):
+        from malferma_libro.illustrations import InlineImage
+
+        opening = "Opening paragraph.\n\n" * 7
+        caption = "An illustration caption."
+        text = opening + caption + "\n\n" + "More reading.\n\n" * 25
+        offset = len(opening)
+        window = self.window
+        window.set_default_size(1200, 780)
+        window.page_layout_options[1].set_active(True)
+        self.open_book(text, [InlineImage(offset, self.image(96, 80),
+                                         caption=(offset, offset + len(caption)))])
+        self.wait_for(lambda: bool(window._illustration_resident))
+        view = window.text_view
+        start = window.reader_iter_at_offset(offset)
+        description = window.reader_iter_at_offset(offset, after_images=True)
+        position = view.get_iter_location(description)
+        rect = view.get_visible_rect()
+        # The image fits at the bottom of the first column but its caption
+        # would be clipped there. A normal spread should break at the image.
+        height = window.get_height() + position.y + position.height // 2 - rect.y - rect.height
+        window.set_default_size(1200, height)
+        self.pump(0.65)
+        _first, stop, _top, _bottom = view.page_lines()
+        self.assertEqual(stop.get_offset(), start.get_offset())
+        next_column = window.extra_text_columns[0][1]
+        a, b = window.visible_text_offsets(next_column)
+        self.assertEqual(a, offset)
+        self.assertGreaterEqual(b, offset + len(caption))
 
     def test_inline_anchors_preserve_unicode_text_and_book_positions(self):
         from malferma_libro.illustrations import InlineImage
@@ -187,6 +353,73 @@ class IllustrationInterfaceTests(unittest.TestCase):
         self.assertIsNone(window._illustration_viewer)
         self.assertIsNone(window._illustration_viewer_state)
 
+    def test_save_illustration_preserves_format_and_full_image_and_honors_cancel(self):
+        from gi.repository import Gio
+
+        from malferma_libro.illustrations import InlineImage
+
+        for kind, suffix in (("png", "png"), ("jpeg", "jpg")):
+            with self.subTest(kind=kind):
+                image = self.image(1600, 800, kind)
+                self.open_book("An illustration.", [InlineImage(0, image)])
+                window = self.window
+                window._illustration_items[0].button.emit("clicked")
+                state = window._illustration_viewer_state
+                self.wait_for(lambda: state["picture"].get_paintable() is not None)
+                window._zoom_illustration(0.5)
+                position = window.current_offset()
+                destination = self.root / f"Иллюстрация.{suffix}"
+                destination.write_bytes(b"keep this until overwrite is approved")
+                with patch.object(self.Gtk.FileChooserNative, "show") as show:
+                    state["save_button"].emit("clicked")
+                    chooser = state["save_chooser"]
+                    self.assertTrue(chooser.get_current_name().endswith("." + suffix))
+                    self.assertTrue(chooser.get_modal())
+                    self.assertIs(chooser.get_transient_for(), window._illustration_viewer)
+                    state["save_button"].emit("clicked")
+                    self.assertEqual(show.call_count, 1)
+                    chooser.emit("response", self.Gtk.ResponseType.CANCEL)
+                    self.assertEqual(destination.read_bytes(), b"keep this until overwrite is approved")
+                    self.assertTrue(state["save_button"].get_sensitive())
+                    state["save_button"].emit("clicked")
+                    chooser = state["save_chooser"]
+                    with patch.object(self.Gtk.FileChooserNative, "get_file",
+                                      return_value=Gio.File.new_for_path(str(destination))):
+                        chooser.emit("response", self.Gtk.ResponseType.ACCEPT)
+                    self.wait_for(lambda: state["save_cancel"] is None)
+                self.assertEqual(destination.read_bytes(), image.data)
+                self.assertEqual(window.current_offset(), position)
+                self.assertIs(window._illustration_viewer_state, state)
+                self.assertTrue(state["save_button"].get_sensitive())
+                window._illustration_viewer.close()
+                self.pump()
+
+    def test_failed_illustration_save_keeps_viewer_available(self):
+        from gi.repository import Adw, Gio
+
+        from malferma_libro.illustrations import InlineImage
+
+        self.open_book("An illustration.", [InlineImage(0, self.image())])
+        window = self.window
+        window._illustration_items[0].button.emit("clicked")
+        state = window._illustration_viewer_state
+        self.wait_for(lambda: state["picture"].get_paintable() is not None)
+        with patch.object(self.Gtk.FileChooserNative, "show"):
+            state["save_button"].emit("clicked")
+            chooser = state["save_chooser"]
+            with patch.object(self.Gtk.FileChooserNative, "get_file",
+                              return_value=Gio.File.new_for_path(str(self.root / "missing" / "image.png"))):
+                chooser.emit("response", self.Gtk.ResponseType.ACCEPT)
+        self.wait_for(lambda: state["save_cancel"] is None)
+        self.assertTrue(state["save_button"].get_sensitive())
+        dialogs = [widget for widget in self.Gtk.Window.get_toplevels()
+                   if isinstance(widget, Adw.MessageDialog)
+                   and widget.get_transient_for() is window._illustration_viewer]
+        self.assertEqual(len(dialogs), 1)
+        self.assertFalse((self.root / "missing").exists())
+        dialogs[0].response("close")
+        self.assertIs(window._illustration_viewer_state, state)
+
     def test_viewer_waits_for_a_usable_allocation_before_fitting(self):
         from malferma_libro.illustrations import InlineImage
         self.open_book("An illustration.\n", [InlineImage(0, self.image(1600, 800))])
@@ -223,7 +456,7 @@ class IllustrationInterfaceTests(unittest.TestCase):
             self.open_book("Before\n\nAfter\n", [InlineImage(8, self.image())])
             self.wait_for(entered.is_set)
             self.window.set_reader_text("New chapter without images")
-            self.window.set_chapter_illustrations([])
+            self.window.set_chapter_illustrations([], "")
             release.set()
             self.wait_for(lambda: not self.window._illustration_running)
         self.assertEqual(self.window._illustration_items, [])

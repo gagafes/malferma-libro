@@ -1,6 +1,6 @@
 """Saved reader layout and controls that can be hidden independently."""
 
-from gi.repository import Adw, Gdk, Gtk
+from gi.repository import Adw, Gdk, Gtk, Pango
 
 from .appearance import reading_palette
 from .live_i18n import localized as _
@@ -12,6 +12,9 @@ AUTOMATIC_PAGE_OPTION = 2
 PAGE_TURN_MODES = tuple(PAGE_TURN_DURATIONS_US)
 PAGE_GUTTER = 14
 PAGE_PADDING = 12
+TEXT_MEASURE_CHARACTERS = 68
+CJK_MEASURE_CHARACTERS = 36
+CJK_MEASURE_SAMPLES = {"ja": "読みやすい文章", "ko": "편안한독서", "zh": "舒適的閱讀體驗"}
 
 
 class ReaderPreferencesMixin:
@@ -69,7 +72,7 @@ class ReaderPreferencesMixin:
         self.reader_margin.set_sensitive(not settings["auto_text_layout"])
         self.text_hyphenation_switch = Gtk.Switch(active=settings["text_hyphenation"])
         row(reading, _("Pages side by side"), self.page_layout_selector,
-            _("Automatic mode adjusts the page count to the reading area."))
+            _("Automatic mode adjusts the page count to the reading area."), full_value=True)
         self.turn_animation_selector = translated_dropdown(
             [_("Disabled"), _("Fast"), _("Smooth"), _("Slow")])
         self.turn_animation_selector.set_selected(PAGE_TURN_MODES.index(settings["page_turn_animation"]))
@@ -77,6 +80,13 @@ class ReaderPreferencesMixin:
         self.turn_animation_selector.connect("notify::selected", self.turn_animation_changed)
         row(reading, _("Automatic page margins"), self.auto_text_layout_switch)
         row(reading, _("Page margins, px"), self.reader_margin)
+        self.indent_size = Gtk.SpinButton.new_with_range(0, 120, 1)
+        self.indent_size.set_value(settings["paragraph_indent"])
+        self.justify_switch = Gtk.Switch(active=settings["justify_text"])
+        row(reading, _("First-line indent, px"), self.indent_size)
+        row(reading, _("Justify text"), self.justify_switch)
+        self.indent_size.connect("value-changed", self.reader_layout_preferences_changed)
+        self.justify_switch.connect("notify::active", self.reader_layout_preferences_changed)
         row(reading, _("Hyphenate long words"), self.text_hyphenation_switch)
         self.page_layout_selector.connect("notify::selected", self.reader_layout_preferences_changed)
         self.auto_text_layout_switch.connect("notify::active", self.reader_layout_preferences_changed)
@@ -138,6 +148,8 @@ class ReaderPreferencesMixin:
         self.turn_animation_selector.set_selected(PAGE_TURN_MODES.index(settings["page_turn_animation"]))
         self.auto_text_layout_switch.set_active(settings["auto_text_layout"])
         self.reader_margin.set_value(settings["reader_margin"])
+        self.indent_size.set_value(settings["paragraph_indent"])
+        self.justify_switch.set_active(settings["justify_text"])
         self.text_hyphenation_switch.set_active(settings["text_hyphenation"])
         self.sync_page_layout_menu()
         for key, switch in self.reader_element_switches.items():
@@ -224,6 +236,8 @@ class ReaderPreferencesMixin:
             "auto_page_layout": selected == AUTOMATIC_PAGE_OPTION,
             "auto_text_layout": self.auto_text_layout_switch.get_active(),
             "reader_margin": self.reader_margin.get_value_as_int(),
+            "paragraph_indent": self.indent_size.get_value_as_int(),
+            "justify_text": self.justify_switch.get_active(),
             "text_hyphenation": self.text_hyphenation_switch.get_active(),
         }
         if selected < AUTOMATIC_PAGE_OPTION:
@@ -246,6 +260,8 @@ class ReaderPreferencesMixin:
         self.text_columns.set_margin_end(PAGE_GUTTER)
         self.text_columns.set_margin_top(PAGE_GUTTER)
         self.text_columns.set_margin_bottom(PAGE_GUTTER)
+        self.reader_footer.set_margin_start(PAGE_GUTTER)
+        self.reader_footer.set_margin_end(PAGE_GUTTER)
 
     def refresh_reader_layout(self, offset):
         previous = self.reading_spread_size()
@@ -291,6 +307,7 @@ class ReaderPreferencesMixin:
         self.extra_text_columns = []
         self.text_page_numbers = []
         self._spread_column_positions = ()
+        self._reader_measure_cache = None
         self.text_columns = Gtk.Box(homogeneous=True, spacing=PAGE_GUTTER, vexpand=True, hexpand=True)
         self.text_columns.set_direction(Gtk.TextDirection.LTR)
         column, number = self.numbered_spread_page(self.reader_scroll)
@@ -305,11 +322,13 @@ class ReaderPreferencesMixin:
         scroll = Gtk.ScrolledWindow(child=view, vexpand=True, hexpand=True, visible=False,
                                     kinetic_scrolling=False)
         scroll.add_css_class("text-page-scroll")
+        scroll.get_vadjustment().connect("changed", self.text_layout_range_changed, scroll)
         wheel = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
         wheel.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         wheel.connect("scroll", self.scroll_from_text_column)
         scroll.add_controller(wheel)
         column, number = self.numbered_spread_page(scroll)
+        column.add_css_class("text-paper")
         column.set_visible(False)
         self.text_columns.append(column)
         self.text_page_numbers.append(number)
@@ -343,21 +362,30 @@ class ReaderPreferencesMixin:
             Gtk.PolicyType.AUTOMATIC if paged else Gtk.PolicyType.EXTERNAL,
             Gtk.PolicyType.EXTERNAL,
         )
+        paper = self.reader_scroll.get_parent()
         if paged:
             self.reader_scroll.remove_css_class("text-page-scroll")
+            paper.remove_css_class("text-paper")
         else:
             self.reader_scroll.add_css_class("text-page-scroll")
+            paper.add_css_class("text-paper")
         for index, (scroll, view) in enumerate(self.extra_text_columns, 1):
             view.whole_lines = True
             scroll.set_policy(Gtk.PolicyType.EXTERNAL, Gtk.PolicyType.EXTERNAL)
             scroll.set_visible(not paged and index < count)
             scroll.get_parent().set_visible(scroll.get_visible())
+            scroll.get_parent().set_opacity(1)
             scroll.set_opacity(1)
             scroll.set_can_target(True)
         self.text_columns.add_css_class("reader-spread")
         self.update_page_insets()
         if hasattr(self, "reader_margin"):
             self.reader_margin.set_sensitive(not settings["auto_text_layout"])
+        # GTK mirrors LEFT (start) automatically for RTL paragraphs.
+        for tag in self._reader_direction_tags.values():
+            alignment = Gtk.Justification.LEFT
+            tag.set_property("justification", Gtk.Justification.FILL if settings["justify_text"] and not paged else alignment)
+            tag.set_property("indent", 0 if paged else settings["paragraph_indent"])
         self.reader_hyphens_tag.set_property("insert-hyphens", settings["text_hyphenation"])
         self._reader_layout_key = None
         if hasattr(self, "_illustration_items"):
@@ -387,7 +415,9 @@ class ReaderPreferencesMixin:
             if has_more:
                 _first, iterator, _top, _bottom = previous.page_lines()
                 has_more = not iterator.is_end()
-            scroller.set_opacity(1 if has_more else 0)
+            opacity = 1 if has_more else 0
+            scroller.get_parent().set_opacity(opacity)
+            scroller.set_opacity(opacity)
             scroller.set_can_target(has_more)
             if has_more:
                 target = view.get_iter_location(iterator).y
@@ -401,6 +431,38 @@ class ReaderPreferencesMixin:
             self._spread_column_positions = positions
             self.update_page_number()
 
+    def automatic_text_measure(self):
+        """Cache the normal prose measure in logical pixels, not device pixels."""
+        context = self.text_view.get_pango_context()
+        font_map = context.get_font_map()
+        language = self.reader_hyphens_tag.props.language if self.reader_hyphens_tag.props.language_set else "en"
+        size = self.library.settings["font_size"]
+        key = (context.get_serial(), font_map.get_serial() if font_map else 0, language, size)
+        cached = self._reader_measure_cache
+        if cached is not None and cached[0] == key:
+            return cached[1]
+
+        pango_language = Pango.Language.from_string(language)
+        sample = CJK_MEASURE_SAMPLES.get(language.split("-", 1)[0].lower())
+        if sample:
+            # Use full-width script glyphs rather than a Latin sample or a
+            # sample containing word spaces. Include the same fallback fonts.
+            layout = Pango.Layout.new(context)
+            attributes = Pango.AttrList()
+            attributes.insert(Pango.attr_language_new(pango_language))
+            layout.set_attributes(attributes)
+            layout.set_text(sample, -1)
+            measure = CJK_MEASURE_CHARACTERS * layout.get_size()[0] / (len(sample) * Pango.SCALE)
+            minimum = 30 * size
+        else:
+            width = context.get_metrics(None, pango_language).get_approximate_char_width()
+            measure = TEXT_MEASURE_CHARACTERS * width / Pango.SCALE if width > 0 else size * 36
+            minimum = 24 * size
+        # Avoid extreme columns with missing glyphs or unusually wide/narrow fonts.
+        measure = max(minimum, min(52 * size, round(measure)))
+        self._reader_measure_cache = (key, measure)
+        return measure
+
     def reader_text_padding(self, width):
         settings = self.library.settings
         minimum = (min(36, max(8, round(width * 0.045)))
@@ -409,5 +471,5 @@ class ReaderPreferencesMixin:
         minimum = min(minimum, max(0, (width - 100) // 2))
         line_width = settings["reader_width"]
         if settings["auto_text_layout"]:
-            line_width = min(line_width, settings["font_size"] * 36)
+            line_width = min(line_width, self.automatic_text_measure())
         return max(minimum, (width - line_width) // 2)

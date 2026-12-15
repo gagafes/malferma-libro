@@ -5,6 +5,10 @@ import math
 from gi.repository import Gdk, Graphene, Gsk, Gtk
 
 
+HEADING_KEEP_TAG = "reader-heading-with-body"
+FIGURE_KEEP_TAG = "reader-figure-with-caption"
+
+
 def _gradient(stops):
     result = []
     for position, colour in stops:
@@ -108,6 +112,7 @@ class PageTurn(Gtk.Widget):
 
 class PageTextView(Gtk.TextView):
     whole_lines = False
+    continuous_scroll = False
 
     def display_line_start(self, x, y):
         _found, iterator, _trailing = self.get_iter_at_position(x, y)
@@ -125,20 +130,51 @@ class PageTextView(Gtk.TextView):
         last = self.display_line_start(visible.x, bottom - 1)
         first_position = self.get_iter_location(first)
         last_position = self.get_iter_location(last)
-        if self.whole_lines:
+        if self.whole_lines and not self.continuous_scroll:
             # A single oversized line (for example an inline illustration)
             # still needs a visible page and must allow a forward turn.
             if first_position.y < top and first.compare(last) < 0:
                 top = min(bottom, first_position.y + first_position.height)
                 self.forward_display_line(first)
             if last_position.y + last_position.height > bottom and first.compare(last) < 0:
-                return first, last, top, max(top, last_position.y)
-        if not self.forward_display_line(last):
+                bottom = max(top, last_position.y)
+            elif not self.forward_display_line(last):
+                last = self.get_buffer().get_end_iter()
+            group = self.keep_group_before_break(first, last, visible.height)
+            if group is not None:
+                return first, group, top, max(top, self.get_iter_location(group).y)
+        elif not self.forward_display_line(last):
             last = self.get_buffer().get_end_iter()
         return first, last, top, bottom
 
+    def keep_group_before_break(self, first, stop, page_height):
+        """Keep a fitting heading or figure together without emptying a page."""
+        table = self.get_buffer().get_tag_table()
+        candidate = None
+        for name in (HEADING_KEEP_TAG, FIGURE_KEEP_TAG):
+            tag = table.lookup(name)
+            if tag is None or not stop.has_tag(tag) or stop.starts_tag(tag):
+                continue
+            start = stop.copy()
+            start.backward_to_tag_toggle(tag)
+            if not self.starts_display_line(start):
+                self.backward_display_line_start(start)
+            if start.compare(first) <= 0:
+                continue
+            end = stop.copy()
+            end.forward_to_tag_toggle(tag)
+            end.backward_char()
+            line = self.get_iter_location(end)
+            if line.y + line.height - self.get_iter_location(start).y > page_height:
+                continue
+            if candidate is None or start.compare(candidate) < 0:
+                candidate = start
+        return candidate
+
     def do_snapshot(self, snapshot):
-        if not self.whole_lines:
+        # Continuous motion must show the visible part of each line. A
+        # whole-line clip makes a tall illustration vanish at either edge.
+        if not self.whole_lines or self.continuous_scroll:
             Gtk.TextView.do_snapshot(self, snapshot)
             return
         _first, _last, top, bottom = self.page_lines()

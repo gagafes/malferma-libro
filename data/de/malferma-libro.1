@@ -1,4 +1,4 @@
-.TH MALFERMA-LIBRO 1 "2026-12-12" "Malferma Libro 0.6.0" "Benutzerbefehle"
+.TH MALFERMA-LIBRO 1 "2026-12-15" "Malferma Libro" "Benutzerbefehle"
 .SH BEZEICHNUNG
 malferma-libro \- GTK-Buchleseprogramm mit OPDS-Katalogen und Offline-Vorlesen
 .SH ÜBERSICHT
@@ -18,9 +18,14 @@ verwendet.
 Lesepositionen, Lesezeichen und Einstellungen werden lokal gespeichert.
 PDF und DjVu behalten ihr Seitenlayout; CBZ zeigt Bildseiten aus einem ZIP-Archiv.
 Die übrigen Formate erscheinen als Text. Markdown verwendet CommonMark
-ohne GFM-Tabellen oder Fußnotenerweiterungen; Skripte und externe Ressourcen
+mit einfacher Darstellung von Pipe-Tabellen, und Fußnoten wie [^1]; Skripte und externe Ressourcen
 werden nicht ausgeführt oder geladen.
-Öffentliche OPDS-1.x-Kataloge können zum Herunterladen von Büchern durchsucht werden.
+Öffentliche OPDS-1.x- und OPDS-2.0-Kataloge können zum Herunterladen von Büchern durchsucht werden.
+.PP
+Mit der Suche lassen sich ein einzelner oder alle OPDS-Kataloge durchsuchen.
+Eingebettete PDF- und DjVu-Links führen zu Seiten oder HTTP(S)-Adressen.
+Mit Strg+S speichert die Bildansicht EPUB- und FB2-Abbildungen unverändert.
+Bibliothekssicherungen werden als ZIP gespeichert; ältere TAR-Sicherungen lassen sich wiederherstellen.
 .PP
 Der erste Abschnitt des Hauptmenüs öffnet Meine Bücher, Lesen und Online-Bibliotheken.
 Die Standardkürzel dafür sind Ctrl+1, Ctrl+2 und Ctrl+3.
@@ -194,7 +199,10 @@ Eine ausgeblendete obere Leiste zeigen und ihre Bedienelemente fokussieren.
 .B Escape
 Ein aufklappbares Menü schließen, eine Geste abbrechen oder Vollbild verlassen.
 .TP
-.B Leertaste / Ctrl+Shift+S
+.B Leertaste / F8
+Automatisches Scrollen im fortlaufenden Einzelseitenmodus starten oder pausieren. Die Startgeschwindigkeit beträgt 14 Pixel pro Sekunde und lässt sich währenddessen ändern.
+.TP
+.B Umschalt+Leertaste / Ctrl+Shift+S
 Bei Fokus im Lesebereich vorlesen oder pausieren / Vorlesen beenden.
 Die Leertaste ersetzt weder normale Eingaben noch das Verhalten fokussierter Schaltflächen.
 .TP
@@ -257,7 +265,7 @@ lateinische und kyrillische Zeichen auf derselben physischen Taste.
 Escape, Tab, normale Bearbeitungsbefehle Ctrl+C/V/X/A/Z/Y, Texteingaben und
 Navigationstasten ohne Zusatztaste bleiben reserviert. Verwenden Sie Ctrl,
 Alt oder eine Funktionstaste; Super wird nicht unterstützt. Die Leertaste
-allein ist nur für das Vorlesen bei Fokus im Lesebereich zulässig.
+allein ist für automatisches Scrollen und Vorlesen bei Fokus im Lesebereich zulässig.
 .PP
 Ein Wechsel des Modus gilt sofort. Bei „Standard“ bleibt das eigene Profil
 gespeichert. „Alle Tastenkombinationen zurücksetzen“ löscht dagegen sofort
@@ -416,7 +424,7 @@ malferma-libro \-\-license
 EPUB-CSS, Bilder im Text und interaktive Funktionen werden im Textmodus nicht nachgebildet.
 Die gesonderte Anzeige von Titelbildern bedeutet keine Unterstützung von Bildern im EPUB-Text.
 HTML/XHTML und Markdown erscheinen als Text statt mit ursprünglichem Browserlayout.
-Markdown wird nach CommonMark eingelesen, ohne GFM-Tabellen oder Fußnotenerweiterungen.
+Markdown wird nach CommonMark eingelesen, mit einfacher Darstellung von Pipe-Tabellen, und Fußnoten wie [^1].
 Rohes HTML in Markdown bleibt wörtlicher Text; Bilder liefern nur ihren
 Alternativtext und Links ihre Beschriftung. Eingerückte oder durch Codezäune
 markierte Codeblöcke bleiben als Text erhalten.
@@ -424,14 +432,15 @@ JavaScript, externe Bilder und Netzwerkressourcen werden nicht geladen oder ausg
 HTML-/Markdown-Quelldateien sind auf 64 MiB begrenzt, der dekodierte Text
 auf 32 × 1024 × 1024 Zeichen. Zu große Verschachtelung oder Komplexität
 kann auch kleinere Dateien ausschließen.
-Für Markdown wird python3-markdown-it ab Version 3.0.0 benötigt,
+Für Markdown werden python3-markdown-it ab Version 3.0.0 und
+python3-mdit-py-plugins benötigt,
 auch beim Start aus dem Quellcode.
 .PP
 UTF-8 wird empfohlen. Eine Byte-Reihenfolge-Markierung erkennt UTF-8,
 UTF-16 und UTF-32. HTML kann unterstützte Textkodierungen in XML- oder
 Meta-Angaben deklarieren. Ohne solche Angaben wird zuerst UTF-8 und danach
 Windows-1251 versucht.
-DRM, Kataloge mit Anmeldung und OPDS 2 werden nicht unterstützt.
+DRM und Kataloge mit Anmeldung werden nicht unterstützt.
 PDF-/DjVu-Dokumente sind auf 64 MiB und 10 000 Seiten begrenzt.
 DjVu-Dokumente mit externen Teilkomponenten müssen zuerst gebündelt werden.
 .PP

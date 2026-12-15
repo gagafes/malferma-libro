@@ -1,4 +1,4 @@
-.TH MALFERMA-LIBRO 1 "2026-12-12" "Malferma Libro 0.6.0" "User Commands"
+.TH MALFERMA-LIBRO 1 "2026-12-15" "Malferma Libro" "User Commands"
 .SH NAME
 malferma-libro \- GTK ebook reader with OPDS catalogs and offline narration
 .SH SYNOPSIS
@@ -15,7 +15,12 @@ MOBI support uses
 Reading positions, bookmarks and settings are stored locally.
 PDF and DjVu retain their page layout; CBZ uses image pages.
 EPUB, MOBI, FB2, TXT, HTML/XHTML and Markdown are presented as text.
-Public OPDS 1.x catalogs can be browsed to download books.
+Public OPDS 1.x and 2.0 catalogs can be browsed to download books.
+.PP
+Use the Search button to search one OPDS catalog or all catalogs.
+Embedded PDF and DjVu links support page jumps and HTTP(S) links.
+Save an EPUB or FB2 illustration unchanged from its viewer with Ctrl+S.
+Library backups write ZIP archives; older TAR backups can still be restored.
 .PP
 The first group in the main menu opens My books, Reading and Online libraries;
 the default shortcuts are Ctrl+1, Ctrl+2 and Ctrl+3.
@@ -177,7 +182,10 @@ Reveal a hidden header and move keyboard focus to its controls.
 .B Escape
 Close a popup, cancel an active mouse gesture, or leave fullscreen.
 .TP
-.B Space / Ctrl+Shift+S
+.B Space / F8
+Start or pause auto-scroll in continuous single-page reading. It starts at 14 pixels per second; adjust the speed while it is running.
+.TP
+.B Shift+Space / Ctrl+Shift+S
 Play or pause narration when focus is in the reading area / stop narration.
 Space does not replace normal input or focused-button behavior.
 .TP
@@ -234,7 +242,7 @@ layout aliases. Conflicting bindings are rejected, including Latin/Cyrillic
 aliases on the same physical key. Escape, Tab, normal Ctrl+C/V/X/A/Z/Y editing,
 ordinary typing and unmodified navigation keys are reserved.
 Use Ctrl, Alt or a function key; Super combinations are unsupported.
-Unmodified Space is allowed only for narration with focus in the reading area.
+Unmodified Space is allowed for auto-scroll and narration with focus in the reading area.
 .PP
 Changing Mode takes effect immediately. Returning to Default retains the
 saved Custom profile. Reset all shortcuts immediately clears custom bindings
@@ -382,8 +390,8 @@ malferma-libro \-\-license
 .SH LIMITATIONS
 HTML/XHTML (.html, .htm, .xhtml) is read as text without JavaScript, CSS,
 browser layout or external-resource loading. Markdown (.md, .markdown) uses
-CommonMark through markdown-it-py, version 3.0.0 or newer; GFM table and
-footnote extensions are not enabled. Links retain labels, images retain
+CommonMark through markdown-it-py, version 3.0.0 or newer, with pipe tables
+and footnotes such as [^1]. Footnotes open in a fitted window. Links retain labels, images retain
 alt text and raw HTML is displayed literally. Each HTML/Markdown source file
 is limited to 64 MiB and decoded text to 32 times 1024 times 1024 characters.
 Markup complexity limits may reject a smaller file.
@@ -397,7 +405,7 @@ Rendering is capped at 4096 pixels on the longest edge and 12 MiPixels.
 .PP
 EPUB CSS, inline images and interactive features are not reproduced in text mode.
 Library cover extraction does not add inline image rendering to EPUB text.
-DRM, authenticated catalogs and OPDS 2 are unsupported.
+DRM and authenticated catalogs are unsupported.
 PDF/DjVu documents are limited to 64 MiB and 10,000 pages.
 External-component DjVu documents must first be bundled.
 .SH LICENSE

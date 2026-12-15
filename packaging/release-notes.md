@@ -1,36 +1,44 @@
-Malferma Libro 0.6.0 adds support for DRM-free MOBI books, facing pages, and automatic scrolling. You can also import your own fonts and search across nine built-in OPDS catalogs.
-
-**Upgrading from 0.5.0-4?** The reader will reopen your last book at its saved position, even if you previously turned this option off. To start in the library instead, turn off **Open the last book at startup** in Settings. Your choice will be saved.
+Malferma Libro 0.7.0 improves reading continuity and brings library backups, embedded PDF and DjVu links, and a simpler online library.
 
 ## Reading
 
-- Choose a single page, two facing pages, or an automatic layout that adapts to the window width.
-- Press **F8** to start or pause auto-scroll in continuous text mode. Adjust the speed from the bottom bar.
-- Follow internal links and use Back and Forward to retrace your steps.
-- Rotate PDF, DjVu, and CBZ pages or fit them to the window. The reader remembers the rotation for each document.
-- Preview installed fonts, import TTF or OTF files, and adjust margins, hyphenation, page colors, and toolbar sizes.
+- Keep your place when reopening an EPUB or resizing the reading window. One-page and facing-page layouts stay aligned. Clicking before a text chapter appears after a PDF no longer leaves the reader blank.
+- Completed background operations no longer retain page images or text from a closed book.
+- Adjust font size from the toolbar, set paragraph indentation and justification, and search without diacritics. Book headings, verse and right-to-left layouts are easier to read.
+- Follow embedded links in PDF and DjVu and use Back and Forward to revisit your reading position. External HTTP(S) links open only when clicked.
+- EPUB and FB2 show explicit illustration captions. Save the original image as PNG, JPEG or WebP from the viewer without re-encoding it.
+- Footnote windows fit short notes and scroll long ones without moving the book. Markdown `[^1]` notes and marked HTML/XHTML footnotes open the same way, without return links in the window.
+- Markdown lists, quotes, code, tables and heading links are easier to read. A standalone `[TOC]` opens the contents. Whole-book search displays results in batches without waiting for layout to finish.
 
-## Library and interface
+- In continuous single-page reading, Space or F8 toggles auto-scroll. It starts at 14 px/s, can be adjusted while running, and moves continuously past illustrations. Shift+Space controls narration.
 
-- Resume a book from the **Continue reading** card. The library switches to two columns in wider windows.
-- Search a single OPDS catalog or all catalogs that support search. Removing a catalog keeps your downloaded books.
-- Open Piper narration settings from the **⏏** button. Voice models are installed separately.
-- Choose from 31 interface languages, including Japanese, Simplified Chinese, and Korean.
+## My Books and online libraries
+
+- Back up imported books, bookmarks, notes, and reading positions to one ZIP. An existing ZIP name is reported before copying books, without overwriting the file. Older TAR backups can still be restored. Restore into an empty library; preferences, added fonts, and Piper voices are not included.
+- Sort My Books by recently added. Browse and search public OPDS 1.x and 2.0 catalogs.
+- Use one search control for all OPDS sources or just one. Results appear as catalogs respond. Add a book without leaving the results, or download and open it directly. The search popup dismisses correctly after using the catalogue selector.
 
 ## Download and install
 
-**Debian 13 and Ubuntu 24.04** — Download `malferma-libro_0.6.0-1_all.deb` and `SHA256SUMS`. Run these commands in the download directory.
+On Debian 13 or Ubuntu 24.04, download the DEB and `SHA256SUMS` from this release. In the download directory, replace `VERSION` with the full package version from the downloaded filename.
 
 ```sh
-sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./malferma-libro_0.6.0-1_all.deb
+file=malferma-libro_VERSION_all.deb
+awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
+  sudo apt install "./$file"
 ```
 
-**Portable Linux builds** — Run `uname -m` to choose `x86_64` or `aarch64` (ARM64). Download the matching AppImage, or choose the self-extracting `.run` file if FUSE is unavailable. Verify the file with the checksum command above, make it executable, and launch it. This example launches the x86_64 AppImage.
+On Fedora 45, verify the RPM against this release's `SHA256SUMS`, then install it:
 
 ```sh
-chmod +x malferma-libro_0.6.0-1_x86_64.AppImage
-./malferma-libro_0.6.0-1_x86_64.AppImage
+file=malferma-libro-0.7.0-1.noarch.rpm
+awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
+  sudo dnf install "./$file"
 ```
 
-[User guide](https://github.com/gagafes/malferma-libro/blob/v0.6.0-1/docs/MANUAL.en.md) · [Changes since 0.5.0-4](https://github.com/gagafes/malferma-libro/compare/v0.5.0-4...v0.6.0-1)
+DRM-free MOBI needs the optional `mobitool` helper on Fedora. The portable
+bundles include it.
+
+Choose the portable AppImage or `.run` for your architecture (`x86_64` or `aarch64`) and verify its own entry in `SHA256SUMS` before running it. Use `.run` if FUSE is unavailable. Portable builds include their own document libraries; download a new bundle when those libraries are updated. The DEB uses the libraries supplied by your distribution. Keep them up to date.
+
+See the [English user guide](https://github.com/gagafes/malferma-libro/blob/main/docs/MANUAL.en.md) and [changelog](https://github.com/gagafes/malferma-libro/blob/main/CHANGELOG.md).

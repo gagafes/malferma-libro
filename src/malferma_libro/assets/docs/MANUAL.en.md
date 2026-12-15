@@ -1,7 +1,7 @@
 # Malferma Libro — user guide
 
-Version 0.6.0. An application for Debian 13 and Ubuntu 24.04 built with GTK 4
-and libadwaita.
+A GTK 4 and libadwaita reader for Linux, with DEB packages for
+Debian 13 and Ubuntu 24.04 and an RPM for Fedora 45.
 This English guide is bundled with the application and is available without
 an internet connection. Open it from the main menu, with F1 by default, or with
 `malferma-libro --manual=en`.
@@ -107,9 +107,9 @@ the book. If you have never opened a book, it shows the library. An explicitly
 selected book takes precedence.
 
 Filters and sorting are in a popover on the library's top bar. Show all books
-or filter by “Not started”, “Reading” or “Finished”; sort by recent opening,
-author or title. With “Recent” sorting, previously opened books appear before
-imports that have not yet been opened. Library search checks the title,
+or filter by “Not started”, “Reading” or “Finished”. Sort by “Recently opened”,
+“Recently added”, author or title. “Recently added” puts the newest imports
+first, whether or not you have opened them. Library search checks the title,
 author and format.
 
 Use the menu beside a book to change its status or choose “Delete book”.
@@ -120,6 +120,10 @@ percentage shows the saved position, while “Finished” is set manually:
 reaching the end of the book does not change this status automatically.
 
 ## Reading, the table of contents and search
+
+Use − and + on the reading toolbar to resize text. Page settings include first-line indentation in pixels and text justification. Right-to-left books show the contents on the right.
+
+Markdown headings form the outline. Add [TOC] as a separate paragraph to open the outline from the text. Enable “Ignore diacritics” in book search to find café by typing cafe.
 
 Choose a book in the library. The application restores its chapter and
 reading position. Your position is saved automatically as you read,
@@ -169,8 +173,8 @@ Ctrl+F opens search for the current section:
   in the page-text panel; it is not a highlighted region on the scanned image.
 - CBZ contains page images without a text layer. Searching their contents
   and OCR are not available.
-- In a catalog, search is available if the catalog supplies a compatible
-  search template.
+- Catalogs can be searched using a compatible OPDS template, or by title
+  and author in a complete list of books with no pagination or sections.
 
 Search and additional tools open when needed and do not permanently reduce
 the reading area's height. Escape closes an open popover.
@@ -215,6 +219,8 @@ appearance are configured separately:
 - Book font: system, Noto Serif, Noto Sans or Liberation Serif. Additional
   bundled fonts help display other writing systems.
 - Maximum text width: 480–2400 logical pixels, with a default of 760.
+  With automatic page margins, the target line width follows the font and
+  text size without exceeding the chosen maximum.
   Text is centered on a wide monitor; in a narrow window the column shrinks
   to the available width.
 - Page brightness: 30–100%. This dims the book's content rather than changing
@@ -363,7 +369,7 @@ If Piper or the required voice is missing, a message stays visible until
 dismissed and offers a button leading to installation instructions or voice
 selection. Nothing is downloaded without your action.
 
-Space starts, pauses and resumes narration when focus is in the reading area
+Shift+Space starts, pauses and resumes narration when focus is in the reading area
 rather than an input field or button. Ctrl+Shift+S also stops narration.
 Leaving the reader section pauses narration.
 Manually switching to a different chapter stops the previous narration.
@@ -412,23 +418,31 @@ Set the height of each toolbar and the width of the contents sidebar in their re
 
 ## Online OPDS libraries
 
-Use **Search one catalogue** to pick a single source or **Search all catalogues** for a combined search. A source must advertise OPDS search. Use **Remove catalogue…** to select and confirm a source to remove. Books already imported stay in your library.
+Click the magnifying glass in the top bar. In **Search**, leave “All catalogues” selected or pick one source. Enter a title or author and press Enter. Results appear as sources respond. A complete list of books without
+pagination or sections can be filtered even if the source has no search
+endpoint. Other catalogs can still be browsed. Use **Remove catalogue…** to select and confirm a source to remove. Books already imported stay in your library.
 
 Open **Online libraries** using the button on the left of the top bar. The default list includes Project Gutenberg, English Wikisource, Unglue.it, ManyBooks, Fireside Folio, Ebooks libres et gratuits, textos.info, Wolne Lektury, and Bokselskap.
 Select a catalogue in the sidebar. Its sections and books appear alongside it.
 In a narrow window, use the **My OPDS catalogues** button to open the sidebar.
 
-To add a catalogue, select “+” in Online libraries and enter its name and full OPDS 1.x URL.
+To add a catalogue, select “+” in Online libraries and enter its name and full public OPDS 1.x or 2.0 URL.
 
 Browse the catalog's sections, use its search if available and move between
-pages with the navigation buttons. Choose an appropriate book download.
-Once downloaded, the book is imported into your personal library and is
-available without a connection to the catalog.
+pages with the navigation buttons. If several formats are offered, pick one.
+**Add to My Books** saves the book without leaving the catalog.
+**Download and read** saves it and opens it right away. Either way, the book
+remains available without a connection to the catalog.
 Supported download formats match those for local file imports.
+
+Back returns to the previous results and scroll position without sending
+a new request. If a download fails, retry it or select **Try another format**
+to choose an available format of that publication. The reader does not
+change the format automatically.
 
 Removing a catalog with “−” removes it from the connection list; previously
 imported books remain. HTTP and HTTPS are supported, without a password in
-the URL. Authenticated catalogs, OPDS 2 and DRM are not supported.
+the URL. Authenticated catalogs and DRM are not supported.
 
 ## Background operations, cancellation and errors
 
@@ -465,7 +479,7 @@ their Russian-layout aliases. Conflicting shortcuts are rejected, including
 Latin and Cyrillic bindings on the same physical key. Escape, Tab, standard
 Ctrl+C/V/X/A/Z/Y editing commands, ordinary typing and unmodified navigation
 keys are reserved. Use Ctrl, Alt or a function key; Super combinations are
-not supported. Unmodified Space is available only for narration and acts
+not supported. Unmodified Space is available for auto-scroll and narration and acts
 when the reading area has focus.
 
 Changing “Mode” takes effect immediately. Switching back to “Default” keeps
@@ -499,11 +513,14 @@ a book open.
 | F11 | Enter or leave fullscreen mode |
 | F10 | Reveal the hidden top bar and focus its buttons |
 | Escape | Close a menu, cancel a gesture or leave fullscreen |
-| Space | Narrate / pause / resume with focus in the reading area |
+| Space / F8 | Start or pause continuous single-page auto-scroll |
+| Shift+Space | Narrate / pause / resume with focus in the reading area |
 | Ctrl+Shift+S | Stop narration |
 | F1 | Open this guide |
 | Ctrl+? (Ctrl+Shift+/) | Show keyboard shortcuts |
 | Ctrl+Q | Close the main window |
+
+Auto-scroll starts at 14 pixels per second. Adjust the speed in the auto-scroll menu while it is running.
 
 In Reading, the arrow keys turn pages even after you click a toolbar button,
 a contents entry or the page slider. Text fields, open menus and dialogs keep
@@ -564,6 +581,12 @@ selected in a single invocation.
 
 ## Data storage and backups
 
+Choose **Back up library** in the main menu. One `.zip` file contains your
+imported books, bookmarks, notes, and reading positions. On another computer,
+choose **Restore library from backup** and select that file. Older TAR backups are also supported. Restore is only
+available in an empty library. Preferences, imported fonts, and Piper voices
+are not included.
+
 New installations store data in `~/.local/share/malferma-libro/`, or
 `$XDG_DATA_HOME/malferma-libro/` when XDG_DATA_HOME is absolute.
 User books are not automatically moved or deleted.
@@ -600,6 +623,8 @@ perform the same actions, respectively. Escape closes the viewer
 and returns to the book. Illustrations do not change the text used by search,
 narration, bookmarks or the page count across the book.
 
+Use **Save** (Ctrl+S) to export the original PNG, JPEG or WebP without resizing or re-encoding. Explicit EPUB and FB2 captions appear with their illustrations.
+
 EPUB supports local PNG and JPEG images, including raster images inside SVG
 wrappers; FB2 and FB2.ZIP support embedded images from binary blocks. WebP
 requires a suitable installed GdkPixbuf loader. Vector SVG artwork, external
@@ -617,6 +642,8 @@ does not yet provide password entry for protected PDFs. Standalone DjVu
 files and bundled books are supported; external-component documents must
 be bundled beforehand.
 
+Embedded PDF and DjVu links can jump to another page; Back and Forward revisit those positions. Clicking an HTTP(S) link opens it in your browser. PDF links also require `gir1.2-poppler-0.18`.
+
 If a book will not open, check its format, file access and the application's
 message. PDF requires `poppler-utils`; DjVu requires `djvulibre-bin`.
 PDF/DjVu source files are limited to 64 MiB and 10,000 pages. These limits
@@ -625,11 +652,13 @@ protect application resources without changing the original book.
 HTML/XHTML is converted to text without JavaScript execution, browser layout,
 CSS or external file/image loading. Markdown uses CommonMark through
 `markdown-it-py`: headings, lists, quotations, code blocks and emphasized
-content become readable text. Links retain their labels, images their alt
-text, and raw HTML is displayed literally. GFM extensions, including tables
-and footnotes, are not claimed. HTML/XHTML and Markdown files are limited
+content become readable text. Supported links are active; pictures contribute their alt text, and raw HTML remains literal. A standalone `[TOC]` paragraph opens the reader's contents. Pipe tables are displayed row by row. Footnotes such as `[^1]` open in a fitted window without the return link. HTML/XHTML and Markdown files are limited
 to 64 MiB, with at most 32 × 1024 × 1024 decoded characters.
 Complex markup nesting can exceed separate parser limits even in a smaller file.
+
+Recognized EPUB and FB2 footnotes, and HTML/XHTML links marked as footnote
+references, open in a separate window without moving the book. The window fits
+short notes and scrolls long ones.
 
 CBZ is a ZIP archive of page images. PNG and JPEG are supported; WebP requires
 a suitable installed GdkPixbuf loader. Pages use natural path/filename order,
@@ -651,13 +680,13 @@ above; later pages remain available for reading.
 If the interface will not start, Debian 13 and Ubuntu 24.04 require `python3-gi`,
 `gir1.2-gtk-4.0` and `gir1.2-adw-1`; the vector logo requires
 `librsvg2-common`. When running from source, use the system
-`/usr/bin/python3`; Markdown requires `python3-markdown-it`.
+`/usr/bin/python3`; Markdown uses `python3-markdown-it` and `python3-mdit-py-plugins`.
 Concise help and the guide are available without these
 graphical dependencies. If narration is unavailable, check Piper in the
 selected Python environment, the installed model for the required language,
 and `paplay` or `aplay`. If PDF/DjVu search is unavailable,
 check for a text layer. If OPDS will not open, check the network and make
-sure the URL identifies an OPDS 1.x catalog rather than an ordinary library
+sure the URL identifies an OPDS catalog rather than an ordinary library
 web page.
 
 ## Licenses and application information

@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterator
 import base64
 import binascii
+from bisect import bisect_left
 from dataclasses import dataclass, field
 import hashlib
 from html.parser import HTMLParser
@@ -51,6 +52,7 @@ MAX_ZIP_ENTRIES = 10_000
 MAX_ZIP_DIRECTORY_BYTES = 8 * 1024 * 1024
 MAX_XML_DEPTH = 128
 MAX_XML_NODES = 200_000
+MAX_LITERARY_BLOCKS = 4096
 MAX_TEXT_CHARS = 32 * 1024 * 1024
 MAX_IMAGE_REFERENCE_CHARS = 4096
 _XML_TOKENS = re.compile(
@@ -82,6 +84,7 @@ class BookLink:
     chapter: int | None = None
     offset: int = 0
     url: str = ""
+    show_contents: bool = False
 
 
 def web_link(href: str) -> bool:
@@ -105,6 +108,11 @@ class Chapter:
     images: list[InlineImage] = field(default_factory=list)
     footnotes: list[Footnote] = field(default_factory=list)
     links: list[BookLink] = field(default_factory=list)
+    headings: list[tuple[int, int, int]] = field(default_factory=list)
+    display_title: str = ""
+    literary_blocks: list[tuple[int, int, str]] = field(default_factory=list)
+    code_ranges: list[tuple[int, int]] = field(default_factory=list)
+    display_inserts: list[tuple[int, str]] = field(default_factory=list)
 
 
 @dataclass
@@ -159,7 +167,10 @@ def _merge_image_only_chapters(chapters: list[Chapter], outline: list[Navigation
         delta = len(chapters[target].text) if target < index else 0
         deltas[index] = delta
         image_groups[new_indices[target]].extend(
-            InlineImage(image.offset + delta, image.image, image.alt) for image in chapter.images)
+            InlineImage(image.offset + delta, image.image, image.alt,
+                        tuple(position + delta for position in image.caption) if image.caption else None,
+                        image.caption_text)
+            for image in chapter.images)
         if target != index:
             for anchor, offset in chapter.anchors.items():
                 chapters[target].anchors.setdefault(anchor, offset + delta)
@@ -380,6 +391,15 @@ class _ImageReference:
     offset: int
     path: str
     alt: str = ""
+    caption: tuple[int, int] | None = None
+
+
+@dataclass
+class _Figure:
+    depth: int
+    images: list[int] = field(default_factory=list)
+    caption: int | None = None
+    ambiguous: bool = False
 
 
 def _image_reference(base: str | None, value: str) -> str | None:
@@ -408,6 +428,8 @@ class _TextHTML(HTMLParser):
         self.parts: list[str] = []
         self.hidden: list[str] = []
         self.heading_parts: list[str] = []
+        self.heading_levels: list[int] = []
+        self.literary_kinds: list[str] = []
         self.heading = ""
         self.heading_tag: str | None = None
         self.pre_depth = 0
@@ -422,10 +444,14 @@ class _TextHTML(HTMLParser):
         self.image_limit = image_limit
         self.images: list[_ImageReference] = []
         self.image_contexts: list[tuple[str, str | None]] = []
+        self.figures: list[_Figure] = []
+        self.caption_count = 0
+        self.image_captions: dict[int, int] = {}
         self.element_count = 0
         self.note_positions: dict[object, int] = {}
         self.note_frames: dict[int, list[object]] = {}
         self.note_links: list[tuple[str, bool]] = []
+        self.backlink_indices: set[int] = set()
 
     def _image_start(self, tag: str, attributes: dict[str, str | None]) -> None:
         if not self.image_limit:
@@ -449,6 +475,8 @@ class _TextHTML(HTMLParser):
         if source and allowed and base is not None and len(self.images) < self.image_limit:
             path = _image_reference(base, source)
             if path is not None:
+                if self.figures:
+                    self.figures[-1].images.append(len(self.images))
                 self.images.append(_ImageReference(self.length, path, (attributes.get("alt") or "")[:4096]))
         # The optional resolver stays bounded even inside ignored SVG markup.
         if tag not in self._void and len(self.image_contexts) < MAX_XML_DEPTH:
@@ -488,6 +516,19 @@ class _TextHTML(HTMLParser):
             self._append("\n")
         elif tag in {"td", "th"}:
             self._append(" | ")
+        if self.image_limit:
+            if tag == "figure":
+                self.figures.append(_Figure(len(self.elements)))
+            elif tag == "figcaption" and self.figures and self.figures[-1].depth + 1 == len(self.elements):
+                figure = self.figures[-1]
+                if figure.caption is not None:
+                    figure.ambiguous = True
+                else:
+                    index = self.caption_count
+                    self.caption_count += 1
+                    figure.caption = index
+                    self.note_positions[("caption-start", index)] = self.length
+                    self.note_frames.setdefault(len(self.elements), []).append(("caption-end", index))
         for anchor in (attributes.get("id"), attributes.get("name") if tag == "a" else None):
             if anchor and anchor not in self.anchors:
                 self.anchors[anchor] = self.length
@@ -498,8 +539,39 @@ class _TextHTML(HTMLParser):
             tokens = (attributes.get("epub:type") or "").split() + (attributes.get("role") or "").split()
             index = len(self.note_links)
             self.note_links.append((href, bool({"noteref", "doc-noteref"}.intersection(tokens))))
+            classes = (attributes.get("class") or "").split()
+            if {"backlink", "doc-backlink", "footnote-backref", "footnote-backlink"}.intersection(tokens + classes):
+                self.backlink_indices.add(index)
             self.note_positions[("start", index)] = self.length
             self.note_frames.setdefault(len(self.elements), []).append(("end", index))
+        level = tag[1:] if tag in {"h1", "h2", "h3", "h4", "h5", "h6"} else None
+        if not level and attributes.get("role") == "heading":
+            level = attributes.get("aria-level") or "2"
+        if not level and tag in {"p", "div"}:
+            style = re.search(r"(?:^|\s)(?:h|heading)[_-]?([1-6])(?=\s|$)",
+                              attributes.get("class") or "", re.IGNORECASE)
+            if style:
+                level = style.group(1)
+            elif tag == "p" and "title" in (attributes.get("epub:type") or "").split():
+                level = "2"
+        if level and tag not in self._void:
+            index = len(self.heading_levels)
+            self.heading_levels.append(int(level) if level in {"1", "2", "3", "4", "5", "6"} else 2)
+            self.note_positions[("heading-start", index)] = self.length
+            self.note_frames.setdefault(len(self.elements), []).append(("heading-end", index))
+        if tag in {"article", "aside", "blockquote", "div", "p", "section"}:
+            roles = set((attributes.get("role") or "").split())
+            types = set((attributes.get("epub:type") or "").split())
+            literary = (
+                "epigraph" if "doc-epigraph" in roles or types & {"epigraph", "z3998:epigraph"}
+                else "verse" if types & {"poem", "verse", "stanza", "z3998:poem", "z3998:verse", "z3998:stanza"}
+                else "quote" if tag == "blockquote" else ""
+            )
+            if literary and len(self.literary_kinds) < MAX_LITERARY_BLOCKS:
+                index = len(self.literary_kinds)
+                self.literary_kinds.append(literary)
+                self.note_positions[("literary-start", index)] = self.length
+                self.note_frames.setdefault(len(self.elements), []).append(("literary-end", index))
         if tag in {"h1", "h2", "h3", "h4", "h5", "h6"} and not self.heading:
             self.heading_tag = tag
             self.heading_parts = []
@@ -529,6 +601,19 @@ class _TextHTML(HTMLParser):
                 for depth in range(index + 1, len(self.elements) + 1):
                     for key in self.note_frames.pop(depth, ()):
                         self.note_positions[key] = self.length
+                while self.figures and self.figures[-1].depth > index:
+                    figure = self.figures.pop()
+                    caption = figure.caption
+                    if caption is None or figure.ambiguous or not figure.images:
+                        continue
+                    start = self.note_positions[("caption-start", caption)]
+                    end = self.note_positions.get(("caption-end", caption), start)
+                    # A caption belongs to its own figure, not to an image in a
+                    # nested figure or to an icon inside the caption itself.
+                    before = [i for i in figure.images if self.images[i].offset < start]
+                    after = [i for i in figure.images if self.images[i].offset >= end]
+                    if before or after:
+                        self.image_captions[before[-1] if before else after[0]] = caption
                 del self.elements[index:]
                 break
 
@@ -544,6 +629,13 @@ class _TextHTML(HTMLParser):
                     self.main_text = True
             if self.heading_tag:
                 self.heading_parts.append(value)
+
+    def popup_backlinks(self, text, positions):
+        return _popup_backlinks(text, (
+            (positions[("start", i)], positions.get(("end", i), positions[("start", i)]),
+             href, i in self.backlink_indices)
+            for i, (href, _explicit) in enumerate(self.note_links)
+        ))
 
     def unknown_decl(self, data: str) -> None:
         if data.startswith("CDATA["):
@@ -562,6 +654,25 @@ class _HTMLContent:
     images: list[_ImageReference] = field(default_factory=list)
     note_links: list[tuple[int, int, str, bool]] = field(default_factory=list)
     note_ends: dict[str, int] = field(default_factory=dict)
+    headings: list[tuple[int, int, int]] = field(default_factory=list)
+    literary_blocks: list[tuple[int, int, str]] = field(default_factory=list)
+    backlinks: list[tuple[int, int]] = field(default_factory=list)
+
+
+def _styled_ranges(text, positions, kinds, prefix):
+    result = []
+    for index, kind in enumerate(kinds):
+        start = positions[(prefix + "-start", index)]
+        end = positions.get((prefix + "-end", index), start)
+        while end > start and text[end - 1].isspace():
+            end -= 1
+        if start < end:
+            result.append((start, end, kind))
+    return result
+
+
+def heading_ranges(text, positions, levels):
+    return _styled_ranges(text, positions, levels, "heading")
 
 
 def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLContent:
@@ -588,7 +699,17 @@ def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLCont
     positions.update(parser.note_positions)
     positions.update({("image", index): image.offset for index, image in enumerate(parser.images)})
     text, mapped = _clean_positions("".join(parser.parts), positions)
-    images = [_ImageReference(mapped[("image", index)], image.path, image.alt)
+    captions = {}
+    for image_index, caption in parser.image_captions.items():
+        start = mapped[("caption-start", caption)]
+        end = mapped[("caption-end", caption)]
+        while start < end and text[start].isspace():
+            start += 1
+        while end > start and text[end - 1].isspace():
+            end -= 1
+        if start < end:
+            captions[image_index] = start, end
+    images = [_ImageReference(mapped[("image", index)], image.path, image.alt, captions.get(index))
               for index, image in enumerate(parser.images)]
     anchors = {key: offset for key, offset in mapped.items() if isinstance(key, str)}
     kind = parser.root_kind or ("notes" if parser.note_text and not parser.main_text else "")
@@ -596,13 +717,58 @@ def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLCont
              for i, (href, explicit) in enumerate(parser.note_links) if ("end", i) in mapped]
     ends = {key[1]: offset for key, offset in mapped.items()
             if isinstance(key, tuple) and key[0] == "target"}
-    return _HTMLContent(text, parser.heading, anchors, parser.anchor_kinds, kind, images, links, ends)
+    return _HTMLContent(text, parser.heading, anchors, parser.anchor_kinds, kind, images, links, ends,
+                        heading_ranges(text, mapped, parser.heading_levels),
+                        _styled_ranges(text, mapped, parser.literary_kinds, "literary"),
+                        parser.popup_backlinks(text, mapped))
 
 
 def _html(data: bytes, label: str) -> tuple[str, str]:
     """Compatibility helper for existing callers that only need text and title."""
     content = _html_details(data, label)
     return content.text, content.heading
+
+
+_RETURN_LABELS = frozenset({
+    "вернуться", "вернуться к тексту", "вернуться к чтению", "вернуться назад",
+    "повернутися", "повернутися до тексту", "back", "return", "back to text",
+    "return to text", "back to reference", "return to reference", "zurück",
+    "zurück zum text", "↩", "↵", "↑", "⏎",
+})
+
+
+def _return_label(label):
+    label = " ".join(label.casefold().split()).strip(" []().\ufe0e\ufe0f")
+    return label in _RETURN_LABELS or label.strip(" ←↩↵↑⏎") in _RETURN_LABELS
+
+
+def _popup_backlinks(text, links):
+    return sorted((start, end) for start, end, href, explicit in links if start < end and (
+        explicit or (end - start <= 100 and "#" in href and not web_link(href)
+                     and _return_label(text[start:end]))
+    ))
+
+
+def _footnote_text(text: str, start: int, end: int, backlinks=()) -> str:
+    if end <= start:
+        end = text.find("\n\n", start)
+        if end == -1:
+            end = len(text)
+    # Backlinks remain navigable in the source chapter. Only the detached
+    # note text omits them, so saved offsets and ordinary prose do not change.
+    parts = []
+    cursor = start
+    for index in range(bisect_left(backlinks, (start, -1)), len(backlinks)):
+        left, right = backlinks[index]
+        if left >= end:
+            break
+        if right > end:
+            continue
+        if left >= cursor:
+            parts.append(text[cursor:left])
+            cursor = right
+    parts.append(text[cursor:end])
+    return "".join(parts).strip()
 
 
 class _Archive:
@@ -833,7 +999,7 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
             for reference in content.images:
                 image = artwork.load(reference.path, lambda name=reference.path: image_bytes(name))
                 if image is not None:
-                    images.append(InlineImage(reference.offset, image, reference.alt))
+                    images.append(InlineImage(reference.offset, image, reference.alt, reference.caption))
             if not content.text and not images:
                 return
             text_chars += len(content.text)
@@ -848,7 +1014,8 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
             title_kind = _title_kind(chapter_title) if first_link is None or not first_link.fragment or content.anchors.get(first_link.fragment, 0) == 0 else ""
             kind = content.kind or _title_kind(content.heading) or title_kind or "chapter"
             levels = [link.level for link in document_links]
-            chapters.append(Chapter(chapter_title, content.text, kind, min(levels, default=0), content.anchors, images))
+            chapters.append(Chapter(chapter_title, content.text, kind, min(levels, default=0), content.anchors, images,
+                                    headings=content.headings, literary_blocks=content.literary_blocks))
             locations.setdefault(chapter_path, len(chapters) - 1)
             details[chapter_path] = content
 
@@ -926,11 +1093,9 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
                 key = (target_path, fragment)
                 if key not in resolved_notes:
                     note_start = target.anchors[fragment]
-                    note_end = target.note_ends.get(fragment, note_start)
-                    if note_end <= note_start:
-                        paragraph_end = target.text.find("\n\n", note_start)
-                        note_end = len(target.text) if paragraph_end == -1 else paragraph_end
-                    resolved_notes[key] = target.text[note_start:note_end].strip()
+                    resolved_notes[key] = _footnote_text(
+                        target.text, note_start, target.note_ends.get(fragment, note_start), target.backlinks,
+                    )
                 if note := resolved_notes[key]:
                     chapter.footnotes.append(Footnote(start, end, note))
         outline: list[NavigationEntry] = []
@@ -974,12 +1139,15 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                 image_loader: Callable[[str], ImageData | None] | None = None,
                 images: list[InlineImage] | None = None,
                 references: list[tuple[int, int, str]] | None = None,
-                note_targets: dict[str, str] | None = None) -> tuple[str, dict[str, int], dict[int, int]]:
+                note_targets: dict[str, str] | None = None,
+                literary_blocks: list[tuple[int, int, str]] | None = None) -> tuple[str, dict[str, int], dict[int, int]]:
     parts: list[str] = []
     positions: dict[object, int] = {}
     length = 0
-    artwork: list[tuple[ImageData, str]] = []
-    links: list[str] = []
+    artwork: list[tuple[ImageData, str, str]] = []
+    links: list[tuple[str, bool]] = []
+    kinds: list[str] = []
+    literary_tags = {"epigraph": "epigraph", "cite": "quote", "stanza": "stanza"}
     blocks = {"p", "title", "subtitle", "v", "stanza", "poem", "cite", "epigraph", "text-author", "annotation", "section"}
 
     def append(value: str) -> None:
@@ -987,23 +1155,32 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
         parts.append(value)
         length += len(value)
 
-    def visit(node: ET.Element, *, is_root: bool = False) -> None:
+    def visit(node: ET.Element, *, is_root: bool = False, parent: str = "") -> None:
         tag = _local(node.tag)
         if (tag == "section" and not is_root and not include_sections) or tag == "binary":
             return
         if tag == "image":
+            if identifier := node.get("id"):
+                positions.setdefault(identifier, length)
             if image_loader is not None and images is not None:
                 href = node.get("{http://www.w3.org/1999/xlink}href") or node.get("href", "")
                 image = image_loader(href)
                 if image is not None:
                     positions[("image", len(artwork))] = length
-                    artwork.append((image, node.get("alt", "")[:4096]))
+                    caption = (" ".join(node.get("title", "")[:4096].split())
+                               if parent in {"section", "body"} else "")
+                    artwork.append((image, node.get("alt", "")[:4096], caption))
             return
         if tag == "empty-line":
             append("\n\n")
             return
         if tag in blocks:
             append("\n\n")
+        literary_index = None
+        if literary_blocks is not None and tag in literary_tags and len(kinds) < MAX_LITERARY_BLOCKS:
+            literary_index = len(kinds)
+            kinds.append(literary_tags[tag])
+            positions[("literary-start", literary_index)] = length
         if node.get("id"):
             positions.setdefault(node.attrib["id"], length)
         if tag == "section":
@@ -1013,19 +1190,31 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
             href = node.get("{http://www.w3.org/1999/xlink}href") or node.get("href", "")
             if href.startswith("#") or web_link(href):
                 link = len(links)
-                links.append(href)
+                links.append((href, node.get("type") == "backlink"))
                 positions[("link-start", link)] = length
         if node.text:
             append(node.text)
+        previous_image = None
         for child in node:
+            child_tag = _local(child.tag)
             # The root title supplies the chapter's navigation label. Nested
             # note/poem titles remain in the reading text exactly once.
-            if not (is_root and _local(child.tag) == "title"):
-                visit(child)
+            if not (is_root and child_tag == "title"):
+                previous_count, start = len(artwork), length
+                visit(child, parent=tag)
+                if previous_image is not None and child_tag in {"p", "subtitle"}:
+                    positions[("caption-start", previous_image)] = start
+                    positions[("caption-end", previous_image)] = length
+                previous_image = (previous_count if child_tag == "image" and len(artwork) > previous_count
+                                  and artwork[previous_count][2] and not (child.tail or "").strip() else None)
+            else:
+                previous_image = None
             if child.tail:
                 append(child.tail)
         if link is not None:
             positions[("link-end", link)] = length
+        if literary_index is not None:
+            positions[("literary-end", literary_index)] = length
         if note_targets is not None and tag == "section" and node.get("id"):
             positions[("note-end", node.attrib["id"])] = length
         if tag in blocks:
@@ -1033,18 +1222,32 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
 
     visit(element, is_root=True)
     text, mapped = _clean_positions("".join(parts), positions)
+    if literary_blocks is not None:
+        literary_blocks.extend(_styled_ranges(text, mapped, kinds, "literary"))
     anchors = {key: offset for key, offset in mapped.items() if isinstance(key, str)}
     sections = {key[1]: offset for key, offset in mapped.items() if isinstance(key, tuple) and key[0] == "section"}
     if images is not None:
-        images.extend(InlineImage(mapped[("image", index)], image, alt) for index, (image, alt) in enumerate(artwork))
+        for index, (image, alt, title) in enumerate(artwork):
+            caption = None
+            if (start := mapped.get(("caption-start", index))) is not None:
+                end = mapped[("caption-end", index)]
+                while start < end and text[start].isspace():
+                    start += 1
+                while end > start and text[end - 1].isspace():
+                    end -= 1
+                if end - start == len(title) and text.startswith(title, start):
+                    caption, title = (start, end), ""
+            images.append(InlineImage(mapped[("image", index)], image, alt, caption, title))
+    mapped_links = [(mapped[("link-start", i)], mapped[("link-end", i)], href, backlink)
+                    for i, (href, backlink) in enumerate(links)]
     if references is not None:
-        references.extend((mapped[("link-start", index)], mapped[("link-end", index)], target)
-                          for index, target in enumerate(links))
+        references.extend((start, end, href) for start, end, href, _backlink in mapped_links)
     if note_targets is not None:
+        backlinks = _popup_backlinks(text, mapped_links)
         for identifier, start in anchors.items():
             end = mapped.get(("note-end", identifier))
-            if end is not None:
-                note_targets.setdefault(identifier, text[start:end].strip())
+            if end is not None and end > start:
+                note_targets.setdefault(identifier, _footnote_text(text, start, end, backlinks))
     return text, anchors, sections
 
 
@@ -1119,7 +1322,10 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
     note_targets: dict[str, str] = {}
 
     def section(node: ET.Element, default_title: str, level: int, inherited: str = "chapter") -> None:
-        source_title = _inline(_child(node, "title"))
+        title_element = _child(node, "title")
+        source_title = _inline(title_element)
+        if title_element is not None and _children(title_element, "p"):
+            source_title = " ".join(filter(None, map(_inline, _children(title_element, "p"))))
         chapter_title = source_title or default_title
         kind = _element_kind(node) or _title_kind(source_title) or inherited
         if kind == "notes":
@@ -1127,11 +1333,17 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
             return
         images: list[InlineImage] = []
         references: list[tuple[int, int, str]] = []
-        text, anchors, _positions = _fb2_render(node, image_loader=load_image, images=images, references=references)
+        literary_blocks: list[tuple[int, int, str]] = []
+        text, anchors, _positions = _fb2_render(node, image_loader=load_image, images=images,
+                                                references=references, literary_blocks=literary_blocks)
         chapter_index = len(chapters)
         entry = None
         if text or images:
-            chapter = Chapter(chapter_title, text, kind, max(0, level), anchors, images)
+            # Keep titles outside the canonical body: existing FB2 bookmarks,
+            # links, narration and reading positions count body characters.
+            heading = source_title if source_title != text.partition("\n")[0] else ""
+            chapter = Chapter(chapter_title, text, kind, max(0, level), anchors, images,
+                              display_title=heading, literary_blocks=literary_blocks)
             append_chapter(chapter)
             if references:
                 pending_links.append((chapter, references))
@@ -1142,8 +1354,12 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
             section(child, _("Section {number}").format(number=text_chapters + 1), level + 1, kind)
         if entry is not None and chapter_index == len(chapters):
             outline.remove(entry)
-        elif entry is not None and not text and not images and node.get("id"):
-            chapters[chapter_index].anchors.setdefault(node.attrib["id"], 0)
+        elif entry is not None and not text and not images:
+            first = chapters[chapter_index]
+            if node.get("id"):
+                first.anchors.setdefault(node.attrib["id"], 0)
+            if source_title and source_title != first.display_title:
+                first.display_title = (source_title + "\n" + first.display_title).rstrip()
 
     for body in bodies:
         body_kind = _element_kind(body)
@@ -1206,7 +1422,7 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
                 "FB2", outline=outline, cover=cover, language=language)
 
 
-def load_book(path: Path | str, *, cancel=None) -> Book:
+def load_book(path: Path | str, *, cancel=None, source_name: str | None = None) -> Book:
     """Load supported text books and fixed-layout documents, raising BookError.
 
     PDF and DjVu loading reads metadata only. Page text and raster images are
@@ -1256,10 +1472,10 @@ def load_book(path: Path | str, *, cancel=None) -> Book:
             return load_mobi(path, cancel=cancel)
         if suffix in {".html", ".htm", ".xhtml"}:
             from .markup import load_html
-            return load_html(path, cancel=cancel)
+            return load_html(path, cancel=cancel, source_name=source_name)
         if suffix in {".md", ".markdown"}:
             from .markup import load_markdown
-            return load_markdown(path, cancel=cancel)
+            return load_markdown(path, cancel=cancel, source_name=source_name)
         if suffix == ".cbz":
             from .cbz import CbzError, load_cbz
             try:

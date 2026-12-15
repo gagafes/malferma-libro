@@ -1,7 +1,7 @@
 # Malferma Libro — Benutzerhandbuch
 
-Version 0.6.0. Eine Anwendung für Debian 13 und Ubuntu 24.04 mit GTK 4
-und libadwaita.
+Ein E-Book-Reader für Linux mit GTK 4 und libadwaita. Das DEB-Paket ist
+für Debian 13 und Ubuntu 24.04 bestimmt, das RPM-Paket für Fedora 45.
 Dieses vollständige deutsche Handbuch wird mit der Anwendung geliefert und
 ist ohne Internetverbindung verfügbar. Öffnen Sie es im Hauptmenü, standardmäßig mit F1
 oder ausdrücklich auf Deutsch mit `malferma-libro --manual=de`.
@@ -31,7 +31,7 @@ Die Dateiauswahl verwendet das Systemportal. Falls dieses
 nicht verfügbar ist, öffnet die Anwendung den GTK-Dateidialog.
 
 HTML/XHTML und Markdown werden als Text eingelesen. Markdown verwendet
-CommonMark ohne zusätzliche GFM-Tabellen oder Fußnotenerweiterungen.
+CommonMark mit einfacher Darstellung von Pipe-Tabellen, und Fußnoten wie `[^1]`.
 Die Anwendung führt keine Skripte aus und
 lädt keine verknüpften Webseiten, Bilder oder anderen externen Ressourcen.
 CBZ ist ein ZIP-Archiv mit Bildseiten. Seine Seiten werden bei Bedarf
@@ -127,10 +127,10 @@ ausgewähltes Buch hat Vorrang.
 
 Filter und Sortierung befinden sich im aufklappbaren Menü der oberen
 Bibliotheksleiste. Sie können alle Bücher oder die Status „Nicht begonnen“,
-„Wird gelesen“ und „Gelesen“ anzeigen. Sortiert wird nach der letzten Öffnung,
-nach Autor oder nach Titel. Bei „Zuletzt verwendet“ stehen bereits geöffnete
-Bücher vor importierten Büchern, die noch nie geöffnet wurden. Die
-Bibliothekssuche berücksichtigt Titel, Autor und Format.
+„Wird gelesen“ und „Gelesen“ anzeigen. Sortieren Sie nach „Zuletzt geöffnet“,
+„Zuletzt hinzugefügt“, Autor oder Titel. „Zuletzt hinzugefügt“ zeigt neue
+Importe zuerst, auch wenn sie noch nicht geöffnet wurden. Die Bibliothekssuche
+berücksichtigt Titel, Autor und Format.
 
 Im Menü neben einem Buch können Sie seinen Lesestatus ändern oder
 „Buch löschen“ wählen. Nach der Bestätigung werden die Bibliothekskopie,
@@ -141,6 +141,10 @@ manuell gesetzt: Das Erreichen des Buchendes ändert diesen Status nicht
 automatisch.
 
 ## Lesen, Inhaltsverzeichnis und Suche
+
+Mit − und + in der Leseleiste ändern Sie die Schriftgröße. In den Seiteneinstellungen können Sie den Erstzeileneinzug in Pixeln festlegen und Blocksatz aktivieren. Bei Büchern mit Leserichtung von rechts nach links erscheint das Inhaltsverzeichnis rechts.
+
+Markdown-Überschriften bilden das Inhaltsverzeichnis. Mit [TOC] als eigenem Absatz öffnen Sie das Inhaltsverzeichnis aus dem Text. Wenn Sie bei der Suche diakritische Zeichen ignorieren, findet cafe auch café.
 
 Wählen Sie ein Buch in der Bibliothek. Die Anwendung stellt Kapitel und
 Leseposition wieder her. Die Position wird beim Lesen, beim Wechseln und
@@ -199,8 +203,8 @@ Ctrl+F öffnet die Suche für den aktuellen Bereich:
   Seitentext angezeigt; er markiert keine Bildregion im Scan.
 - CBZ-Bildseiten enthalten für die Anwendung keinen Text. Wortsuche und
   Vorlesen stehen dafür nicht zur Verfügung; OCR wird nicht ausgeführt.
-- Im Katalog ist die Suche verfügbar, wenn der Katalog selbst eine
-  unterstützte Suchvorlage bereitstellt.
+- Die Katalogsuche nutzt eine kompatible OPDS-Suchvorlage oder filtert
+  eine vollständige Bücherliste ohne Unterkataloge oder Folgeseiten.
 
 Suche und zusätzliche Werkzeuge werden nur bei Bedarf geöffnet. Sie
 verkleinern die Höhe des Lesebereichs daher nicht dauerhaft. Escape schließt
@@ -254,6 +258,8 @@ Fensterdarstellung und Buchseite lassen sich getrennt anpassen:
 - Buchschriftart: Systemschrift, Noto Serif, Noto Sans oder Liberation Serif.
   Mitgelieferte ergänzende Schriftarten helfen bei anderen Schriftsystemen.
 - Maximale Textbreite: 480–2400 logische Pixel, standardmäßig 760.
+  Bei automatischen Seitenrändern richtet sich die Zeilenbreite nach der
+  Schriftart und Schriftgröße, ohne die eingestellte Obergrenze zu überschreiten.
   In breiten Fenstern steht die Textspalte mittig. In schmalen Fenstern wird
   sie an den verfügbaren Platz angepasst.
 - Seitenhelligkeit: 30–100 %. Damit wird der Buchinhalt gedämpft, nicht die
@@ -434,7 +440,7 @@ Fehlt Piper oder die benötigte Stimme, bleibt eine Meldung bis zum Schließen
 sichtbar. Ihre Schaltfläche führt zur Installationsanleitung oder Stimmenwahl.
 Ohne Ihre Aktion wird nichts heruntergeladen.
 
-Die Leertaste startet, pausiert und setzt das Vorlesen fort, wenn der Fokus
+Umschalt+Leertaste startet, pausiert und setzt das Vorlesen fort, wenn der Fokus
 im Lesebereich liegt. Ctrl+Shift+S beendet es. Beim Verlassen des Bereichs
 „Lesen“ wird das Vorlesen pausiert; ein manueller Kapitelwechsel beendet es.
 
@@ -487,26 +493,33 @@ Die Höhe der oberen und unteren Leiste und die Breite der Inhaltsleiste lassen 
 
 ## OPDS-Online-Bibliotheken
 
-Mit **Einen Katalog durchsuchen** lässt sich eine Quelle auswählen. Die Suche über alle Kataloge bleibt verfügbar. Die Quelle muss OPDS-Suche anbieten. Mit **Katalog entfernen…** lässt sich ein Katalog auswählen und nach Bestätigung entfernen. Bereits importierte Bücher bleiben in der Bibliothek.
+Klicken Sie auf die Lupe in der oberen Leiste. Lassen Sie in der **Suche** „Alle Kataloge“ ausgewählt oder wählen Sie eine einzelne Quelle. Geben Sie einen Titel oder Autor ein und drücken Sie die Eingabetaste. Ergebnisse erscheinen, sobald die Quellen antworten. Eine vollständige
+Bücherliste ohne Folgeseiten oder Unterkataloge lässt sich auch ohne
+Suchschnittstelle filtern. Andere Kataloge bleiben durchsuchbar über ihre Rubriken. Mit **Katalog entfernen…** lässt sich ein Katalog auswählen und nach Bestätigung entfernen. Bereits importierte Bücher bleiben in der Bibliothek.
 
 Öffnen Sie **Online-Bibliotheken** über die Schaltfläche links in der oberen Leiste. Die Liste enthält Project Gutenberg, das englischsprachige Wikisource, Unglue.it, ManyBooks, Fireside Folio, Ebooks libres et gratuits, textos.info, Wolne Lektury und Bokselskap. Wählen Sie links einen Katalog aus. Seine
 Rubriken und Bücher erscheinen daneben. In einem schmalen Fenster öffnet
 die Schaltfläche **Meine OPDS-Kataloge** die Seitenleiste.
 
-Um einen Katalog hinzuzufügen, klicken Sie in den Online-Bibliotheken auf „+“ und geben Sie den Namen und die vollständige OPDS-1.x-URL ein.
+Um einen Katalog hinzuzufügen, klicken Sie in den Online-Bibliotheken auf „+“ und geben Sie den Namen und die vollständige URL eines öffentlichen OPDS-1.x- oder OPDS-2.0-Katalogs ein.
 
 Öffnen Sie Katalogbereiche, nutzen Sie eine angebotene Suche und wechseln
-Sie mit den Navigationsschaltflächen zwischen Katalogseiten. Wählen Sie
-eine passende Downloadvariante des Buches. Nach dem Herunterladen wird
-es in Ihre persönliche Bibliothek importiert und ist ohne Verbindung zum
-Katalog verfügbar.
+Sie mit den Navigationsschaltflächen zwischen Katalogseiten. Wenn mehrere
+Formate angeboten werden, wählen Sie das gewünschte aus.
+**Zu „Meine Bücher“ hinzufügen** speichert das Buch, ohne den Katalog zu
+verlassen. **Herunterladen und lesen** speichert und öffnet es sofort. Das
+Buch bleibt in beiden Fällen ohne Verbindung zum Katalog verfügbar.
 Direkte Downloads werden für EPUB, MOBI, FB2, TXT, PDF, DjVu, HTML/XHTML,
 Markdown und CBZ unterstützt.
 
+**Zurück** stellt die bisherigen Ergebnisse und die Scrollposition ohne
+neue Anfrage wieder her. Schlägt ein Download fehl, können Sie ihn erneut
+versuchen oder mit **Anderes Format versuchen** ein verfügbares Format
+derselben Ausgabe wählen. Das Format wird nicht automatisch gewechselt.
+
 Mit „−“ entfernen Sie einen Katalog aus der Verbindungsliste.
 Bereits importierte Bücher bleiben erhalten. Unterstützt werden HTTP
-und HTTPS ohne Passwort in der Adresse. Kataloge mit Anmeldung, OPDS 2
-und DRM werden nicht unterstützt.
+und HTTPS ohne Passwort in der Adresse. Kataloge mit Anmeldung und Bücher mit DRM werden nicht unterstützt.
 
 ## Hintergrundvorgänge, Abbrechen und Fehler
 
@@ -550,7 +563,7 @@ derselben physischen Taste berücksichtigt. Escape, Tab, die üblichen
 Bearbeitungsbefehle Ctrl+C/V/X/A/Z/Y, normale Texteingaben und Navigationstasten
 ohne Zusatztaste bleiben reserviert. Verwenden Sie Strg (Ctrl), Alt oder eine
 Funktionstaste; Kombinationen mit Super werden nicht unterstützt. Die
-Leertaste allein ist nur für das Vorlesen zulässig und wirkt bei Fokus
+Leertaste allein ist für automatisches Scrollen und Vorlesen zulässig und wirkt bei Fokus
 im Lesebereich.
 
 Ein Wechsel des „Modus“ gilt sofort. Beim Zurückwechseln zu „Standard“ bleibt
@@ -585,11 +598,14 @@ Strg-Taste, Shift der Umschalttaste.
 | F11 | Vollbildmodus ein- oder ausschalten |
 | F10 | Ausgeblendete obere Leiste zeigen und ihre Schaltflächen fokussieren |
 | Escape | Menü schließen, Geste abbrechen oder Vollbildmodus verlassen |
-| Leertaste | Vorlesen / pausieren / fortsetzen bei Fokus im Lesebereich |
+| Leertaste / F8 | Automatisches Scrollen im fortlaufenden Einzelseitenmodus starten oder pausieren |
+| Umschalt+Leertaste | Vorlesen / pausieren / fortsetzen bei Fokus im Lesebereich |
 | Ctrl+Shift+S | Vorlesen beenden |
 | F1 | Dieses Handbuch öffnen |
 | Ctrl+? (Ctrl+Shift+/) | Tastaturbefehle anzeigen |
 | Ctrl+Q | Hauptfenster schließen |
+
+Automatisches Scrollen beginnt mit 14 Pixeln pro Sekunde. Die Geschwindigkeit lässt sich währenddessen im Menü ändern.
 
 In der Leseansicht blättern die Pfeiltasten auch nach einem Klick auf eine
 Schaltfläche, einen Eintrag im Inhaltsverzeichnis oder den Seitenregler.
@@ -653,6 +669,13 @@ Informationsmodi gewählt werden.
 
 ## Speicherort der Daten und Sicherungskopien
 
+Wählen Sie im Hauptmenü **Bibliothek sichern**. Eine `.zip`-Datei enthält
+die importierten Bücher, Lesezeichen, Notizen und Lesepositionen. Wählen
+Sie auf dem anderen Rechner **Bibliothek aus Sicherung wiederherstellen**
+und öffnen Sie diese Datei. Ältere TAR-Sicherungen lassen sich ebenfalls öffnen. Die Wiederherstellung ist nur in einer leeren
+Bibliothek möglich. Einstellungen, hinzugefügte Schriften und Piper-Stimmen
+sind nicht enthalten.
+
 Neue Installationen speichern Daten unter `~/.local/share/malferma-libro/`
 oder, bei absolut gesetztem XDG_DATA_HOME, unter
 `$XDG_DATA_HOME/malferma-libro/`.
@@ -694,6 +717,8 @@ anpassen“ ändern Sie seine Größe. Dieselben Funktionen sind über die Taste
 Buch zurück. Abbildungen verändern nicht den Text, auf dem Suche, Vorlesen,
 Lesezeichen und die Seitenzählung des gesamten Buches beruhen.
 
+Mit „Speichern“ (Ctrl+S) speichern Sie das ursprüngliche PNG, JPEG oder WebP unverändert. Ausdrücklich angegebene EPUB- und FB2-Bildunterschriften stehen bei den Abbildungen.
+
 EPUB unterstützt lokale PNG- und JPEG-Bilder, auch Rasterbilder innerhalb
 von SVG-Hüllen. FB2 und FB2.ZIP unterstützen eingebettete Bilder aus
 binary-Blöcken. Für WebP wird ein geeigneter installierter GdkPixbuf-Lader
@@ -710,10 +735,9 @@ gesondert aufbereitet.
 
 TXT, HTML/XHTML und Markdown werden als Text dargestellt; das ursprüngliche
 Webseitenlayout und CSS werden nicht nachgebildet. Markdown wird nach
-CommonMark eingelesen, ohne Erweiterungen für GFM-Tabellen oder Fußnoten.
+CommonMark eingelesen. Pipe-Tabellen werden zeilenweise angezeigt; Fußnoten wie `[^1]` öffnen sich in einem passenden Fenster ohne Rücksprunglink.
 In Markdown enthaltenes rohes HTML bleibt wörtlicher Text. Bilder liefern
-nur ihren Alternativtext, Links ihre Beschriftung; eingerückte und mit
-Codezäunen markierte Codeblöcke bleiben als Text erhalten. JavaScript,
+nur ihren Alternativtext. Unterstützte Links sind anklickbar. Ein alleinstehender `[TOC]`-Absatz öffnet das Inhaltsverzeichnis. Eingerückte und mit Codezäunen markierte Codeblöcke bleiben als Text erhalten. JavaScript,
 externe Bilder und Netzwerkressourcen werden nicht ausgeführt oder geladen.
 HTML-/Markdown-Quelldateien dürfen bis zu 64 MiB groß sein; der dekodierte
 Text ist auf 32 × 1024 × 1024 Zeichen begrenzt. Auch kleinere Dateien können
@@ -731,9 +755,11 @@ ist in der grafischen Oberfläche noch nicht vorgesehen. DjVu unterstützt
 eigenständige Dateien und gebündelte Bücher; externe Teildateien müssen
 vorher zu einer Datei zusammengefasst werden.
 
+Eingebettete PDF- und DjVu-Links führen zu Dokumentseiten. Zurück und Vorwärts stellen die Sprungposition wieder her. Ein Klick auf einen HTTP(S)-Link öffnet den Browser. PDF-Links benötigen zusätzlich `gir1.2-poppler-0.18`.
+
 Prüfen Sie bei Fehlern beim Öffnen das Format, die Zugriffsrechte und die
 Meldung der Anwendung. Für PDF wird `poppler-utils` benötigt, für DjVu
-`djvulibre-bin`, für Markdown `python3-markdown-it` (mindestens Version 3.0.0).
+`djvulibre-bin`, für Markdown `python3-markdown-it` (mindestens Version 3.0.0) und `python3-mdit-py-plugins`.
 Installieren Sie dieses Debian-Paket auch beim Start aus dem Quellcode.
 PDF-/DjVu-Quelldateien sind auf 64 MiB und 10 000 Seiten
 begrenzt. Diese Grenzen schützen die Ressourcen der Anwendung und
@@ -772,7 +798,7 @@ Wenn das Vorlesen nicht funktioniert, prüfen Sie Piper in der ausgewählten
 Python-Umgebung, das installierte Modell für die gewünschte Sprache und
 `paplay` oder `aplay`. Falls die Suche in PDF/DjVu fehlt, prüfen Sie, ob eine
 Textebene vorhanden ist. Falls OPDS nicht geöffnet werden kann, prüfen
-Sie Netzwerk und URL: Benötigt wird eine OPDS-1.x-Adresse, nicht die
+Sie Netzwerk und URL: Benötigt wird eine OPDS-Adresse, nicht die
 gewöhnliche Webseite einer Bibliothek.
 
 ## Lizenzen und Programminformationen

@@ -34,9 +34,13 @@ Copyright notices and license terms are preserved in `packaging/copyright`,
 relicensed under the GPL. The owner confirmed the logo's free license on
 17 October 2026; no legal copyright holder's name has been invented.
 
-GTK, libadwaita, Python/PyGObject, markdown-it-py, defusedxml, Poppler and
-DjVuLibre are installed as separate system dependencies. The Piper runtime
-and model weights are also excluded from the current artifacts. Verification
+The DEB uses separate system packages for GTK, libadwaita, Python/PyGObject,
+markdown-it-py, mdit-py-plugins (MIT), defusedxml, Poppler, DjVuLibre and libmobi. Portable AppImage and
+`.run` bundles include copies of the required runtime components. The packaged
+distribution copyright notices and `usr/share/doc/malferma-libro/runtime-packages.tsv`
+identify their versions and source locations. The AppImage also includes
+`appimage-runtime.txt` for its pinned runtime. The Piper runtime and model
+weights are excluded from both the DEB and portable artifacts. Verification
 of the model catalog relies on retained upstream information; it does not
 establish rights to an arbitrary locally imported voice or book.
 

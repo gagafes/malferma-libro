@@ -61,6 +61,8 @@ PAGE_TURN_DURATIONS_US = {"off": 0, "fast": 240_000, "smooth": 380_000, "slow": 
 DEFAULT_SETTINGS = {
     "page_turn_animation": "smooth",
     "font_size": 20,
+    # Retain this legacy preference for profile compatibility. The active
+    # speed is session-local and resets to START_SPEED when scrolling starts.
     "auto_scroll_speed": 36,
     "theme": "system",
     "reader_page_color": "",
@@ -76,6 +78,8 @@ DEFAULT_SETTINGS = {
     "auto_text_layout": False,
     "text_hyphenation": False,
     "reader_margin": 20,
+    "paragraph_indent": 0,
+    "justify_text": False,
     "hidden_reader_elements": [],
     "reader_header_height": 32,
     "reader_sidebar_width": 176,
@@ -134,7 +138,9 @@ def _normalize_settings(settings: dict[str, Any]) -> dict[str, Any]:
         settings["font_family"] = DEFAULT_SETTINGS["font_family"]
     width = settings["reader_width"]
     settings["reader_width"] = max(READER_WIDTH_MIN, min(READER_WIDTH_MAX, width)) if type(width) is int else DEFAULT_SETTINGS["reader_width"]
-    for key in ("high_contrast", "bold_text", "mouse_gestures", "reopen_last_book", "auto_hide_header", "auto_hide_footer", "close_to_tray"):
+    indent = settings["paragraph_indent"]
+    settings["paragraph_indent"] = min(120, max(0, indent)) if type(indent) is int else 0
+    for key in ("justify_text", "high_contrast", "bold_text", "mouse_gestures", "reopen_last_book", "auto_hide_header", "auto_hide_footer", "close_to_tray"):
         if type(settings[key]) is not bool:
             settings[key] = DEFAULT_SETTINGS[key]
     pages = settings["pages_per_view"]
@@ -236,9 +242,23 @@ def _timestamp(value: Any) -> float | None:
         return None
 
 
+def _source_name(name: Any, format_name: str) -> str | None:
+    suffixes = {".html", ".htm", ".xhtml"} if format_name.casefold() == "html" else (
+        {".md", ".markdown"} if format_name.casefold() == "markdown" else set())
+    if (suffixes and isinstance(name, str) and 0 < len(name) <= 255 and "/" not in name
+            and "\\" not in name and not any(ord(char) < 32 or ord(char) == 127 for char in name)
+            and Path(name).suffix.lower() in suffixes):
+        return name
+    return None
+
+
 def _book_metadata(book: dict[str, Any]) -> dict[str, Any]:
     """Normalize optional additions without invalidating an older library."""
     result = dict(book)
+    if source_name := _source_name(book.get("source_name"), book["format"]):
+        result["source_name"] = source_name
+    else:
+        result.pop("source_name", None)
     default_status = "reading" if book["chapter"] or book["offset"] else "unread"
     status = book.get("reading_status")
     result["reading_status"] = status if isinstance(status, str) and status in READING_STATUSES else default_status
@@ -589,7 +609,7 @@ class Library:
         """Return records in a deterministic order without mutating the library."""
         if status != "all" and status not in READING_STATUSES:
             raise ValueError(_("Invalid book metadata."))
-        if sort not in {"recent", "author", "title"}:
+        if sort not in {"recent", "author", "title", "added"}:
             raise ValueError(_("Invalid book metadata."))
 
         def text(value: str) -> str:
@@ -607,11 +627,14 @@ class Library:
                     return author, title, book["id"]
                 if sort == "title":
                     return title, author, book["id"]
-                opened, added = _timestamp(book.get("last_opened_at")), _timestamp(book["added_at"])
+                added = _timestamp(book["added_at"])
+                by_added = (added is None, -(added if added is not None else 0.0), title, author, book["id"])
+                if sort == "added":
+                    return by_added
+                opened = _timestamp(book.get("last_opened_at"))
                 # An actually opened book precedes never-opened imports,
                 # including pre-epoch dates or malformed legacy added_at.
-                return (opened is None, -(opened if opened is not None else 0.0),
-                        added is None, -(added if added is not None else 0.0), title, author, book["id"])
+                return (opened is None, -(opened if opened is not None else 0.0), *by_added)
 
             books.sort(key=key)
             return books
@@ -725,8 +748,10 @@ class Library:
             # Parse the managed copy outside the metadata lock in that case.
             from .books import load_book
 
-            book = (load_book(record["path"], cancel=cancel) if cancel is not None
-                    else load_book(record["path"]))
+            options = {"cancel": cancel} if cancel is not None else {}
+            if source_name := record.get("source_name"):
+                options["source_name"] = source_name
+            book = load_book(record["path"], **options)
         if book.pdf_document is not None:
             book.pdf_document = book.pdf_document.with_path(record["path"])
         if book.djvu_document is not None:
@@ -804,7 +829,10 @@ class Library:
                     # compressed FB2, even if the incoming file was renamed.
                     canonical = staging / (source.stem + parse_suffix)
                     temporary = temporary.rename(canonical)
-                book = load_book(temporary, cancel=cancel) if cancel is not None else load_book(temporary)
+                options = {"cancel": cancel} if cancel is not None else {}
+                if existing and (source_name := existing.get("source_name")):
+                    options["source_name"] = source_name
+                book = load_book(temporary, **options)
             check_cancel(cancel)
             with self._lock:
                 # This is the last cancellation boundary. A completed commit
@@ -828,6 +856,16 @@ class Library:
                         except Exception:
                             existing["path"] = previous_path
                             raise
+                    if (not existing.get("source_name")
+                            and (source_name := _source_name(source.name, existing["format"]))):
+                        existing["source_name"] = source_name
+                        try:
+                            self.save()
+                        except _CommittedSaveError:
+                            raise
+                        except Exception:
+                            existing.pop("source_name", None)
+                            raise
                     return existing, book
                 managed = self.books_dir / (book_id + suffix)
                 os.replace(temporary, managed)
@@ -847,6 +885,8 @@ class Library:
                     "last_opened_at": "",
                     "progress_percent": 0.0,
                 }
+                if source_name := _source_name(source.name, book.format):
+                    record["source_name"] = source_name
                 self.books.append(record)
                 try:
                     self.save()

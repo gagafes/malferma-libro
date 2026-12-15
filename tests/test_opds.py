@@ -11,7 +11,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request
 
-from malferma_libro import opds
+from malferma_libro import __version__, opds
 from malferma_libro.opds import (
     Acquisition, OPDSError, _SafeRedirects, download_book, download_cover,
     parse_catalog, fetch_catalog,
@@ -181,13 +181,99 @@ class CatalogTests(unittest.TestCase):
         request = transport.call_args.args[0]
         self.assertEqual(request.host, "xn--bcher-kva.example.org")
         request.selector.encode("ascii")
-        self.assertEqual(request.get_header("User-agent"), "MalfermaLibro/0.6.0 (+https://github.com/gagafes/malferma-libro)")
+        self.assertEqual(request.get_header("User-agent"),
+                         f"MalfermaLibro/{__version__} (+https://github.com/gagafes/malferma-libro)")
         self.assertEqual(page.title, "Відкрита бібліотека")
 
     def test_encoded_paths_and_local_ipv6_catalogs_are_preserved(self):
         xml = feed(f'<entry><title>Local</title><link rel="{ACQUIRE}" type="text/plain" href="books/poem%20one.txt"/></entry>')
         page = parse_catalog(xml, "http://[::1]:8080/opds/")
         self.assertEqual(page.entries[0].downloads[0].url, "http://[::1]:8080/opds/books/poem%20one.txt")
+
+
+class SearchTests(unittest.TestCase):
+    def test_gutenberg_uses_the_working_endpoint_without_discovery(self):
+        from malferma_libro.storage import GUTENBERG_CATALOG_URL
+
+        url = GUTENBERG_CATALOG_URL + "?query=Mary%20%26%20Shelley"
+        pages = {url: feed('<entry><title>Frankenstein</title></entry>')}
+
+        def request(address, *_args, **_kwargs):
+            return FakeResponse(pages[address], url=address, content_type="application/atom+xml")
+
+        with patch.object(opds, "_open_url", side_effect=request) as transport:
+            session = opds.CatalogSession()
+            page, address = session.search(GUTENBERG_CATALOG_URL, "Mary & Shelley")
+            self.assertEqual(address, url)
+            self.assertEqual(page.entries[0].title, "Frankenstein")
+            self.assertIs(session.search(GUTENBERG_CATALOG_URL, "Mary & Shelley")[0], page)
+            self.assertEqual([call.args[0] for call in transport.call_args_list], [url])
+
+    def test_descriptor_supports_atom_keyword_search_without_advanced_fields(self):
+        descriptor = b"""<OpenSearchDescription xmlns:atom="http://www.w3.org/2005/Atom" xml:base="/v2/">
+          <Url type="application/atom+xml" template="results?q={searchTerms}&amp;author={atom:author}&amp;title={atom:title}&amp;language=pl"/>
+          </OpenSearchDescription>"""
+        description_url = "https://books.example.org/opds/search.xml"
+        results = "https://books.example.org/v2/results?q=Lalka&amp;language=pl".replace("&amp;", "&")
+        pages = {
+            BASE: feed('<link rel="search" type="application/opensearchdescription+xml" href="http://books.example.org/opds/search.xml"/>'),
+            description_url: descriptor,
+            results: feed('<entry><title>Lalka</title></entry>'),
+        }
+
+        def request(address, *_args, **_kwargs):
+            return FakeResponse(pages[address], url=address)
+
+        with patch.object(opds, "_open_url", side_effect=request) as transport:
+            page, address = opds.CatalogSession().search(BASE, "Lalka")
+        self.assertEqual(address, results)
+        self.assertEqual(page.entries[0].title, "Lalka")
+        self.assertEqual([call.args[0] for call in transport.call_args_list], [BASE, description_url, results])
+
+    def test_complete_download_feed_can_be_searched_without_a_remote_endpoint(self):
+        body = "".join(
+            f'<entry><title>{title}</title><author><name>{author}</name></author>'
+            f'<link rel="{ACQUIRE}" type="application/epub+zip" href="{index}.epub"/></entry>'
+            for index, (title, author) in enumerate(
+                [("Pride and Prejudice", "Jane Austen"), ("Emma", "Jane Austen")]
+                + [(f"Spare {index}", "Nobody") for index in range(105)])
+        )
+        with patch.object(opds, "_open_url", side_effect=lambda *_a, **_k: FakeResponse(feed(body), url=BASE)) as transport:
+            session = opds.CatalogSession()
+            page, _url = session.search(BASE, "AUSTEN prejudice")
+            emma, _url = session.search(BASE, "Emma")
+        self.assertEqual([entry.title for entry in page.entries], ["Pride and Prejudice"])
+        self.assertEqual([entry.title for entry in emma.entries], ["Emma"])
+        self.assertIsNone(page.next_url)
+        self.assertEqual(transport.call_count, 1)
+
+    def test_partial_or_navigation_feeds_are_not_reported_as_searchable(self):
+        book = f'<entry><title>Emma</title><link rel="{ACQUIRE}" type="application/epub+zip" href="book.epub"/></entry>'
+        navigation = '<entry><title>More books</title><link rel="subsection" type="application/atom+xml" href="section"/></entry>'
+        for body in (book + '<link rel="next" href="?page=2"/>', book + navigation):
+            with self.subTest(body=body), patch.object(opds, "_open_url", side_effect=lambda *_a, **_k: FakeResponse(feed(body), url=BASE)) as transport:
+                with self.assertRaisesRegex(OPDSError, "does not offer OPDS search"):
+                    opds.CatalogSession().search(BASE, "Emma")
+                self.assertEqual(transport.call_count, 1)
+
+    def test_result_error_does_not_discard_discovered_template(self):
+        endpoint = "https://books.example.org/opds/search"
+        def request(address, *_args, **_kwargs):
+            if address == BASE:
+                return FakeResponse(feed('<link rel="search" href="search?q={searchTerms}"/>'), url=BASE)
+            if address == endpoint + "?q=missing":
+                raise OSError("Temporary endpoint failure")
+            self.assertEqual(address, endpoint + "?q=second")
+            return FakeResponse(feed('<entry><title>Second</title></entry>'), url=address)
+
+        with patch.object(opds, "_open_url", side_effect=request) as transport:
+            session = opds.CatalogSession()
+            with self.assertRaises(OPDSError):
+                session.search(BASE, "missing")
+            page, _url = session.search(BASE, "second")
+        self.assertEqual(page.entries[0].title, "Second")
+        self.assertEqual([call.args[0] for call in transport.call_args_list],
+                         [BASE, endpoint + "?q=missing", endpoint + "?q=second"])
 
 
 class DownloadTests(unittest.TestCase):

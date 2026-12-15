@@ -1,5 +1,26 @@
 # Release validation
 
+## Malferma Libro 0.7.0 · 15 December 2026
+
+The published upgrade baseline is `0.6.0-1`. Build
+[49602515254](https://github.com/gagafes/malferma-libro/actions/runs/49602515254)
+tested the candidate packages built from `7ef47179ec2992f2a9de8cb35b0505513bf68863`.
+
+| Check | Result and scope |
+| --- | --- |
+| Desktop | The maintainer confirmed that the supplied `0.7.0-1` DEB installed and restored the reading position after restarting the reader. |
+| DEB installation and upgrade | Debian 13 and Ubuntu 24.04 passed tests for installation and for upgrading a seeded library from `0.6.0-1`. |
+| RPM | Fedora 45 x86_64 installed the RPM with DNF, opened a book, and passed the targeted Markdown footnote and HiDPI illustration tests. |
+| GTK | 110 native GUI cases and 15 illustration cases at 200% in virtual X11 displays. |
+| Portable | AppImage and `.run` opened a book on x86_64 and aarch64. AppImage startup in native FUSE mode also passed on both architectures. |
+| Automated quality checks | [Pytest, Ruff, Bandit, Semgrep, and pip-audit](https://github.com/gagafes/malferma-libro/actions/runs/49602515431) passed on the same candidate. This is not a full native-dependency audit. |
+
+- Desktop-tested DEB SHA-256: `a3e2814d531b4f721d2dc71700b6d98cc600d8d2fca808a4923537772208634c`
+- Fedora-tested RPM SHA-256: `7addf11443d73b1e3d99c35c492fd4aeb94c647a60da6897a145e4841b20850d`
+
+The publishing workflow must verify the desktop-tested DEB digest again and
+run the checks on protected `main`. See the [release checklist](docs/RELEASE_CHECKLIST.md).
+
 ## Malferma Libro 0.6.0-1 · 12 December 2026
 
 The release series started from local41. The upgrade baseline is the published DEB 0.5.0-4.

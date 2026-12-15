@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import unicodedata
 from typing import Callable, Iterator
 
 
@@ -39,8 +40,46 @@ def _check_cancelled(cancelled: Callable[[], object] | None):
         raise SearchCancelled()
 
 
+def _without_marks(value):
+    return "".join(c for c in unicodedata.normalize("NFD", value.casefold())
+                   if not unicodedata.combining(c))
+
+
+def _accent_matches(text, query, cancelled):
+    """Keep only one chunk and its overlap, with original Unicode offsets."""
+    needle = _without_marks(query)
+    if not needle:
+        return
+    tail, offsets, resume = "", [], 0
+    for base in range(0, len(text), SEARCH_CHUNK_CHARS):
+        _check_cancelled(cancelled)
+        parts = [tail]
+        for index, char in enumerate(text[base:base + SEARCH_CHUNK_CHARS], base):
+            folded = char.lower() if char.isascii() else _without_marks(char)
+            parts.append(folded)
+            offsets.extend([index] * len(folded))
+        window = "".join(parts)
+        cursor = 0
+        while (at := window.find(needle, cursor)) >= 0:
+            start = offsets[at]
+            cursor = at + 1
+            if start < resume:
+                continue
+            cursor = at + len(needle)
+            end = offsets[cursor - 1] + 1
+            while end < len(text) and unicodedata.combining(text[end]):
+                if end % 4096 == 0:
+                    _check_cancelled(cancelled)
+                end += 1
+            resume = end
+            yield start, end
+        keep = max(0, len(window) - len(needle) + 1)
+        tail, offsets = window[keep:], offsets[keep:]
+    _check_cancelled(cancelled)
+
+
 def text_matches(
-    text: str, query: str, *, cancelled: Callable[[], object] | None = None,
+    text: str, query: str, *, cancelled: Callable[[], object] | None = None, ignore_diacritics=False,
 ) -> Iterator[tuple[int, int]]:
     """Yield non-overlapping casefold matches as original Unicode offsets.
 
@@ -52,6 +91,9 @@ def text_matches(
     """
     if not isinstance(query, str) or len(query) > MAX_QUERY_CHARS:
         raise ValueError("Search query must contain at most 512 characters")
+    if ignore_diacritics:
+        yield from _accent_matches(text, query, cancelled)
+        return
     folded_query = query.casefold()
     if not folded_query:
         return
@@ -105,6 +147,7 @@ def search_book(
     query: str,
     *,
     limit: int = DEFAULT_RESULT_LIMIT,
+    ignore_diacritics: bool = False,
     document=None,
     cancelled: Callable[[], object] | None = None,
     progress: Callable[[int, int], None] | None = None,
@@ -134,7 +177,7 @@ def search_book(
         except (OSError, ValueError):
             failures.append(index)
         else:
-            for start, end in text_matches(text, query, cancelled=cancelled):
+            for start, end in text_matches(text, query, cancelled=cancelled, ignore_diacritics=ignore_diacritics):
                 if len(matches) >= limit:
                     return SearchReport(tuple(matches), True, tuple(failures), scanned + 1)
                 matches.append(BookMatch(index, start, end, chapter.title, _snippet(text, start, end)))

@@ -13,7 +13,6 @@ import math
 import os
 from pathlib import Path
 import re
-import shutil
 import stat
 import struct
 import subprocess
@@ -22,7 +21,7 @@ import threading
 import zlib
 
 from .i18n import _
-from .native_process import run_native_command
+from .native_process import find_native_tool, run_native_command
 
 
 MAX_FILE_BYTES = 64 * 1024 * 1024
@@ -134,13 +133,9 @@ def _validate_container(data: bytes) -> None:
 
 
 def _engine(name: str) -> str:
-    packaged = Path("/usr/bin") / name
-    if packaged.is_file() and os.access(packaged, os.X_OK):
-        return str(packaged)
-    found = shutil.which(name)
-    if not found:
-        raise DjvuError(_engine_help())
-    return found
+    if program := find_native_tool(name):
+        return program
+    raise DjvuError(_engine_help())
 
 
 def _run(
@@ -275,6 +270,8 @@ class DjvuDocument:
         self._lock = threading.RLock()
         self._sizes: dict[int, tuple[float, float]] = {}
         self._text: OrderedDict[int, str] = OrderedDict()
+        self._links = OrderedDict()
+        self._page_ids = None
         count = _run(self.path, "djvused", ["-u", "-e", "n"]).decode("ascii", errors="replace").strip()
         try:
             self.page_count = int(count)
@@ -301,6 +298,8 @@ class DjvuDocument:
         with self._lock:
             relocated._sizes = dict(self._sizes)
             relocated._text = OrderedDict(self._text)
+            relocated._links = OrderedDict(self._links)
+            relocated._page_ids = self._page_ids
         relocated._lock = threading.RLock()
         return relocated
 
@@ -324,6 +323,40 @@ class DjvuDocument:
             with self._lock:
                 self._sizes[index] = size
         return size
+
+    def page_links(self, index: int):
+        """Read merged page/link annotations in reader coordinates."""
+        from .djvu_links import parse_links
+
+        self._check_index(index)
+        with self._lock:
+            if index in self._links:
+                self._links.move_to_end(index)
+                return self._links[index]
+        data = _run(self.path, "djvused", ["-u", "-e", f"select {index + 1}; print-merged-ant"])
+        result = parse_links(data, index, self.page_count, self.page_size(index), self._page_index_for_id) if data.strip() else ()
+        with self._lock:
+            self._links[index] = result
+            while len(self._links) > 8:
+                self._links.popitem(last=False)
+        return result
+
+    def _page_index_for_id(self, identifier):
+        with self._lock:
+            if self._page_ids is None:
+                try:
+                    rows = _run(self.path, "djvused", ["-u", "-e", "ls"], limit=2 * 1024 * 1024)
+                except DjvuError:
+                    # Named targets are optional; retain numeric and web links.
+                    rows = b""
+                pages = {}
+                for line in rows.decode("utf-8", errors="replace").splitlines():
+                    if match := re.match(r"^\s*([0-9]{1,5})\s+P\s+[0-9]+\s+(.*)$", line):
+                        page = int(match[1]) - 1
+                        if 0 <= page < self.page_count:
+                            pages[match[2].split(" T=", 1)[0].strip()] = page
+                self._page_ids = pages
+            return self._page_ids.get(identifier)
 
     def page_text(self, index: int) -> str:
         self._check_index(index)

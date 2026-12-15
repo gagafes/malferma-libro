@@ -10,10 +10,12 @@ from bisect import bisect_left, bisect_right
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from itertools import groupby
 import weakref
 
 from .illustrations import TextImageOffsets, decode_illustration
 from .live_i18n import localized as _
+from .textlayout import first_strong_direction
 
 
 _picture_type = None
@@ -59,6 +61,22 @@ class IllustrationUIMixin:
     _ILLUSTRATION_RESIDENT_LIMIT = 8
 
     def init_illustration_ui(self):
+        from gi.repository import Gtk
+        from .page_text_view import FIGURE_KEEP_TAG
+
+        self._caption_short = self.buffer.create_tag("illustration-caption-short", scale=0.9,
+                                                     indent=0, pixels_above_lines=2,
+                                                     pixels_below_lines=8,
+                                                     justification=Gtk.Justification.CENTER)
+        self._caption_long = self.buffer.create_tag("illustration-caption-long", scale=0.9,
+                                                    indent=0, pixels_above_lines=2,
+                                                    pixels_below_lines=8,
+                                                    justification=Gtk.Justification.LEFT)
+        self._caption_image = self.buffer.create_tag("illustration-captioned-image", indent=0,
+                                                     pixels_below_lines=0,
+                                                     justification=Gtk.Justification.CENTER)
+        self._caption_keep = self.buffer.create_tag(FIGURE_KEEP_TAG)
+        self._caption_gap = self.buffer.create_tag("illustration-caption-gap", invisible=True)
         self._illustrations_closed = False
         self._illustration_generation = 0
         self._illustration_viewer_generation = 0
@@ -68,6 +86,7 @@ class IllustrationUIMixin:
         self._illustration_running = {}
         self._illustration_scan_source = None
         self._illustration_layout_key = None
+        self._has_metadata_captions = False
         self._illustration_viewer = None
         self._illustration_viewer_state = None
         self._reader_image_offsets = TextImageOffsets(0, ())
@@ -89,12 +108,26 @@ class IllustrationUIMixin:
         self._illustration_anchor_offsets.clear()
         self._illustration_resident.clear()
         self._illustration_layout_key = None
+        self._has_metadata_captions = False
         # Do not forget running futures: rapid navigation must not enqueue an
         # unbounded number of stale image decodes behind the two workers.
         self._reader_image_offsets = TextImageOffsets(0, ())
 
+    @staticmethod
+    def _illustration_caption_label(text):
+        from gi.repository import Gtk, Pango
+
+        short = len(text) <= 56
+        label = Gtk.Label(label=text, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
+                          max_width_chars=72, xalign=0.5 if short else 0,
+                          justify=Gtk.Justification.CENTER if short else Gtk.Justification.LEFT)
+        label.set_direction(Gtk.TextDirection.RTL if first_strong_direction(text) == "rtl"
+                            else Gtk.TextDirection.LTR)
+        label.add_css_class("illustration-metadata-caption")
+        return label
+
     def illustration_widgets(self, reference):
-        from gi.repository import Gtk
+        from gi.repository import Gtk, Pango
         from .app import accessible_label, bind
 
         picture = _sized_picture(can_shrink=True, content_fit=Gtk.ContentFit.CONTAIN)
@@ -106,9 +139,18 @@ class IllustrationUIMixin:
         stack.add_named(placeholder, "placeholder")
         stack.add_named(picture, "picture")
         stack.set_visible_child_name("placeholder")
-        control = Gtk.Button(child=stack, has_frame=False)
+        content = stack
+        if reference.caption_text:
+            stack.set_halign(Gtk.Align.CENTER)
+            content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3)
+            content.append(stack)
+            caption = self._illustration_caption_label(reference.caption_text)
+            caption.set_lines(4)
+            caption.set_ellipsize(Pango.EllipsizeMode.END)
+            content.append(caption)
+        control = Gtk.Button(child=content, has_frame=False)
         control.add_css_class("flat")
-        caption = reference.alt or _("Illustration")
+        caption = reference.alt or reference.caption_text or _("Illustration")
         accessible_label(control, caption)
         bind(control, tooltip_text=caption)
         bind(picture, alternative_text=caption)
@@ -127,7 +169,9 @@ class IllustrationUIMixin:
                 item.copies.append((control, picture, placeholder))
                 width, height = getattr(item.picture, "display_size", (1, 1))
                 picture.set_display_size(width, height)
-                control.get_child().set_size_request(width, height)
+                picture.get_parent().set_size_request(width, height)
+                if item.reference.caption_text and self._illustration_layout_key:
+                    control.get_child().get_last_child().set_size_request(self._illustration_layout_key[0], -1)
                 self.paint_inline_picture(item, control, picture, placeholder, item.picture.get_paintable())
 
     @staticmethod
@@ -139,56 +183,125 @@ class IllustrationUIMixin:
             accessible_label(control, _("Illustration unavailable"))
             bind(control, tooltip_text=_("Illustration unavailable"))
         picture.set_paintable(texture)
-        control.get_child().set_visible_child_name("placeholder" if texture is None else "picture")
+        picture.get_parent().set_visible_child_name("placeholder" if texture is None else "picture")
 
     def paint_inline_illustration(self, item, texture):
         for control, picture, placeholder in ((item.button, item.picture, item.placeholder), *item.copies):
             self.paint_inline_picture(item, control, picture, placeholder, texture)
 
-    def set_chapter_illustrations(self, images):
-        text_length = len(self.buffer.get_text(self.buffer.get_start_iter(),
-                                              self.buffer.get_end_iter(), True))
+    def set_chapter_illustrations(self, images, text, display_inserts=()):
+        text_length = self._reader_image_offsets.text_length
         references = sorted((image for image in images
-                             if 0 <= image.offset <= text_length), key=lambda image: image.offset)
-        references = references[:2048]
-        self._reader_image_offsets = TextImageOffsets(text_length,
-                                                     [image.offset for image in references])
-        for index, reference in enumerate(references):
-            offset = reference.offset + index
-            anchor = self.buffer.create_child_anchor(self.buffer.get_iter_at_offset(offset))
+                             if 0 <= image.offset <= text_length), key=lambda image: image.offset)[:2048]
+        # Cosmetic paragraph breaks are positions in the display buffer only;
+        # the source markers, bookmarks and search still count book characters.
+        inserts = []
+        self._has_metadata_captions = any(reference.caption_text for reference in references)
+        for offset, entries in groupby(references, key=lambda reference: reference.offset):
+            group = tuple(entries)
+            if (any(r.caption and offset == r.caption[1] for r in group)
+                    or (group[0].caption_text and offset and text[offset - 1] != "\n")):
+                inserts.append((offset, None))
+            for index, reference in enumerate(group):
+                if index and (reference.caption_text or group[index - 1].caption_text):
+                    inserts.append((offset, None))
+                inserts.append((offset, reference))
+            if (any(r.caption and offset == r.caption[0] for r in group)
+                    or (group[-1].caption_text and offset < text_length and text[offset] != "\n")):
+                inserts.append((offset, None))
+        extra_runs = [(offset, len(content)) for offset, content in display_inserts]
+        self._reader_image_offsets = TextImageOffsets(text_length, [offset for offset, _reference in inserts],
+                                                      extra_runs)
+        inserts.extend(display_inserts)
+        inserts.sort(key=lambda pair: pair[0])
+        added = 0
+        for offset, reference in inserts:
+            offset += self._reader_prefix_length + added
+            position = self.buffer.get_iter_at_offset(offset)
+            if reference is None or isinstance(reference, str):
+                content = "\n" if reference is None else reference
+                self.buffer.insert(position, content)
+                added += len(content)
+                continue
+            anchor = self.buffer.create_child_anchor(position)
+            added += 1
             control, picture, placeholder = self.illustration_widgets(reference)
             item = _InlineWidget(reference, anchor, control, picture, placeholder)
             self.text_view.add_child_at_anchor(control, anchor)
             self._illustration_items.append(item)
             self._illustration_anchor_offsets.append(offset)
+        self._style_illustration_captions(text)
         self.sync_illustration_columns()
         self.update_illustration_layout()
         self.schedule_illustration_scan()
 
+    def _style_illustration_captions(self, text):
+        for item in self._illustration_items:
+            if not (item.reference.caption or item.reference.caption_text):
+                continue
+            anchor = self.buffer.get_iter_at_child_anchor(item.anchor)
+            after_anchor = anchor.copy()
+            after_anchor.forward_char()
+            if anchor.starts_line() and after_anchor.ends_line():
+                self.buffer.apply_tag(self._caption_image, anchor, after_anchor)
+            if not item.reference.caption:
+                continue
+            start, end = item.reference.caption
+            # Do not let a before-image display newline become part of the
+            # caption range. It lives on the presentation side of the mapping.
+            begin = self.reader_iter_at_offset(start, after_images=True)
+            finish = self.reader_iter_at_offset(end)
+            short = end - start <= 56 and "\n" not in text[start:end]
+            tag = self._caption_short if short else self._caption_long
+            self.buffer.apply_tag(tag, begin, finish)
+            offset = item.reference.offset
+            if 0 <= start - offset <= 2 and not text[offset:start].strip():
+                if text[offset:start] == "\n\n":
+                    self.buffer.apply_tag(self._caption_gap,
+                                          self.reader_iter_at_offset(start - 1),
+                                          self.reader_iter_at_offset(start))
+                self.buffer.apply_tag(self._caption_keep, anchor, finish)
+            elif 0 <= offset - end <= 2 and not text[end:offset].strip():
+                self.buffer.apply_tag(self._caption_keep, begin, after_anchor)
+
     def update_illustration_layout(self):
+        from gi.repository import Gtk
+
         if self._illustrations_closed or not self._illustration_items:
             return
         width = max(24, self.text_view.get_width() - self.text_view.get_left_margin()
                     - self.text_view.get_right_margin() - 24)
         scale = max(1, self.text_view.get_scale_factor())
-        key = width, scale
+        height = self.text_view.get_height() if self._has_metadata_captions else 0
+        key = width, scale, height, self.library.settings["font_size"] if height else 0
         if key == self._illustration_layout_key:
             return
         self._illustration_layout_key = key
-        self._illustration_resident.clear()
-        for item in self._illustration_items:
+        for index, item in enumerate(self._illustration_items):
             image = item.reference.image
-            factor = min(1.0, width / max(1, image.width), 900 / max(1, image.height))
+            widgets = ((item.button, item.picture, item.placeholder), *item.copies)
+            if item.reference.caption_text:
+                for control, _picture, _placeholder in widgets:
+                    control.get_child().get_last_child().set_size_request(width, -1)
+            max_height = 900
+            if height > 0 and item.reference.caption_text:
+                label = item.button.get_child().get_last_child()
+                caption_height = label.measure(Gtk.Orientation.VERTICAL, width)[1]
+                max_height = min(max_height, max(24, height - caption_height - 24))
+            factor = min(1.0, width / max(1, image.width), max_height / max(1, image.height))
             logical_width = max(1, round(image.width * factor))
             logical_height = max(1, round(image.height * factor))
-            for control, picture, _placeholder in ((item.button, item.picture, item.placeholder), *item.copies):
+            for _control, picture, _placeholder in widgets:
                 picture.set_display_size(logical_width, logical_height)
-                control.get_child().set_size_request(logical_width, logical_height)
+                picture.get_parent().set_size_request(logical_width, logical_height)
             # Each thumbnail is at most 4 MP; the cache also has a total budget.
             pixel_factor = min(scale, 2048 / logical_width, 2048 / logical_height)
-            item.target = (max(1, round(logical_width * pixel_factor)),
-                           max(1, round(logical_height * pixel_factor)))
-            self.paint_inline_illustration(item, None)
+            target = (max(1, round(logical_width * pixel_factor)),
+                      max(1, round(logical_height * pixel_factor)))
+            if target != item.target:
+                item.target = target
+                self._illustration_resident.pop(index, None)
+                self.paint_inline_illustration(item, None)
         self.schedule_illustration_scan()
 
     def schedule_illustration_scan(self, *_args):
@@ -284,6 +397,7 @@ class IllustrationUIMixin:
                 if state is not None:
                     if pixbuf is not None:
                         state["picture"].set_paintable(Gdk.Texture.new_for_pixbuf(pixbuf))
+                        state["save_button"].set_sensitive(True)
                     else:
                         bind(self._illustration_viewer, title=_("Illustration unavailable"))
         elif request[1] == self._illustration_generation:
@@ -311,7 +425,7 @@ class IllustrationUIMixin:
 
     def open_illustration(self, reference):
         from gi.repository import Adw, Gdk, Gtk
-        from .app import accessible_label, bind
+        from .app import accessible_label, bind, button
 
         if self._illustrations_closed:
             return
@@ -323,16 +437,37 @@ class IllustrationUIMixin:
         toolbar.add_top_bar(header)
         picture = _sized_picture(can_shrink=True, content_fit=Gtk.ContentFit.CONTAIN,
                                  halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
-        bind(picture, alternative_text=reference.alt or _("Illustration"))
+        bind(picture, alternative_text=reference.alt or reference.caption_text or _("Illustration"))
         scroller = Gtk.ScrolledWindow(has_frame=False)
         scroller.set_child(picture)
-        toolbar.set_content(scroller)
+        overlay = Adw.ToastOverlay(child=scroller)
+        toolbar.set_content(overlay)
+        caption = None
+        if reference.caption_text:
+            caption = self._illustration_caption_label(reference.caption_text)
+            caption.set_selectable(True)
+            caption.set_margin_start(12)
+            caption.set_margin_end(12)
+            caption.set_margin_top(6)
+            caption.set_margin_bottom(6)
+            caption_scroll = Gtk.ScrolledWindow(child=caption, max_content_height=144,
+                                                propagate_natural_height=True,
+                                                hscrollbar_policy=Gtk.PolicyType.NEVER)
+            toolbar.add_bottom_bar(caption_scroll)
         window.set_content(toolbar)
         percentage = Gtk.Label(label="100 %")
         header.pack_end(percentage)
-        state = {"image": reference.image, "picture": picture, "scroller": scroller,
+        save_button = button(_("Save"), self._choose_illustration_destination,
+                             tooltip=_("Save illustration…"), icon="document-save-symbolic")
+        save_button.set_sensitive(False)
+        header.pack_end(save_button)
+        number = next((index for index, item in enumerate(self._illustration_items, 1)
+                       if item.reference is reference), 1)
+        state = {"image": reference.image, "picture": picture, "scroller": scroller, "caption": caption,
                  "zoom": 1.0, "fit": True, "size": None, "requested": False,
-                 "percentage": percentage, "tick": None}
+                 "percentage": percentage, "tick": None, "overlay": overlay,
+                 "save_button": save_button, "save_chooser": None, "save_cancel": None,
+                 "save_stem": f"illustration-{self.chapter_index + 1}-{number}"}
         self._illustration_viewer = window
         self._illustration_viewer_state = state
         for icon, caption, callback in (
@@ -351,6 +486,11 @@ class IllustrationUIMixin:
                 return True
             if modifiers & (Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SUPER_MASK):
                 return False
+            if (Gdk.keyval_to_lower(keyval) == Gdk.KEY_s
+                    and modifiers & Gdk.ModifierType.CONTROL_MASK
+                    and not modifiers & Gdk.ModifierType.SHIFT_MASK):
+                self._choose_illustration_destination()
+                return True
             if keyval in (Gdk.KEY_plus, Gdk.KEY_equal, Gdk.KEY_KP_Add):
                 self._zoom_illustration(1.25)
             elif keyval in (Gdk.KEY_minus, Gdk.KEY_KP_Subtract):
@@ -368,6 +508,68 @@ class IllustrationUIMixin:
         state["tick"] = scroller.add_tick_callback(self._illustration_viewer_tick)
         window.present()
         self.schedule_illustration_scan()
+
+    def _choose_illustration_destination(self, *_args):
+        from gi.repository import Adw, Gio, GLib, Gtk, Pango
+        from .app import bind, translated
+
+        state = self._illustration_viewer_state
+        if state is None or not state["save_button"].get_sensitive():
+            return
+        image = state["image"]
+        suffix = {"png": "png", "jpeg": "jpg", "webp": "webp"}[image.kind]
+        window = self._illustration_viewer
+        chooser = translated(Gtk.FileChooserNative, title=_("Save illustration…"), transient_for=window,
+                             modal=True, action=Gtk.FileChooserAction.SAVE,
+                             accept_label=_("Save"), cancel_label=_("Cancel"))
+        chooser.set_current_name(f'{state["save_stem"]}.{suffix}')
+        state["save_chooser"] = chooser
+        state["save_button"].set_sensitive(False)
+
+        def completed(file, result, _user_data):
+            try:
+                file.replace_contents_finish(result)
+            except GLib.Error as error:
+                if state is self._illustration_viewer_state:
+                    dialog = translated(Adw.MessageDialog, transient_for=window, modal=True,
+                                        destroy_with_parent=True, heading=_("Could not save the illustration."))
+                    details = Gtk.Label(label=error.message, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
+                                        max_width_chars=42, selectable=True, xalign=0)
+                    dialog.set_extra_child(details)
+                    dialog.add_response("close", str(_("Close")))
+                    dialog.set_default_response("close")
+                    dialog.set_close_response("close")
+                    dialog.connect("response", lambda alert, _response: alert.destroy())
+                    dialog.present()
+            else:
+                if state is self._illustration_viewer_state:
+                    caption = _("Illustration saved.")
+                    state["overlay"].add_toast(bind(Adw.Toast.new(str(caption)), title=caption))
+            finally:
+                state["save_cancel"] = None
+                if state is self._illustration_viewer_state:
+                    state["save_button"].set_sensitive(True)
+
+        def selected(dialog, response):
+            file = dialog.get_file() if response == Gtk.ResponseType.ACCEPT else None
+            state["save_chooser"] = None
+            dialog.destroy()
+            if state is not self._illustration_viewer_state:
+                return
+            if file is None:
+                state["save_button"].set_sensitive(True)
+                return
+            # The save chooser confirms existing targets. Write the validated
+            # book image, not the scaled viewer texture or a re-encoded copy.
+            # Replace a selected symlink itself instead of following its target.
+            state["save_cancel"] = Gio.Cancellable()
+            file.replace_contents_bytes_async(
+                GLib.Bytes.new(image.data), None, False, Gio.FileCreateFlags.REPLACE_DESTINATION,
+                state["save_cancel"], completed, None,
+            )
+
+        chooser.connect("response", selected)
+        chooser.show()
 
     def _zoom_illustration(self, factor):
         state = self._illustration_viewer_state
@@ -417,6 +619,12 @@ class IllustrationUIMixin:
             self._illustration_viewer_generation += 1
             self._illustration_viewer = None
             self._illustration_viewer_state = None
+            if state is not None:
+                if state["save_chooser"] is not None:
+                    state["save_chooser"].destroy()
+                    state["save_chooser"] = None
+                if state["save_cancel"] is not None:
+                    state["save_cancel"].cancel()
         return False
 
     def _close_illustration_viewer(self):
