@@ -2236,12 +2236,40 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         anchor = min(max(0, chapter), len(book.chapters) - 1)
         if self.is_paged():
             chapter = anchor // self.reading_spread_size() * self.reading_spread_size()
-        self.display_chapter(chapter, offset, save=False, layout_anchor=anchor)
-        self.refresh_bookmarks()
-        self.update_header()
-        self.focus_reading_surface()
-        if not self.is_paged():
-            self.set_status(_("Book opened. Your reading position is saved automatically."))
+        def show_contents():
+            self.display_chapter(chapter, offset, save=False, layout_anchor=anchor)
+            self.refresh_bookmarks()
+            self.update_header()
+            self.focus_reading_surface()
+            if not self.is_paged():
+                self.set_status(_("Book opened. Your reading position is saved automatically."))
+
+        if was_paged and not self.is_paged():
+            # GtkScrolledWindow has just replaced its raster viewport with
+            # GtkTextView. Let the empty text viewport receive an allocation
+            # before inserting the chapter; an unresolved bottom during its
+            # first snapshot makes GTK walk to the end of a long buffer.
+            self.chapter_index = self._layout_page_anchor = anchor
+            self._pending_offset = max(0, min(offset, len(book.chapters[anchor].text)))
+            self.set_reader_text("")
+            serial = self._restore_serial
+            allocated = False
+
+            def show_after_allocation(view, _clock):
+                nonlocal allocated
+                if self._closing or serial != self._restore_serial or self.book is not book:
+                    return GLib.SOURCE_REMOVE
+                if not view.get_mapped() or min(view.get_width(), view.get_height()) <= 0:
+                    return GLib.SOURCE_CONTINUE
+                if not allocated:
+                    allocated = True
+                    return GLib.SOURCE_CONTINUE
+                show_contents()
+                return GLib.SOURCE_REMOVE
+
+            self.text_view.add_tick_callback(show_after_allocation)
+        else:
+            show_contents()
 
     def reader_iter_at_offset(self, offset, *, after_images=False):
         """Translate stable book positions to the buffer's image-anchor positions."""

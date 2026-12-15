@@ -1384,6 +1384,68 @@ class ReaderInterfaceTests(unittest.TestCase):
         saved = reopened.last_opened_book()["bookmarks"][0]
         self.assertEqual((saved["offset"], saved["note"]), (bookmark, "Keep this note"))
 
+    @unittest.skipUnless(shutil.which("pdfinfo") and shutil.which("pdftoppm"), "Poppler is unavailable")
+    def test_first_text_frame_after_pdf_does_not_span_the_entire_book(self):
+        from sys import _getframe
+
+        from malferma_libro.books import load_book
+        from test_books import write_epub
+        from test_document_links import linked_pdf
+
+        window = self.window
+        window.set_default_size(1100, 720)
+
+        def open_path(path):
+            book = load_book(path)
+            record = self.library.import_book(path, book)
+            window.show_book(record, book)
+            for _attempt in range(60):
+                self.pump(0.06)
+                if not window._restoring and (not window.is_paged() or window._document_ready):
+                    return
+            self.fail(f"Book did not settle: {path.name}")
+
+        paragraph = ("каменная арка ведёт через двор к библиотеке. "
+                     "Читатель сверяет примечания, перелистывает страницу и отмечает важный отрывок. ")
+        body = "".join(f"<p>{i:05d} {paragraph}</p>" for i in range(220))
+        epub = write_epub(self.root / "before.epub", overrides={
+            "OPS/chapter.xhtml": f"<html><body><h1>Chapter</h1>{body}</body></html>",
+        })
+        open_path(epub)
+        self.assertTrue(window.text_view.get_mapped())
+        pdf = linked_pdf(self.root / "switch.pdf")
+        open_path(pdf)
+        window.move_reading_spread(1)
+        for _attempt in range(60):
+            self.pump(0.06)
+            if window._document_ready and not window._restoring and window.chapter_index == 1:
+                break
+        self.assertEqual(window.chapter_index, 1)
+        self.assertTrue(window._document_ready)
+
+        text = self.root / "large.txt"
+        text.write_text("".join(f"{i:05d} {paragraph}\n\n" for i in range(10_000)), encoding="utf-8")
+        view = window.text_view
+        original = view.page_lines
+        visible_ranges = []
+
+        def observe():
+            first, last, top, bottom = original()
+            if (_getframe(1).f_code.co_name == "do_snapshot"
+                    and bottom > top and window.book.format == "TXT"):
+                visible_ranges.append((first.get_offset(), last.get_offset()))
+            return first, last, top, bottom
+
+        with patch.object(view, "page_lines", new=observe):
+            open_path(text)
+            self.pump(0.25)
+        self.assertTrue(visible_ranges)
+        self.assertLess(max(last - first for first, last in visible_ranges), 5_000,
+                        f"A viewport near the start must not include the chapter tail: {visible_ranges[:20]}")
+        self.assertEqual(window.current_offset(), 0)
+        self.assertIs(window.reader_scroll.get_child(), view)
+        self.assertIs(view.get_buffer(), window.buffer)
+
     def test_resize_round_trip_preserves_first_line_without_queued_scroll(self):
         self.open_text_book(repetitions=2000)
         window = self.window
