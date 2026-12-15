@@ -427,6 +427,12 @@ class PageNumberMixin:
         geometry = self.text_geometry()
         if min(geometry[:2]) <= 0 or (geometry == self._text_geometry and not self._text_realign_pending):
             return
+        if self.text_view.continuous_scroll and geometry == self._text_geometry:
+            # GTK is validating more content at the existing viewport size,
+            # not resizing the page. Do not snap pixel motion back to a
+            # text line (an illustration can occupy hundreds of pixels).
+            self._text_realign_pending = False
+            return
         if self._reader_visible_anchor is None:
             self.remember_text_top()
         anchor = self._reader_visible_anchor

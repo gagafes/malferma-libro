@@ -605,6 +605,8 @@ Strg-Taste, Shift der Umschalttaste.
 | Ctrl+? (Ctrl+Shift+/) | Tastaturbefehle anzeigen |
 | Ctrl+Q | Hauptfenster schließen |
 
+Automatisches Scrollen beginnt mit 9 Pixeln pro Sekunde. Die Geschwindigkeit lässt sich währenddessen im Menü ändern.
+
 In der Leseansicht blättern die Pfeiltasten auch nach einem Klick auf eine
 Schaltfläche, einen Eintrag im Inhaltsverzeichnis oder den Seitenregler.
 In Eingabefeldern, offenen Menüs und Dialogen funktionieren sie wie gewohnt.

@@ -130,7 +130,7 @@ class PageTextView(Gtk.TextView):
         last = self.display_line_start(visible.x, bottom - 1)
         first_position = self.get_iter_location(first)
         last_position = self.get_iter_location(last)
-        if self.whole_lines:
+        if self.whole_lines and not self.continuous_scroll:
             # A single oversized line (for example an inline illustration)
             # still needs a visible page and must allow a forward turn.
             if first_position.y < top and first.compare(last) < 0:
@@ -140,10 +140,9 @@ class PageTextView(Gtk.TextView):
                 bottom = max(top, last_position.y)
             elif not self.forward_display_line(last):
                 last = self.get_buffer().get_end_iter()
-            if not self.continuous_scroll:
-                group = self.keep_group_before_break(first, last, visible.height)
-                if group is not None:
-                    return first, group, top, max(top, self.get_iter_location(group).y)
+            group = self.keep_group_before_break(first, last, visible.height)
+            if group is not None:
+                return first, group, top, max(top, self.get_iter_location(group).y)
         elif not self.forward_display_line(last):
             last = self.get_buffer().get_end_iter()
         return first, last, top, bottom
@@ -173,7 +172,9 @@ class PageTextView(Gtk.TextView):
         return candidate
 
     def do_snapshot(self, snapshot):
-        if not self.whole_lines:
+        # Continuous motion must show the visible part of each line. A
+        # whole-line clip makes a tall illustration vanish at either edge.
+        if not self.whole_lines or self.continuous_scroll:
             Gtk.TextView.do_snapshot(self, snapshot)
             return
         _first, _last, top, bottom = self.page_lines()

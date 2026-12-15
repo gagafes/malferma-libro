@@ -87,6 +87,50 @@ class IllustrationInterfaceTests(unittest.TestCase):
         self.window.show_book(record, book)
         self.pump()
 
+    def test_auto_scroll_keeps_partly_visible_tall_illustration_on_screen(self):
+        from malferma_libro.illustrations import InlineImage
+
+        window = self.window
+        window.set_default_size(700, 500)
+        window.page_layout_selector.set_selected(0)
+        prefix = "A paragraph before the illustration.\n\n" * 22
+        text = prefix + "A paragraph after the illustration.\n\n" * 24
+        self.open_book(text, [InlineImage(len(prefix), self.image(210, 900))])
+        self.wait_for(lambda: not window._restoring and bool(window._illustration_resident))
+        view = window.text_view
+        item = window._illustration_items[0]
+        anchor = window.buffer.get_iter_at_child_anchor(item.anchor)
+        image_line = view.get_iter_location(anchor)
+        viewport = view.get_visible_rect()
+        self.assertGreater(image_line.height, viewport.height)
+        adjustment = window.reader_scroll.get_vadjustment()
+        window.toggle_auto_scroll()
+        self.pump()
+        # Focus and footer changes are complete; position 120 visible pixels
+        # of the actual image at the bottom of the viewport.
+        viewport = view.get_visible_rect()
+        image_line = view.get_iter_location(anchor)
+        adjustment.set_value(adjustment.get_value() + image_line.y - viewport.y - viewport.height + 120)
+        before = adjustment.get_value()
+        self.pump(0.60)
+        # Subpixel requests may be rounded away repeatedly at 200%.
+        self.assertGreater(adjustment.get_value() - before, 2)
+        self.assertIsNotNone(window._auto_scroll_tick)
+        viewport = view.get_visible_rect()
+        image_line = view.get_iter_location(anchor)
+        self.assertLess(viewport.y, image_line.y)
+        self.assertGreater(viewport.y + viewport.height, image_line.y)
+        self.assertLess(viewport.y + viewport.height, image_line.y + image_line.height)
+        self.assertEqual(view.page_lines()[2:], (viewport.y, viewport.y + viewport.height))
+        window.toggle_auto_scroll()
+        paused = adjustment.get_value()
+        self.pump()
+        self.assertEqual(adjustment.get_value(), paused)
+        self.assertEqual(view.page_lines()[2:], (viewport.y, viewport.y + viewport.height))
+        window.manual_scroll()
+        self.assertLess(view.page_lines()[3], viewport.y + viewport.height,
+                        "Paged reading still clips the partial line")
+
     def test_caption_has_own_line_without_shifting_book_offsets(self):
         from malferma_libro.illustrations import InlineImage
 

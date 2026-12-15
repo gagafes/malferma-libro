@@ -520,6 +520,8 @@ a book open.
 | Ctrl+? (Ctrl+Shift+/) | Show keyboard shortcuts |
 | Ctrl+Q | Close the main window |
 
+Auto-scroll starts at 9 pixels per second. Adjust the speed in the auto-scroll menu while it is running.
+
 In Reading, the arrow keys turn pages even after you click a toolbar button,
 a contents entry or the page slider. Text fields, open menus and dialogs keep
 their usual arrow keys. Focus the reading area to use the other navigation keys.

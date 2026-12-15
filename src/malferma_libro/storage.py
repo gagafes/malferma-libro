@@ -61,7 +61,6 @@ PAGE_TURN_DURATIONS_US = {"off": 0, "fast": 240_000, "smooth": 380_000, "slow": 
 DEFAULT_SETTINGS = {
     "page_turn_animation": "smooth",
     "font_size": 20,
-    "auto_scroll_speed": 36,
     "theme": "system",
     "reader_page_color": "",
     "reader_surround_color": "",
@@ -109,9 +108,8 @@ def _normalize_settings(settings: dict[str, Any]) -> dict[str, Any]:
     settings = DEFAULT_SETTINGS | settings
     if type(settings["font_size"]) is not int or settings["font_size"] <= 0:
         raise LibraryError(_("Invalid font size."))
-    scroll_speed = settings["auto_scroll_speed"]
-    settings["auto_scroll_speed"] = (max(8, min(160, scroll_speed)) if type(scroll_speed) is int
-                                     else DEFAULT_SETTINGS["auto_scroll_speed"])
+    # Auto-scroll speed is session-local and resets on each start.
+    settings.pop("auto_scroll_speed", None)
     settings["font_size"] = max(FONT_SIZE_MIN, min(FONT_SIZE_MAX, settings["font_size"]))
     for key, allowed in (
         ("page_turn_animation", PAGE_TURN_DURATIONS_US),

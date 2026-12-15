@@ -2144,7 +2144,6 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
                 self.font_selector.set_selected(self.font_keys.index(settings["font_family"]))
                 self.brightness.set_value(settings["brightness"] * 100)
                 self.page_contrast.set_value(settings["page_contrast"])
-                self.auto_scroll_speed.set_value(settings["auto_scroll_speed"])
                 self.reader_width.set_value(settings["reader_width"])
                 self.speech_language.set_selected(SPEECH_LANGUAGE_CODES.index(settings["speech_language"]))
                 self.speech_rate.set_value(settings["speech_rate"] / 1.8)
