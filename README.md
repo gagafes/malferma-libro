@@ -4,7 +4,7 @@ Free GTK 4 ebook reader for Linux, with DEB packages for Debian 13 and Ubuntu 24
 
 **Formats** · EPUB, MOBI (DRM-free), FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, XHTML, Markdown and CBZ.
 
-## What's new in 0.7
+## What's new in 0.7.0
 
 Reading keeps its place more reliably when you resize the window or reopen an EPUB. PDF and DjVu support embedded links, and EPUB and FB2 illustrations can be saved from the viewer. The online library has one search control for one source or all sources. Library backups are ZIP archives; existing TAR backups can still be restored.
 
