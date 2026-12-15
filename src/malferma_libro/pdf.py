@@ -1,8 +1,8 @@
 """Lazy PDF metadata, text and original-layout rendering through Poppler.
 
 No GTK objects or PDF executable content are evaluated by the reader.  Each
-operation invokes one of Debian's ``poppler-utils`` programs without a shell,
-on a single local document and (for text/rendering) a single requested page.
+operation invokes a bounded Poppler helper without a shell, for a single
+local document and (for text/rendering/link maps) a single requested page.
 Page indices are zero based; page sizes use PDF points at 72 points per inch.
 Saved reading positions belong to the viewport, not to extracted text offsets.
 """
@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from dataclasses import dataclass
+import json
 import math
 import os
 from pathlib import Path
@@ -19,11 +20,13 @@ import shutil
 import stat
 import struct
 import subprocess
+import sys
 import tempfile
 import threading
 
 from .i18n import _
 from .native_process import run_native_command
+from .document_links import checked_link
 
 
 MAX_FILE_BYTES = 64 * 1024 * 1024
@@ -159,6 +162,7 @@ class PdfDocument:
             raise PdfError(_("Invalid PDF password"))
         self._password = password
         self._sizes: dict[int, tuple[float, float]] = {}
+        self._rotations: dict[int, int] = {}
         self._text: OrderedDict[int, str] = OrderedDict()
         self._lock = threading.RLock()
         info = self._info()
@@ -177,6 +181,8 @@ class PdfDocument:
         self.title = fields.get("Title", "").strip() or self.path.stem
         self.author = fields.get("Author", "").strip()
         self._sizes[0] = _size_from_info(info)
+        match = _PAGE_ROTATION.search(info)
+        self._rotations[0] = int(match.group(1)) % 360 if match else 0
 
     def with_path(self, path: Path | str) -> PdfDocument:
         """Relocate metadata to the caller's identical managed copy, without CLI.
@@ -197,6 +203,7 @@ class PdfDocument:
         relocated.page_count = self.page_count
         with self._lock:
             relocated._sizes = dict(self._sizes)
+            relocated._rotations = dict(self._rotations)
             relocated._text = OrderedDict(self._text)
         relocated._lock = threading.RLock()
         return relocated
@@ -221,10 +228,40 @@ class PdfDocument:
         with self._lock:
             size = self._sizes.get(index)
         if size is None:
-            size = _size_from_info(self._info(index))
+            info = self._info(index)
+            size = _size_from_info(info)
+            match = _PAGE_ROTATION.search(info)
             with self._lock:
                 self._sizes[index] = size
+                self._rotations[index] = int(match.group(1)) % 360 if match else 0
         return size
+
+    def page_rotation(self, index: int) -> int:
+        self.page_size(index)
+        with self._lock:
+            return self._rotations.get(index, 0)
+
+    def page_links(self, index: int) -> tuple:
+        """Read one page's clickable regions, without touching its raster."""
+        self._check_index(index)
+        with tempfile.TemporaryFile() as request, tempfile.TemporaryFile() as response:
+            request.write(json.dumps([index, self._password]).encode())
+            request.seek(0)
+            try:
+                result = run_native_command(
+                    [sys.executable, "-I", str(Path(__file__).with_name("pdf_links_worker.py")), str(self.path)],
+                    stdin=request, stdout=response, stderr=subprocess.DEVNULL,
+                    timeout=8, check=False,
+                )
+                if result.returncode or response.tell() > 3 * 1024 * 1024:
+                    return ()
+                response.seek(0)
+                data = json.loads(response.read(3 * 1024 * 1024 + 1))
+            except (OSError, ValueError, subprocess.TimeoutExpired):
+                return ()
+        if not isinstance(data, list):
+            return ()
+        return tuple(link for fields in data[:256] if (link := checked_link(fields, self.page_count)))
 
     def page_text(self, index: int) -> str:
         """Extract one page's UTF-8 text, or return empty text for an image scan."""

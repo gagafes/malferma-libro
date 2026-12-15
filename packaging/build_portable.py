@@ -32,7 +32,7 @@ ARCHITECTURES = {
 PACKAGES = (
     "python3", "python3-gi", "python3-markdown-it", "python3-defusedxml",
     "gir1.2-gtk-4.0", "gir1.2-adw-1", "gir1.2-pango-1.0", "gir1.2-gdkpixbuf-2.0",
-    "librsvg2-common", "poppler-utils", "djvulibre-bin", "libmobi-tools",
+    "librsvg2-common", "poppler-utils", "gir1.2-poppler-0.18", "djvulibre-bin", "libmobi-tools",
     "adwaita-icon-theme", "hicolor-icon-theme", "ca-certificates", "glib-networking",
 )
 HOST_PACKAGES = {"libc6", "libc-bin"}

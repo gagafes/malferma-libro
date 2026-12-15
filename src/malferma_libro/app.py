@@ -27,6 +27,7 @@ from .storage import (
 from .gestures import GestureNavigation
 from .document_layout import page_layout
 from .document_position import DocumentPosition
+from .document_links_ui import DocumentLinksMixin
 from .library_backup_ui import LibraryBackupMixin
 from .library_ui import LibraryMixin
 from .auto_scroll_ui import AutoScrollMixin
@@ -305,7 +306,7 @@ class _CatalogueView:
 
 class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, BookmarkMixin,
                    AccessibilityMixin, PageNumberMixin, OutlineMixin, CoverUIMixin, KeybindingsMixin, NarrationMixin,
-                   KeyboardNavigationMixin, IllustrationUIMixin, ReaderPreferencesMixin,
+                   KeyboardNavigationMixin, IllustrationUIMixin, ReaderPreferencesMixin, DocumentLinksMixin,
                    FontPreferencesMixin, Adw.ApplicationWindow):
     def __init__(self, application):
         library = Library()
@@ -1148,6 +1149,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             self.document_pages.append(column)
             self.document_page_numbers.append(number)
         self.document_canvas.append(self.document_pages)
+        self.init_fixed_links()
         self.reader_scroll.add_tick_callback(self.document_view_tick)
         self.reader_scroll.add_tick_callback(self.reader_layout_tick)
         self.text_view.connect("map", self.watch_text_layout)
@@ -1929,6 +1931,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         if self.is_paged() and not self._document_ready:
             return False
         if self.is_paged():
+            self._fixed_pending_view = None
             self.document_position.user_input(self.document_geometry(), self.visible_offset())
         self.cancel_restore()
         return False
@@ -2261,7 +2264,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             self.buffer.apply_tag(self.heading_keep_tag,
                                   self.buffer.get_iter_at_offset(start), self.buffer.get_iter_at_offset(end))
 
-    def display_chapter(self, index, offset=0, save=True, autoplay=False, *, layout_anchor=None, auto_scroll=False):
+    def display_chapter(self, index, offset=0, save=True, autoplay=False, *, layout_anchor=None, auto_scroll=False, document_link_view=None):
         if not auto_scroll:
             self.pause_auto_scroll()
         if self.book is None:
@@ -2279,6 +2282,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self._speech_offset = None
         self.chapter_index = max(0, min(index, len(self.book.chapters) - 1))
         self._layout_page_anchor = self.chapter_index if layout_anchor is None else layout_anchor
+        self._fixed_pending_view = document_link_view
         self._reader_visible_anchor = None
         self._chapter_switch = True
         self.select_outline_position(self.chapter_index, offset)
@@ -2318,15 +2322,23 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.jump_to_link(*stack.pop(), forward=forward)
         return True
 
-    def jump_to_link(self, chapter, offset, forward=None):
+    def jump_to_link(self, chapter, offset, horizontal=0, *, forward=None, source_page=None, point=None):
         history = self.link_future if forward is False else self.link_past
-        history.append((self.chapter_index, self.visible_offset()))
+        origin = self.chapter_index, self.visible_offset()
+        if self.is_paged():
+            origin = (self._layout_page_anchor if source_page is None else source_page, origin[1],
+                      self.fixed_horizontal_fraction())
+        history.append(origin)
         del history[:-128]
         if forward is None:
             self.link_future.clear()
         self.update_link_buttons()
-        self.start_page_transition(1 if (chapter, offset) > history[-1] else -1)
-        if chapter == self.chapter_index:
+        self.start_page_transition(1 if (chapter, offset) > origin[:2] else -1)
+        if self.is_paged():
+            size = self.reading_spread_size()
+            self.display_chapter(chapter // size * size, offset, layout_anchor=chapter,
+                                 document_link_view=(horizontal, point))
+        elif chapter == self.chapter_index:
             self.manual_scroll()
             self.restore_position(offset)
         else:
@@ -2424,6 +2436,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         return self.page_document is not None
 
     def clear_document_spread(self):
+        self.cancel_fixed_links()
         for index, picture in enumerate(self.document_pictures):
             picture.set_paintable(None)
             picture.set_size_request(-1, -1)
@@ -2514,7 +2527,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
                             raise
                         warning = str(error)
                         break
-                    pages.append((texture, layout))
+                    intrinsic = document.page_rotation(page) if hasattr(document, "page_rotation") else 0
+                    pages.append((texture, layout, intrinsic))
             render_token.check()
             if image_only:
                 return pages, None, warning
@@ -2539,12 +2553,16 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
                 picture.set_size_request(-1, -1)
                 picture.set_visible(False)
                 picture.get_parent().set_visible(False)
-            for position, (picture, (texture, layout)) in enumerate(zip(self.document_pictures, pages), index + 1):
+            for position, (picture, (texture, layout, _intrinsic)) in enumerate(zip(self.document_pictures, pages), index + 1):
                 picture.set_paintable(DocumentPaintable(texture, layout.logical_width, layout.logical_height))
                 picture.set_size_request(layout.logical_width, layout.logical_height)
                 picture.set_visible(True)
                 picture.get_parent().set_visible(True)
                 bind(picture, alternative_text=_("Page {page} of {pages}").format(page=position, pages=document.page_count))
+            self.load_fixed_links(document, index, len(pages), rotation, tuple(p[2] for p in pages))
+            # The physical folio is above the image. Allocate it before
+            # restoring any viewport coordinates, not on the first scroll.
+            self.update_spread_page_numbers(True)
             self.update_page_number()
             self.document_notice.set_visible(False)
             if image_only:
@@ -2699,8 +2717,11 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             serial = self._restore_serial
             frames = 0
 
+            previous_range = None
+            stable_frames = 0
+
             def restore_document(widget, _clock):
-                nonlocal frames
+                nonlocal frames, previous_range, stable_frames
                 if self._closing or serial != self._restore_serial:
                     return GLib.SOURCE_REMOVE
                 if not widget.get_mapped() or not self._document_ready:
@@ -2708,16 +2729,28 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
                 adjustment = self.reader_scroll.get_vadjustment()
                 distance = max(0, adjustment.get_upper() - adjustment.get_page_size())
                 adjustment.set_value(distance * self._pending_offset / 100000)
+                self.apply_fixed_view()
                 frames += 1
-                if frames < 3:
+                if self._fixed_pending_view is not None:
+                    # A different spread can acquire its final scrollbar
+                    # ranges after the raster and page labels are allocated.
+                    horizontal = widget.get_hadjustment()
+                    ranges = (adjustment.get_upper(), adjustment.get_page_size(),
+                              horizontal.get_upper(), horizontal.get_page_size())
+                    stable_frames = stable_frames + 1 if ranges == previous_range else 0
+                    previous_range = ranges
+                    if frames < 5 or (stable_frames < 2 and frames < 12):
+                        return GLib.SOURCE_CONTINUE
+                elif frames < 3:
                     return GLib.SOURCE_CONTINUE
                 self._restoring = False
                 if not self._document_render_pending:
                     # A style/language change may restore the old image while
                     # its replacement is still rendering. Keep that hold until
                     # the replacement's own restoration has completed.
+                    self._fixed_pending_view = None
                     self.document_position.restored(self.document_geometry(), self.visible_offset())
-                self.update_progress_label(self._pending_offset)
+                self.update_progress_label(self.visible_offset())
                 return GLib.SOURCE_REMOVE
 
             self.reader_scroll.add_tick_callback(restore_document)
@@ -3639,6 +3672,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.close_library_ui()
         self.close_cover_ui()
         self.close_illustration_ui()
+        self.close_fixed_links()
         if self._accessibility_popup_tick is not None:
             self.accessibility_button.remove_tick_callback(self._accessibility_popup_tick)
             self._accessibility_popup_tick = None
