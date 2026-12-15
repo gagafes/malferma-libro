@@ -2,7 +2,7 @@
 # Translations of the English source messages.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.6.0\nLanguage: ar\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=6; plural=(n==0?0:n==1?1:n==2?2:n%100>=3 && n%100<=10?3:n%100>=11 && n%100<=99?4:5);\n"
+msgstr "Project-Id-Version: Malferma Libro 0.7.0\nLanguage: ar\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=6; plural=(n==0?0:n==1?1:n==2?2:n%100>=3 && n%100<=10?3:n%100>=11 && n%100<=99?4:5);\n"
 
 #: src/malferma_libro/library_ui.py:129
 msgid " · Found: {count}"

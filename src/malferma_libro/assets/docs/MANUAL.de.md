@@ -1,7 +1,7 @@
 # Malferma Libro — Benutzerhandbuch
 
-Eine Anwendung für Debian 13 und Ubuntu 24.04 mit GTK 4
-und libadwaita.
+Ein E-Book-Reader für Linux mit GTK 4 und libadwaita. Das DEB-Paket ist
+für Debian 13 und Ubuntu 24.04 bestimmt, das RPM-Paket für Fedora 45.
 Dieses vollständige deutsche Handbuch wird mit der Anwendung geliefert und
 ist ohne Internetverbindung verfügbar. Öffnen Sie es im Hauptmenü, standardmäßig mit F1
 oder ausdrücklich auf Deutsch mit `malferma-libro --manual=de`.

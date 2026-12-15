@@ -38,7 +38,7 @@ DEB_DOCS = (
     "FONT_LICENSES.md", "LOGO_LICENSE.md", "PIPER_LICENSES.md",
 )
 IGNORED_DIRECTORIES = {"__pycache__", ".git", ".venv", "venv", "build", "dist", ".pytest_cache"}
-IGNORED_SUFFIXES = {".pyc", ".pyo", ".deb", ".run", ".AppImage"}
+IGNORED_SUFFIXES = {".pyc", ".pyo", ".deb", ".rpm", ".run", ".AppImage"}
 
 
 def ignored_input(relative: Path) -> bool:
@@ -239,6 +239,7 @@ def write_checksums(output: Path, release_version: str):
                 "x86_64.AppImage", "aarch64.run", "aarch64.AppImage")
     paths = [output / f"malferma-libro_{release_version}_{suffix}"
              for suffix in suffixes]
+    paths.append(output / f"malferma-libro-{release_version}.noarch.rpm")
     if any(path.is_symlink() for path in paths):
         raise ValueError("Release artifacts must not be symlinks")
     paths = [path for path in paths if path.is_file()]

@@ -1,6 +1,6 @@
 # Malferma Libro
 
-Free GTK 4 ebook reader for Debian 13 and Ubuntu 24.04. Read offline, organize a local library, and download books from OPDS catalogs.
+Free GTK 4 ebook reader for Linux, with DEB packages for Debian 13 and Ubuntu 24.04, an RPM for Fedora 45, and portable bundles. Read offline, organize a local library, and download books from OPDS catalogs.
 
 **Formats** · EPUB, MOBI (DRM-free), FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, XHTML, Markdown and CBZ.
 
@@ -8,7 +8,7 @@ Free GTK 4 ebook reader for Debian 13 and Ubuntu 24.04. Read offline, organize a
 
 Reading keeps its place more reliably when you resize the window or reopen an EPUB. PDF and DjVu support embedded links, and EPUB and FB2 illustrations can be saved from the viewer. The online library has one search control for one source or all sources. Library backups are ZIP archives; existing TAR backups can still be restored.
 
-The interface offers 31 languages. See the [release notes](packaging/release-notes.md) and [changelog](CHANGELOG.md). These notes describe the upcoming release; the download link below points to the current stable release.
+The interface offers 31 languages. See the [release notes](packaging/release-notes.md) and [changelog](CHANGELOG.md). These notes describe 0.7.0. The download link always points to the latest published release.
 
 ## Installation and launch
 
@@ -20,6 +20,18 @@ awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
   sudo apt install "./$file" &&
   malferma-libro
 ```
+
+On Fedora 45, download the RPM and its matching `SHA256SUMS`. For 0.7.0-1:
+
+```sh
+file=malferma-libro-0.7.0-1.noarch.rpm
+awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
+  sudo dnf install "./$file" &&
+  malferma-libro
+```
+
+The Fedora RPM needs `mobitool` for DRM-free MOBI; use a portable bundle if
+that helper is unavailable. The portable bundles include it.
 
 For a portable installation, download the **AppImage** or **.run** for your
 architecture (`x86_64` or `aarch64`). These builds include Python, GTK and the

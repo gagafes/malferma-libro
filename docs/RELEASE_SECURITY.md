@@ -4,7 +4,7 @@
 
 ## Workflow gates
 
-[Check and build](../.github/workflows/check.yml) publishes only after a manual request on protected `main`. The build, Debian, Ubuntu and portable jobs must pass. The DEB must match the SHA-256 supplied for the desktop-tested package. Both portable formats are built and tested for each architecture and verified against their build-job checksums before publication. The publication job uses the `github-release` environment and serializes attempts.
+[Check and build](../.github/workflows/check.yml) publishes only after a manual request on protected `main`. The build, Debian, Ubuntu, Fedora RPM and portable jobs must pass. The DEB must match the SHA-256 supplied for the desktop-tested package. Both portable formats are built and tested for each architecture and verified against their build-job checksums before publication. The RPM is installed and exercised in Fedora 45 and verified against its build-job checksum before publication. The publication job uses the `github-release` environment and serializes attempts.
 
 The [release guard](../packaging/release_guard.py) checks the exact checkout, current protected branch head and tag availability. An unavailable or malformed API response stops publication.
 

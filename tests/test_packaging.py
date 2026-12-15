@@ -136,6 +136,17 @@ class ReleaseBuildTests(unittest.TestCase):
         self.assertEqual((output / "SHA256SUMS").read_text(),
                          f"{hashlib.sha256(b'release').hexdigest()}  {artifact.name}\n")
 
+    def test_checksums_include_only_the_matching_rpm(self):
+        output = self.root / "dist"
+        output.mkdir()
+        (output / "malferma-libro-0.1.0-1.noarch.rpm").write_bytes(b"selected RPM")
+        (output / "malferma-libro-0.1.0-2.noarch.rpm").write_bytes(b"other RPM")
+        self.put("packaging/leftover.noarch.rpm", "untracked build")
+        builder.write_checksums(output, "0.1.0-1")
+        self.assertEqual((output / "SHA256SUMS").read_text(),
+                         f"{hashlib.sha256(b'selected RPM').hexdigest()}  malferma-libro-0.1.0-1.noarch.rpm\n")
+        self.assertTrue(builder.ignored_input(Path("packaging/leftover.noarch.rpm")))
+
     @unittest.skipUnless(shutil.which("dpkg-deb") and shutil.which("dpkg"),
                          "Debian package tools are unavailable")
     def test_debian_revision_upgrades_and_preserves_reproducible_corresponding_source(self):
