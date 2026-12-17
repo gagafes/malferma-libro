@@ -1,6 +1,6 @@
 # Screenshots
 
-The [README screenshot](facing-pages.png) shows Jane Austen’s *Pride and Prejudice* in the two-page view.
+The [README screenshot](facing-pages.png) shows William Shakespeare’s *Romeo and Juliet* in the two-page view.
 The project maintainer supplied the original PNG. See its [dimensions and checksum](capture-manifest.json).
 
 ## Capture demo screenshots
