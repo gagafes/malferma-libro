@@ -1,3 +1,5 @@
+![Malferma Libro showing two facing pages of William Shakespeare’s Romeo and Juliet](docs/screenshots/facing-pages.png)
+
 # Malferma Libro
 
 Free GTK 4 ebook reader for Linux, with DEB packages for Debian 13 and Ubuntu 24.04, an RPM for Fedora 45, and portable bundles. Read offline, organize a local library, and download books from OPDS catalogs.
@@ -53,10 +55,6 @@ On systems without FUSE, use the matching `.run` file or set
 [English](docs/MANUAL.en.md) · [Українська](docs/MANUAL.uk.md) · [Русский](MANUAL.md) · [Deutsch](docs/MANUAL.de.md)
 
 The guides cover library backups, accessibility, and optional [Piper narration](docs/MANUAL.en.md#narration). For command-line help, use `malferma-libro --help` or `man malferma-libro`.
-
-## Screenshot
-
-![Malferma Libro showing two facing pages of Jane Austen’s Pride and Prejudice](docs/screenshots/facing-pages.png)
 
 ## Run from source
 
