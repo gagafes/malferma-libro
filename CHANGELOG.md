@@ -1,261 +1,221 @@
-# Изменения
+# Changelog
 
-## 0.8.0 (пакеты 0.8.0-1)
+## 0.8.0 (packages 0.8.0-1)
 
-### Библиотека и каталоги
+### Library and catalogs
 
-- Умные полки отбирают книги по правилам. Можно отмечать избранное, создавать коллекции и следить за прогрессом чтения. Ускорен подсчёт книг в коллекциях.
-- В каталогах OPDS появились закрепление источников, история переходов, путь к разделу и сетка обложек. Уже добавленную книгу можно открыть прямо из каталога.
-- В резервную копию ZIP теперь входят полки, цитаты, статистика и дневная цель.
+- Smart shelves group books by rules. You can mark favorites, create collections and track reading progress. Counting books in collections is faster.
+- OPDS catalogs now support pinned sources, browsing history, breadcrumbs and a cover grid. You can open a book already in your library directly from the catalog.
+- ZIP backups now include shelves, quotes, statistics and your daily reading goal.
 
-### Чтение и цитаты
+### Reading and highlights
 
-- Озвучка поддерживает Piper 1.9.2 и прежнюю версию 1.8.0. Установленные голоса можно оставить.
-- В AppImage и .run включены markdown-it-py 4.4.0 и mdit-py-plugins 0.8.0. DEB и RPM используют библиотеки дистрибутива.
-- В EPUB Project Gutenberg сноски открываются во всплывающем окне. Поддерживаются повторные ссылки на одно примечание.
-- Пять матовых цветов выделения подстраиваются под фон страницы. Цитаты и заметки можно искать, открывать в книге и экспортировать в TXT, Markdown и HTML.
-- В PDF и DjVu с текстовым слоем можно выделять текст. В PDF, DjVu и CBZ можно обвести область, добавить заметку, скопировать изображение или сохранить PNG. Для локального распознавания нужен Tesseract с языковыми пакетами.
-- Читалка распознаёт номера сносок вида [1] и [1*] в некоторых EPUB без ссылок, если удаётся сопоставить их с примечаниями главы.
-- Заголовки выделяются полужирным, подписи к иллюстрациям набраны курсивом. Обе группы сохраняют размер основного текста и не растягиваются по ширине. Межстрочный интервал доступен в настройках страницы.
-- В разделе «Моя статистика» появились календарь, дневная цель, скорость чтения и серия дней. Исправлен повторный учёт времени при сбое записи.
-- Таймер сна останавливает озвучку и автопрокрутку по времени, числу страниц или в конце главы. Можно добавить закладку и скрыть кнопку таймера с нижней панели.
+- Narration supports both Piper 1.9.2 and 1.8.0. You can keep your installed voices.
+- AppImage and .run bundles include markdown-it-py 4.4.0 and mdit-py-plugins 0.8.0. DEB and RPM packages use the distribution's libraries.
+- Footnotes in Project Gutenberg EPUBs open in a pop-up. Multiple references can point to the same note.
+- Five muted highlight colors adapt to the page background. You can search quotes and notes, jump to them in the book and export them as TXT, Markdown or HTML.
+- Select text in PDFs and DjVu files with a text layer. In PDF, DjVu and CBZ, you can select a rectangular area, add a note, copy the image or save it as a PNG. Local OCR requires Tesseract and the appropriate language packs.
+- In some EPUBs without footnote links, the reader recognizes markers such as `[1]` and `[1*]` when it can match them to notes in the chapter.
+- Headings use bold type and illustration captions use italics. Both keep the body text size and retain their original alignment when body text is justified. Line spacing is available in page settings.
+- My statistics now includes an activity calendar, a daily goal, reading speed and a reading streak. A failed save no longer causes reading time to be counted twice.
+- The sleep timer stops narration and auto-scroll after a set time, after a number of pages or at the end of a chapter. You can add a bookmark and hide the timer button on the bottom bar.
 
-### Печать и интерфейс
+### Printing and interface
 
-- Ctrl+P открывает предпросмотр с выбором страниц, глав, полей, шрифта, сносок и раскладки брошюры. Можно печатать выделенный фрагмент, иллюстрацию или подборку цитат.
-- «Сохранить в PDF…» в главном меню экспортирует книгу целиком, а в предпросмотре сохраняет выбранную раскладку.
-- Обновлены заголовки окон, счётчики и кнопки в библиотеке и инструментах чтения. Обновлены все 30 переводов интерфейса.
+- Ctrl+P opens print preview. Choose pages, chapters, margins, fonts, footnotes and booklet layout. You can print a selection, an illustration or a collection of quotes.
+- Save as PDF… exports the entire book from the main menu or saves the selected layout from print preview.
+- Updated window titles, counters and buttons in the library and reading tools. Refreshed all 30 interface translations.
 
-## 0.7.0 (пакеты 0.7.0-1)
+## 0.7.0 (packages 0.7.0-1)
 
-### Чтение и вёрстка
+### Reading and layout
 
-- После перехода с PDF на длинный текст первый кадр больше не заставляет GTK обрабатывать всю главу. Клик до появления текста больше не оставляет страницу пустой.
-- После перелистывания PDF, DjVu и CBZ завершённые фоновые задачи больше не удерживают изображения страниц и текст закрытой книги.
+- When switching from a PDF to a long text, GTK no longer processes the entire chapter to draw the first frame. Clicking before the text appears no longer leaves the page blank.
+- After page turns in PDF, DjVu and CBZ, completed background tasks now release page images and text when you close the book.
+- Poems, epigraphs and quotations have distinct styles in EPUB and FB2. Headings are easier to distinguish in EPUB, FB2, HTML and Markdown.
+- If the first line of text will not fit below a heading, both move to the next page. This also works in two-page spreads.
+- Automatic margins now take the selected font's metrics and size into account when calculating line width. The maximum width and manual mode are unchanged.
+- Fixed thin strokes disappearing from letters while reading, including with custom fonts.
+- Marked-up EPUB captions have a distinct style and stay with their illustrations when both fit on the page.
+- Explicit illustration captions in FB2 and FB2.ZIP use the caption style without repeating the same paragraph.
+- Save illustrations from the viewer in their original PNG, JPEG or WebP format without resizing or re-encoding.
+- EPUBs reopen at the saved position after a font size change. Bookmarks and notes are preserved.
+- When you resize the window, text pages align immediately with your reading position without scrolling through intermediate positions.
+- The text page border now includes the page number strip. The bottom reading bar aligns with the page or spread and stays clear of the open table of contents.
+- Added − and + buttons to the reading bar. First-line indentation and justification have separate settings. Scrolling over settings fields no longer changes values accidentally.
+- In continuous single-page mode, Space and F8 start and pause auto-scroll. Shift+Space now controls narration. Auto-scroll starts at 14 pixels per second. You can change speed while scrolling, and partially visible illustrations stay on screen when you pause.
+- Narrow settings windows show the full tab names and the selected page mode.
 
-- Стихи, эпиграфы и цитаты в EPUB и FB2 получили отдельное оформление. Заголовки лучше различимы в EPUB, FB2, HTML и Markdown.
-- При перелистывании заголовок переходит на следующую страницу вместе с первой строкой текста, если она не помещается. Это работает и на развороте.
-- В режиме автоматических полей ширина строки учитывает метрики выбранного шрифта и кегль. Заданный максимум и ручной режим не изменились.
-- Исправлено исчезновение тонких штрихов букв при чтении, в том числе со сторонними шрифтами.
-- Размеченные подписи в EPUB выделяются отдельным книжным стилем и при перелистывании остаются рядом с иллюстрацией, если обе помещаются на странице.
-- Явные подписи к иллюстрациям в FB2 и FB2.ZIP показываются в книжном стиле, без повтора такого же абзаца.
-- Из окна просмотра иллюстрацию можно сохранить в исходном формате PNG, JPEG или WebP без уменьшения и перекодирования.
-- EPUB снова открывается на сохранённом месте после изменения кегля. Закладки и заметки сохраняются.
-- При изменении размера окна текстовые страницы сразу выравниваются по текущему месту чтения, без промежуточной прокрутки.
-- Рамка текстовой страницы охватывает и полосу с номером. Нижняя панель чтения выровнена по краям страницы или разворота и не заходит под открытое оглавление.
-- На панель чтения добавлены кнопки − и +. Отступ первой строки и выравнивание по ширине настраиваются отдельно; прокрутка над полями настроек не меняет значения случайно.
-- При непрерывном чтении в одну страницу пробел и F8 запускают и приостанавливают автопрокрутку. Озвучка теперь вызывается через Shift+Пробел. Автопрокрутка всегда начинается с 14 пикселей в секунду. Скорость меняется на ходу, а частично видимые иллюстрации остаются на экране и при паузе.
-- В узком окне настроек названия вкладок и выбранного режима страниц отображаются полностью.
+### Navigation and search
 
-### Навигация и поиск
+- Footnote pop-ups adapt to the text length and scroll for long notes. Markdown footnotes such as `[^1]` and explicitly marked HTML/XHTML footnotes open in the same pop-up. The pop-up omits return links.
+- In long books, search results appear before layout finishes. Following a result keeps the selected line in view.
+- Book search displays results in small batches so long lists do not delay typing or redraws.
+- PDF and DjVu links can open document pages and web pages. Back and Forward let you retrace your jumps.
+- Markdown lists once again show numbering and nesting clearly. Code uses a monospaced font, and block quotes stand apart from body text.
+- A standalone `[TOC]` paragraph opens the table of contents. The same text inside quotes and code blocks is left alone. Links to the current Markdown file work after reopening it from the library.
+- Fixed a jump to a different line when delayed layout finished after reopening a long text.
+- Fixed FB2 illustration links, HTML links to the current file and navigation to repeated Markdown headings.
+- The table of contents opens on the right for right-to-left books. In narrow windows, Esc closes it without shifting the text.
+- Fixed the search panel closing when the pointer moved into it from a narrow, auto-hiding toolbar.
+- Book search can ignore diacritics, so `cafe` also finds `café`.
 
-- Окно сноски подстраивается под длину текста; длинные сноски прокручиваются. В том же окне открываются сноски Markdown `[^1]` и явно размеченные сноски HTML/XHTML. Ссылок «Вернуться» в окне нет.
-- В длинных книгах готовые результаты поиска появляются без ожидания полной раскладки текста, а переход по результату сохраняет выбранную строку.
-- Результаты поиска по книге появляются небольшими порциями: длинный список не задерживает ввод и отрисовку окна.
-- В PDF и DjVu работают ссылки на страницы документа и веб-страницы. Кнопки «Назад» и «Вперёд» возвращают к месту перехода.
-- В Markdown снова различимы номера и уровни списков; код отображается моноширинным шрифтом, цитаты отделены от текста.
-- Отдельный абзац `[TOC]` открывает оглавление и не перехватывает текст в цитатах и блоках кода. Ссылки на свой Markdown-файл работают после повторного открытия из библиотеки.
-- Исправлен сдвиг к другой строке при повторном открытии длинного текста после поздней перевёрстки.
-- Исправлены ссылки на иллюстрации FB2, ссылки HTML на текущий файл и переходы к повторяющимся заголовкам Markdown.
-- Оглавление для книг с письмом справа налево открывается справа. В узком окне Esc закрывает оглавление, не сдвигая текст.
-- Исправлено закрытие панели поиска при переходе указателя в неё из узкой автоматически скрываемой панели.
-- Поиск по книге может игнорировать диакритику: `cafe` находит и `café`.
+### Security and packaging
 
-### Безопасность и выпуск
+- Added an RPM for Fedora 45. Reading MOBI files with the RPM requires `mobitool`. Portable builds already include it.
+- Portable builds use their bundled PDF, DjVu and MOBI tools to avoid mixing decoder and library versions with those on the system.
+- Quality and security checks now run on the testing branch. Installation and launch instructions include verifying the selected file's checksum before proceeding.
 
-- Добавлен RPM для Fedora 45. Для чтения MOBI из RPM нужна утилита `mobitool`; она уже входит в переносимые сборки.
-- Переносимые сборки запускают комплектные программы для PDF, DjVu и MOBI вместо системных, чтобы не смешивать разные версии декодеров и библиотек.
-- Проверки качества и безопасности запускаются для тестовой ветки. В инструкциях установка и запуск теперь зависят от проверки контрольной суммы выбранного файла.
+### Library and OPDS
 
-### Библиотека и OPDS
+- The magnifying glass in the top bar now handles all online library searches, across all catalogs or within a single source. Catalog buttons share a consistent style.
+- Clicking outside the OPDS search window closes it again after using the catalog list.
+- A single ZIP backup stores books, bookmarks, notes and reading positions. If the filename is already in use, the app warns you before copying books and leaves the existing file intact. You can still restore older TAR backups. Restore requires an empty library and never overwrites existing books.
+- My books can now sort by Recently added. From an online catalog, you can add a book to the library or open it immediately.
+- Catalog search shows results as they arrive. Going back restores the query, selected catalog and scroll position. If a download fails, you can choose another available format.
+- Browse and search public OPDS 2.0 catalogs and download DRM-free books.
 
-- В сетевой библиотеке остался один поиск: лупа в верхней панели для всех каталогов или одного источника. Кнопки каталога оформлены в одном стиле.
-- Окно поиска OPDS снова закрывается щелчком снаружи после использования списка каталогов.
-
-- Резервная копия сохраняет книги, закладки, заметки и позиции чтения в одном ZIP-архиве. Если выбранное имя уже занято, приложение сообщает об этом до копирования книг и не перезаписывает файл. Старые копии TAR можно восстановить. Восстановление доступно только в пустой библиотеке и не перезаписывает существующие книги.
-- В «Моих книгах» появилась сортировка «Недавно добавленные». Из сетевых каталогов можно отдельно добавить книгу или сразу открыть её для чтения.
-- Поиск по каталогам показывает результаты по мере получения. При возврате сохраняются запрос, выбранный каталог и прокрутка. Если загрузка не удалась, можно выбрать другой доступный формат.
-- Поддерживаются открытые каталоги OPDS 2.0: просмотр, поиск и загрузка книг без DRM.
-
-Обновлены руководства на русском, английском, немецком и украинском и скриншот разворота в README.
+Updated the Russian, English, German and Ukrainian guides and the screenshot of a two-page spread in the README.
 
 ## 0.6.0 (DEB 0.6.0-1)
 
-**После обновления** последняя книга откроется автоматически, даже если раньше эта опция была выключена. Чтобы начинать с библиотеки, отключите «Открывать последнюю книгу при запуске» в настройках. Выбор сохранится.
+**After the update**, the last book opens automatically even if you previously disabled this option. To start in the library, turn off Open the last book at startup in settings. The app remembers your choice.
 
-- Открывайте книги MOBI без DRM и возвращайтесь к последней книге при запуске.
-- Выбирайте одну страницу, разворот или автоматическую компоновку. В непрерывном режиме доступна автопрокрутка с настройкой скорости.
-- Переходите по внутренним ссылкам и возвращайтесь к месту чтения. Для PDF, DjVu и CBZ доступны поворот и подгонка страницы.
-- Настраивайте поля, переносы, цвета и размеры панелей. Ищите системные шрифты или добавляйте свои TTF и OTF.
-- В «Моих книгах» появилась карточка «Продолжить чтение». На широком экране книги располагаются в две колонки.
-- Теперь доступны девять встроенных каталогов OPDS. Ищите книги в одном каталоге или сразу во всех доступных для поиска источниках.
-- Кнопка ⏏ открывает настройки озвучки Piper.
-- В интерфейсе доступен 31 язык, включая японский, упрощённый китайский и корейский. Все 527 сообщений переведены на каждый из 30 языков помимо английского.
+- Open DRM-free MOBI books and return to your last book at startup.
+- Choose a single page, a two-page spread or automatic layout. Continuous mode supports auto-scroll with adjustable speed.
+- Follow internal links and return to your reading position. Rotate PDF, DjVu and CBZ pages and fit them to the window.
+- Adjust margins, hyphenation, colors and toolbar sizes. Search system fonts or add your own TTF and OTF files.
+- My books now has a Continue reading card. Wide screens show books in two columns.
+- Nine built-in OPDS catalogs are available. Search one catalog or all searchable sources at once.
+- The ⏏ button opens Piper narration settings.
+- The interface is available in 31 languages, including Japanese, Simplified Chinese and Korean. All 527 messages have translations in each of the 30 languages besides English.
 
 ## 0.5.0 (DEB 0.5.0-4)
 
-- В заголовке название книги и автор размещены в одну строку. Процент прочитанного перенесён к счётчику страниц.
+- The header shows the book title and author on one line. Reading progress as a percentage now appears beside the page counter.
 
 ## 0.5.0 (DEB 0.5.0-3)
 
-### Чтение и интерфейс
+### Reading and interface
 
-- Верхняя панель стала компактнее. Кнопки «назад» и «вперёд» разделены.
-- На нижней панели появился ползунок для перехода по всей книге. Для текстовых форматов используются условные страницы, для PDF, DjVu и CBZ — страницы документа.
-- Нижняя панель занимает около 36 пикселей. На ней находятся счётчик страниц и кнопки озвучки.
-- Панель оглавления стала уже. В узком окне настроек широкие поля располагаются под подписями.
-- Логотип и значки используют контрастную палитру Ceratopsian Dark.
+- The top bar is more compact. Back and Forward have separate buttons.
+- A slider on the bottom bar lets you jump anywhere in a book. It uses virtual pages for text formats and document pages for PDF, DjVu and CBZ.
+- The bottom bar is about 36 pixels high and contains the page counter and narration controls.
+- The table of contents panel is narrower. In narrow settings windows, wide fields appear below their labels.
+- The logo and icons use the high-contrast Ceratopsian Dark palette.
 
-### Озвучка
+### Narration
 
-- Кнопки начала, паузы и остановки озвучки перенесены вниз. Eject открывает меню с языком, скоростью и переходом к голосам Piper.
-- В настройках озвучки добавлены отступы между рядами кнопок, статусом голоса и пояснением.
+- Play, Pause and Stop moved to the bottom bar. Eject opens a menu with language and speed settings and a shortcut to Piper voices.
+- Added spacing between the button rows, voice status and help text in narration settings.
 
-### Локальная библиотека
+### Local library
 
-- В меню книги появилась команда удаления с подтверждением. Она удаляет библиотечную копию, её закладки и место чтения. Исходный файл сохраняется.
+- The book menu now asks for confirmation before removing a book. Removal deletes the library copy, its bookmarks and saved reading position. The original file stays intact.
 
-### Сетевые библиотеки
+### Online libraries
 
-- Project Gutenberg, англоязычный Wikisource и Unglue.it включены по умолчанию. При обновлении новые источники добавляются к сохранённым каталогам.
-- В Unglue.it открываются подборки популярных и новых книг.
+- Project Gutenberg, English Wikisource and Unglue.it are enabled by default. Upgrades add these sources to saved catalogs.
+- Unglue.it now opens collections of popular and recently added books.
 
 ## 0.1.4 (DEB 0.1.4-1)
 
-### Чтение и интерфейс
+### Reading and interface
 
-- В FB2 и EPUB ссылки на сноски открывают текст поверх книги. Закрытие сноски возвращает к прежнему месту чтения.
-- Все кнопки чтения сохранены на панели. Связанные действия сгруппированы, кнопки управления озвучкой выровнены по ширине, исходные отступы сохранены.
-- Добавлена настройка сворачивания в системный трей при закрытии окна. В меню значка доступны открытие окна и полный выход. Обработаны контекстное меню и групповые команды панелей XFCE.
+- In FB2 and EPUB, footnote links open the note over the book. Closing it returns you to the same reading position.
+- All reading buttons remain on the toolbar. Related actions are grouped, narration controls have equal widths and the original spacing is preserved.
+- A new setting lets you minimize to the system tray when closing the window. The tray icon menu can reopen the window or quit the app. Added support for context menus and grouped commands on XFCE panels.
 
-### Озвучка Piper
+### Piper narration
 
-- Несколько быстрых изменений скорости применяются одним обновлением после короткой паузы.
-- При переходе к настройкам голоса всплывающая панель закрывается первой. Обновление списка отложено до завершения выбора. Модель списка заменяется при изменении его состава.
+- Several rapid speed changes now take effect in a single update after a short pause.
+- The popover closes before voice settings open. The voice list waits until selection is complete before refreshing. The list model is replaced when its contents change.
 
-### Сетевая библиотека
+### Online library
 
-- Пользовательские каталоги сохраняются между запусками. При открытии раздела приложение запрашивает последний успешно открытый каталог. Новый источник появляется в списке сразу после добавления.
-- Источники отображаются сеткой по два или три в ряд. Доступны переход по разделам и загрузка книг.
-- Глобальный поиск обращается к сохранённым каталогам и показывает результаты по источникам по мере ответа. Ошибки отображаются в разделе соответствующего сервера. Для каждого каталога доступны первые 30 результатов и переход к остальным, если выдача продолжается.
-- Поддержаны прямые поисковые ссылки OPDS 1.x и описания OpenSearch с выдачей Atom. Улучшена совместимость с лентами, содержащими HTML-пробел в XML.
+- Custom catalogs persist between sessions. Opening the online library loads the last catalog that opened successfully. New sources appear in the list as soon as you add them.
+- Sources appear in a grid of two or three columns. You can browse sections and download books.
+- Global search queries saved catalogs and groups results by source as responses arrive. Errors appear under the relevant server. Each catalog shows the first 30 results and offers access to more when available.
+- Added support for direct OPDS 1.x search links and OpenSearch descriptions that return Atom feeds. Improved compatibility with feeds that use HTML space entities in XML.
 
-### Данные при установке
+### Data on installation
 
-Новый профиль создаётся с пустым списком OPDS. Источники добавляет сам пользователь. Кнопка Project Gutenberg в пустой библиотеке добавляет каталог по явному нажатию. При обновлении используются каталоги, книги и настройки уже существующего профиля.
+New profiles start with an empty OPDS list. You choose which sources to add. In an empty library, the Project Gutenberg button adds the catalog only when clicked. Upgrades keep the existing profile's catalogs, books and settings.
 
 ## 0.1.3 (DEB 0.1.3-2)
 
-- Cairo используется по умолчанию для обхода подтверждённых пользователем вылетов при изменении размера окна и увеличении текста. Явный выбор `GSK_RENDERER` сохраняется.
-- На панель чтения перенесены кнопки начала, паузы, продолжения и остановки озвучки; дубликаты в меню удалены.
-- Сообщения об отсутствии Piper или голоса предлагают переход к настройке и остаются видимыми до закрытия.
-- Добавлены проверки запуска, изменения размера пустого окна, перерисовки текста и управления озвучкой. Обновлены четыре руководства и консольные man-страницы.
+- Cairo is now the default renderer to avoid crashes users confirmed when resizing the window or enlarging text. Explicit `GSK_RENDERER` settings still take precedence.
+- Moved Play, Pause, Resume and Stop to the reading bar and removed duplicate menu items.
+- Messages about a missing Piper installation or voice offer a shortcut to setup and remain visible until dismissed.
+- Added checks for startup, resizing an empty window, redrawing text and controlling narration. Updated four guides and the command-line man pages.
 
 ## 0.1.3 (DEB 0.1.3-1)
 
-- Фоновая загрузка обложек OPDS, включая перенаправления, ограничена публичными IP-адресами.
-- Кэш обложек на диске ограничен 64 МиБ и 2048 записями. Лимиты применяются также к ранее сохранённым обложкам.
-- CI проверяет обновление с опубликованного `0.1.2-1` на Debian 13 и Ubuntu 24.04 с сохранением книг, позиций чтения, закладок, заметок, настроек и каталогов OPDS.
-- Актуализирована документация по проверкам, сборке и выпуску.
-- Удалены архив статистики GitHub и его сборщик.
-- В DEB добавлен отдельный README со ссылками на четыре офлайн-руководства и справку по командам.
-- Устранено нестабильное срабатывание теста Piper на файловых системах с низким разрешением `ctime`.
+- Background downloads of OPDS covers, including redirects, are restricted to public IP addresses.
+- The on-disk cover cache is limited to 64 MiB and 2,048 entries. These limits also apply to previously cached covers.
+- CI tests upgrades from the published `0.1.2-1` package on Debian 13 and Ubuntu 24.04, checking that books, reading positions, bookmarks, notes, settings and OPDS catalogs survive the upgrade.
+- Updated testing, build and release documentation.
+- Removed the GitHub statistics archive and its collection tool.
+- Added a separate README to the DEB with links to four offline guides and command-line help.
+- Fixed an intermittent Piper test failure on file systems with low-resolution `ctime` timestamps.
 
-## 0.1.2 (DEB 0.1.2-1) — 17 ноября 2026
+## 0.1.2 (DEB 0.1.2-1) — November 17, 2026
 
-- Пароли PDF длиннее 127 байт отклоняются до запуска Poppler
-  для защиты от CVE-2026-107705, включая многобайтовые пароли.
+- To guard against CVE-2026-107705, the reader rejects PDF passwords longer than 127 bytes before starting Poppler. The limit also applies to passwords containing multibyte characters.
+- Removed an unnecessary list copy when sorting the library.
+- The GitHub statistics collector rejects HTTP redirects to protect its token.
+- EPUB, CBZ metadata and OPDS now use `defusedxml` for XML parsing. The parser blocks entity declarations and external references and retains the limits on node count and nesting depth.
+- Added `python3-defusedxml` as a DEB dependency.
+- CI checks fresh installations and upgrades from the published 0.1.1-4 package on Debian 13 and Ubuntu 24.04, including preservation of the test library.
+- Added Python quality and dependency checks, GitHub traffic archiving and snapshots of download counts.
 
-- Убрано лишнее копирование списка при сортировке библиотеки.
-- Сборщик GitHub-статистики отклоняет перенаправления HTTP для защиты токена.
+## 0.1.1-4 — October 26, 2026
 
-- Для разбора XML в EPUB, метаданных CBZ и OPDS используется `defusedxml`. Объявления сущностей
-  и внешние ссылки блокируются, ограничения числа узлов и глубины сохраняются.
-- Добавлена зависимость DEB от `python3-defusedxml`.
-- CI проверяет чистую установку и обновление с опубликованного 0.1.1-4
-  на Debian 13 и Ubuntu 24.04, включая сохранность тестовой библиотеки.
-- Добавлены проверки качества и зависимостей Python, архивирование трафика
-  GitHub и снимки счётчиков скачиваний.
+- Limited individual and combined URL lengths and the number of OPDS entries and links. Catalog parsing now responds to cancellation.
+- Cancellation and the overall timeout stop OPDS and Piper network requests even while waiting for DNS, response headers or a slow data stream.
+- Optional JPEG APP2/ICC profiles are removed before caching and decoding covers, illustrations and CBZ pages.
+- The release workflow requires a protected `main` branch, verifies the current commit and checks that the tag does not already exist. A GitHub administrator configures the release environment rules separately.
+- The app, AppStream metadata, desktop launcher and icon filenames now consistently use `io.github.malferma_libro.Reader`.
+- Removed support for the previous project's data directory. No user files are moved or deleted.
+- Prepared DEB revision 0.1.1-4 as an upgrade from the published 0.1.1-3 package. CI verifies the checksum of 0.1.1-3 before testing the upgrade. Earlier tags and release files remain intact.
 
-## 0.1.1-4 — 26 октября 2026
+## 0.1.1-3 — October 20, 2026
 
-- Ограничены длина и суммарный объём URL, количество записей и ссылок OPDS;
-  разбор каталога учитывает отмену операции.
-- Отмена и общий тайм-аут останавливают сетевые запросы OPDS и Piper,
-  включая ожидание DNS, заголовков и медленного потока данных.
-- Необязательные APP2/ICC-профили JPEG удаляются перед кэшированием
-  и декодированием обложек, иллюстраций и страниц CBZ.
-- Обновлённый workflow публикации требует защищённую ветку `main`, проверяет
-  текущий коммит и отсутствие существующего тега; правила окружения выпуска
-  настраиваются администратором GitHub отдельно.
-- Идентификатор `io.github.malferma_libro.Reader` согласован в приложении,
-  метаданных AppStream, ярлыке рабочего стола и именах файлов значков.
-- Удалена поддержка каталога данных прежнего проекта. Пользовательские
-  файлы не перемещаются и не удаляются.
-- Подготовлена ревизия DEB 0.1.1-4 для обновления опубликованного 0.1.1-3;
-  CI проверяет переход с закреплённого контрольной суммой пакета 0.1.1-3.
-  Прежние теги и файлы выпусков сохранены.
+- Refined German translations for accessibility controls and updated the German guide to match.
+- Fixed the initial illustration zoom level. Fitting the image now waits until GTK reports the actual window size.
+- Added an English note on recovering the source code and a reusable checklist for manual desktop testing.
+- Published DEB 0.1.1-3, matching source archives and checksums. The application version remains 0.1.1. The [validation report](https://github.com/gagafes/malferma-libro/blob/main/VALIDATION.md) and [release checklist](https://github.com/gagafes/malferma-libro/blob/main/docs/RELEASE_CHECKLIST.md) document automated installation and upgrade checks from 0.1.1-2, maintainer feedback and testing limitations.
 
-## 0.1.1-3 — 20 октября 2026
+## 0.1.1-2 — October 19, 2026
 
-- Уточнены немецкие переводы элементов доступности и синхронизировано
-  немецкое руководство.
-- Исправлен начальный масштаб иллюстрации: подгонка изображения ожидает
-  фактического размера окна GTK.
-- Добавлены английская заметка о восстановлении исходников и повторно
-  используемый чек-лист ручной проверки настольного приложения.
-- Опубликованы DEB 0.1.1-3, соответствующие архивы исходников и контрольные
-  суммы. Версия приложения остаётся 0.1.1. Автоматические проверки установки
-  и обновления с 0.1.1-2, отзыв владельца и ограничения проверки записаны
-  в [отчёте](https://github.com/gagafes/malferma-libro/blob/main/VALIDATION.md) и [чек-листе выпуска](https://github.com/gagafes/malferma-libro/blob/main/docs/RELEASE_CHECKLIST.md).
+- Added screenshots taken on Debian 13 and a reproducible script for capturing them with a separate demo library.
+- Fixed compatibility of image page flags with GTK/PyGObject on Debian 13 and added a native test.
+- Covers and the Continue reading card no longer stretch to fill unused library space. Verified the compact layout.
+- Packaged these fixes in a new DEB revision with matching source archives and checksums. The application version remains 0.1.1. Previously published release files are unchanged.
 
-## 0.1.1-2 — 19 октября 2026
+## 0.1.1-1 — October 19, 2026
 
-- Добавлены настоящие скриншоты Debian 13 и воспроизводимый сценарий их
-  создания с отдельной демонстрационной библиотекой.
-- Исправлена совместимость флагов графических страниц с GTK/PyGObject
-  в Debian 13; добавлена нативная проверка.
-- Обложки и карточка продолжения чтения больше не растягиваются на
-  свободное место библиотеки; проверена компактная геометрия.
-- Исправления включены в новую ревизию DEB с соответствующими архивами
-  исходников и контрольными суммами. Номер приложения остаётся 0.1.1;
-  опубликованные файлы предыдущих релизов не заменялись.
+- Acknowledged OpenAI Codex contributions in the README and DEB documentation. Retained the GPL and copyright notices for the code, fonts and logo.
+- Tightened limits on archives, HTML and cover searches. Fixed handling of imported files replaced with a FIFO or symbolic link during import.
+- Added memory and output file limits for PDF and DjVu processors, support for canceling HTML and Markdown parsing, and cleanup of OPDS error responses.
+- Pinned GitHub Actions dependencies to specific commits. The [security review](https://github.com/gagafes/malferma-libro/blob/main/docs/SECURITY_REVIEW.md) documents the results and scope of testing.
+- Released DEB revision 0.1.1-1 with matching source archives and checksums. The application version remains 0.1.1. Files from the earlier v0.1.1 release are unchanged.
 
-## 0.1.1-1 — 19 октября 2026
+## 0.1.1 — October 19, 2026
 
-- В README и документации DEB указано участие OpenAI Codex; сохранены
-  GPL и уведомления правообладателей кода, шрифтов и логотипа.
-- Усилены ограничения архивов, HTML и поиска обложек; исправлена обработка
-  подмены импортируемого файла на FIFO или символическую ссылку.
-- Добавлены ограничения памяти и файлов вывода обработчиков PDF/DjVu,
-  отмена разбора HTML/Markdown и закрытие ошибочных сетевых ответов OPDS.
-- Зависимости GitHub Actions закреплены по коммитам. Результаты и границы
-  проверки описаны в [отчёте](https://github.com/gagafes/malferma-libro/blob/main/docs/SECURITY_REVIEW.md).
-- Выпущена ревизия DEB 0.1.1-1 с соответствующими исходниками и контрольными
-  суммами. Номер приложения остаётся 0.1.1; файлы прежнего релиза v0.1.1
-  не заменялись.
-
-## 0.1.1 — 19 октября 2026
-
-- Добавлены встроенные растровые иллюстрации EPUB, FB2 и FB2.ZIP, включая
-  изображения внутри SVG-обёрток EPUB и книги без текстовых глав.
-- Иллюстрации подстраиваются под область чтения; по нажатию открывается
-  отдельное окно с увеличением, уменьшением и подгонкой под размер окна.
-- Изображения декодируются в фоне с ограничениями очереди и памяти.
-- Сохранены исходные текстовые позиции и индексы глав для поиска, озвучки,
-  закладок, нумерации страниц и ранее сохранённых мест чтения.
-- Добавлены переводы элементов просмотра во все 48 каталогов и обновлены
-  четыре руководства. Проверки GTK запускаются в отдельных процессах,
-  в том числе при масштабе 200%.
-- Обновлены номер выпуска и прямая ссылка на DEB в README.
+- Added inline raster illustrations in EPUB, FB2 and FB2.ZIP, including images inside EPUB SVG wrappers and books without text chapters.
+- Illustrations fit the reading area. Clicking an image opens a separate viewer with zoom-in, zoom-out and fit-to-window controls.
+- Images decode in the background with limits on queue length and memory use.
+- Preserved original text offsets and chapter indices for search, narration, bookmarks, page numbers and previously saved reading positions.
+- Translated viewer controls in all 48 translation catalogs and updated four guides. GTK checks run in separate processes, including at 200% scale.
+- Updated the release number and direct DEB link in the README.
 
 ## 0.1.0
 
-- Восстановлен доступный код настольной читалки и ресурсы из сохранённого DEB.
-- Создано единое исходное дерево `malferma-libro` с модулем `malferma_libro`.
-- Заново подготовлены сборка, редактируемые переводы, проверки и структура
-  для размещения проекта в GitHub.
-- Увеличен шрифт интерфейса; повторяющиеся элементы меню упорядочены.
-- Назначен номер 0.1.0 по решению владельца проекта.
+- Recovered the available desktop reader code and resources from a saved DEB.
+- Created a single `malferma-libro` source tree with the `malferma_libro` module.
+- Rebuilt the packaging, editable translations, tests and repository structure for publication on GitHub.
+- Increased the interface font size and reorganized repeated menu items.
+- Set the version to 0.1.0 at the project owner's request.
 
-Подробности восстановления и его ограничения: [RECOVERY.md](https://github.com/gagafes/malferma-libro/blob/main/RECOVERY.md).
+See [RECOVERY.md](https://github.com/gagafes/malferma-libro/blob/main/RECOVERY.md) for details and limitations of the recovery.
