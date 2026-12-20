@@ -414,7 +414,9 @@ class ReaderInterfaceTests(unittest.TestCase):
         spin = next(x for x in descendants(win) if isinstance(x, self.Gtk.SpinButton))
         spin.set_value(75)
         next(x for x in descendants(win) if isinstance(x, self.Gtk.Button) and x.get_label() == "‹").emit("clicked")
-        spin.get_parent().get_last_child().emit("clicked")
+        save = next(x for x in descendants(win) if isinstance(x, self.Gtk.Button)
+                    and x.has_css_class("suggested-action"))
+        save.emit("clicked")
         self.pump()
         self.assertIsNone(w.stats_window)
         stats = Library(self.library.root).reading_stats
