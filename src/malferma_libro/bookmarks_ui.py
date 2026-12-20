@@ -64,6 +64,7 @@ class BookmarkMixin:
             self.set_status(_("The bookmark is no longer available."))
 
     def jump_to_bookmark(self, book_id, bookmark, popover=None):
+        self.meter.pause()
         if self._bookmark_target(book_id, bookmark) is None:
             self._bookmark_unavailable()
             return
@@ -96,6 +97,8 @@ class BookmarkMixin:
         popover = Gtk.Popover()
         box = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8))
         box.append(button(_("＋ Bookmark"), self.add_bookmark))
+        from .shelf_ui import action
+        box.append(action(_("My quotes"), lambda: (popover.popdown(), self.quote_list())))
         marks = self.record.get("bookmarks", []) if self.record else []
         if self.record:
             heading = label(self.record["title"], "heading", True)
@@ -135,9 +138,9 @@ class BookmarkMixin:
             remove = button(_("Remove bookmark"),
                             lambda _button, item=mark, identifier=book_id: self.remove_bookmark(identifier, item),
                             compact=True, icon="user-trash-symbolic")
-            for action in (edit, remove):
-                action.set_valign(Gtk.Align.START)
-                row.append(action)
+            for control in (edit, remove):
+                control.set_valign(Gtk.Align.START)
+                row.append(control)
             box.append(row)
         scroll = Gtk.ScrolledWindow(max_content_height=420, propagate_natural_height=True,
                                     propagate_natural_width=True)

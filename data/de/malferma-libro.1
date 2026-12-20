@@ -1,4 +1,4 @@
-.TH MALFERMA-LIBRO 1 "2026-12-15" "Malferma Libro" "Benutzerbefehle"
+.TH MALFERMA-LIBRO 1 "2026-12-19" "Malferma Libro" "Benutzerbefehle"
 .SH BEZEICHNUNG
 malferma-libro \- GTK-Buchleseprogramm mit OPDS-Katalogen und Offline-Vorlesen
 .SH ÜBERSICHT
@@ -159,6 +159,9 @@ vorherige oder nächste Kapitel beziehungsweise die Seite; das Inhaltsverzeichni
 enthält die Kapitelauswahl. Seitenwerkzeuge erscheinen nur für PDF, DjVu und
 CBZ. Tastenkombinationen und Mausgesten bleiben verfügbar.
 .SH TASTATUR
+.TP
+.B Ctrl+P
+Druckvorschau öffnen, Seiten auswählen, eine Broschüre drucken oder das Layout als PDF speichern.
 Die folgenden Kombinationen gehören zum Standardprofil. „Tastenkombinationen“
 im Hauptmenü zeigt die aktive Belegung. Normale GTK-Befehle wie Escape sind
 vom Profil unabhängig.
@@ -319,7 +322,7 @@ wird gerastert; das Raster ist auf 4096 Pixel an der längsten Kante und
 begrenzte Raster daher vergrößert darstellen.
 .SH VORLESEN
 Das Vorlesen verwendet ausschließlich Piper. Installieren Sie die
-Python-Distribution piper-tts in Version 1.8.0 in einer eigenen virtuellen Umgebung,
+Python-Distribution piper-tts in Version 1.9.2 in einer eigenen virtuellen Umgebung,
 normalerweise
 .IR ~/.local/share/malferma-libro/piper/ .
 Für die Ausgabe wird paplay aus pulseaudio-utils oder aplay aus alsa-utils

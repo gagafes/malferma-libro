@@ -27,9 +27,15 @@ Record the package version or commit, distribution, desktop, display server, sca
 
 Use the [test report form](https://github.com/gagafes/malferma-libro/issues/new?template=03_test_report.yml). Include step IDs, expected and actual results, with personal data removed. See [VALIDATION.md](../VALIDATION.md) for completed checks.
 
-## 0.7 upgrade and reading checks
+## 0.8 upgrade and reading checks
 
-- Upgrade a disposable profile from `0.6.0-1`. Verify the last book, saved passage, bookmarks, notes, custom OPDS sources and imported fonts. Check automatic reopening both enabled and disabled.
+- Compare shelf counts after changing collections. Export and restore a ZIP with highlights, notes, a reading goal and statistics.
+- Check light, dark and right-to-left layouts. Test a narrow quote list, calendar and print preview at both 100% and 200%.
+- Follow numbered EPUB notes. Select PDF and DjVu text and verify image regions after zoom and rotation. Test CBZ region export with and without Tesseract.
+- Compare direct PDF export with a chapter preview. Check footnotes, filtered quotes, booklet order, cancellation and duplex output on paper.
+- Check that the sleep timer stops narration and auto-scroll and that a restart does not duplicate reading time.
+
+- Upgrade a disposable profile from `0.7.0-1`. Verify the last book, saved passage, bookmarks, notes, custom OPDS sources and imported fonts. Check automatic reopening both enabled and disabled.
 - Back up a disposable library to ZIP and restore it into an empty profile; also restore an older TAR. Confirm a non-empty profile is not overwritten.
 - Follow an embedded internal link in PDF and DjVu, then return to the same viewport. Reflow an EPUB in a wide/narrow window and verify the original passage remains visible.
 - Search a single OPDS catalog and all catalogs; download, open and return to the results. Check large match lists with keyboard and mouse at normal and 200% scale.

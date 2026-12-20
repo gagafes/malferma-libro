@@ -4,7 +4,7 @@
 
 ## Current release candidate
 
-The latest stable release, `0.6.0-1`, is the upgrade baseline for 0.7.0. Use the exact candidate commit and its CI artifacts. Record the full package version, commit SHA, tested DEB and RPM SHA-256 values and manual desktop results in [VALIDATION.md](../VALIDATION.md).
+The latest stable release, `0.7.0-1`, is the upgrade baseline for 0.8.0. Use the exact candidate commit and its CI artifacts. Record the full package version, commit SHA, tested DEB and RPM SHA-256 values and manual desktop results in [VALIDATION.md](../VALIDATION.md).
 
 ## Publication steps
 
@@ -20,6 +20,8 @@ Do not publish from a draft or use the previous candidate's checksum. Do not tre
 The portable jobs build on Ubuntu 24.04 using the distribution packages
 listed in [check.yml](../.github/workflows/check.yml). Install those dependencies
 on a matching Linux build host and run `make portable` to build for its CPU.
+The build downloads the three pure Python wheels listed in packaging/portable-markdown.json.
+Check their PyPI hashes, dependency ranges and license notices when changing the pins.
 Each bundle includes the runtime package and source-version manifest under
 `usr/share/doc/malferma-libro/`.
 

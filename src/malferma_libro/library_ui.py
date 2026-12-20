@@ -8,6 +8,8 @@ from .i18n import N_
 from .live_i18n import localized as _, localized_join
 from .tasks import OperationToken
 from .books import load_book
+from .shelf_ui import ShelfMixin, action
+from .quote_ui import QuoteMixin
 
 
 STATUS_LABELS = (("unread", N_("Not started")), ("reading", N_("In progress")),
@@ -20,7 +22,7 @@ LIBRARY_SORT_OPTIONS = (
 )
 
 
-class LibraryMixin:
+class LibraryMixin(ShelfMixin, QuoteMixin):
     def build_library(self):
         from .app import APP_ID, APP_NAME, margins, label, translated, translated_dropdown, accessible_label
 
@@ -101,13 +103,15 @@ class LibraryMixin:
         self.library_content.add_named(translated(Gtk.Label, label=_("No results found."), wrap=True,
                                                   justify=Gtk.Justification.CENTER), "no-results")
         page.append(self.library_content)
-        return page
+        return self.shelf_layout(page, controls)
 
     def refresh_library(self):
         from .app import bind, accessible_label
 
         if self._library_refreshing or self._syncing_preferences or getattr(self, "_closing", False):
             return
+        if hasattr(self, "_catalog_marks"):
+            self.sync_catalog_marks()
         self._library_refreshing = True
         try:
             self._cancel_library_render()
@@ -121,15 +125,16 @@ class LibraryMixin:
                 query, status=statuses[filter_index],
                 sort=LIBRARY_SORT_OPTIONS[sort_index][0],
             )
+            books = self.shelf_filter(books)
             self._library_render = iter(books)
             self._library_clearing = True
             self._library_small_result = len(books) <= 8
             count = len(self.library.books)
             bind(self.library_count, label=_("Books: {count}").format(count=count)
-                 + (_(" · Found: {count}").format(count=len(books)) if query or filter_index else ""))
+                 + (_(" · Found: {count}").format(count=len(books)) if query or filter_index or self.active_shelf else ""))
             self.library_content.set_visible_child_name("empty" if not count else "books" if books else "no-results")
             recent = self.library.last_opened_book()
-            show_continue = bool(recent and books and not query and not filter_index and books[0]["id"] != recent["id"])
+            show_continue = bool(recent and books and not query and not self.active_shelf and not filter_index and books[0]["id"] != recent["id"])
             self.continue_button.set_visible(show_continue)
             if show_continue:
                 self.set_cover_record(self.continue_cover, recent)
@@ -192,6 +197,7 @@ class LibraryMixin:
 
         row = Gtk.FlowBoxChild()
         row.add_css_class("card")
+        row.add_css_class("library-book")
         row.book_id = item["id"]
         horizontal = Gtk.Box(spacing=9, margin_top=5, margin_bottom=5, margin_start=8, margin_end=6)
         row.cover_thumbnail = self.cover_thumbnail(item, compact=True)
@@ -211,9 +217,18 @@ class LibraryMixin:
         metadata.set_ellipsize(Pango.EllipsizeMode.END)
         metadata.set_tooltip_text(detail)
         text.append(metadata)
+        text.append(Gtk.ProgressBar(fraction=item.get("progress_percent", 0)/100))
         horizontal.append(text)
+        star = button(_("Favorites"), lambda _: self.feature_save(item["id"], "favorite", not item.get("favorite")),
+                      icon="starred-symbolic" if item.get("favorite") else "non-starred-symbolic", compact=True)
+        star.add_css_class("accent" if item.get("favorite") else "dim-label")
+        star.add_css_class("book-star")
+        star.add_css_class("flat")
+        star.set_valign(Gtk.Align.CENTER)
+        horizontal.append(star)
         menu_button = translated(Gtk.MenuButton, icon_name="view-more-symbolic",
                                  tooltip_text=_("Book actions"), valign=Gtk.Align.START)
+        menu_button.add_css_class("flat")
         accessible_label(menu_button, _("Book actions"))
         choices = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4), 6)
         choices.append(label(_("Change reading status"), "dim-label", True))
@@ -221,6 +236,7 @@ class LibraryMixin:
             def set_status(_button, book_id=item["id"], value=status):
                 self.set_book_status(book_id, value)
             choices.append(button(_(source), set_status))
+        choices.append(action(_("Collections"), lambda: self.edit_collections(item)))
         choices.append(Gtk.Separator())
 
         def delete_book(control, book_id=item["id"]):
@@ -324,7 +340,7 @@ class LibraryMixin:
         self._book_operation = OperationToken()
         return self._book_operation, self._book_serial, self._navigation_serial
 
-    def open_library_book(self, book_id):
+    def open_library_book(self, book_id, quote=None):
         item = self.library.find(book_id)
         if item is None:
             return
@@ -338,10 +354,10 @@ class LibraryMixin:
             token.check()
             return book
 
-        self.run_task(load, lambda book: self.complete_book(item, book, self._opening_navigation),
+        self.run_task(load, lambda book: self.complete_book(item, book, self._opening_navigation, quote),
                       _("Opening book…"),
                       relevant=lambda: serial == self._book_serial and self.library.find(book_id) is item,
-                      token=token, retry=lambda: self.open_library_book(book_id))
+                      token=token, retry=lambda: self.open_library_book(book_id, quote))
 
     def confirm_duplicate(self, record, book, navigation):
         from .app import translated, translated_dialog_button

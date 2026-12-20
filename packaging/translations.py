@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src" / "malferma_libro"
 PO_DIR = ROOT / "po"
 DOMAIN = "malferma-libro"
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 
 
 @dataclass

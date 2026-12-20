@@ -106,6 +106,8 @@ class AutoScrollMixin:
             if step:
                 self._auto_scroll_distance -= step
                 adjustment.set_value(min(limit, int(adjustment.get_value()) + step))
+        elif self.sleep_due(end=True):
+            return GLib.SOURCE_REMOVE
         elif self.chapter_index + 1 < len(self.book.chapters):
             self.display_chapter(self.chapter_index + 1, auto_scroll=True)
         else:

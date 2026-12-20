@@ -349,6 +349,7 @@ class PageNumberMixin:
         self._page_seek_source = GLib.timeout_add(120, self.seek_page, page)
 
     def seek_page(self, page):
+        self.meter.pause()
         from gi.repository import GLib
 
         self._page_seek_source = None
@@ -581,7 +582,10 @@ class PageNumberMixin:
         self.reading_progress.set_visible(percent)
         self.page_position.set_visible(counter or percent)
         self.speech_frame.set_visible(speech)
-        self.reader_footer.set_visible(slider or counter or percent or speech or self.auto_scroll_toggle.get_sensitive())
+        timer = "sleep_timer" not in hidden
+        self.sleep_button.set_visible(timer)
+        self.reader_footer.set_visible(slider or counter or percent or speech or timer
+                                       or self.auto_scroll_toggle.get_sensitive())
 
     def bind_page_number(self, span, paged):
         from .app import accessible_label, bind

@@ -87,13 +87,58 @@ def _dim(colour: str, brightness: float) -> str:
     return "#" + "".join(f"{channel:02x}" for channel in channels)
 
 
-def contrasting_text(colour: str) -> str:
-    """Choose the higher-contrast text against an opaque sRGB colour."""
+def _luminance(colour: str) -> float:
     channels = [int(colour[offset:offset + 2], 16) / 255 for offset in (1, 3, 5)]
     linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4
               for value in channels]
-    luminance = sum(value * weight for value, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
-    return "#000000" if luminance >= 0.179 else "#ffffff"
+    return sum(value * weight for value, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+
+def contrasting_text(colour: str) -> str:
+    """Choose the higher-contrast text against an opaque sRGB colour."""
+    return "#000000" if _luminance(colour) >= 0.179 else "#ffffff"
+
+
+# Stable order used by stored quotes: ochre, sage, blue, rose, lavender.
+LIGHT_MARKS = ("#eadcae", "#c3dac4", "#c3d6e5", "#e8c9c6", "#d9cce5")
+DARK_MARKS = ("#61563b", "#38574a", "#384f65", "#65464c", "#534963")
+
+
+def quote_swatches(dark):
+    # Small dots need more definition than a large area behind text.
+    if dark:
+        return ("#d5bd80", "#99bda1", "#98b6d2", "#d6a5a4", "#baa7d1")
+    return ("#a48439", "#59856a", "#597fa3", "#ac696c", "#886ba3")
+
+
+def quote_palette(paper, ink):
+    """Match the actual dimmed page, independently of the desktop theme."""
+    level = _luminance(paper)
+    dark = level < 0.179
+    palette = DARK_MARKS if dark else LIGHT_MARKS
+    # Carry some of the paper tint into the marker. With midtone paper,
+    # move away from its brightness so even a matching hue stays visible.
+    base = 40 if dark else 250
+    # On a grey or coloured midtone, a darker mark on light paper (or
+    # vice versa) could approach the ink. Reverse the direction there.
+    lighten = level < 0.045 or 0.179 <= level < 0.49
+    result = []
+    for pigment in palette:
+        channels = []
+        for i in (1, 3, 5):
+            tint = int(paper[i:i+2], 16) - base
+            value = int(pigment[i:i+2], 16) + round(tint * 0.24)
+            channels.append(min(255, max(0, value)))
+        fill = "#" + bytes(channels).hex()
+        target = (level + 0.05) * (1.22 if lighten else 1 / 1.22) - 0.05
+        direction = 1 if lighten else -1
+        while direction * (_luminance(fill) - target) < 0:
+            channels = [max(0, min(255, v + direction * 3)) for v in channels]
+            fill = "#" + bytes(channels).hex()
+        low, high = sorted((_luminance(fill), _luminance(ink)))
+        text = ink if (high + 0.05) / (low + 0.05) >= 4.5 else contrasting_text(fill)
+        result.append((fill, text))
+    return result
 
 
 def reading_palette(theme, brightness, high_contrast, page_colour="", surround_colour="", contrast=100):

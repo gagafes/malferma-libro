@@ -8,3 +8,7 @@ Launch the reader from the desktop menu or run `malferma-libro`.
 - [Changes](CHANGELOG.md) · [GPL-3.0-or-later](LICENSE) · [Asset licenses](LICENSE_AUDIT.md)
 
 Project by Andrey Popovich, developed with assistance from OpenAI Codex.
+
+## Reading tools in 0.8
+
+Use the library sidebar for smart shelves and collections. Press Ctrl+P for print preview or choose Save as PDF from the main menu. To recognize text in a selected image region, install tesseract-ocr and the language data for the book (for example tesseract-ocr-rus). Reading, highlighting and image export work without OCR.

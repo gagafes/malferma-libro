@@ -49,7 +49,7 @@ DOCUMENT_ROTATIONS = (0, 90, 180, 270)
 LINE_SPACING_MIN, LINE_SPACING_MAX = 1.0, 2.0
 READER_ELEMENTS = frozenset({
     "open", "contents", "navigation", "title", "search", "bookmarks", "appearance", "fullscreen", "page_layout", "rotation",
-    "sidebar_title", "sidebar_groups", "sidebar_notes", "slider", "page_count", "percentage", "narration",
+    "sidebar_title", "sidebar_groups", "sidebar_notes", "slider", "page_count", "percentage", "narration", "sleep_timer",
 })
 PANEL_SIZE_LIMITS = {
     "reader_header_height": (18, 80),
@@ -96,6 +96,9 @@ DEFAULT_SETTINGS = {
     "auto_hide_footer": True,
     "close_to_tray": False,
     "last_catalog_url": "",
+    "catalog_pins": [],
+    "catalog_recent": [],
+    "catalog_grid": False,
     "speech_rate": 180,
     "speech_language": "auto",
     "speech_voice": "auto",
@@ -104,11 +107,28 @@ DEFAULT_SETTINGS = {
 }
 
 
+def _recent_paths(paths):
+    for path in paths[:20] if isinstance(paths, list) else ():
+        if not isinstance(path, list) or not 1 <= len(path) <= 12:
+            continue
+        try:
+            if all(isinstance(pair, list) and len(pair) == 2 and all(isinstance(s, str) for s in pair)
+                   and len(pair[0]) <= 2048 and not urlsplit(pair[0]).query and not urlsplit(pair[0]).fragment
+                   and _catalog_url(pair[0]) == pair[0] for pair in path):
+                yield [[url, name[:160]] for url, name in path]
+        except ValueError:
+            continue
+
+
 def _normalize_settings(settings: dict[str, Any]) -> dict[str, Any]:
     """Fill optional settings without discarding books from older libraries."""
     legacy_hyphenation = settings.get("auto_text_layout") is True
     settings = {"text_hyphenation": legacy_hyphenation} | settings
     settings = DEFAULT_SETTINGS | settings
+    pins = settings["catalog_pins"]
+    settings["catalog_pins"] = [x for x in pins if isinstance(x, str)] if isinstance(pins, list) else []
+    settings["catalog_grid"] = settings["catalog_grid"] is True
+    settings["catalog_recent"] = list(_recent_paths(settings["catalog_recent"]))
     if type(settings["font_size"]) is not int or settings["font_size"] <= 0:
         raise LibraryError(_("Invalid font size."))
     scroll_speed = settings["auto_scroll_speed"]
@@ -255,6 +275,10 @@ def _source_name(name: Any, format_name: str) -> str | None:
 def _book_metadata(book: dict[str, Any]) -> dict[str, Any]:
     """Normalize optional additions without invalidating an older library."""
     result = dict(book)
+    if "catalog_keys" in book:
+        keys = book["catalog_keys"]
+        result["catalog_keys"] = [k for k in keys[:8] if isinstance(k, str) and len(k) == 64
+                                  and all(c in "0123456789abcdef" for c in k)] if isinstance(keys, list) else []
     if source_name := _source_name(book.get("source_name"), book["format"]):
         result["source_name"] = source_name
     else:
@@ -312,6 +336,12 @@ def _validate_document(value: Any) -> dict[str, Any]:
         raise LibraryError(_("Unknown library file version."))
     if not isinstance(value.get("books"), list):
         raise LibraryError(_("Invalid book list."))
+    from .reading_stats import valid_stats
+    if not valid_stats(value.get("reading_stats", {})):
+        raise LibraryError(_("Invalid library file."))
+    from .shelves import valid_marks, valid_shelves
+    if not valid_shelves(value.get("shelves", [])):
+        raise LibraryError(_("Invalid library file."))
     seen = set()
     books = []
     for book in value["books"]:
@@ -341,6 +371,8 @@ def _validate_document(value: Any) -> dict[str, Any]:
             if "page" in bookmark and (type(bookmark["page"]) is not int or bookmark["page"] < 1):
                 bookmark.pop("page")
             bookmarks.append(bookmark)
+        if not valid_marks(book):
+            raise LibraryError(_("Invalid book metadata."))
         book = _book_metadata(book)
         book["bookmarks"] = bookmarks
         books.append(book)
@@ -647,13 +679,15 @@ class Library:
             return next((book for book in self.filtered_books()
                          if _timestamp(book.get("last_opened_at")) is not None), None)
 
-    def mark_opened(self, book_id: str) -> None:
+    def mark_opened(self, book_id: str, pages=None) -> None:
         """Remember a successful opening; imports alone never replace it."""
         with self._lock:
             book = self._require_book(book_id)
             previous = dict(book)
             had_last = "last_book_id" in self._data
             previous_last = self._data.get("last_book_id")
+            if pages is not None:
+                book["pages"] = pages
             book["last_opened_at"] = datetime.now(timezone.utc).isoformat()
             if book.get("reading_status", "unread") == "unread":
                 book["reading_status"] = "reading"
@@ -669,6 +703,38 @@ class Library:
                     self._data["last_book_id"] = previous_last
                 else:
                     self._data.pop("last_book_id", None)
+                raise
+
+    @property
+    def shelves(self):
+        return self._data.get("shelves", [])
+
+    @property
+    def reading_stats(self):
+        return self._data.get("reading_stats", {})
+
+    def record_acquisition(self, book_id, key):
+        with self._lock:
+            keys = self._require_book(book_id).get("catalog_keys", [])
+            if key not in keys:
+                self.save_feature(book_id, "catalog_keys", [key, *keys[:7]])
+
+    def save_feature(self, book_id, key, value):
+        if key not in (("favorite", "quotes", "collections", "catalog_keys") if book_id else ("shelves", "reading_stats")):
+            raise ValueError(key)
+        with self._lock:
+            target = self._require_book(book_id) if book_id else self._data
+            previous = target.get(key)
+            target[key] = value
+            try:
+                self.save()
+            except _CommittedSaveError:
+                raise
+            except Exception:
+                if previous is None:
+                    target.pop(key)
+                else:
+                    target[key] = previous
                 raise
 
     def set_reading_status(self, book_id: str, status: str) -> None:
@@ -871,7 +937,9 @@ class Library:
                 os.replace(temporary, managed)
                 _sync_directory(self.books_dir)
                 temporary = None
+                from .reading_state import ReadingProgressIndex
                 record = {
+                    "pages": ReadingProgressIndex.from_book(book).reference_pages[-1],
                     "id": book_id,
                     "title": book.title.strip() or source.stem,
                     "author": book.author,

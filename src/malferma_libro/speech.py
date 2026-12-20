@@ -111,7 +111,7 @@ def piper_python() -> str | None:
         if executable := _executable(candidate):
             return executable
     try:
-        if importlib.util.find_spec("piper") is not None:
+        if any(importlib.util.find_spec(name) is not None for name in ("piper_tts", "piper")):
             return sys.executable
     except (ImportError, ValueError):
         pass

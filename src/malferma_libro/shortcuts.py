@@ -47,6 +47,8 @@ SHORTCUTS = (
              keys("q Q Cyrillic_shorti Cyrillic_SHORTI", "control")),
     Shortcut("day-night", "<Control><Shift>d", N_("Day / night mode"), GENERAL,
              keys("d D Cyrillic_ve Cyrillic_VE", "control", "shift")),
+    Shortcut("print", "<Control>p", N_("Print"), READING,
+             keys("p P Cyrillic_ze Cyrillic_ZE", "control"), True),
     Shortcut("larger", "<Control>plus", N_("Increase text size or page zoom"), READING,
              keys("plus equal KP_Add", "control") + keys("plus equal", "control", "shift"), True),
     Shortcut("smaller", "<Control>minus", N_("Decrease text size or page zoom"), READING,

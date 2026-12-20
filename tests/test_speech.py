@@ -255,6 +255,13 @@ raise SystemExit(int(os.environ.get("TEST_PIPER_PLAYER_EXIT", "0")))
                 self.assertNotEqual(result.returncode, 0)
                 self.assertNotIn(b"PIPER_DONE", result.stdout)
 
+    def test_modern_piper_package_preferred_over_legacy_alias(self):
+        (self.root / "piper").rename(self.root / "piper_tts")
+        (self.root / "piper.py").write_text('raise ImportError("obsolete alias")')
+        result = self.worker(b'{"text":"Modern runtime."}\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, b"PIPER_DONE\n")
+
     def test_importable_96khz_voice_can_play(self):
         self.config.write_text('{"sample_rate":96000}', encoding="utf-8")
         result = self.worker(b'{"text":"High rate sample."}\n')

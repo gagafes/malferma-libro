@@ -8,6 +8,10 @@ import tempfile
 
 
 def main():
+    # AppRun has already initialized this interpreter. An external Piper
+    # environment may use a different Python minor version on the host.
+    os.environ.pop("PYTHONHOME", None)
+    os.environ.pop("PYTHONPATH", None)
     # Resolve the packaged helper independently of reader arguments and PATH.
     usr = Path(__file__).resolve().parents[2]
     query = usr / "lib" / "@MULTIARCH@" / "gdk-pixbuf-2.0" / "gdk-pixbuf-query-loaders"

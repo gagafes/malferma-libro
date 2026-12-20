@@ -1,5 +1,67 @@
 # Release validation
 
+## Malferma Libro 0.8.0-1 · Compact statistics · 20 December 2026
+
+The only installed file changed from the desktop-tested candidate below is stats_ui.py. The daily goal's Save button now moves below the input on narrow screens. The previous DEB failed the expanded font regression. The corrected package passed at 100% and 200% under Xvfb, including saving and reopening the goal from disk. All 30 statistics locales opened. The maintainer confirmed the corrected DEB on Xfce, including resizing and saving the daily goal. The earlier physical printer result applies to the preceding DEB.
+
+- DEB SHA-256 `276bac9f35006e1a7d2907d4cf35b98dc6be8f9918e6733ef370bed2bda91aa8`
+- Local RPM SHA-256 `4b803b9a6270cce9a6a6739e957f52e33e7b5c35de51faa9ddedde25cdb5b135`
+
+## Malferma Libro 0.8.0-1 · Piper and Markdown update · 20 December 2026
+
+This candidate replaces the Gutenberg build below. The package version remains 0.8.0-1. Reinstall the local DEB to replace an earlier candidate with the same version.
+
+- The reader selected piper.voice on Piper 1.8.0 and piper_tts.voice on 1.9.2. Each engine produced valid 22,050 Hz WAV data with three local voices. The player was mocked for these checks. No listening test was performed.
+- Local Debian 13 checks covered 443 core tests, 132 GTK cases and 15 extra illustration cases at 200%. One redirect test failed during concurrent builds and passed in a complete rerun with the original timeout.
+- The x86_64 AppImage in extraction mode and the .run bundle opened a Markdown book under Xvfb. Both package manifests include markdown-it-py 4.4.0, mdit-py-plugins 0.8.0 and mdurl 0.1.2. The portable loader clears the bundled Python paths after startup so an external voice environment can use its own standard library.
+- Clean installation and an isolated upgrade from 0.7.0-1 passed. The RPM passed digest verification. These local portable files are Debian 13 builds for testing. Use CI for Ubuntu-based portable release artifacts and aarch64 validation.
+- The maintainer confirmed successful Xfce and physical printer tests on the exact DEB identified below. Verify the CI artifact against that hash before publication.
+
+DEB SHA-256 `8afdf76656c3cfac92f3050493612a848bd03eb605ef3f67d3762de5e7a6d165`
+
+RPM SHA-256 `bcd64f042c354557a0f95eddf021025a4f75fd97128a309f855903624aa5e90d`
+
+## Malferma Libro 0.8.0-1 · Gutenberg footnote fix · 20 December 2026
+
+This candidate supersedes the December 19 build. The package version is unchanged. For the earlier local build, reinstall the new DEB and restart the reader.
+
+- In an isolated GTK session using the DEB payload, simulated clicks on all 23 references in an illustrated Moby-Dick EPUB opened the corresponding 22 notes. Compared dialog text with the XHTML after whitespace normalization. Closing each popup kept the chapter and reading position.
+- Compared all 1,360 footnotes in an EPUB of The Autumn of the Middle Ages with the previous build. Text and offsets were unchanged. Chapter text and anchors in both books were unchanged.
+- 441 core tests passed. Ten targeted GTK cases passed, including authored links, printed notes, the Gutenberg regression and print layout. All 30 translation catalogs passed validation. Clean installation and the isolated upgrade from 0.7.0-1 passed.
+- Xfce and physical printer confirmations below apply to the December 19 package. Repeat desktop checks for the new hash before publication. The GitHub CI matrix is pending.
+
+Current SHA-256 values
+
+- DEB — `b6d833d149383f147607e42f4f076c16b86568b8e7182fcdb6fe8df1fc404684`
+- RPM — `8195f3b6306dede04978b89542daad07b57329fe9bd43a7885f8fdcbcfa865b4`
+
+## Malferma Libro 0.8.0-1 · 19 December 2026
+
+Local release candidate on Debian 13 x86_64, GTK 4.18.6 and libadwaita 1.7.6. Graphical checks used Xvfb with Cairo rendering and disposable profiles.
+
+| Check | Result and scope |
+| --- | --- |
+| Core | 440 tests passed. Six GTK classes excluded by the headless runner were exercised separately. |
+| Desktop | 131 distinct native GTK cases passed, plus 15 illustration cases at 200% scale. After the last adjustment to custom font button wrapping, 15 affected interface, language and settings tests were repeated. |
+| Rendering | Inspected 11 demonstration scenes including light, dark, compact, RTL and HiDPI layouts. Cyrillic glyph ink passed in single and facing pages. The simulated illustration save error produced GTK label measurement warnings. Error handling and the viewer recovery assertions passed. |
+| Languages | 30 gettext catalogs, 641 entries each. Checked compilation, completeness, formatting fields and live print controls in all 31 interface languages. This was a technical check, without native-speaker review. Complete offline manuals and concise CLI help use English, German, Russian or Ukrainian. |
+| Library | On 1,500 synthetic books in 60 collections, median sidebar filtering time fell from 464.9 ms in local11 to 120.1 ms in seven runs per version. |
+| Page changes | Under concurrent test load, median key event to next GTK after-paint was 89 ms for one page and 115 ms for facing pages. The 95th percentiles were 116 and 221 ms. Each layout used 30 alternating Page Down and Page Up events after four warm-ups. These figures do not measure display refresh rate or full pagination. |
+| Printing | Checked PDF text, captions, page count and geometry for A3, A4, A5 and Letter in both orientations. Checked a PDF page selection in native mode and at 150, 300 and 600 dpi. |
+| Xfce desktop | The maintainer confirmed that the 0.8.0-1 DEB passed testing on a ThinkPad T410i running Xfce. |
+| Physical printer | The maintainer tested the 0.8.0-1 DEB on a physical printer and reported no issues. |
+| Upgrade | Installed into a disposable dpkg root with host dependencies and triggers disabled. Tested a clean install and a direct upgrade from the published 0.7.0-1 DEB. Checked book bytes, position, last book, bookmarks, notes, settings, OPDS, restart preferences, imported font and restoration of a 0.7 ZIP into a different folder. |
+| Local checks | Desktop file and AppStream validation, Ruff, Bandit at medium severity/confidence, Semgrep at error level and pip-audit for the three declared PyPI dependencies. The Python audit excludes distribution packages. |
+| Packages | DEB tested locally. RPM built with rpmbuild and checked with rpm -K. Both source archives contain the same files. |
+
+Package SHA-256 values
+
+- Published 0.7.0-1 — `a3e2814d531b4f721d2dc71700b6d98cc600d8d2fca808a4923537772208634c`
+- Candidate 0.8.0-1 — `708cbfc52399d2e1be40d664bf981abc5dec11eae5c694f36a937dc30bb7f92e`
+- Locally built RPM 0.8.0-1 — `f4ecd0d6fc4b977cbb41e5ee1960e4493bd0fd02e3aaa2dcf8b34524cdcee719`
+
+Before publication, record the exact GitHub candidate commit, CI run and artifact hashes. Confirm the [release checklist](docs/RELEASE_CHECKLIST.md), including Debian and Ubuntu installation with dependency resolution, Fedora runtime and portable x86_64 and aarch64 builds. Compare the CI DEB with the desktop-tested SHA-256 above and repeat desktop checks if it differs.
+
 ## Malferma Libro 0.7.0 · 15 December 2026
 
 The published upgrade baseline is `0.6.0-1`. Build

@@ -2,13 +2,13 @@
 # Translations of the English source messages.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.7.0\nLanguage: et\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr "Project-Id-Version: Malferma Libro 0.8.0\nLanguage: et\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/malferma_libro/library_ui.py:129
+#: src/malferma_libro/library_ui.py:134
 msgid " · Found: {count}"
 msgstr " · Leitud: {count}"
 
-#: src/malferma_libro/app.py:1014
+#: src/malferma_libro/app.py:1076
 msgid "100% uses the selected page fit"
 msgstr "100% vastab valitud lehekülje sobitusele"
 
@@ -20,31 +20,31 @@ msgstr "Valitud keele jaoks pole Piper-häält saadaval."
 msgid "A Piper voice for “{language}” is not installed. Download the voice in settings."
 msgstr "Keele „{language}” jaoks pole Piper-häält paigaldatud. Laadi hääl alla seadetest."
 
-#: src/malferma_libro/books.py:705 src/malferma_libro/books.py:722
+#: src/malferma_libro/books.py:831 src/malferma_libro/books.py:848
 msgid "A file inside the book exceeds the size limit"
 msgstr "Raamatus olev fail ületab lubatud suuruse"
 
-#: src/malferma_libro/cbz.py:467 src/malferma_libro/djvu.py:375 src/malferma_libro/pdf.py:284
+#: src/malferma_libro/cbz.py:467 src/malferma_libro/djvu.py:408 src/malferma_libro/pdf.py:317
 msgid "A page image cannot replace the book file"
 msgstr "Raamatu faili ei saa asendada lehekülje pildiga"
 
-#: src/malferma_libro/app.py:510
+#: src/malferma_libro/app.py:543
 msgid "About"
 msgstr "Rakendusest"
 
-#: src/malferma_libro/task_ui.py:195
+#: src/malferma_libro/task_ui.py:210
 msgid "Access denied. Check file permissions or choose another folder."
 msgstr "Juurdepääs puudub. Kontrolli faili õigusi või vali teine kaust."
 
-#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1478 src/malferma_libro/app.py:635 src/malferma_libro/shortcuts.py:36
+#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1587 src/malferma_libro/app.py:672 src/malferma_libro/shortcuts.py:36
 msgid "Accessibility"
 msgstr "Ligipääsetavus"
 
-#: src/malferma_libro/task_ui.py:132
+#: src/malferma_libro/task_ui.py:135
 msgid "Action cancelled: {action}. Changes already made are preserved."
 msgstr "Toiming tühistati: {action}. Juba tehtud muudatused säilivad."
 
-#: src/malferma_libro/app.py:3056 src/malferma_libro/app.py:934 src/malferma_libro/desktop.py:252
+#: src/malferma_libro/app.py:3386 src/malferma_libro/app.py:996 src/malferma_libro/desktop.py:252
 msgid "Add"
 msgstr "Lisa"
 
@@ -52,31 +52,35 @@ msgstr "Lisa"
 msgid "Add Piper model"
 msgstr "Lisa Piperi mudel"
 
-#: src/malferma_libro/app.py:2929
+#: src/malferma_libro/app.py:3248
 msgid "Add Project Gutenberg"
 msgstr "Lisa Project Gutenberg"
 
-#: src/malferma_libro/app.py:468
+#: src/malferma_libro/app.py:496
 msgid "Add a book or connect to an OPDS catalog."
 msgstr "Lisa raamat või ühenda OPDS-kataloog."
 
-#: src/malferma_libro/app.py:2870 src/malferma_libro/app.py:3035
+#: src/malferma_libro/app.py:3173 src/malferma_libro/app.py:3362
 msgid "Add a catalog"
 msgstr "Lisa kataloog"
 
-#: src/malferma_libro/app.py:3054
+#: src/malferma_libro/app.py:3384
 msgid "Add an OPDS catalog"
 msgstr "Lisa OPDS-kataloog"
 
-#: src/malferma_libro/app.py:2925
+#: src/malferma_libro/sleep_timer.py:199
+msgid "Add bookmark"
+msgstr "Lisa järjehoidja"
+
+#: src/malferma_libro/app.py:3244
 msgid "Add catalog"
 msgstr "Lisa kataloog"
 
-#: src/malferma_libro/app.py:1443 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
+#: src/malferma_libro/app.py:1539 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
 msgid "Add font…"
 msgstr "Lisa font…"
 
-#: src/malferma_libro/app.py:3272
+#: src/malferma_libro/app.py:3681
 msgid "Add to My Books"
 msgstr "Lisa minu raamatutesse"
 
@@ -88,7 +92,7 @@ msgstr "Lisa hääl…"
 msgid "Add your own Piper model for this language."
 msgstr "Lisa selle keele jaoks oma Piperi mudel."
 
-#: src/malferma_libro/app.py:980
+#: src/malferma_libro/app.py:1042
 msgid "Adding books: {count}…"
 msgstr "Raamatute lisamine: {count}…"
 
@@ -100,23 +104,31 @@ msgstr "Hääle lisamine…"
 msgid "Addresses containing a username or password are not supported."
 msgstr "Kasutajanime või parooliga aadressid pole toetatud."
 
-#: src/malferma_libro/library_ui.py:53
+#: src/malferma_libro/library_ui.py:55 src/malferma_libro/shelf_ui.py:87
 msgid "All books"
 msgstr "Kõik raamatud"
 
-#: src/malferma_libro/app.py:3385 src/malferma_libro/app.py:3392
+#: src/malferma_libro/app.py:3800 src/malferma_libro/app.py:3807
 msgid "All catalogue results"
 msgstr "Kõik kataloogi tulemused"
 
-#: src/malferma_libro/app.py:2893 src/malferma_libro/app.py:3041
+#: src/malferma_libro/app.py:3197 src/malferma_libro/app.py:3371
 msgid "All catalogues"
 msgstr "Kõik kataloogid"
 
-#: src/malferma_libro/app.py:676
+#: src/malferma_libro/quote_ui.py:152
+msgid "All colors"
+msgstr "Kõik värvid"
+
+#: src/malferma_libro/shelf_ui.py:157
+msgid "All conditions"
+msgstr "Kõik tingimused"
+
+#: src/malferma_libro/app.py:713
 msgid "An EPUB, DRM-free MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown, and CBZ reader with a local library and OPDS catalogs."
 msgstr "EPUB, MOBI-i, FB2, TXT, PDF-i, DjVu, HTML, Markdown ja CBZ luger kohaliku raamatukogu ning OPDS-kataloogidega."
 
-#: src/malferma_libro/books.py:1354
+#: src/malferma_libro/books.py:1507
 msgid "An FB2 archive must contain exactly one .fb2 file"
 msgstr "FB2 arhiiv peab sisaldama täpselt üht .fb2-faili"
 
@@ -124,35 +136,47 @@ msgstr "FB2 arhiiv peab sisaldama täpselt üht .fb2-faili"
 msgid "An OPDS catalog in Atom format was expected."
 msgstr "Oodati Atomi vormingus OPDS-kataloogi."
 
-#: src/malferma_libro/storage.py:454 src/malferma_libro/storage.py:474
+#: src/malferma_libro/storage.py:502 src/malferma_libro/storage.py:522
 msgid "An empty library was created. Book files remain in the books folder and can be imported again."
 msgstr "Loodi tühi raamatukogu. Raamatufailid on säilinud kaustas books ja neid saab uuesti importida."
 
-#: src/malferma_libro/books.py:742
+#: src/malferma_libro/books.py:868
 msgid "An internal EPUB link points outside the archive"
 msgstr "EPUB-i siseviide väljub arhiivi piiridest"
 
-#: src/malferma_libro/books.py:734
+#: src/malferma_libro/books.py:860
 msgid "An internal EPUB link points outside the book"
 msgstr "EPUB-i siseviide osutab väljapoole raamatut"
 
-#: src/malferma_libro/app.py:1476 src/malferma_libro/app.py:2603
+#: src/malferma_libro/shelf_ui.py:157
+msgid "Any condition"
+msgstr "Vähemalt üks tingimus"
+
+#: src/malferma_libro/app.py:1585 src/malferma_libro/app.py:2879
 msgid "Applies to PDF, DjVu, and CBZ. The angle is saved for each document."
 msgstr "Kehtib PDF-, DjVu- ja CBZ-failidele. Nurk salvestatakse iga dokumendi jaoks eraldi."
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1490
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1596 src/malferma_libro/sleep_timer.py:215
 msgid "Apply"
 msgstr "Rakenda"
 
-#: src/malferma_libro/app.py:1436
+#: src/malferma_libro/sleep_timer.py:154
+msgid "At time"
+msgstr "Kindlal kellaajal"
+
+#: src/malferma_libro/shelf_ui.py:165
+msgid "Author contains"
+msgstr "Autor sisaldab"
+
+#: src/malferma_libro/app.py:1532
 msgid "Auto-hide bars in windowed mode"
 msgstr "Peida aknarežiimis ribad automaatselt"
 
-#: src/malferma_libro/app.py:631 src/malferma_libro/auto_scroll_ui.py:15 src/malferma_libro/auto_scroll_ui.py:16 src/malferma_libro/shortcuts.py:60
+#: src/malferma_libro/app.py:668 src/malferma_libro/auto_scroll_ui.py:19 src/malferma_libro/auto_scroll_ui.py:20 src/malferma_libro/shortcuts.py:62
 msgid "Auto-scroll"
 msgstr "Automaatne kerimine"
 
-#: src/malferma_libro/auto_scroll_ui.py:28
+#: src/malferma_libro/auto_scroll_ui.py:32
 msgid "Auto-scroll is available in continuous text mode."
 msgstr "Automaatset kerimist saab kasutada pideva teksti režiimis."
 
@@ -172,57 +196,77 @@ msgstr "Automaatne leheküljepaigutus"
 msgid "Automatic page margins"
 msgstr "Automaatsed leheveerised"
 
-#: src/malferma_libro/app.py:2872 src/malferma_libro/app.py:996
+#: src/malferma_libro/stats_ui.py:109
+msgid "Average speed, words/min"
+msgstr "Keskmine kiirus, sõna/min"
+
+#: src/malferma_libro/app.py:1058 src/malferma_libro/app.py:3175
 msgid "Back"
 msgstr "Tagasi"
 
-#: src/malferma_libro/app.py:503 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:59
+#: src/malferma_libro/app.py:532 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Back up library"
 msgstr "Varunda teek"
 
-#: src/malferma_libro/reader_preferences.py:165
+#: src/malferma_libro/reader_preferences.py:166
 msgid "Background around the page"
 msgstr "Lehekülge ümbritsev taust"
 
-#: src/malferma_libro/task_ui.py:52 src/malferma_libro/task_ui.py:72 src/malferma_libro/task_ui.py:73
+#: src/malferma_libro/task_ui.py:53 src/malferma_libro/task_ui.py:73 src/malferma_libro/task_ui.py:74
 msgid "Background operations"
 msgstr "Pooleliolevad toimingud"
 
-#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1488
+#: src/malferma_libro/print_ui.py:225
+msgid "Binding, mm"
+msgstr "Köitmine, mm"
+
+#: src/malferma_libro/quote_ui.py:13
+msgid "Blue"
+msgstr "Sinine"
+
+#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1594
 msgid "Bold text"
 msgstr "Paks tekst"
 
-#: src/malferma_libro/opds.py:908 src/malferma_libro/opds.py:924 src/malferma_libro/opds.py:930
+#: src/malferma_libro/opds.py:908 src/malferma_libro/opds.py:924 src/malferma_libro/opds.py:930 src/malferma_libro/print_ui.py:202
 msgid "Book"
 msgstr "Raamat"
 
-#: src/malferma_libro/library_ui.py:216 src/malferma_libro/library_ui.py:217
+#: src/malferma_libro/library_ui.py:230 src/malferma_libro/library_ui.py:232
 msgid "Book actions"
 msgstr "Raamatuga seotud toimingud"
 
-#: src/malferma_libro/app.py:1440
+#: src/malferma_libro/app.py:1536 src/malferma_libro/print_ui.py:243
 msgid "Book font"
 msgstr "Raamatu font"
 
-#: src/malferma_libro/storage.py:877
+#: src/malferma_libro/storage.py:978
 msgid "Book not found: {book_id}"
 msgstr "Raamatut ei leitud: {book_id}"
 
-#: src/malferma_libro/app.py:2183
+#: src/malferma_libro/app.py:2374
 msgid "Book opened. Your reading position is saved automatically."
 msgstr "Raamat on avatud. Lugemisjärg salvestatakse automaatselt."
 
-#: src/malferma_libro/app.py:1080 src/malferma_libro/app.py:1173 src/malferma_libro/app.py:1174 src/malferma_libro/app.py:1416 src/malferma_libro/reader_preferences.py:320
+#: src/malferma_libro/app.py:1144 src/malferma_libro/app.py:1247 src/malferma_libro/app.py:1248 src/malferma_libro/app.py:1512 src/malferma_libro/reader_preferences.py:321
 msgid "Book page"
 msgstr "Raamatu lehekülg"
 
-#: src/malferma_libro/app.py:3394
+#: src/malferma_libro/app.py:3809
 msgid "Book search"
 msgstr "Raamatuotsing"
 
 #: src/malferma_libro/reader_preferences.py:103
 msgid "Book title"
 msgstr "Raamatu pealkiri"
+
+#: src/malferma_libro/quote_ui.py:149
+msgid "Book, author, quote, note"
+msgstr "Raamat, autor, tsitaat, märkus"
+
+#: src/malferma_libro/print_ui.py:222
+msgid "Booklet"
+msgstr "Brošüür"
 
 #: src/malferma_libro/bookmarks_ui.py:37
 msgid "Bookmark"
@@ -232,11 +276,11 @@ msgstr "Järjehoidja"
 msgid "Bookmark added."
 msgstr "Järjehoidja on lisatud."
 
-#: src/malferma_libro/bookmarks_ui.py:132 src/malferma_libro/bookmarks_ui.py:173 src/malferma_libro/bookmarks_ui.py:187
+#: src/malferma_libro/bookmarks_ui.py:135 src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/bookmarks_ui.py:190
 msgid "Bookmark note"
 msgstr "Järjehoidja märkus"
 
-#: src/malferma_libro/app.py:1046 src/malferma_libro/app.py:1047 src/malferma_libro/reader_preferences.py:105
+#: src/malferma_libro/app.py:1109 src/malferma_libro/app.py:1110 src/malferma_libro/reader_preferences.py:105
 msgid "Bookmarks"
 msgstr "Järjehoidjad"
 
@@ -244,7 +288,11 @@ msgstr "Järjehoidjad"
 msgid "Books (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 msgstr "Raamatud (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 
-#: src/malferma_libro/library_ui.py:128
+#: src/malferma_libro/stats_ui.py:109
+msgid "Books finished"
+msgstr "Loetud raamatud"
+
+#: src/malferma_libro/library_ui.py:133
 msgid "Books: {count}"
 msgstr "Raamatuid: {count}"
 
@@ -252,19 +300,19 @@ msgstr "Raamatuid: {count}"
 msgid "Bottom bar height, px"
 msgstr "Alumise riba kõrgus pikslites"
 
-#: src/malferma_libro/library_ui.py:17
+#: src/malferma_libro/library_ui.py:19
 msgid "By author"
 msgstr "Autori järgi"
 
-#: src/malferma_libro/library_ui.py:18
+#: src/malferma_libro/library_ui.py:20
 msgid "By title"
 msgstr "Pealkirja järgi"
 
-#: src/malferma_libro/app.py:3055 src/malferma_libro/app.py:3091 src/malferma_libro/app.py:935 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:255 src/malferma_libro/library_ui.py:352 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3385 src/malferma_libro/app.py:3421 src/malferma_libro/app.py:997 src/malferma_libro/bookmarks_ui.py:178 src/malferma_libro/bookmarks_ui.py:178 src/malferma_libro/font_preferences.py:68 src/malferma_libro/illustration_ui.py:519 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:271 src/malferma_libro/library_ui.py:369 src/malferma_libro/narration_ui.py:199 src/malferma_libro/pdf_export.py:95 src/malferma_libro/print_ui.py:147
 msgid "Cancel"
 msgstr "Loobu"
 
-#: src/malferma_libro/task_ui.py:98 src/malferma_libro/task_ui.py:99
+#: src/malferma_libro/task_ui.py:100 src/malferma_libro/task_ui.py:99
 msgid "Cancel operation"
 msgstr "Loobu"
 
@@ -272,7 +320,11 @@ msgstr "Loobu"
 msgid "Cancel search"
 msgstr "Tühista otsing"
 
-#: src/malferma_libro/task_ui.py:129
+#: src/malferma_libro/sleep_timer.py:214
+msgid "Cancel timer"
+msgstr "Tühista taimer"
+
+#: src/malferma_libro/task_ui.py:132
 msgid "Cancellation requested"
 msgstr "Tühistamine taotletud"
 
@@ -280,11 +332,11 @@ msgstr "Tühistamine taotletud"
 msgid "Catalog"
 msgstr "Kataloog"
 
-#: src/malferma_libro/app.py:3195
+#: src/malferma_libro/app.py:3532
 msgid "Catalog loaded. Entries: {count}."
 msgstr "Kataloog on laaditud. Kirjeid: {count}."
 
-#: src/malferma_libro/app.py:3141
+#: src/malferma_libro/app.py:3473
 msgid "Catalog removed from the list."
 msgstr "Kataloog on loendist eemaldatud."
 
@@ -296,15 +348,15 @@ msgstr "Kataloog: {exc}."
 msgid "Catalogs with DTDs or XML entities are not supported."
 msgstr "DTD või XML-olemitega kataloogid pole toetatud."
 
-#: src/malferma_libro/app.py:3096
+#: src/malferma_libro/app.py:3426
 msgid "Catalogue to remove"
 msgstr "Eemaldatav kataloog"
 
-#: src/malferma_libro/app.py:2895
+#: src/malferma_libro/app.py:3199
 msgid "Catalogue to search"
 msgstr "Kataloog, millest otsida"
 
-#: src/malferma_libro/library_ui.py:219
+#: src/malferma_libro/library_ui.py:234
 msgid "Change reading status"
 msgstr "Muuda lugemisolekut"
 
@@ -312,35 +364,51 @@ msgstr "Muuda lugemisolekut"
 msgid "Change shortcut"
 msgstr "Muuda kiirklahvi"
 
-#: src/malferma_libro/books.py:896 src/malferma_libro/outline_ui.py:139
+#: src/malferma_libro/books.py:1022 src/malferma_libro/outline_ui.py:139 src/malferma_libro/print_ui.py:260
 msgid "Chapter {number}"
 msgstr "Peatükk {number}"
 
-#: src/malferma_libro/outline_ui.py:86
+#: src/malferma_libro/outline_ui.py:86 src/malferma_libro/print_ui.py:204 src/malferma_libro/print_ui.py:282
 msgid "Chapters"
 msgstr "Peatükid"
 
-#: src/malferma_libro/task_ui.py:199
+#: src/malferma_libro/pdf_export.py:111 src/malferma_libro/task_ui.py:214
 msgid "Check access to the file or folder and try again."
 msgstr "Kontrolli juurdepääsu failile või kaustale ja proovi uuesti."
 
-#: src/malferma_libro/task_ui.py:224 src/malferma_libro/task_ui.py:224
+#: src/malferma_libro/shelf_ui.py:220
+msgid "Check name and conditions"
+msgstr "Kontrolli nime ja tingimusi"
+
+#: src/malferma_libro/task_ui.py:239 src/malferma_libro/task_ui.py:239
 msgid "Choose a book…"
 msgstr "Vali raamat…"
 
-#: src/malferma_libro/app.py:2907
+#: src/malferma_libro/app.py:3227
 msgid "Choose a catalogue or add your own network library."
 msgstr "Vali kataloog või lisa oma võrguraamatukogu."
+
+#: src/malferma_libro/pdf_export.py:115 src/malferma_libro/pdf_export.py:50 src/malferma_libro/pdf_export.py:52
+msgid "Choose a different file name."
+msgstr "Valige teine failinimi."
 
 #: src/malferma_libro/font_preferences.py:85
 msgid "Choose a local TTF or OTF file."
 msgstr "Vali kohalik TTF- või OTF-fail."
 
-#: src/malferma_libro/app.py:1468
+#: src/malferma_libro/shelf_ui.py:210
+msgid "Choose valid conditions"
+msgstr "Vali sobivad tingimused"
+
+#: src/malferma_libro/catalog_tools.py:91
+msgid "Clear history"
+msgstr "Kustuta ajalugu"
+
+#: src/malferma_libro/app.py:1577
 msgid "Clockwise"
 msgstr "Päripäeva"
 
-#: src/malferma_libro/app.py:2363 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
+#: src/malferma_libro/app.py:2612 src/malferma_libro/illustration_ui.py:534 src/malferma_libro/task_ui.py:219 src/malferma_libro/task_ui.py:219
 msgid "Close"
 msgstr "Sulge"
 
@@ -352,15 +420,27 @@ msgstr "Sulge menüü, tühista žest või välju täisekraanilt"
 msgid "Close main window"
 msgstr "Sulge peaaken"
 
-#: src/malferma_libro/books.py:1231
+#: src/malferma_libro/shelf_ui.py:165
+msgid "Collection"
+msgstr "Kogu"
+
+#: src/malferma_libro/shelf_ui.py:260
+msgid "Collection names, separated by commas"
+msgstr "Eralda kogude nimed komadega"
+
+#: src/malferma_libro/library_ui.py:239 src/malferma_libro/shelf_ui.py:124 src/malferma_libro/shelf_ui.py:259
+msgid "Collections"
+msgstr "Kogud"
+
+#: src/malferma_libro/books.py:1384
 msgid "Comments"
 msgstr "Kommentaarid"
 
-#: src/malferma_libro/task_ui.py:146
+#: src/malferma_libro/task_ui.py:149
 msgid "Completed: {percent}%"
 msgstr "Valmis: {percent}%"
 
-#: src/malferma_libro/app.py:630 src/malferma_libro/app.py:987 src/malferma_libro/app.py:988 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:61
+#: src/malferma_libro/app.py:1049 src/malferma_libro/app.py:1050 src/malferma_libro/app.py:2583 src/malferma_libro/app.py:667 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:63
 msgid "Contents"
 msgstr "Sisukord"
 
@@ -376,27 +456,31 @@ msgstr "Sisukorra pealkiri"
 msgid "Contents sidebar"
 msgstr "Sisukorra külgriba"
 
-#: src/malferma_libro/library_ui.py:140 src/malferma_libro/library_ui.py:77
+#: src/malferma_libro/library_ui.py:145 src/malferma_libro/library_ui.py:79
 msgid "Continue reading"
 msgstr "Jätka lugemist"
 
-#: src/malferma_libro/app.py:1258
+#: src/malferma_libro/app.py:1339 src/malferma_libro/quote_ui.py:129
 msgid "Copy"
 msgstr "Kopeeri"
+
+#: src/malferma_libro/region_ui.py:222
+msgid "Copy image"
+msgstr "Kopeeri pilt"
 
 #: src/malferma_libro/font_preferences.py:88
 msgid "Could not add font"
 msgstr "Fonti ei õnnestunud lisada"
 
-#: src/malferma_libro/app.py:2997 src/malferma_libro/app.py:3079
+#: src/malferma_libro/app.py:3319 src/malferma_libro/app.py:3409
 msgid "Could not add the catalog"
 msgstr "Kataloogi lisamine ebaõnnestus"
 
-#: src/malferma_libro/app.py:728
+#: src/malferma_libro/app.py:765
 msgid "Could not complete the action"
 msgstr "Toimingu sooritamine ebaõnnestus"
 
-#: src/malferma_libro/library_ui.py:268
+#: src/malferma_libro/library_ui.py:284
 msgid "Could not delete the book"
 msgstr "Raamatu kustutamine ebaõnnestus"
 
@@ -404,11 +488,11 @@ msgstr "Raamatu kustutamine ebaõnnestus"
 msgid "Could not determine a supported read-aloud language. Select Russian, Ukrainian, English, German, French, Spanish, Italian or Portuguese in settings."
 msgstr "Toetatud ettelugemiskeelt ei õnnestunud tuvastada. Vali seadetest vene, ukraina, inglise, saksa, prantsuse, hispaania, itaalia või portugali keel."
 
-#: src/malferma_libro/djvu.py:319
+#: src/malferma_libro/djvu.py:318
 msgid "Could not determine the DjVu page dimensions"
 msgstr "DjVu lehekülje suuruse tuvastamine ebaõnnestus"
 
-#: src/malferma_libro/pdf.py:128
+#: src/malferma_libro/pdf.py:124
 msgid "Could not determine the PDF page dimensions"
 msgstr "PDF-i lehekülje suuruse tuvastamine ebaõnnestus"
 
@@ -416,7 +500,7 @@ msgstr "PDF-i lehekülje suuruse tuvastamine ebaõnnestus"
 msgid "Could not download the Piper voice."
 msgstr "Piper-hääle allalaadimine ebaõnnestus."
 
-#: src/malferma_libro/books.py:720
+#: src/malferma_libro/books.py:846
 msgid "Could not extract a file from the book: {name}"
 msgstr "Faili lahtipakkimine raamatuarhiivist ebaõnnestus: {name}"
 
@@ -424,7 +508,7 @@ msgstr "Faili lahtipakkimine raamatuarhiivist ebaõnnestus: {name}"
 msgid "Could not find an available filename."
 msgstr "Vaba failinime leidmine ebaõnnestus."
 
-#: src/malferma_libro/app.py:2547
+#: src/malferma_libro/app.py:2823
 msgid "Could not load page {page}"
 msgstr "Lehekülje {page} laadimine ebaõnnestus"
 
@@ -436,27 +520,27 @@ msgstr "Lugeri fonte ei õnnestunud laadida."
 msgid "Could not load the Piper voice."
 msgstr "Piper-hääle laadimine ebaõnnestus."
 
-#: src/malferma_libro/app.py:2548
+#: src/malferma_libro/app.py:2824
 msgid "Could not load the page. Select “Retry” or choose another page."
 msgstr "Lehekülje laadimine ebaõnnestus. Vajuta „Proovi uuesti” või vali teine lehekülg."
 
-#: src/malferma_libro/djvu.py:51
+#: src/malferma_libro/djvu.py:50
 msgid "Could not open the DjVu file"
 msgstr "DjVu-faili avamine ebaõnnestus"
 
-#: src/malferma_libro/pdf.py:68
+#: src/malferma_libro/pdf.py:70
 msgid "Could not open the PDF file"
 msgstr "PDF-faili avamine ebaõnnestus"
 
-#: src/malferma_libro/app.py:263
+#: src/malferma_libro/app.py:283
 msgid "Could not open the library"
 msgstr "Raamatukogu avamine ebaõnnestus"
 
-#: src/malferma_libro/mobi.py:79
+#: src/malferma_libro/mobi.py:82
 msgid "Could not open this MOBI book. The file may be damaged or protected by DRM."
 msgstr "Seda MOBI-raamatut ei õnnestunud avada. Fail võib olla kahjustatud või DRM-kaitsega."
 
-#: src/malferma_libro/search_ui.py:184
+#: src/malferma_libro/search_ui.py:183
 msgid "Could not perform the search."
 msgstr "Otsingut ei õnnestunud teha."
 
@@ -468,7 +552,7 @@ msgstr "Ettelugemise esitamine ebaõnnestus."
 msgid "Could not process the CBZ page image."
 msgstr "CBZ-lehekülje pildi töötlemine ebaõnnestus."
 
-#: src/malferma_libro/djvu.py:190
+#: src/malferma_libro/djvu.py:185
 msgid "Could not process the DjVu. "
 msgstr "DjVu töötlemine ebaõnnestus. "
 
@@ -476,19 +560,19 @@ msgstr "DjVu töötlemine ebaõnnestus. "
 msgid "Could not read CBZ: the archive is damaged, unsupported, or exceeds the permitted limits."
 msgstr "CBZ lugemine ebaõnnestus: arhiiv on vigane, pole toetatud või ületab lubatud piiranguid."
 
-#: src/malferma_libro/search_ui.py:225
+#: src/malferma_libro/search_ui.py:266
 msgid "Could not read text on pages: {count}."
 msgstr "Teksti ei õnnestunud lugeda {count} leheküljelt."
 
-#: src/malferma_libro/djvu.py:178
+#: src/malferma_libro/djvu.py:173
 msgid "Could not read the DjVu: the file is damaged or has an unsupported structure"
 msgstr "DjVu lugemine ebaõnnestus: fail on vigane või toetamata struktuuriga"
 
-#: src/malferma_libro/pdf.py:118
+#: src/malferma_libro/pdf.py:114
 msgid "Could not read the PDF: the file is damaged or has an unsupported structure"
 msgstr "PDF-i lugemine ebaõnnestus: fail on vigane või toetamata struktuuriga"
 
-#: src/malferma_libro/books.py:1388 src/malferma_libro/markup.py:81
+#: src/malferma_libro/books.py:1541 src/malferma_libro/markup.py:82
 msgid "Could not read the book: {exc}"
 msgstr "Raamatu lugemine ebaõnnestus: {exc}"
 
@@ -500,11 +584,11 @@ msgstr "Teksti ettelugemine ebaõnnestus: {error}"
 msgid "Could not remove font"
 msgstr "Fonti ei õnnestunud eemaldada"
 
-#: src/malferma_libro/bookmarks_ui.py:85
+#: src/malferma_libro/bookmarks_ui.py:86
 msgid "Could not remove the bookmark"
 msgstr "Järjehoidja eemaldamine ebaõnnestus"
 
-#: src/malferma_libro/task_ui.py:197
+#: src/malferma_libro/task_ui.py:212
 msgid "Could not retrieve data. Check the connection and catalog address, then try again."
 msgstr "Andmete laadimine ei õnnestunud. Kontrolli ühendust ja kataloogi aadressi ning proovi uuesti."
 
@@ -512,7 +596,7 @@ msgstr "Andmete laadimine ei õnnestunud. Kontrolli ühendust ja kataloogi aadre
 msgid "Could not retrieve data: {exc}"
 msgstr "Andmete hankimine ebaõnnestus: {exc}"
 
-#: src/malferma_libro/app.py:2484
+#: src/malferma_libro/app.py:2750
 msgid "Could not rotate the page"
 msgstr "Lehekülge ei õnnestunud pöörata"
 
@@ -520,11 +604,11 @@ msgstr "Lehekülge ei õnnestunud pöörata"
 msgid "Could not save the CBZ page image."
 msgstr "CBZ lehekülje pildi salvestamine ebaõnnestus."
 
-#: src/malferma_libro/djvu.py:390
+#: src/malferma_libro/djvu.py:423
 msgid "Could not save the DjVu page image"
 msgstr "DjVu lehekülje pildi salvestamine ebaõnnestus"
 
-#: src/malferma_libro/pdf.py:312
+#: src/malferma_libro/pdf.py:345
 msgid "Could not save the PDF page image"
 msgstr "PDF-i lehekülje pildi salvestamine ebaõnnestus"
 
@@ -536,23 +620,23 @@ msgstr "Piper-hääle salvestamine ebaõnnestus."
 msgid "Could not save the bookmark"
 msgstr "Järjehoidja salvestamine ebaõnnestus"
 
-#: src/malferma_libro/app.py:3117
+#: src/malferma_libro/app.py:3447
 msgid "Could not save the catalog list"
 msgstr "Kataloogide loendi salvestamine ebaõnnestus"
 
-#: src/malferma_libro/illustration_ui.py:409
+#: src/malferma_libro/illustration_ui.py:530 src/malferma_libro/region_ui.py:180
 msgid "Could not save the illustration."
 msgstr "Illustratsiooni salvestamine nurjus."
 
-#: src/malferma_libro/app.py:2038 src/malferma_libro/app.py:2075 src/malferma_libro/app.py:2135 src/malferma_libro/app.py:2617 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:242
+#: src/malferma_libro/app.py:2216 src/malferma_libro/app.py:2252 src/malferma_libro/app.py:2321 src/malferma_libro/app.py:2893 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:258 src/malferma_libro/shelf_ui.py:58 src/malferma_libro/stats_ui.py:61 src/malferma_libro/stats_ui.py:64
 msgid "Could not save the library"
 msgstr "Raamatukogu salvestamine ebaõnnestus"
 
-#: src/malferma_libro/bookmarks_ui.py:227
+#: src/malferma_libro/bookmarks_ui.py:230
 msgid "Could not save the note"
 msgstr "Märkust ei saanud salvestada"
 
-#: src/malferma_libro/app.py:2840
+#: src/malferma_libro/app.py:3143
 msgid "Could not save the reading position"
 msgstr "Lugemisjärje salvestamine ebaõnnestus"
 
@@ -560,7 +644,7 @@ msgstr "Lugemisjärje salvestamine ebaõnnestus"
 msgid "Could not start Piper."
 msgstr "Programmi Piper käivitamine ebaõnnestus."
 
-#: src/malferma_libro/pdf.py:108
+#: src/malferma_libro/pdf.py:104
 msgid "Could not start the PDF processor. "
 msgstr "PDF-i töötleja käivitamine ebaõnnestus. "
 
@@ -568,43 +652,59 @@ msgstr "PDF-i töötleja käivitamine ebaõnnestus. "
 msgid "Could not synthesize speech with Piper."
 msgstr "Kõne sünteesimine programmiga Piper ebaõnnestus."
 
-#: src/malferma_libro/app.py:1468
+#: src/malferma_libro/app.py:1577
 msgid "Counterclockwise"
 msgstr "Vastupäeva"
 
-#: src/malferma_libro/cover_ui.py:117 src/malferma_libro/cover_ui.py:125
+#: src/malferma_libro/catalog_tools.py:159
+msgid "Cover grid"
+msgstr "Kaanepiltide ruudustik"
+
+#: src/malferma_libro/cover_ui.py:117 src/malferma_libro/cover_ui.py:128
 msgid "Cover of “{title}”"
 msgstr "Raamatu „{title}“ kaas"
 
-#: src/malferma_libro/cover_ui.py:135
+#: src/malferma_libro/cover_ui.py:138
 msgid "Cover unavailable"
 msgstr "Raamatukaas pole saadaval"
 
-#: src/malferma_libro/app.py:1475
+#: src/malferma_libro/print_ui.py:204
+msgid "Current chapter"
+msgstr "Praegune peatükk"
+
+#: src/malferma_libro/app.py:1584
 msgid "Current document angle"
 msgstr "Dokumendi praegune pöördenurk"
+
+#: src/malferma_libro/print_ui.py:202
+msgid "Current page"
+msgstr "Praegune lehekülg"
 
 #: src/malferma_libro/keybindings_ui.py:51
 msgid "Custom"
 msgstr "Kohandatud"
 
-#: src/malferma_libro/app.py:1446
+#: src/malferma_libro/app.py:1548
 msgid "Custom fonts"
 msgstr "Kohandatud fondid"
 
-#: src/malferma_libro/reader_preferences.py:164
+#: src/malferma_libro/reader_preferences.py:165
 msgid "Custom page color"
 msgstr "Kohandatud leheküljevärv"
 
-#: src/malferma_libro/books.py:680 src/malferma_libro/books.py:701
+#: src/malferma_libro/stats_ui.py:181
+msgid "Daily goal"
+msgstr "Päeva eesmärk"
+
+#: src/malferma_libro/books.py:806 src/malferma_libro/books.py:827
 msgid "Damaged ZIP book archive"
 msgstr "Vigane raamatu ZIP-arhiiv"
 
-#: src/malferma_libro/app.py:1368
+#: src/malferma_libro/app.py:1464
 msgid "Dark"
 msgstr "Tume"
 
-#: src/malferma_libro/app.py:1419
+#: src/malferma_libro/app.py:1515
 msgid "Day"
 msgstr "Päevane"
 
@@ -612,11 +712,11 @@ msgstr "Päevane"
 msgid "Day / night mode"
 msgstr "Päeva-/öörežiim"
 
-#: src/malferma_libro/app.py:1191 src/malferma_libro/app.py:1199 src/malferma_libro/app.py:636
+#: src/malferma_libro/app.py:1266 src/malferma_libro/app.py:1274 src/malferma_libro/app.py:673
 msgid "Decrease text size"
 msgstr "Vähenda teksti"
 
-#: src/malferma_libro/shortcuts.py:52
+#: src/malferma_libro/shortcuts.py:54
 msgid "Decrease text size or page zoom"
 msgstr "Vähenda teksti suurust või lehekülje suumi"
 
@@ -624,23 +724,23 @@ msgstr "Vähenda teksti suurust või lehekülje suumi"
 msgid "Default"
 msgstr "Vaikimisi"
 
-#: src/malferma_libro/app.py:1193 src/malferma_libro/app.py:637
+#: src/malferma_libro/app.py:1268 src/malferma_libro/app.py:674
 msgid "Default text size"
 msgstr "Teksti vaikesuurus"
 
-#: src/malferma_libro/library_ui.py:230 src/malferma_libro/library_ui.py:252 src/malferma_libro/library_ui.py:256
+#: src/malferma_libro/library_ui.py:246 src/malferma_libro/library_ui.py:268 src/malferma_libro/library_ui.py:272
 msgid "Delete book"
 msgstr "Kustuta raamat"
 
-#: src/malferma_libro/library_ui.py:253
+#: src/malferma_libro/library_ui.py:269
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "Kas kustutada raamatu „{title}“ teegikoopia, järjehoidjad ja lugemiskoht?"
 
-#: src/malferma_libro/app.py:1498
+#: src/malferma_libro/app.py:1604
 msgid "Detect from chapter text"
 msgstr "Peatüki teksti järgi"
 
-#: src/malferma_libro/app.py:1431
+#: src/malferma_libro/app.py:1527
 msgid "Dims the page colors; does not change monitor brightness."
 msgstr "Lehekülje värvide hämardamine; monitori heledus ei muutu."
 
@@ -652,31 +752,35 @@ msgstr "Keela"
 msgid "Disabled"
 msgstr "Keelatud"
 
-#: src/malferma_libro/djvu.py:295
+#: src/malferma_libro/djvu.py:292
 msgid "DjVu copying was not completed: the book's size changed"
 msgstr "DjVu kopeerimine jäi pooleli: raamatu suurus muutus"
 
-#: src/malferma_libro/djvu.py:126
+#: src/malferma_libro/djvu.py:125
 msgid "DjVu documents with external files are not supported"
 msgstr "Väliste failidega DjVu pole toetatud"
 
-#: src/malferma_libro/djvu.py:309
+#: src/malferma_libro/djvu.py:308
 msgid "DjVu page number out of range"
 msgstr "DjVu lehekülje number jääb lubatud vahemikust välja"
 
-#: src/malferma_libro/djvu.py:174
+#: src/malferma_libro/djvu.py:169
 msgid "DjVu processing timed out"
 msgstr "DjVu töötlemine kestis liiga kaua"
 
-#: src/malferma_libro/djvu.py:353
+#: src/malferma_libro/djvu.py:386
 msgid "DjVu zoom must be a positive number"
 msgstr "DjVu suum peab olema positiivne arv"
 
-#: src/malferma_libro/app.py:1115 src/malferma_libro/app.py:1118
+#: src/malferma_libro/app.py:1183 src/malferma_libro/app.py:1186
 msgid "Document page"
 msgstr "Dokumendi lehekülg"
 
-#: src/malferma_libro/app.py:3273
+#: src/malferma_libro/print_ui.py:223
+msgid "Double-sided"
+msgstr "Kahepoolne"
+
+#: src/malferma_libro/app.py:3682
 msgid "Download and read"
 msgstr "Laadi alla ja loe"
 
@@ -684,11 +788,11 @@ msgstr "Laadi alla ja loe"
 msgid "Download voice"
 msgstr "Laadi hääl alla"
 
-#: src/malferma_libro/app.py:3275
+#: src/malferma_libro/app.py:3684
 msgid "Download {format}"
 msgstr "Laadi alla {format}"
 
-#: src/malferma_libro/app.py:3411
+#: src/malferma_libro/app.py:3826
 msgid "Downloading book…"
 msgstr "Raamatu allalaadimine…"
 
@@ -696,27 +800,35 @@ msgstr "Raamatu allalaadimine…"
 msgid "Downloading voice: {voice}"
 msgstr "Hääle allalaadimine: {voice}"
 
-#: src/malferma_libro/books.py:848
+#: src/malferma_libro/app.py:1093 src/malferma_libro/app.py:2107 src/malferma_libro/app.py:2802 src/malferma_libro/app.py:2816
+msgid "Drag to select a page region for a quote or OCR."
+msgstr "Vali lohistades leheosa tsitaadi või tekstituvastuse jaoks."
+
+#: src/malferma_libro/books.py:974
 msgid "Duplicate ID in the EPUB file manifest"
 msgstr "EPUB-i failide loendis on korduv identifikaator"
 
-#: src/malferma_libro/books.py:696
+#: src/malferma_libro/books.py:822
 msgid "Duplicate filenames in the book archive"
 msgstr "Raamatuarhiiv sisaldab korduvaid failinimesid"
 
-#: src/malferma_libro/library_ui.py:95
+#: src/malferma_libro/library_ui.py:97
 msgid "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Books are copied to the local library."
 msgstr "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Raamatud kopeeritakse kohalikku raamatukokku."
 
-#: src/malferma_libro/app.py:584
+#: src/malferma_libro/print_ui.py:239
+msgid "Economy mode"
+msgstr "Säästurežiim"
+
+#: src/malferma_libro/app.py:621
 msgid "Enable day mode"
 msgstr "Lülita päevarežiim sisse"
 
-#: src/malferma_libro/app.py:584
+#: src/malferma_libro/app.py:621
 msgid "Enable night mode"
 msgstr "Lülita öörežiim sisse"
 
-#: src/malferma_libro/books.py:699
+#: src/malferma_libro/books.py:825
 msgid "Encrypted book archives are not supported"
 msgstr "Krüptitud raamatuarhiivid pole toetatud"
 
@@ -724,15 +836,15 @@ msgstr "Krüptitud raamatuarhiivid pole toetatud"
 msgid "End of book"
 msgstr "Raamatu lõpp"
 
-#: src/malferma_libro/keyboard_navigation.py:30
+#: src/malferma_libro/keyboard_navigation.py:30 src/malferma_libro/sleep_timer.py:154 src/malferma_libro/sleep_timer.py:88
 msgid "End of chapter or page"
 msgstr "Peatüki või lehekülje lõpp"
 
-#: src/malferma_libro/storage.py:1009
+#: src/malferma_libro/storage.py:1110
 msgid "Enter a catalog name."
 msgstr "Sisesta kataloogi nimi."
 
-#: src/malferma_libro/storage.py:270
+#: src/malferma_libro/storage.py:310
 msgid "Enter the full OPDS catalog address: https://example.org/opds."
 msgstr "Sisesta OPDS-kataloogi täielik aadress: https://example.org/opds."
 
@@ -740,27 +852,35 @@ msgstr "Sisesta OPDS-kataloogi täielik aadress: https://example.org/opds."
 msgid "Exit code {code}"
 msgstr "Väljumiskood {code}"
 
-#: src/malferma_libro/app.py:565 src/malferma_libro/app.py:624
+#: src/malferma_libro/app.py:602 src/malferma_libro/app.py:661
 msgid "Exit fullscreen mode"
 msgstr "Välju täisekraanirežiimist"
+
+#: src/malferma_libro/quote_ui.py:218 src/malferma_libro/quote_ui.py:232 src/malferma_libro/quote_ui.py:237
+msgid "Export"
+msgstr "Ekspordi"
 
 #: src/malferma_libro/reader_preferences.py:77
 msgid "Fast"
 msgstr "Kiire"
 
-#: src/malferma_libro/app.py:3261 src/malferma_libro/task_ui.py:217
+#: src/malferma_libro/library_ui.py:222 src/malferma_libro/shelf_ui.py:170 src/malferma_libro/shelf_ui.py:91
+msgid "Favorites"
+msgstr "Lemmikud"
+
+#: src/malferma_libro/app.py:3665 src/malferma_libro/task_ui.py:232
 msgid "File format"
 msgstr "Failivorming"
 
-#: src/malferma_libro/task_ui.py:193
+#: src/malferma_libro/task_ui.py:208
 msgid "File not found. Choose the book again or check whether the drive is available."
 msgstr "Faili ei leitud. Vali raamat uuesti või kontrolli, kas ketas on saadaval."
 
-#: src/malferma_libro/library_ui.py:14
+#: src/malferma_libro/library_ui.py:16 src/malferma_libro/shelf_ui.py:177 src/malferma_libro/shelf_ui.py:90
 msgid "Finished"
 msgstr "Loetud"
 
-#: src/malferma_libro/app.py:2032
+#: src/malferma_libro/app.py:2210
 msgid "Finished reading the book aloud."
 msgstr "Raamatu ettelugemine on lõppenud."
 
@@ -768,47 +888,55 @@ msgstr "Raamatu ettelugemine on lõppenud."
 msgid "First-line indent, px"
 msgstr "Esirea taane, px"
 
-#: src/malferma_libro/app.py:1019
+#: src/malferma_libro/app.py:1081
 msgid "Fit to width"
 msgstr "Sobita laiusega"
 
-#: src/malferma_libro/illustration_ui.py:340
+#: src/malferma_libro/illustration_ui.py:471
 msgid "Fit to window"
 msgstr "Mahuta aknasse"
 
-#: src/malferma_libro/app.py:1019
+#: src/malferma_libro/app.py:1081 src/malferma_libro/print_ui.py:131
 msgid "Fit whole page"
 msgstr "Mahuta terve lehekülg"
 
-#: src/malferma_libro/app.py:1368 src/malferma_libro/app.py:1419
+#: src/malferma_libro/app.py:1464 src/malferma_libro/app.py:1515
 msgid "Follow system"
 msgstr "Süsteemi järgi"
 
-#: src/malferma_libro/app.py:1450
+#: src/malferma_libro/app.py:1552
 msgid "Font preview"
 msgstr "Fondi eelvaade"
 
-#: src/malferma_libro/app.py:1006
+#: src/malferma_libro/app.py:1068 src/malferma_libro/print_ui.py:249
 msgid "Font size"
 msgstr "Fondi suurus"
 
-#: src/malferma_libro/app.py:2341 src/malferma_libro/app.py:2361
+#: src/malferma_libro/app.py:2585 src/malferma_libro/app.py:2611
 msgid "Footnote"
 msgstr "Allmärkus"
+
+#: src/malferma_libro/print_ui.py:241
+msgid "Footnotes"
+msgstr "Allmärkused"
 
 #: src/malferma_libro/narration_ui.py:66
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "Oma hääle jaoks vali .onnx-fail, mille kõrval samas kaustas on vastav .onnx.json-fail. Kasutustingimused määrab mudeli autor."
 
-#: src/malferma_libro/app.py:3069
+#: src/malferma_libro/app.py:3399
 msgid "For a local Calibre server: http://hostname:8080/opds"
 msgstr "Kohaliku Calibre jaoks: http://адрес:8080/opds"
 
-#: src/malferma_libro/search_ui.py:317
+#: src/malferma_libro/shelf_ui.py:166
+msgid "Format"
+msgstr "Vorming"
+
+#: src/malferma_libro/search_ui.py:367
 msgid "Found in the page's text: {query}"
 msgstr "Lehekülje tekstist leiti: {query}"
 
-#: src/malferma_libro/search_ui.py:318
+#: src/malferma_libro/search_ui.py:368
 msgid "Found: {query}"
 msgstr "Leiti: {query}"
 
@@ -816,7 +944,7 @@ msgstr "Leiti: {query}"
 msgid "Fullscreen button"
 msgstr "Täisekraani nupp"
 
-#: src/malferma_libro/app.py:463 src/malferma_libro/app.py:565 src/malferma_libro/app.py:625 src/malferma_libro/shortcuts.py:41
+#: src/malferma_libro/app.py:491 src/malferma_libro/app.py:602 src/malferma_libro/app.py:662 src/malferma_libro/shortcuts.py:41
 msgid "Fullscreen mode"
 msgstr "Täisekraanirežiim"
 
@@ -824,11 +952,19 @@ msgstr "Täisekraanirežiim"
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "Käivitamiseks on vaja GTK 4, libadwaita ja PyGObjecti. Debian 13 puhul käivita:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nKäivita rakendus käsuga /usr/bin/python3.\nÜksikasjad: {error}"
 
-#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1487
+#: src/malferma_libro/quote_ui.py:13
+msgid "Green"
+msgstr "Roheline"
+
+#: src/malferma_libro/print_ui.py:230
+msgid "Header"
+msgstr "Päis"
+
+#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1593
 msgid "High contrast"
 msgstr "Suur kontrastsus"
 
-#: src/malferma_libro/app.py:1486
+#: src/malferma_libro/app.py:1592
 msgid "Hold the right mouse button and move the mouse left or right to switch between chapters or pages."
 msgstr "Hoidke hiire paremat nuppu all ja liigutage hiirt vasakule või paremale, et liikuda peatükkide või lehekülgede vahel."
 
@@ -840,39 +976,47 @@ msgstr "Poolita pikki sõnu"
 msgid "Ignore diacritics"
 msgstr "Eira diakriitikuid"
 
-#: src/malferma_libro/illustration_ui.py:111 src/malferma_libro/illustration_ui.py:319 src/malferma_libro/illustration_ui.py:325
+#: src/malferma_libro/illustration_ui.py:147 src/malferma_libro/illustration_ui.py:426 src/malferma_libro/illustration_ui.py:432
 msgid "Illustration"
 msgstr "Illustratsioon"
 
-#: src/malferma_libro/illustration_ui.py:420
+#: src/malferma_libro/illustration_ui.py:541 src/malferma_libro/region_ui.py:187
 msgid "Illustration saved."
 msgstr "Illustratsioon salvestati."
 
-#: src/malferma_libro/illustration_ui.py:139 src/malferma_libro/illustration_ui.py:140 src/malferma_libro/illustration_ui.py:287
+#: src/malferma_libro/illustration_ui.py:177 src/malferma_libro/illustration_ui.py:178 src/malferma_libro/illustration_ui.py:394 src/malferma_libro/print_ui.py:66 src/malferma_libro/printing.py:242
 msgid "Illustration unavailable"
 msgstr "Illustratsioon pole saadaval"
 
-#: src/malferma_libro/app.py:1455
+#: src/malferma_libro/catalog_tools.py:205
+msgid "In library"
+msgstr "Raamatukogus"
+
+#: src/malferma_libro/app.py:1564
 msgid "In pixels; text is centered in wide windows."
 msgstr "Pikslites; laias aknas paigutatakse tekst keskele."
 
-#: src/malferma_libro/library_ui.py:13
+#: src/malferma_libro/library_ui.py:15 src/malferma_libro/shelf_ui.py:177 src/malferma_libro/shelf_ui.py:88
 msgid "In progress"
 msgstr "Loen"
 
-#: src/malferma_libro/app.py:1195 src/malferma_libro/app.py:1201 src/malferma_libro/app.py:638
+#: src/malferma_libro/app.py:1270 src/malferma_libro/app.py:1276 src/malferma_libro/app.py:675
 msgid "Increase text size"
 msgstr "Suurenda teksti"
 
-#: src/malferma_libro/shortcuts.py:50
+#: src/malferma_libro/shortcuts.py:52
 msgid "Increase text size or page zoom"
 msgstr "Suurenda teksti suurust või lehekülje suumi"
 
-#: src/malferma_libro/app.py:1365
+#: src/malferma_libro/region_ui.py:196
+msgid "Install Tesseract and language packs for OCR."
+msgstr "Tekstituvastuseks paigalda Tesseract ja keelepaketid."
+
+#: src/malferma_libro/app.py:1461
 msgid "Interface"
 msgstr "Kasutajaliides"
 
-#: src/malferma_libro/app.py:1413 src/malferma_libro/app.py:691
+#: src/malferma_libro/app.py:1509 src/malferma_libro/app.py:728
 msgid "Interface language"
 msgstr "Kasutajaliidese keel"
 
@@ -880,71 +1024,71 @@ msgstr "Kasutajaliidese keel"
 msgid "Invalid CBZ page parameters."
 msgstr "CBZ-lehekülje vigased parameetrid."
 
-#: src/malferma_libro/djvu.py:282
+#: src/malferma_libro/djvu.py:279
 msgid "Invalid DjVu page count"
 msgstr "Lubamatu DjVu lehekülgede arv"
 
-#: src/malferma_libro/djvu.py:118
+#: src/malferma_libro/djvu.py:117
 msgid "Invalid DjVu page dimensions"
 msgstr "Lubamatu DjVu lehekülje suurus"
 
-#: src/malferma_libro/djvu.py:351
+#: src/malferma_libro/djvu.py:384
 msgid "Invalid DjVu zoom"
 msgstr "Lubamatu DjVu suum"
 
-#: src/malferma_libro/pdf.py:174
+#: src/malferma_libro/pdf.py:171
 msgid "Invalid PDF page count"
 msgstr "Lubamatu PDF-i lehekülgede arv"
 
-#: src/malferma_libro/pdf.py:132 src/malferma_libro/pdf.py:134
+#: src/malferma_libro/pdf.py:128 src/malferma_libro/pdf.py:130
 msgid "Invalid PDF page dimensions"
 msgstr "Lubamatu PDF-i lehekülje suurus"
 
-#: src/malferma_libro/pdf.py:159
+#: src/malferma_libro/pdf.py:155
 msgid "Invalid PDF password"
 msgstr "Vigane PDF-i parool"
 
-#: src/malferma_libro/pdf.py:258
+#: src/malferma_libro/pdf.py:291
 msgid "Invalid PDF zoom"
 msgstr "Lubamatu PDF-i suum"
 
-#: src/malferma_libro/storage.py:306
+#: src/malferma_libro/storage.py:352
 msgid "Invalid book ID."
 msgstr "Vigane raamatu identifikaator."
 
-#: src/malferma_libro/storage.py:303
+#: src/malferma_libro/storage.py:349
 msgid "Invalid book entry."
 msgstr "Vigane raamatukirje."
 
-#: src/malferma_libro/storage.py:298
+#: src/malferma_libro/storage.py:338
 msgid "Invalid book list."
 msgstr "Vigane raamatute loend."
 
-#: src/malferma_libro/storage.py:227 src/malferma_libro/storage.py:309 src/malferma_libro/storage.py:595 src/malferma_libro/storage.py:597 src/malferma_libro/storage.py:660
+#: src/malferma_libro/storage.py:249 src/malferma_libro/storage.py:355 src/malferma_libro/storage.py:375 src/malferma_libro/storage.py:643 src/malferma_libro/storage.py:645 src/malferma_libro/storage.py:742
 msgid "Invalid book metadata."
 msgstr "Vigased raamatuandmed."
 
-#: src/malferma_libro/storage.py:311
+#: src/malferma_libro/storage.py:357
 msgid "Invalid book path."
 msgstr "Vigane raamatu failitee."
 
-#: src/malferma_libro/storage.py:315
+#: src/malferma_libro/storage.py:361
 msgid "Invalid bookmark list."
 msgstr "Vigane järjehoidjate loend."
 
-#: src/malferma_libro/storage.py:319 src/malferma_libro/storage.py:937 src/malferma_libro/storage.py:973
+#: src/malferma_libro/storage.py:1038 src/malferma_libro/storage.py:1074 src/malferma_libro/storage.py:365
 msgid "Invalid bookmark."
 msgstr "Vigane järjehoidja."
 
-#: src/malferma_libro/storage.py:336
+#: src/malferma_libro/storage.py:384
 msgid "Invalid catalog list."
 msgstr "Vigane kataloogide loend."
 
-#: src/malferma_libro/opds.py:571 src/malferma_libro/opds.py:574 src/malferma_libro/storage.py:339
+#: src/malferma_libro/opds.py:571 src/malferma_libro/opds.py:574 src/malferma_libro/storage.py:387
 msgid "Invalid catalog."
 msgstr "Vigane kataloog."
 
-#: src/malferma_libro/storage.py:111
+#: src/malferma_libro/storage.py:133
 msgid "Invalid font size."
 msgstr "Vigane fondisuurus."
 
@@ -952,19 +1096,27 @@ msgstr "Vigane fondisuurus."
 msgid "Invalid keyboard shortcut."
 msgstr "Vigane kiirklahvikombinatsioon."
 
-#: src/malferma_libro/library_backup.py:42 src/malferma_libro/library_backup_ui.py:50 src/malferma_libro/storage.py:291 src/malferma_libro/storage.py:355
+#: src/malferma_libro/library_backup.py:49 src/malferma_libro/library_backup_ui.py:52 src/malferma_libro/storage.py:331 src/malferma_libro/storage.py:341 src/malferma_libro/storage.py:344 src/malferma_libro/storage.py:403
 msgid "Invalid library file."
 msgstr "Vigane raamatukogu fail."
 
-#: src/malferma_libro/storage.py:333
+#: src/malferma_libro/storage.py:381
 msgid "Invalid library settings."
 msgstr "Vigased raamatukogu seaded."
 
-#: src/malferma_libro/books.py:739
+#: src/malferma_libro/printing.py:83
+msgid "Invalid margins"
+msgstr "Vigased veerised"
+
+#: src/malferma_libro/print_plan.py:42 src/malferma_libro/print_plan.py:45
+msgid "Invalid page range"
+msgstr "Vigane leheküljevahemik"
+
+#: src/malferma_libro/books.py:865
 msgid "Invalid path in an internal EPUB link"
 msgstr "Lubamatu failitee EPUB-i siseviites"
 
-#: src/malferma_libro/books.py:694
+#: src/malferma_libro/books.py:820
 msgid "Invalid path in the book archive"
 msgstr "Lubamatu failitee raamatuarhiivis"
 
@@ -972,75 +1124,91 @@ msgstr "Lubamatu failitee raamatuarhiivis"
 msgid "Invalid server address."
 msgstr "Vigane serveri aadress."
 
-#: src/malferma_libro/reader_preferences.py:87
+#: src/malferma_libro/stats_ui.py:120
+msgid "January February March April May June July August September October November December"
+msgstr "Jaanuar Veebruar Märts Aprill Mai Juuni Juuli August September Oktoober November Detsember"
+
+#: src/malferma_libro/print_ui.py:251 src/malferma_libro/reader_preferences.py:87
 msgid "Justify text"
 msgstr "Rööpjoondus"
 
-#: src/malferma_libro/app.py:1438
+#: src/malferma_libro/app.py:1534
 msgid "Keep bottom bar visible in fullscreen"
 msgstr "Hoia alumine riba täisekraanil nähtaval"
 
-#: src/malferma_libro/app.py:1437
+#: src/malferma_libro/app.py:1533
 msgid "Keep top bar visible in fullscreen"
 msgstr "Hoia ülemine riba täisekraanil nähtaval"
 
-#: src/malferma_libro/app.py:509 src/malferma_libro/app.py:771 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcuts.py:44
+#: src/malferma_libro/app.py:542 src/malferma_libro/app.py:808 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcuts.py:44
 msgid "Keyboard shortcuts"
 msgstr "Klaviatuuri otseteed"
 
-#: src/malferma_libro/app.py:1502 src/malferma_libro/app.py:693 src/malferma_libro/app.py:694
+#: src/malferma_libro/print_ui.py:221
+msgid "Landscape"
+msgstr "Rõhtpaigutus"
+
+#: src/malferma_libro/app.py:1608 src/malferma_libro/app.py:730 src/malferma_libro/app.py:731
 msgid "Language"
 msgstr "Keel"
 
-#: src/malferma_libro/library_backup_ui.py:72
+#: src/malferma_libro/shelf_ui.py:126
+msgid "Library"
+msgstr "Raamatukogu"
+
+#: src/malferma_libro/library_backup_ui.py:76
 msgid "Library backup saved."
 msgstr "Teegi varukoopia on salvestatud."
 
-#: src/malferma_libro/library_ui.py:55 src/malferma_libro/library_ui.py:57 src/malferma_libro/library_ui.py:64 src/malferma_libro/library_ui.py:66
+#: src/malferma_libro/library_ui.py:57 src/malferma_libro/library_ui.py:59 src/malferma_libro/library_ui.py:66 src/malferma_libro/library_ui.py:68
 msgid "Library filter"
 msgstr "Raamatukogu filter"
 
-#: src/malferma_libro/library_backup_ui.py:70
+#: src/malferma_libro/library_backup_ui.py:74
 msgid "Library restored."
 msgstr "Teek on taastatud."
 
-#: src/malferma_libro/library_ui.py:56 src/malferma_libro/library_ui.py:58
+#: src/malferma_libro/library_ui.py:58 src/malferma_libro/library_ui.py:60
 msgid "Library sort order"
 msgstr "Raamatukogu järjestus"
 
-#: src/malferma_libro/app.py:1368
+#: src/malferma_libro/app.py:1464
 msgid "Light"
 msgstr "Hele"
 
-#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1489
+#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1562 src/malferma_libro/app.py:1595 src/malferma_libro/print_ui.py:250
 msgid "Line spacing"
 msgstr "Reavahe"
+
+#: src/malferma_libro/catalog_tools.py:159
+msgid "List view"
+msgstr "Loendivaade"
 
 #: src/malferma_libro/narration_ui.py:262 src/malferma_libro/narration_ui.py:60
 msgid "Listen to sample"
 msgstr "Kuula näidist"
 
-#: src/malferma_libro/app.py:3178
+#: src/malferma_libro/app.py:3511
 msgid "Loading catalog…"
 msgstr "Kataloogi laadimine…"
 
-#: src/malferma_libro/app.py:2446
+#: src/malferma_libro/app.py:2712
 msgid "Loading page {page}"
 msgstr "Lehekülje {page} laadimine"
 
-#: src/malferma_libro/app.py:2447 src/malferma_libro/app.py:2554
+#: src/malferma_libro/app.py:2713 src/malferma_libro/app.py:2830
 msgid "Loading page {page}…"
 msgstr "Lehekülje {page} laadimine…"
 
-#: src/malferma_libro/app.py:1120
+#: src/malferma_libro/app.py:1188 src/malferma_libro/print_ui.py:335
 msgid "Loading page…"
 msgstr "Lehekülje laadimine…"
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1490
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1596
 msgid "Low vision mode"
 msgstr "Vaegnägijate režiim"
 
-#: src/malferma_libro/mobi.py:74 src/malferma_libro/mobi.py:76
+#: src/malferma_libro/mobi.py:66 src/malferma_libro/mobi.py:77 src/malferma_libro/mobi.py:79
 msgid "MOBI support requires libmobi-tools."
 msgstr "MOBI-vormingu tugi vajab paketti libmobi-tools."
 
@@ -1048,67 +1216,127 @@ msgstr "MOBI-vormingu tugi vajab paketti libmobi-tools."
 msgid "Magnifier zoom"
 msgstr "Luubi suurendus"
 
-#: src/malferma_libro/app.py:512 src/malferma_libro/app.py:513 src/malferma_libro/shortcuts.py:26
+#: src/malferma_libro/app.py:545 src/malferma_libro/app.py:546 src/malferma_libro/shortcuts.py:26
 msgid "Main menu"
 msgstr "Peamenüü"
 
-#: src/malferma_libro/books.py:737 src/malferma_libro/books.py:760
+#: src/malferma_libro/books.py:863 src/malferma_libro/books.py:886
 msgid "Malformed internal EPUB link"
 msgstr "Vigane EPUB-i siseviide"
 
-#: src/malferma_libro/search_ui.py:222
+#: src/malferma_libro/print_ui.py:224
+msgid "Margins, mm"
+msgstr "Veerised, mm"
+
+#: src/malferma_libro/search_ui.py:263
 msgid "Matches: {count}"
 msgstr "Vasteid: {count}"
 
-#: src/malferma_libro/app.py:1454
+#: src/malferma_libro/shelf_ui.py:208
+msgid "Matching books"
+msgstr "Sobivad raamatud"
+
+#: src/malferma_libro/shelf_ui.py:167
+msgid "Max. pages"
+msgstr "Max lehekülgi"
+
+#: src/malferma_libro/app.py:1563
 msgid "Maximum text width"
 msgstr "Teksti suurim laius"
 
-#: src/malferma_libro/app.py:1439
+#: src/malferma_libro/shelf_ui.py:169
+msgid "Min. quotes"
+msgstr "Min tsitaate"
+
+#: src/malferma_libro/app.py:1535
 msgid "Minimize to tray when closing the window"
 msgstr "Akna sulgemisel minimeeri teavitusalale"
+
+#: src/malferma_libro/sleep_timer.py:154 src/malferma_libro/stats_ui.py:186
+msgid "Minutes"
+msgstr "Minutid"
+
+#: src/malferma_libro/print_ui.py:226
+msgid "Mirror margins"
+msgstr "Peegelveerised"
+
+#: src/malferma_libro/stats_ui.py:121
+msgid "Mo Tu We Th Fr Sa Su"
+msgstr "E T K N R L P"
 
 #: src/malferma_libro/keybindings_ui.py:50 src/malferma_libro/keybindings_ui.py:53
 msgid "Mode"
 msgstr "Režiim"
 
-#: src/malferma_libro/app.py:1491
+#: src/malferma_libro/quote_ui.py:197
+msgid "More"
+msgstr "Veel"
+
+#: src/malferma_libro/app.py:1597
 msgid "Mouse gestures"
 msgstr "Hiirežestid"
 
-#: src/malferma_libro/djvu.py:102
+#: src/malferma_libro/djvu.py:101
 msgid "Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b."
 msgstr "Mitmest failist koosnev DjVu pole toetatud. Ühenda esmalt raamat üheks failiks käsuga djvmcvt -b."
 
-#: src/malferma_libro/app.py:2911 src/malferma_libro/app.py:2912 src/malferma_libro/app.py:2914
+#: src/malferma_libro/app.py:3231 src/malferma_libro/app.py:3232 src/malferma_libro/app.py:3236
 msgid "My OPDS catalogues"
 msgstr "Minu OPDS-kataloogid"
 
-#: src/malferma_libro/app.py:420 src/malferma_libro/app.py:442 src/malferma_libro/app.py:498 src/malferma_libro/shortcuts.py:38
+#: src/malferma_libro/app.py:444 src/malferma_libro/app.py:466 src/malferma_libro/app.py:527 src/malferma_libro/shortcuts.py:38
 msgid "My books"
 msgstr "Minu raamatud"
 
-#: src/malferma_libro/app.py:3061
+#: src/malferma_libro/app.py:3391
 msgid "My library"
 msgstr "Minu raamatukogu"
 
-#: src/malferma_libro/app.py:3060
+#: src/malferma_libro/bookmarks_ui.py:101 src/malferma_libro/print_ui.py:69 src/malferma_libro/print_ui.py:80 src/malferma_libro/quote_ui.py:136 src/malferma_libro/quote_ui.py:148
+msgid "My quotes"
+msgstr "Minu tsitaadid"
+
+#: src/malferma_libro/shelf_ui.py:127
+msgid "My shelves"
+msgstr "Minu riiulid"
+
+#: src/malferma_libro/app.py:538 src/malferma_libro/shelf_ui.py:108 src/malferma_libro/stats_ui.py:80
+msgid "My statistics"
+msgstr "Minu statistika"
+
+#: src/malferma_libro/app.py:3390 src/malferma_libro/shelf_ui.py:155
 msgid "Name"
 msgstr "Nimi"
 
-#: src/malferma_libro/app.py:1178 src/malferma_libro/app.py:1492 src/malferma_libro/app.py:1493 src/malferma_libro/reader_preferences.py:120
+#: src/malferma_libro/app.py:1252 src/malferma_libro/app.py:1598 src/malferma_libro/app.py:1599 src/malferma_libro/reader_preferences.py:120
 msgid "Narration"
 msgstr "Ettelugemine"
 
-#: src/malferma_libro/app.py:2881 src/malferma_libro/app.py:998
+#: src/malferma_libro/shelf_ui.py:92
+msgid "Nearly finished"
+msgstr "Peaaegu loetud"
+
+#: src/malferma_libro/print_ui.py:240
+msgid "New page per chapter"
+msgstr "Iga peatükk uuelt lehelt"
+
+#: src/malferma_libro/shelf_ui.py:147
+msgid "New shelf"
+msgstr "Uus riiul"
+
+#: src/malferma_libro/shelf_ui.py:93
+msgid "New · 14 days"
+msgstr "Uued · 14 päeva"
+
+#: src/malferma_libro/app.py:1060 src/malferma_libro/app.py:3184
 msgid "Next"
 msgstr "Edasi"
 
-#: src/malferma_libro/app.py:991
+#: src/malferma_libro/app.py:1053
 msgid "Next chapter"
 msgstr "Järgmine peatükk"
 
-#: src/malferma_libro/shortcuts.py:58
+#: src/malferma_libro/shortcuts.py:60
 msgid "Next chapter, page or spread"
 msgstr "Järgmine peatükk, lehekülg või leheküljepaar"
 
@@ -1116,7 +1344,7 @@ msgstr "Järgmine peatükk, lehekülg või leheküljepaar"
 msgid "Next match"
 msgstr "Järgmine vaste"
 
-#: src/malferma_libro/reader_preferences.py:341
+#: src/malferma_libro/print_ui.py:127 src/malferma_libro/reader_preferences.py:343
 msgid "Next page"
 msgstr "Järgmine lehekülg"
 
@@ -1128,11 +1356,11 @@ msgstr "Järgmine lehekülg või leheküljepaar"
 msgid "Next search result"
 msgstr "Järgmine otsingutulemus"
 
-#: src/malferma_libro/reader_preferences.py:340
+#: src/malferma_libro/reader_preferences.py:342
 msgid "Next spread"
 msgstr "Järgmine leheküljepaar"
 
-#: src/malferma_libro/app.py:1419
+#: src/malferma_libro/app.py:1515
 msgid "Night"
 msgstr "Öine"
 
@@ -1140,7 +1368,7 @@ msgstr "Öine"
 msgid "No book open"
 msgstr "Raamat pole avatud"
 
-#: src/malferma_libro/bookmarks_ui.py:105
+#: src/malferma_libro/bookmarks_ui.py:108
 msgid "No bookmarks yet."
 msgstr "Järjehoidjaid veel pole."
 
@@ -1148,39 +1376,47 @@ msgstr "Järjehoidjaid veel pole."
 msgid "No catalog address was provided."
 msgstr "Kataloogi aadress pole määratud."
 
-#: src/malferma_libro/books.py:942
+#: src/malferma_libro/books.py:1068
 msgid "No chapters with text were found in the EPUB file"
 msgstr "EPUB ei sisalda loetavaid tekstipeatükke"
 
-#: src/malferma_libro/app.py:3371 src/malferma_libro/library_ui.py:101 src/malferma_libro/search_ui.py:223
+#: src/malferma_libro/app.py:3786 src/malferma_libro/library_ui.py:103 src/malferma_libro/quote_ui.py:214 src/malferma_libro/search_ui.py:264
 msgid "No results found."
 msgstr "Midagi ei leitud."
 
-#: src/malferma_libro/app.py:3249
+#: src/malferma_libro/app.py:3645
 msgid "No supported direct download"
 msgstr "Toetatud otsene allalaadimine puudub"
 
-#: src/malferma_libro/djvu.py:133
+#: src/malferma_libro/region_ui.py:210
+msgid "No text found"
+msgstr "Teksti ei leitud"
+
+#: src/malferma_libro/djvu.py:132
 msgid "No valid page directory was found in the DjVu"
 msgstr "DjVu ei sisalda korrektset lehekülgede kataloogi"
 
-#: src/malferma_libro/library_ui.py:13
+#: src/malferma_libro/library_ui.py:15 src/malferma_libro/shelf_ui.py:177 src/malferma_libro/shelf_ui.py:89
 msgid "Not started"
 msgstr "Alustamata"
 
-#: src/malferma_libro/books.py:1252
+#: src/malferma_libro/quote_ui.py:124 src/malferma_libro/region_ui.py:127
+msgid "Note"
+msgstr "Märkus"
+
+#: src/malferma_libro/books.py:1405
 msgid "Note {number}"
 msgstr "Märkus {number}"
 
-#: src/malferma_libro/books.py:1231 src/malferma_libro/outline_ui.py:137 src/malferma_libro/outline_ui.py:82 src/malferma_libro/reader_preferences.py:114
+#: src/malferma_libro/books.py:1384 src/malferma_libro/outline_ui.py:137 src/malferma_libro/outline_ui.py:82 src/malferma_libro/reader_preferences.py:114
 msgid "Notes"
 msgstr "Märkused"
 
-#: src/malferma_libro/app.py:3183 src/malferma_libro/app.py:3184
+#: src/malferma_libro/app.py:3520 src/malferma_libro/app.py:3521
 msgid "OPDS catalog"
 msgstr "OPDS-kataloog"
 
-#: src/malferma_libro/app.py:3063
+#: src/malferma_libro/app.py:3393
 msgid "OPDS catalog address"
 msgstr "OPDS-kataloogi aadress"
 
@@ -1188,11 +1424,11 @@ msgstr "OPDS-kataloogi aadress"
 msgid "One page"
 msgstr "Üks lehekülg"
 
-#: src/malferma_libro/app.py:2906
+#: src/malferma_libro/app.py:3226
 msgid "Online OPDS libraries"
 msgstr "OPDS-veebiraamatukogud"
 
-#: src/malferma_libro/app.py:2875 src/malferma_libro/app.py:3131 src/malferma_libro/app.py:423 src/malferma_libro/app.py:444 src/malferma_libro/app.py:500 src/malferma_libro/shortcuts.py:40
+#: src/malferma_libro/app.py:3178 src/malferma_libro/app.py:3462 src/malferma_libro/app.py:447 src/malferma_libro/app.py:468 src/malferma_libro/app.py:529 src/malferma_libro/shortcuts.py:40
 msgid "Online libraries"
 msgstr "Veebiraamatukogud"
 
@@ -1200,27 +1436,27 @@ msgstr "Veebiraamatukogud"
 msgid "Only HTTP and HTTPS addresses are allowed."
 msgstr "Lubatud on ainult HTTP- ja HTTPS-aadressid."
 
-#: src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:353
+#: src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:370
 msgid "Open"
 msgstr "Ava"
 
-#: src/malferma_libro/app.py:1920 src/malferma_libro/bookmarks_ui.py:41
+#: src/malferma_libro/app.py:2094 src/malferma_libro/bookmarks_ui.py:41 src/malferma_libro/pdf_export.py:84 src/malferma_libro/print_ui.py:88 src/malferma_libro/sleep_timer.py:137
 msgid "Open a book first."
 msgstr "Ava kõigepealt raamat."
 
-#: src/malferma_libro/app.py:1048 src/malferma_libro/app.py:2107 src/malferma_libro/library_ui.py:304
+#: src/malferma_libro/app.py:1111 src/malferma_libro/app.py:2288 src/malferma_libro/library_ui.py:320
 msgid "Open a book from the library."
 msgstr "Ava raamat raamatukogus."
 
-#: src/malferma_libro/library_ui.py:94
+#: src/malferma_libro/library_ui.py:96
 msgid "Open a book or connect to an OPDS catalog in the “Online libraries” tab."
 msgstr "Ava raamat või ühenda OPDS-kataloog vahekaardil „Veebiraamatukogud”."
 
-#: src/malferma_libro/bookmarks_ui.py:124
+#: src/malferma_libro/bookmarks_ui.py:127
 msgid "Open bookmark: {chapter}. {excerpt}"
 msgstr "Ava järjehoidja: {chapter}. {excerpt}"
 
-#: src/malferma_libro/app.py:628 src/malferma_libro/app.py:930 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
+#: src/malferma_libro/app.py:665 src/malferma_libro/app.py:992 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
 msgid "Open books"
 msgstr "Ava raamatud"
 
@@ -1228,51 +1464,55 @@ msgstr "Ava raamatud"
 msgid "Open file button"
 msgstr "Faili avamise nupp"
 
-#: src/malferma_libro/app.py:3245
+#: src/malferma_libro/app.py:3627 src/malferma_libro/app.py:3638
 msgid "Open section"
 msgstr "Ava jaotis"
 
-#: src/malferma_libro/app.py:1415
+#: src/malferma_libro/app.py:1511
 msgid "Open the last book at startup"
 msgstr "Ava käivitamisel viimane raamat"
 
-#: src/malferma_libro/library_ui.py:341
+#: src/malferma_libro/library_ui.py:358
 msgid "Opening book…"
 msgstr "Raamatu avamine…"
 
-#: src/malferma_libro/app.py:3566 src/malferma_libro/app.py:417 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3996 src/malferma_libro/app.py:441 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
 msgid "Open…"
 msgstr "Ava…"
 
-#: src/malferma_libro/pdf.py:190
+#: src/malferma_libro/pdf.py:191
 msgid "PDF copying was not completed: the book's size changed"
 msgstr "PDF-i kopeerimine jäi pooleli: raamatu suurus muutus"
 
-#: src/malferma_libro/pdf.py:216
+#: src/malferma_libro/pdf.py:219
 msgid "PDF page number out of range"
 msgstr "PDF-i lehekülje number jääb lubatud vahemikust välja"
 
-#: src/malferma_libro/pdf.py:104
+#: src/malferma_libro/pdf.py:100
 msgid "PDF processing timed out"
 msgstr "PDF-i töötlemine kestis liiga kaua"
 
-#: src/malferma_libro/pdf.py:260
+#: src/malferma_libro/pdf_export.py:120
+msgid "PDF saved."
+msgstr "PDF salvestatud."
+
+#: src/malferma_libro/pdf.py:293
 msgid "PDF zoom must be a positive number"
 msgstr "PDF-i suum peab olema positiivne arv"
 
-#: src/malferma_libro/app.py:1457
+#: src/malferma_libro/app.py:1566
 msgid "PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."
 msgstr "PDF, DjVu ja CBZ säilitavad algsed fondid ja värvid; suurust muudetakse suumides."
 
-#: src/malferma_libro/app.py:1434
+#: src/malferma_libro/app.py:1530
 msgid "Page background"
 msgstr "Lehekülje taust"
 
-#: src/malferma_libro/app.py:1456
+#: src/malferma_libro/app.py:1565
 msgid "Page brightness, %"
 msgstr "Lehekülje heledus, %"
 
-#: src/malferma_libro/app.py:1417
+#: src/malferma_libro/app.py:1513
 msgid "Page colors and fonts are configured separately from the interface."
 msgstr "Lehekülje värve ja fonte seadistatakse kasutajaliidesest eraldi."
 
@@ -1284,7 +1524,7 @@ msgstr "Leheküljeloendur"
 msgid "Page down"
 msgstr "Ekraanitäie võrra alla"
 
-#: src/malferma_libro/app.py:1020
+#: src/malferma_libro/app.py:1082
 msgid "Page fit"
 msgstr "Lehekülje sobitus"
 
@@ -1292,7 +1532,15 @@ msgstr "Lehekülje sobitus"
 msgid "Page margins, px"
 msgstr "Leheveerised pikslites"
 
-#: src/malferma_libro/app.py:1466
+#: src/malferma_libro/print_ui.py:229
+msgid "Page numbers"
+msgstr "Leheküljenumbrid"
+
+#: src/malferma_libro/print_ui.py:202
+msgid "Page range"
+msgstr "Leheküljevahemik"
+
+#: src/malferma_libro/app.py:1575
 msgid "Page rotation"
 msgstr "Lehekülje pööramine"
 
@@ -1304,7 +1552,7 @@ msgstr "Lehekülje pööramise nupp"
 msgid "Page slider"
 msgstr "Lehekülgede liugur"
 
-#: src/malferma_libro/app.py:1162 src/malferma_libro/app.py:1167
+#: src/malferma_libro/app.py:1235 src/malferma_libro/app.py:1241
 msgid "Page text · search and read aloud"
 msgstr "Lehekülje tekst · otsing ja ettelugemine"
 
@@ -1316,27 +1564,27 @@ msgstr "Lehekülje pööramise animatsioon"
 msgid "Page up"
 msgstr "Ekraanitäie võrra üles"
 
-#: src/malferma_libro/app.py:1011 src/malferma_libro/app.py:1015
+#: src/malferma_libro/app.py:1073 src/malferma_libro/app.py:1077
 msgid "Page zoom, %"
 msgstr "Lehekülje suum, %"
 
-#: src/malferma_libro/books.py:1314 src/malferma_libro/books.py:1328 src/malferma_libro/cbz.py:508 src/malferma_libro/outline_ui.py:104 src/malferma_libro/outline_ui.py:138
+#: src/malferma_libro/books.py:1467 src/malferma_libro/books.py:1481 src/malferma_libro/cbz.py:508 src/malferma_libro/outline_ui.py:104 src/malferma_libro/outline_ui.py:138
 msgid "Page {number}"
 msgstr "Lehekülg {number}"
 
-#: src/malferma_libro/bookmarks_ui.py:34 src/malferma_libro/bookmarks_ui.py:52
+#: src/malferma_libro/bookmarks_ui.py:34 src/malferma_libro/bookmarks_ui.py:52 src/malferma_libro/quote_ui.py:183 src/malferma_libro/region_ui.py:106 src/malferma_libro/sleep_timer.py:90
 msgid "Page {page}"
 msgstr "Lehekülg {page}"
 
-#: src/malferma_libro/app.py:2523 src/malferma_libro/pagination.py:525
+#: src/malferma_libro/app.py:2792 src/malferma_libro/pagination.py:543 src/malferma_libro/print_ui.py:410
 msgid "Page {page} of {pages}"
 msgstr "Lehekülg {page} / {pages}"
 
-#: src/malferma_libro/app.py:2856
+#: src/malferma_libro/app.py:3159
 msgid "Page {page} of {pages}  ·  {percent}% of the book"
 msgstr "Lehekülg {page} / {pages}  ·  {percent}% raamatust"
 
-#: src/malferma_libro/outline_ui.py:84 src/malferma_libro/pagination.py:121 src/malferma_libro/pagination.py:122
+#: src/malferma_libro/outline_ui.py:84 src/malferma_libro/pagination.py:121 src/malferma_libro/pagination.py:122 src/malferma_libro/print_ui.py:201 src/malferma_libro/sleep_timer.py:154
 msgid "Pages"
 msgstr "Leheküljed"
 
@@ -1344,19 +1592,35 @@ msgstr "Leheküljed"
 msgid "Pages side by side"
 msgstr "Leheküljed kõrvuti"
 
-#: src/malferma_libro/pagination.py:526
+#: src/malferma_libro/pagination.py:544
 msgid "Pages {first}–{last} of {pages}"
 msgstr "Leheküljed {first}–{last} / {pages}"
 
-#: src/malferma_libro/app.py:1965
+#: src/malferma_libro/print_ui.py:220
+msgid "Paper"
+msgstr "Paber"
+
+#: src/malferma_libro/app.py:2139
 msgid "Pause"
 msgstr "Paus"
 
-#: src/malferma_libro/auto_scroll_ui.py:63
+#: src/malferma_libro/auto_scroll_ui.py:67
 msgid "Pause auto-scroll"
 msgstr "Peata automaatne kerimine"
 
-#: src/malferma_libro/app.py:1985 src/malferma_libro/narration_ui.py:62
+#: src/malferma_libro/shelf_ui.py:94
+msgid "Paused · 30 days"
+msgstr "Pausil · 30 päeva"
+
+#: src/malferma_libro/catalog_tools.py:60
+msgid "Pin catalogue"
+msgstr "Kinnita kataloog"
+
+#: src/malferma_libro/quote_ui.py:13
+msgid "Pink"
+msgstr "Roosa"
+
+#: src/malferma_libro/app.py:2159 src/malferma_libro/narration_ui.py:62
 msgid "Piper installation"
 msgstr "Piperi paigaldamine"
 
@@ -1364,7 +1628,7 @@ msgstr "Piperi paigaldamine"
 msgid "Piper model (*.onnx)"
 msgstr "Piperi mudel (*.onnx)"
 
-#: src/malferma_libro/app.py:1985
+#: src/malferma_libro/app.py:2159
 msgid "Piper voices"
 msgstr "Piperi hääled"
 
@@ -1376,11 +1640,11 @@ msgstr "Vajuta uut kiirklahvikombinatsiooni."
 msgid "Previous and next buttons"
 msgstr "Nupud „Eelmine“ ja „Järgmine“"
 
-#: src/malferma_libro/app.py:990
+#: src/malferma_libro/app.py:1052
 msgid "Previous chapter"
 msgstr "Eelmine peatükk"
 
-#: src/malferma_libro/shortcuts.py:56
+#: src/malferma_libro/shortcuts.py:58
 msgid "Previous chapter, page or spread"
 msgstr "Eelmine peatükk, lehekülg või leheküljepaar"
 
@@ -1388,7 +1652,7 @@ msgstr "Eelmine peatükk, lehekülg või leheküljepaar"
 msgid "Previous match"
 msgstr "Eelmine vaste"
 
-#: src/malferma_libro/reader_preferences.py:341
+#: src/malferma_libro/print_ui.py:126 src/malferma_libro/reader_preferences.py:343
 msgid "Previous page"
 msgstr "Eelmine lehekülg"
 
@@ -1400,19 +1664,47 @@ msgstr "Eelmine lehekülg või leheküljepaar"
 msgid "Previous search result"
 msgstr "Eelmine otsingutulemus"
 
-#: src/malferma_libro/reader_preferences.py:340
+#: src/malferma_libro/reader_preferences.py:342
 msgid "Previous spread"
 msgstr "Eelmine leheküljepaar"
 
-#: src/malferma_libro/app.py:3566
+#: src/malferma_libro/app.py:1341 src/malferma_libro/app.py:1445 src/malferma_libro/app.py:537 src/malferma_libro/illustration_ui.py:457 src/malferma_libro/print_ui.py:148 src/malferma_libro/print_ui.py:92 src/malferma_libro/quote_ui.py:132 src/malferma_libro/quote_ui.py:241 src/malferma_libro/region_ui.py:226 src/malferma_libro/shortcuts.py:50
+msgid "Print"
+msgstr "Prindi"
+
+#: src/malferma_libro/print_ui.py:109 src/malferma_libro/print_ui.py:350
+msgid "Print preview"
+msgstr "Prindi eelvaade"
+
+#: src/malferma_libro/print_ui.py:57 src/malferma_libro/print_ui.py:92 src/malferma_libro/printing.py:269 src/malferma_libro/printing.py:91
+msgid "Printing is not allowed for this document."
+msgstr "Selle dokumendi printimine pole lubatud."
+
+#: src/malferma_libro/app.py:3996
 msgid "Quit application"
 msgstr "Sulge rakendus"
 
-#: src/malferma_libro/app.py:1176 src/malferma_libro/app.py:1966
+#: src/malferma_libro/shelf_ui.py:170
+msgid "Quote color"
+msgstr "Tsitaadi värv"
+
+#: src/malferma_libro/region_ui.py:265 src/malferma_libro/shelf_ui.py:148 src/malferma_libro/shelf_ui.py:85
+msgid "Quotes"
+msgstr "Tsitaadid"
+
+#: src/malferma_libro/app.py:1250 src/malferma_libro/app.py:2140
 msgid "Read aloud"
 msgstr "Loe ette"
 
-#: src/malferma_libro/app.py:427 src/malferma_libro/app.py:443 src/malferma_libro/app.py:499 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
+#: src/malferma_libro/shelf_ui.py:168
+msgid "Read from %"
+msgstr "Loetud alates %"
+
+#: src/malferma_libro/shelf_ui.py:169
+msgid "Read up to %"
+msgstr "Loetud kuni %"
+
+#: src/malferma_libro/app.py:451 src/malferma_libro/app.py:467 src/malferma_libro/app.py:528 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
 msgid "Reading"
 msgstr "Lugemine"
 
@@ -1432,7 +1724,11 @@ msgstr "Raamatus liikumine"
 msgid "Reading percentage"
 msgstr "Loetud osa protsentides"
 
-#: src/malferma_libro/mobi.py:72
+#: src/malferma_libro/stats_ui.py:110
+msgid "Reading streak, days"
+msgstr "Lugemispäevi järjest"
+
+#: src/malferma_libro/mobi.py:75
 msgid "Reading the MOBI book timed out."
 msgstr "MOBI-raamatu lugemise ajalõpp."
 
@@ -1440,59 +1736,71 @@ msgstr "MOBI-raamatu lugemise ajalõpp."
 msgid "Reading toolbar"
 msgstr "Lugemise tööriistariba"
 
-#: src/malferma_libro/library_ui.py:19
+#: src/malferma_libro/catalog_tools.py:33 src/malferma_libro/catalog_tools.py:34 src/malferma_libro/catalog_tools.py:71
+msgid "Recent sections"
+msgstr "Hiljutised jaotised"
+
+#: src/malferma_libro/library_ui.py:21
 msgid "Recently added"
 msgstr "Hiljuti lisatud"
 
-#: src/malferma_libro/library_ui.py:16
+#: src/malferma_libro/library_ui.py:18
 msgid "Recently opened"
 msgstr "Hiljuti avatud"
 
-#: src/malferma_libro/pagination.py:508 src/malferma_libro/pagination.py:574
+#: src/malferma_libro/pagination.py:526 src/malferma_libro/pagination.py:595
 msgid "Reference pages for the whole book"
 msgstr "Kogu raamatu arvestuslikud leheküljed"
 
-#: src/malferma_libro/app.py:1444
+#: src/malferma_libro/quote_ui.py:134 src/malferma_libro/region_ui.py:237
+msgid "Remove"
+msgstr "Eemalda"
+
+#: src/malferma_libro/app.py:1540
 msgid "Remove added font"
 msgstr "Eemalda lisatud font"
 
-#: src/malferma_libro/bookmarks_ui.py:135
+#: src/malferma_libro/bookmarks_ui.py:138
 msgid "Remove bookmark"
 msgstr "Eemalda järjehoidja"
 
-#: src/malferma_libro/app.py:3092
+#: src/malferma_libro/app.py:3422
 msgid "Remove catalogue"
 msgstr "Eemalda kataloog"
 
-#: src/malferma_libro/app.py:2926 src/malferma_libro/app.py:3090
+#: src/malferma_libro/app.py:3246 src/malferma_libro/app.py:3420
 msgid "Remove catalogue…"
 msgstr "Eemalda kataloog…"
+
+#: src/malferma_libro/shelf_ui.py:251
+msgid "Remove shelf"
+msgstr "Eemalda riiul"
 
 #: src/malferma_libro/keybindings_ui.py:57
 msgid "Reset all shortcuts"
 msgstr "Lähtesta kõik kiirklahvid"
 
-#: src/malferma_libro/shortcuts.py:54
+#: src/malferma_libro/shortcuts.py:56
 msgid "Reset text size or page zoom"
 msgstr "Lähtesta teksti suurus või lehekülje suum"
 
-#: src/malferma_libro/library_backup.py:183 src/malferma_libro/library_backup_ui.py:28
+#: src/malferma_libro/library_backup.py:202 src/malferma_libro/library_backup_ui.py:28
 msgid "Restore is only available in an empty library."
 msgstr "Taastada saab ainult tühja teeki."
 
-#: src/malferma_libro/app.py:504 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:59
+#: src/malferma_libro/app.py:533 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Restore library from backup"
 msgstr "Taasta teek varukoopiast"
 
-#: src/malferma_libro/search_ui.py:315
+#: src/malferma_libro/search_ui.py:365
 msgid "Result {number} of {count}"
 msgstr "Tulemus {number}/{count}"
 
-#: src/malferma_libro/app.py:1965
+#: src/malferma_libro/app.py:2139
 msgid "Resume"
 msgstr "Jätka"
 
-#: src/malferma_libro/app.py:1031 src/malferma_libro/task_ui.py:206 src/malferma_libro/task_ui.py:206
+#: src/malferma_libro/app.py:1094 src/malferma_libro/task_ui.py:221 src/malferma_libro/task_ui.py:221
 msgid "Retry"
 msgstr "Proovi uuesti"
 
@@ -1500,39 +1808,43 @@ msgstr "Proovi uuesti"
 msgid "Return to the position before searching"
 msgstr "Tagasi otsingueelsesse asukohta"
 
-#: src/malferma_libro/app.py:1025 src/malferma_libro/app.py:2600
+#: src/malferma_libro/app.py:1087 src/malferma_libro/app.py:2876
 msgid "Rotate left"
 msgstr "Pööra vasakule"
 
-#: src/malferma_libro/app.py:455
+#: src/malferma_libro/app.py:483
 msgid "Rotate page"
 msgstr "Pööra lehekülge"
 
-#: src/malferma_libro/app.py:1026 src/malferma_libro/app.py:2600
+#: src/malferma_libro/app.py:1088 src/malferma_libro/app.py:2876
 msgid "Rotate right"
 msgstr "Pööra paremale"
 
-#: src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/keybindings_ui.py:252 src/malferma_libro/library_backup_ui.py:32
+#: src/malferma_libro/bookmarks_ui.py:179 src/malferma_libro/bookmarks_ui.py:179 src/malferma_libro/illustration_ui.py:452 src/malferma_libro/illustration_ui.py:519 src/malferma_libro/keybindings_ui.py:252 src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/pdf_export.py:95 src/malferma_libro/quote_ui.py:128 src/malferma_libro/region_ui.py:238 src/malferma_libro/shelf_ui.py:253 src/malferma_libro/shelf_ui.py:270 src/malferma_libro/stats_ui.py:202
 msgid "Save"
 msgstr "Salvesta"
 
-#: src/malferma_libro/illustration_ui.py:335 src/malferma_libro/illustration_ui.py:396
+#: src/malferma_libro/app.py:536 src/malferma_libro/pdf_export.py:92 src/malferma_libro/print_ui.py:144
+msgid "Save as PDF…"
+msgstr "Salvesta PDF-ina…"
+
+#: src/malferma_libro/illustration_ui.py:453 src/malferma_libro/illustration_ui.py:517 src/malferma_libro/region_ui.py:167 src/malferma_libro/region_ui.py:188
 msgid "Save illustration…"
 msgstr "Salvesta illustratsioon…"
 
-#: src/malferma_libro/app.py:1041 src/malferma_libro/app.py:2889 src/malferma_libro/app.py:450 src/malferma_libro/app.py:451 src/malferma_libro/app.py:629 src/malferma_libro/shortcuts.py:32
+#: src/malferma_libro/app.py:1104 src/malferma_libro/app.py:3192 src/malferma_libro/app.py:475 src/malferma_libro/app.py:476 src/malferma_libro/app.py:666 src/malferma_libro/shortcuts.py:32
 msgid "Search"
 msgstr "Otsi"
 
-#: src/malferma_libro/app.py:2918 src/malferma_libro/app.py:2919
+#: src/malferma_libro/app.py:3379
 msgid "Search all catalogues"
 msgstr "Otsi kõigist kataloogidest"
 
-#: src/malferma_libro/app.py:2528 src/malferma_libro/app.py:2539
+#: src/malferma_libro/app.py:2801 src/malferma_libro/app.py:2815
 msgid "Search and read aloud are available for the page's text."
 msgstr "Lehekülje tekstis saab otsida ja seda saab ette lugeda."
 
-#: src/malferma_libro/app.py:2885
+#: src/malferma_libro/app.py:3188
 msgid "Search books"
 msgstr "Otsi raamatuid"
 
@@ -1540,15 +1852,15 @@ msgstr "Otsi raamatuid"
 msgid "Search button"
 msgstr "Otsingunupp"
 
-#: src/malferma_libro/app.py:3397 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:191
+#: src/malferma_libro/app.py:3812 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:190
 msgid "Search cancelled."
 msgstr "Otsing tühistatud."
 
-#: src/malferma_libro/app.py:2920 src/malferma_libro/app.py:2921
+#: src/malferma_libro/app.py:3379
 msgid "Search one catalogue"
 msgstr "Otsi ühest kataloogist"
 
-#: src/malferma_libro/app.py:1039 src/malferma_libro/app.py:2146 src/malferma_libro/search_ui.py:45
+#: src/malferma_libro/app.py:1102 src/malferma_libro/app.py:2332 src/malferma_libro/search_ui.py:45
 msgid "Search the whole book"
 msgstr "Otsi kogu raamatust"
 
@@ -1556,11 +1868,11 @@ msgstr "Otsi kogu raamatust"
 msgid "Search within the book"
 msgstr "Otsi raamatust"
 
-#: src/malferma_libro/search_ui.py:159 src/malferma_libro/search_ui.py:194
+#: src/malferma_libro/search_ui.py:158 src/malferma_libro/search_ui.py:193
 msgid "Searching the book…"
 msgstr "Otsitakse raamatust…"
 
-#: src/malferma_libro/app.py:3353
+#: src/malferma_libro/app.py:3768
 msgid "Searching…"
 msgstr "Otsimine…"
 
@@ -1568,11 +1880,15 @@ msgstr "Otsimine…"
 msgid "Section headings"
 msgstr "Jaotiste pealkirjad"
 
-#: src/malferma_libro/books.py:1218
+#: src/malferma_libro/books.py:1371
 msgid "Section {number}"
 msgstr "Jaotis {number}"
 
-#: src/malferma_libro/storage.py:766 src/malferma_libro/storage.py:788
+#: src/malferma_libro/app.py:3212
+msgid "Sections"
+msgstr "Jaotised"
+
+#: src/malferma_libro/storage.py:850 src/malferma_libro/storage.py:872
 msgid "Select a book file."
 msgstr "Vali raamatu fail."
 
@@ -1580,25 +1896,37 @@ msgstr "Vali raamatu fail."
 msgid "Select a language or voice."
 msgstr "Vali keel või hääl."
 
-#: src/malferma_libro/djvu.py:53
+#: src/malferma_libro/djvu.py:52
 msgid "Select a regular DjVu file"
 msgstr "Vali tavaline DjVu-fail"
 
-#: src/malferma_libro/pdf.py:70
+#: src/malferma_libro/pdf.py:72
 msgid "Select a regular PDF file"
 msgstr "Vali tavaline PDF-fail"
 
-#: src/malferma_libro/app.py:1259
+#: src/malferma_libro/app.py:1340
 msgid "Select all"
 msgstr "Vali kõik"
 
-#: src/malferma_libro/app.py:1419
+#: src/malferma_libro/quote_ui.py:93 src/malferma_libro/region_ui.py:153
+msgid "Select up to 16,000 characters"
+msgstr "Vali kuni 16 000 märki"
+
+#: src/malferma_libro/quote_ui.py:89
+msgid "Selection overlaps a quote"
+msgstr "Valik kattub tsitaadiga"
+
+#: src/malferma_libro/app.py:1515
 msgid "Sepia"
 msgstr "Seepia"
 
-#: src/malferma_libro/app.py:1356 src/malferma_libro/app.py:1362 src/malferma_libro/app.py:507 src/malferma_libro/shortcuts.py:34
+#: src/malferma_libro/app.py:1452 src/malferma_libro/app.py:1458 src/malferma_libro/app.py:540 src/malferma_libro/print_ui.py:228 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "Seaded"
+
+#: src/malferma_libro/shelf_ui.py:95
+msgid "Short · ≤ 150 pp."
+msgstr "Kuni 150 lk"
 
 #: src/malferma_libro/keybindings_ui.py:189
 msgid "Shortcut already assigned: {action}"
@@ -1608,7 +1936,11 @@ msgstr "Kiirklahv on juba määratud: {action}"
 msgid "Show and focus the top bar"
 msgstr "Kuva ülemine riba ja vii fookus sellele"
 
-#: src/malferma_libro/search_ui.py:221
+#: src/malferma_libro/shelf_ui.py:84
+msgid "Show shelves"
+msgstr "Näita riiuleid"
+
+#: src/malferma_libro/search_ui.py:262
 msgid "Showing the first {count} matches. Refine your search."
 msgstr "Kuvatakse esimesed {count} vastet. Täpsusta päringut."
 
@@ -1616,27 +1948,43 @@ msgstr "Kuvatakse esimesed {count} vastet. Täpsusta päringut."
 msgid "Sidebar width, px"
 msgstr "Külgriba laius pikslites"
 
+#: src/malferma_libro/app.py:539 src/malferma_libro/reader_preferences.py:121 src/malferma_libro/sleep_timer.py:143 src/malferma_libro/sleep_timer.py:43 src/malferma_libro/sleep_timer.py:61 src/malferma_libro/sleep_timer.py:91
+msgid "Sleep timer"
+msgstr "Unetaimer"
+
+#: src/malferma_libro/sleep_timer.py:132
+msgid "Sleep timer finished"
+msgstr "Aeg sai täis"
+
 #: src/malferma_libro/reader_preferences.py:77
 msgid "Slow"
 msgstr "Aeglane"
+
+#: src/malferma_libro/shelf_ui.py:154
+msgid "Smart shelf"
+msgstr "Nutikas riiul"
+
+#: src/malferma_libro/shelf_ui.py:126
+msgid "Smart shelves"
+msgstr "Nutikad riiulid"
 
 #: src/malferma_libro/reader_preferences.py:77
 msgid "Smooth"
 msgstr "Sujuv"
 
-#: src/malferma_libro/app.py:976
+#: src/malferma_libro/app.py:1038
 msgid "Some books could not be opened"
 msgstr "Mõne raamatu avamine ebaõnnestus"
 
-#: src/malferma_libro/app.py:1503
+#: src/malferma_libro/app.py:1609
 msgid "Speed, %"
 msgstr "Kiirus, %"
 
-#: src/malferma_libro/auto_scroll_ui.py:20
+#: src/malferma_libro/auto_scroll_ui.py:24
 msgid "Speed, px/s"
 msgstr "Kiirus, px/s"
 
-#: src/malferma_libro/auto_scroll_ui.py:31 src/malferma_libro/auto_scroll_ui.py:78
+#: src/malferma_libro/auto_scroll_ui.py:35 src/malferma_libro/auto_scroll_ui.py:88
 msgid "Start auto-scroll"
 msgstr "Alusta automaatset kerimist"
 
@@ -1648,43 +1996,51 @@ msgstr "Raamatu algus"
 msgid "Start of chapter or page"
 msgstr "Peatüki või lehekülje algus"
 
-#: src/malferma_libro/shortcuts.py:64
+#: src/malferma_libro/shortcuts.py:66
 msgid "Start, pause or resume narration"
 msgstr "Alusta ettelugemist, peata see või jätka"
 
-#: src/malferma_libro/app.py:1177 src/malferma_libro/narration_ui.py:262
+#: src/malferma_libro/shelf_ui.py:168
+msgid "Status"
+msgstr "Olek"
+
+#: src/malferma_libro/app.py:1251 src/malferma_libro/narration_ui.py:262
 msgid "Stop"
 msgstr "Peata"
 
-#: src/malferma_libro/shortcuts.py:65
+#: src/malferma_libro/shortcuts.py:67
 msgid "Stop narration"
 msgstr "Lõpeta ettelugemine"
 
-#: src/malferma_libro/books.py:1359
+#: src/malferma_libro/sleep_timer.py:201
+msgid "Stops narration and auto-scroll."
+msgstr "Peatab ettelugemise ja automaatse kerimise."
+
+#: src/malferma_libro/books.py:1512
 msgid "Supported formats: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, and CBZ"
 msgstr "Toetatud on EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown ja CBZ"
 
-#: src/malferma_libro/books.py:703
+#: src/malferma_libro/books.py:829
 msgid "Symbolic links are not allowed in book archives"
 msgstr "Sümboolsed lingid pole raamatuarhiivis lubatud"
 
-#: src/malferma_libro/app.py:1371 src/malferma_libro/appearance.py:21
+#: src/malferma_libro/app.py:1467 src/malferma_libro/appearance.py:21
 msgid "System"
 msgstr "Süsteemi"
 
-#: src/malferma_libro/app.py:1447
+#: src/malferma_libro/app.py:1549
 msgid "TTF and OTF fonts are saved for this reader only."
 msgstr "TTF- ja OTF-fondid salvestatakse ainult selle lugeri jaoks."
 
-#: src/malferma_libro/books.py:1378
+#: src/malferma_libro/books.py:1531
 msgid "TXT files must use UTF-8 or Windows-1251 encoding"
 msgstr "TXT peab kasutama UTF-8 või Windows-1251 kodeeringut"
 
-#: src/malferma_libro/app.py:1464
+#: src/malferma_libro/app.py:1573
 msgid "Text contrast, %"
 msgstr "Teksti kontrastsus, %"
 
-#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1453
+#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1555
 msgid "Text size"
 msgstr "Teksti suurus"
 
@@ -1696,107 +2052,107 @@ msgstr "Etteloetav tekst peab olema sõne."
 msgid "The CBZ archive contains no supported images."
 msgstr "CBZ-arhiivis pole toetatud pilte."
 
-#: src/malferma_libro/books.py:190
+#: src/malferma_libro/books.py:198
 msgid "The CBZ archive exceeds the permitted size (512 MiB)"
 msgstr "CBZ-arhiiv ületab lubatud suuruse (512 MiB)"
 
-#: src/malferma_libro/djvu.py:77
+#: src/malferma_libro/djvu.py:76
 msgid "The DjVu document structure is too complex"
 msgstr "DjVu dokumendi struktuur on liiga keeruline"
 
-#: src/malferma_libro/djvu.py:156
+#: src/malferma_libro/djvu.py:151
 msgid "The DjVu file exceeds the 64 MiB size limit"
 msgstr "DjVu-fail ületab lubatud suuruse 64 MiB"
 
-#: src/malferma_libro/djvu.py:55
+#: src/malferma_libro/djvu.py:54
 msgid "The DjVu file is empty or exceeds the 64 MiB size limit"
 msgstr "DjVu-fail on tühi või ületab lubatud suuruse 64 MiB"
 
-#: src/malferma_libro/djvu.py:65 src/malferma_libro/djvu.py:87 src/malferma_libro/djvu.py:93
+#: src/malferma_libro/djvu.py:64 src/malferma_libro/djvu.py:86 src/malferma_libro/djvu.py:92
 msgid "The DjVu file structure is damaged"
 msgstr "DjVu-faili struktuur on vigane"
 
-#: src/malferma_libro/djvu.py:284
+#: src/malferma_libro/djvu.py:281
 msgid "The DjVu must contain between 1 and {max_pages} pages"
 msgstr "DjVu peab sisaldama 1 kuni {max_pages} lehekülge"
 
-#: src/malferma_libro/djvu.py:82
+#: src/malferma_libro/djvu.py:81
 msgid "The DjVu must contain no more than {max_pages} pages"
 msgstr "DjVu võib sisaldada kuni {max_pages} lehekülge"
 
-#: src/malferma_libro/djvu.py:184
+#: src/malferma_libro/djvu.py:179
 msgid "The DjVu page data exceeds the size limit"
 msgstr "DjVu lehekülje andmed ületavad lubatud suuruse"
 
-#: src/malferma_libro/djvu.py:110 src/malferma_libro/djvu.py:115
+#: src/malferma_libro/djvu.py:109 src/malferma_libro/djvu.py:114
 msgid "The DjVu page directory is damaged"
 msgstr "DjVu lehekülgede kataloog on vigane"
 
-#: src/malferma_libro/djvu.py:181
+#: src/malferma_libro/djvu.py:176
 msgid "The DjVu page image exceeds the size limit"
 msgstr "DjVu lehekülje pilt ületab lubatud suuruse"
 
-#: src/malferma_libro/djvu.py:129
+#: src/malferma_libro/djvu.py:128
 msgid "The DjVu page structure is damaged"
 msgstr "DjVu lehekülje struktuur on vigane"
 
-#: src/malferma_libro/djvu.py:357
+#: src/malferma_libro/djvu.py:390
 msgid "The DjVu page width must be a positive integer"
 msgstr "DjVu lehekülje laius peab olema positiivne täisarv"
 
-#: src/malferma_libro/djvu.py:244
+#: src/malferma_libro/djvu.py:239
 msgid "The DjVu processor produced an invalid page image"
 msgstr "DjVu töötleja lõi vigase leheküljepildi"
 
-#: src/malferma_libro/books.py:916
+#: src/malferma_libro/books.py:1042
 msgid "The EPUB chapter order refers to a missing file"
 msgstr "EPUB-i peatükkide järjestus viitab puuduvale failile"
 
-#: src/malferma_libro/books.py:832
+#: src/malferma_libro/books.py:958
 msgid "The EPUB contains no book description"
 msgstr "EPUB ei sisalda raamatu kirjeldust"
 
-#: src/malferma_libro/books.py:837
+#: src/malferma_libro/books.py:963
 msgid "The EPUB is missing metadata, a file manifest, or the chapter order"
 msgstr "EPUB-is puuduvad metaandmed, failide loend või peatükkide järjestus"
 
-#: src/malferma_libro/books.py:1276
+#: src/malferma_libro/books.py:1429
 msgid "The FB2 contains no readable text"
 msgstr "FB2 ei sisalda loetavat teksti"
 
-#: src/malferma_libro/pdf.py:117
+#: src/malferma_libro/pdf.py:113
 msgid "The PDF author has disabled text extraction for this document"
 msgstr "PDF-i autor on keelanud sellest dokumendist teksti eraldamise"
 
-#: src/malferma_libro/pdf.py:72
+#: src/malferma_libro/pdf.py:74
 msgid "The PDF file is empty or exceeds the 64 MiB size limit"
 msgstr "PDF-fail on tühi või ületab lubatud suuruse 64 MiB"
 
-#: src/malferma_libro/pdf.py:114
+#: src/malferma_libro/pdf.py:110
 msgid "The PDF is password protected. Open an unencrypted copy of the book."
 msgstr "PDF on parooliga kaitstud. Ava raamatu krüptimata koopia."
 
-#: src/malferma_libro/pdf.py:176
+#: src/malferma_libro/pdf.py:173
 msgid "The PDF must contain between 1 and {max_pages} pages"
 msgstr "PDF peab sisaldama 1 kuni {max_pages} lehekülge"
 
-#: src/malferma_libro/pdf.py:120
+#: src/malferma_libro/pdf.py:116
 msgid "The PDF page data exceeds the size limit"
 msgstr "PDF-i lehekülje andmed ületavad lubatud suuruse"
 
-#: src/malferma_libro/pdf.py:307
+#: src/malferma_libro/pdf.py:340
 msgid "The PDF page image exceeds the size limit"
 msgstr "PDF-i lehekülje pilt ületab lubatud suuruse"
 
-#: src/malferma_libro/pdf.py:264
+#: src/malferma_libro/pdf.py:297
 msgid "The PDF page width must be a positive integer"
 msgstr "PDF-i lehekülje laius peab olema positiivne täisarv"
 
-#: src/malferma_libro/pdf.py:296
+#: src/malferma_libro/pdf.py:329
 msgid "The PDF processor did not produce a page image"
 msgstr "PDF-i töötleja ei loonud leheküljepilti"
 
-#: src/malferma_libro/pdf.py:300
+#: src/malferma_libro/pdf.py:333
 msgid "The PDF processor produced an invalid image"
 msgstr "PDF-i töötleja lõi vigase pildi"
 
@@ -1804,7 +2160,7 @@ msgstr "PDF-i töötleja lõi vigase pildi"
 msgid "The Piper voice files failed verification."
 msgstr "Piper-hääle failid ei läbinud kontrolli."
 
-#: src/malferma_libro/books.py:1380
+#: src/malferma_libro/books.py:1533
 msgid "The TXT file contains binary data"
 msgstr "TXT sisaldab binaarandmeid"
 
@@ -1812,7 +2168,7 @@ msgstr "TXT sisaldab binaarandmeid"
 msgid "The address contains invalid characters."
 msgstr "Aadress sisaldab lubamatuid märke."
 
-#: src/malferma_libro/books.py:1369 src/malferma_libro/books.py:191 src/malferma_libro/markup.py:74 src/malferma_libro/markup.py:78
+#: src/malferma_libro/books.py:1522 src/malferma_libro/books.py:199 src/malferma_libro/markup.py:75 src/malferma_libro/markup.py:79
 msgid "The book exceeds the size limit (64 MiB)"
 msgstr "Raamat ületab lubatud suuruse (64 MiB)"
 
@@ -1820,27 +2176,27 @@ msgstr "Raamat ületab lubatud suuruse (64 MiB)"
 msgid "The book exceeds the size limit."
 msgstr "Raamat ületab lubatud suuruse."
 
-#: src/malferma_libro/library_ui.py:350
+#: src/malferma_libro/library_ui.py:367
 msgid "The book is already in the library"
 msgstr "Raamat on juba raamatukogus"
 
-#: src/malferma_libro/books.py:715
+#: src/malferma_libro/books.py:841
 msgid "The book is missing a file: {name}"
 msgstr "Raamatust puudub fail: {name}"
 
-#: src/malferma_libro/app.py:3463 src/malferma_libro/app.py:910
+#: src/malferma_libro/app.py:3879 src/malferma_libro/app.py:972
 msgid "The book is ready to read in your library."
 msgstr "Raamat on raamatukogus lugemiseks valmis."
 
-#: src/malferma_libro/storage.py:456 src/malferma_libro/storage.py:476
+#: src/malferma_libro/storage.py:504 src/malferma_libro/storage.py:524
 msgid "The book list and settings were restored from the latest backup."
 msgstr "Raamatute loend ja seaded taastati viimasest varukoopiast."
 
-#: src/malferma_libro/books.py:1179 src/malferma_libro/books.py:895 src/malferma_libro/markup.py:121 src/malferma_libro/markup.py:242 src/malferma_libro/markup.py:415 src/malferma_libro/markup.py:470
+#: src/malferma_libro/books.py:1021 src/malferma_libro/books.py:1330 src/malferma_libro/markup.py:122 src/malferma_libro/markup.py:251 src/malferma_libro/markup.py:580 src/malferma_libro/markup.py:657 src/malferma_libro/printing.py:160
 msgid "The book text exceeds the size limit"
 msgstr "Raamatu tekst ületab lubatud suuruse"
 
-#: src/malferma_libro/library_ui.py:351
+#: src/malferma_libro/library_ui.py:368
 msgid "The book “{title}” has already been added. Your saved bookmarks and reading position will be used."
 msgstr "Raamat „{title}“ on juba lisatud. Kasutatakse salvestatud järjehoidjaid ja lugemiskohta."
 
@@ -1848,7 +2204,7 @@ msgstr "Raamat „{title}“ on juba lisatud. Kasutatakse salvestatud järjehoid
 msgid "The bookmark is no longer available."
 msgstr "Järjehoidja pole enam saadaval."
 
-#: src/malferma_libro/storage.py:285
+#: src/malferma_libro/storage.py:325
 msgid "The catalog address must begin with http:// or https:// and contain no password."
 msgstr "Kataloogi aadress peab algama http:// või https:// ning ei tohi sisaldada parooli."
 
@@ -1864,47 +2220,47 @@ msgstr "Kataloog vajab täiendavaid otsinguparameetreid."
 msgid "The chunk size must be positive."
 msgstr "Tekstiosa suurus peab olema positiivne."
 
-#: src/malferma_libro/markup.py:373
+#: src/malferma_libro/markup.py:484
 msgid "The file contains no readable text."
 msgstr "Fail ei sisalda loetavat teksti."
 
-#: src/malferma_libro/djvu.py:62
+#: src/malferma_libro/djvu.py:61
 msgid "The file is not a DjVu document"
 msgstr "Fail pole DjVu dokument"
 
-#: src/malferma_libro/books.py:1125
+#: src/malferma_libro/books.py:1276
 msgid "The file is not an FB2 book"
 msgstr "Fail pole FB2 raamat"
 
-#: src/malferma_libro/storage.py:453 src/malferma_libro/storage.py:468
+#: src/malferma_libro/storage.py:501 src/malferma_libro/storage.py:516
 msgid "The library file is damaged. The original file was preserved: {preserved}"
 msgstr "Raamatukogu fail on vigane. Algne fail säilitati: {preserved}"
 
-#: src/malferma_libro/storage.py:294
+#: src/malferma_libro/storage.py:334
 msgid "The library was created with a newer version of the application. Please update the application."
 msgstr "Raamatukogu on loodud programmi uuema versiooniga. Uuenda rakendust."
 
-#: src/malferma_libro/markup.py:119
+#: src/malferma_libro/markup.py:120
 msgid "The markup file contains binary data."
 msgstr "Märgistusfail sisaldab binaarandmeid."
 
-#: src/malferma_libro/books.py:472 src/malferma_libro/markup.py:43
+#: src/malferma_libro/books.py:495 src/malferma_libro/markup.py:44
 msgid "The markup file is too complex."
 msgstr "Märgistusfail on liiga keerukas."
 
-#: src/malferma_libro/bookmarks_ui.py:222
+#: src/malferma_libro/bookmarks_ui.py:225
 msgid "The note is too long: maximum {limit} characters."
 msgstr "Märkus on liiga pikk: kuni {limit} märki."
 
-#: src/malferma_libro/storage.py:214
+#: src/malferma_libro/storage.py:236
 msgid "The position in the book must be a nonnegative integer."
 msgstr "Asukoht raamatus peab olema mittenegatiivne täisarv."
 
-#: src/malferma_libro/app.py:1448
+#: src/malferma_libro/app.py:1550
 msgid "The quick brown fox jumps over the lazy dog."
 msgstr "Kiire pruun rebane hüppab üle laisa koera."
 
-#: src/malferma_libro/storage.py:362
+#: src/malferma_libro/storage.py:410
 msgid "The read-aloud language “{language}” is no longer supported. Automatic language detection has been selected."
 msgstr "Ettelugemiskeelt „{language}” enam ei toetata. Valitud on keele automaatne tuvastamine."
 
@@ -1936,19 +2292,19 @@ msgstr "Server tagastas toetamata tüüpi faili."
 msgid "The server sent an incomplete file."
 msgstr "Server edastas mittetäieliku faili."
 
-#: src/malferma_libro/books.py:1300 src/malferma_libro/books.py:1364 src/malferma_libro/mobi.py:39
+#: src/malferma_libro/books.py:1453 src/malferma_libro/books.py:1517 src/malferma_libro/mobi.py:39
 msgid "The specified path is not a file"
 msgstr "Määratud failitee ei osuta failile"
 
-#: src/malferma_libro/books.py:1383
+#: src/malferma_libro/books.py:1536
 msgid "The text file is empty"
 msgstr "Tekstifail on tühi"
 
-#: src/malferma_libro/books.py:708
+#: src/malferma_libro/books.py:834
 msgid "The uncompressed book exceeds the size limit"
 msgstr "Lahtipakitud raamatu suurus ületab lubatud piiri"
 
-#: src/malferma_libro/app.py:3194
+#: src/malferma_libro/app.py:3531
 msgid "There are no books in this section."
 msgstr "Selles jaotises raamatuid pole."
 
@@ -1960,7 +2316,7 @@ msgstr "Sellel MOBI-raamatul on DRM-kaitse."
 msgid "This book format is not supported."
 msgstr "See raamatuvorming pole toetatud."
 
-#: src/malferma_libro/storage.py:1012
+#: src/malferma_libro/storage.py:1113
 msgid "This catalog has already been added."
 msgstr "See kataloog on juba lisatud."
 
@@ -1972,19 +2328,27 @@ msgstr "Kataloog ei toeta OPDS-otsingut."
 msgid "This file is not a MOBI book."
 msgstr "See fail ei ole MOBI-raamat."
 
-#: src/malferma_libro/app.py:1933
-msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
-msgstr "Sellel leheküljel pole etteloetavat teksti. Skannide tekstituvastus pole veel toetatud."
-
-#: src/malferma_libro/app.py:2529 src/malferma_libro/app.py:2540
-msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
-msgstr "Leheküljel puudub tekstikiht. Skanni saab vaadata; OCR pole veel toetatud."
+#: src/malferma_libro/stats_ui.py:92
+msgid "This month"
+msgstr "Sel kuul"
 
 #: src/malferma_libro/keybindings_ui.py:169
 msgid "This shortcut is reserved by the system."
 msgstr "See kiirklahv on süsteemi reserveeritud."
 
-#: src/malferma_libro/library_ui.py:48
+#: src/malferma_libro/stats_ui.py:92
+msgid "This week"
+msgstr "Sel nädalal"
+
+#: src/malferma_libro/stats_ui.py:92
+msgid "This year"
+msgstr "Sel aastal"
+
+#: src/malferma_libro/shelf_ui.py:166
+msgid "Title contains"
+msgstr "Pealkiri sisaldab"
+
+#: src/malferma_libro/library_ui.py:50
 msgid "Title or author"
 msgstr "Pealkiri või autor"
 
@@ -1992,15 +2356,15 @@ msgstr "Pealkiri või autor"
 msgid "To play the read-aloud audio, install paplay or aplay."
 msgstr "Ettelugemise esitamiseks paigalda paplay või aplay."
 
-#: src/malferma_libro/djvu.py:39
+#: src/malferma_libro/djvu.py:38
 msgid "To read DjVu, install the djvulibre-bin package: sudo apt install djvulibre-bin."
 msgstr "DjVu lugemiseks paigalda pakett djvulibre-bin: sudo apt install djvulibre-bin."
 
-#: src/malferma_libro/markup.py:421
+#: src/malferma_libro/markup.py:587
 msgid "To read Markdown, install the python3-markdown-it package."
 msgstr "Markdowni lugemiseks paigalda pakett python3-markdown-it."
 
-#: src/malferma_libro/pdf.py:45
+#: src/malferma_libro/pdf.py:47
 msgid "To read PDF, install the poppler-utils package: sudo apt install poppler-utils."
 msgstr "PDF-i lugemiseks paigalda pakett poppler-utils: sudo apt install poppler-utils."
 
@@ -2008,11 +2372,15 @@ msgstr "PDF-i lugemiseks paigalda pakett poppler-utils: sudo apt install poppler
 msgid "To read aloud, install Piper by following the instructions in the user guide."
 msgstr "Ettelugemiseks paigalda Piper kasutusjuhendis toodud juhiste järgi."
 
-#: src/malferma_libro/books.py:685
+#: src/malferma_libro/stats_ui.py:92
+msgid "Today"
+msgstr "Täna"
+
+#: src/malferma_libro/books.py:811
 msgid "Too many files in the book archive"
 msgstr "Raamatuarhiivis on liiga palju faile"
 
-#: src/malferma_libro/app.py:1470
+#: src/malferma_libro/app.py:1579
 msgid "Toolbar rotation direction"
 msgstr "Tööriistariba nupu pööramissuund"
 
@@ -2020,11 +2388,11 @@ msgstr "Tööriistariba nupu pööramissuund"
 msgid "Top bar height, px"
 msgstr "Ülemise riba kõrgus pikslites"
 
-#: src/malferma_libro/task_ui.py:219
+#: src/malferma_libro/task_ui.py:234
 msgid "Try another format"
 msgstr "Proovi teist vormingut"
 
-#: src/malferma_libro/app.py:1930
+#: src/malferma_libro/app.py:2104
 msgid "Try loading the page again."
 msgstr "Proovi lehekülge uuesti laadida."
 
@@ -2032,11 +2400,11 @@ msgstr "Proovi lehekülge uuesti laadida."
 msgid "Two pages"
 msgstr "Kaks lehekülge"
 
-#: src/malferma_libro/library_ui.py:201
+#: src/malferma_libro/library_ui.py:207
 msgid "Unknown author"
 msgstr "Autor pole määratud"
 
-#: src/malferma_libro/library_backup.py:162 src/malferma_libro/storage.py:296
+#: src/malferma_libro/library_backup.py:180 src/malferma_libro/storage.py:336
 msgid "Unknown library file version."
 msgstr "Raamatukogu faili tundmatu versioon."
 
@@ -2044,19 +2412,23 @@ msgstr "Raamatukogu faili tundmatu versioon."
 msgid "Unknown narration language: {language}."
 msgstr "Tundmatu ettelugemise keel: {language}."
 
-#: src/malferma_libro/djvu.py:107
+#: src/malferma_libro/catalog_tools.py:60
+msgid "Unpin catalogue"
+msgstr "Vabasta kataloog"
+
+#: src/malferma_libro/djvu.py:106
 msgid "Unsupported DjVu directory version"
 msgstr "DjVu kataloogi versioon pole toetatud"
 
-#: src/malferma_libro/djvu.py:96
+#: src/malferma_libro/djvu.py:95
 msgid "Unsupported DjVu document structure"
 msgstr "DjVu dokumendi struktuur pole toetatud"
 
-#: src/malferma_libro/djvu.py:68
+#: src/malferma_libro/djvu.py:67
 msgid "Unsupported DjVu document type"
 msgstr "DjVu dokumendi tüüp pole toetatud"
 
-#: src/malferma_libro/books.py:919
+#: src/malferma_libro/books.py:1045
 msgid "Unsupported EPUB chapter format: {media}"
 msgstr "EPUB-i peatüki vorming pole toetatud: {media}"
 
@@ -2068,13 +2440,21 @@ msgstr "Pealkirjata"
 msgid "Use Ctrl, Alt or a function key."
 msgstr "Kasuta Ctrl-i, Alt-i või funktsiooniklahvi."
 
-#: src/malferma_libro/reader_preferences.py:168
+#: src/malferma_libro/reader_preferences.py:169
 msgid "Use theme background"
 msgstr "Kasuta kujunduse tausta"
 
-#: src/malferma_libro/app.py:508 src/malferma_libro/app.py:685 src/malferma_libro/app.py:706 src/malferma_libro/shortcuts.py:43
+#: src/malferma_libro/app.py:541 src/malferma_libro/app.py:722 src/malferma_libro/app.py:743 src/malferma_libro/shortcuts.py:43
 msgid "User guide"
 msgstr "Kasutusjuhend"
+
+#: src/malferma_libro/print_ui.py:236
+msgid "Vector"
+msgstr "Vektorgraafika"
+
+#: src/malferma_libro/quote_ui.py:13
+msgid "Violet"
+msgstr "Lilla"
 
 #: src/malferma_libro/narration_ui.py:47
 msgid "Voice"
@@ -2092,35 +2472,47 @@ msgstr "Häälemudel pole paigaldatud"
 msgid "Voice ready: {voice}"
 msgstr "Hääl on valmis: {voice}"
 
-#: src/malferma_libro/app.py:1930
+#: src/malferma_libro/app.py:2104
 msgid "Wait for the page to load."
 msgstr "Oota lehekülje laadimise lõppu."
 
-#: src/malferma_libro/task_ui.py:108 src/malferma_libro/task_ui.py:149
+#: src/malferma_libro/task_ui.py:111 src/malferma_libro/task_ui.py:152
 msgid "Waiting for data…"
 msgstr "Andmete ootel…"
 
-#: src/malferma_libro/app.py:1414
+#: src/malferma_libro/app.py:1510
 msgid "Window appearance"
 msgstr "Akna kujundus"
+
+#: src/malferma_libro/shelf_ui.py:171 src/malferma_libro/shelf_ui.py:97
+msgid "With notes"
+msgstr "Märkustega"
+
+#: src/malferma_libro/shelf_ui.py:96
+msgid "With quotes"
+msgstr "Tsitaatidega"
 
 #: src/malferma_libro/xmlutil.py:30
 msgid "XML nesting is too deep"
 msgstr "XML-i pesastussügavus on liiga suur"
 
-#: src/malferma_libro/app.py:1366
+#: src/malferma_libro/quote_ui.py:13
+msgid "Yellow"
+msgstr "Kollane"
+
+#: src/malferma_libro/app.py:1462
 msgid "Your desktop environment controls system fonts, scaling, and window buttons. Widgets use libadwaita."
 msgstr "Süsteemi fondid, mõõtkava ja aknanupud määrab töölauakeskkond. Vidinad kasutavad libadwaitat."
 
-#: src/malferma_libro/library_ui.py:36
+#: src/malferma_libro/library_ui.py:38
 msgid "Your library"
 msgstr "Sinu raamatukogu"
 
-#: src/malferma_libro/illustration_ui.py:339
+#: src/malferma_libro/illustration_ui.py:470 src/malferma_libro/print_ui.py:132
 msgid "Zoom in"
 msgstr "Suurenda"
 
-#: src/malferma_libro/illustration_ui.py:338
+#: src/malferma_libro/illustration_ui.py:469 src/malferma_libro/print_ui.py:130
 msgid "Zoom out"
 msgstr "Vähenda"
 
@@ -2128,7 +2520,7 @@ msgstr "Vähenda"
 msgid "too many XML elements"
 msgstr "XML-is on liiga palju elemente"
 
-#: src/malferma_libro/books.py:919
+#: src/malferma_libro/books.py:1045
 msgid "unspecified"
 msgstr "määramata"
 
@@ -2136,45 +2528,51 @@ msgstr "määramata"
 msgid "{APP_NAME} {__version__} — EPUB, MOBI, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ reader\n\nUsage: malferma-libro [OPTIONS] [--] [FILE ...]\n\n  -h, --help       Show this help without starting the graphical interface\n      --manual     Print the full manual for the locale (English fallback)\n      --manual=CODE Manual language: ru, en, de or uk\n      --license    Print the full GNU GPL v3 license text in the terminal\n      --version    Print application name and version\n      --           Treat all following arguments as filenames\n\nExamples:\n  malferma-libro \"Book with spaces.epub\" \"Another book.fb2\"\n  malferma-libro -- -book.txt\n  malferma-libro --manual\n  malferma-libro --manual=en\n\nThe manual is also available in the application menu, with F1 by default,\nand in man malferma-libro.\n"
 msgstr "{APP_NAME} {__version__} — EPUB, MOBI, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ reader\n\nUsage: malferma-libro [OPTIONS] [--] [FILE ...]\n\n  -h, --help       Show this help without starting the graphical interface\n      --manual     Print the full manual for the locale (English fallback)\n      --manual=CODE Manual language: ru, en, de or uk\n      --license    Print the full GNU GPL v3 license text in the terminal\n      --version    Print application name and version\n      --           Treat all following arguments as filenames\n\nExamples:\n  malferma-libro \"Book with spaces.epub\" \"Another book.fb2\"\n  malferma-libro -- -book.txt\n  malferma-libro --manual\n  malferma-libro --manual=en\n\nThe manual is also available in the application menu, with F1 by default,\nand in man malferma-libro.\n"
 
-#: src/malferma_libro/bookmarks_ui.py:195
+#: src/malferma_libro/bookmarks_ui.py:198
 msgid "{count} of {limit} characters"
 msgstr "{count} märki {limit}-st"
 
-#: src/malferma_libro/books.py:243 src/malferma_libro/books.py:249 src/malferma_libro/markup.py:138
+#: src/malferma_libro/books.py:251 src/malferma_libro/books.py:257 src/malferma_libro/markup.py:139
 msgid "{label}: DTD and XML entity declarations are not allowed"
 msgstr "{label}: DTD ja XML-olemite deklaratsioonid pole lubatud"
 
-#: src/malferma_libro/books.py:627
+#: src/malferma_libro/books.py:700
 msgid "{label}: DTD declarations are not allowed"
 msgstr "{label}: DTD deklaratsioonid pole lubatud"
 
-#: src/malferma_libro/books.py:638
+#: src/malferma_libro/books.py:711
 msgid "{label}: could not read the EPUB text"
 msgstr "{label}: EPUB-i teksti lugemine ebaõnnestus"
 
-#: src/malferma_libro/markup.py:117 src/malferma_libro/markup.py:371 src/malferma_libro/markup.py:468
+#: src/malferma_libro/markup.py:118 src/malferma_libro/markup.py:482 src/malferma_libro/markup.py:655
 msgid "{label}: could not read the text."
 msgstr "{label}: teksti lugemine ebaõnnestus."
 
-#: src/malferma_libro/books.py:624
+#: src/malferma_libro/books.py:697
 msgid "{label}: entity declarations are not allowed"
 msgstr "{label}: olemite deklaratsioonid pole lubatud"
 
-#: src/malferma_libro/books.py:255
+#: src/malferma_libro/books.py:263
 msgid "{label}: malformed XML"
 msgstr "{label}: vigane XML"
 
-#: src/malferma_libro/books.py:237
+#: src/malferma_libro/books.py:245
 msgid "{label}: the XML exceeds the size limit"
 msgstr "{label}: XML ületab lubatud suuruse"
 
-#: src/malferma_libro/app.py:2860 src/malferma_libro/library_ui.py:138 src/malferma_libro/library_ui.py:209
+#: src/malferma_libro/app.py:3163 src/malferma_libro/library_ui.py:143 src/malferma_libro/library_ui.py:215
 msgid "{percent}% read"
 msgstr "{percent}% loetud"
 
-#: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
+#: src/malferma_libro/bookmarks_ui.py:99 src/malferma_libro/shortcuts.py:64
 msgid "＋ Bookmark"
 msgstr "＋ Järjehoidja"
 
 #~ msgid "Recent"
 #~ msgstr "Hiljutised"
+
+#~ msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
+#~ msgstr "Sellel leheküljel pole etteloetavat teksti. Skannide tekstituvastus pole veel toetatud."
+
+#~ msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
+#~ msgstr "Leheküljel puudub tekstikiht. Skanni saab vaadata; OCR pole veel toetatud."

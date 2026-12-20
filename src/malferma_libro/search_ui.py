@@ -314,6 +314,7 @@ class SearchMixin:
         return False
 
     def _show_book_search_match(self, match):
+        self.meter.pause()
         if self.book is None or self.record is None or not 0 <= match.chapter < len(self.book.chapters):
             return
         self._capture_book_search_origin()

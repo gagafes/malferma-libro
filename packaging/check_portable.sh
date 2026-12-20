@@ -25,8 +25,8 @@ export GDK_BACKEND=x11 GTK_A11Y=none
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME" "$XDG_CACHE_HOME"
 test "$("$bundle" --version)" = "Malferma Libro ${version%%-*}"
 
-book="$scratch/Portable smoke.txt"
-printf 'Malferma Libro portable reading check.\n' > "$book"
+book="$scratch/Portable smoke.md"
+printf '# Portable smoke\n\nA **Markdown** passage[^1].\n\n[^1]: Portable reading check.\n' > "$book"
 setsid "$bundle" "$book" > "$scratch/reader.log" 2>&1 &
 pid=$!
 for attempt in $(seq 1 100); do

@@ -52,7 +52,14 @@ class PiperSession:
         except (OSError, UnicodeError, ValueError) as error:
             raise WorkerError("model") from error
         try:
-            from piper import PiperVoice, SynthesisConfig
+            try:
+                from piper_tts import PiperVoice, SynthesisConfig
+            except ModuleNotFoundError as error:
+                # A missing dependency inside the new engine is a runtime
+                # error. Only fall back when the engine itself is absent.
+                if error.name != "piper_tts":
+                    raise
+                from piper import PiperVoice, SynthesisConfig
         except (ImportError, OSError) as error:
             raise WorkerError("runtime") from error
         try:

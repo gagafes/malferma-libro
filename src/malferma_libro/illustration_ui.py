@@ -61,17 +61,12 @@ class IllustrationUIMixin:
     _ILLUSTRATION_RESIDENT_LIMIT = 8
 
     def init_illustration_ui(self):
-        from gi.repository import Gtk
+        from gi.repository import Gtk, Pango
         from .page_text_view import FIGURE_KEEP_TAG
 
-        self._caption_short = self.buffer.create_tag("illustration-caption-short", scale=0.9,
-                                                     indent=0, pixels_above_lines=2,
-                                                     pixels_below_lines=8,
-                                                     justification=Gtk.Justification.CENTER)
-        self._caption_long = self.buffer.create_tag("illustration-caption-long", scale=0.9,
-                                                    indent=0, pixels_above_lines=2,
-                                                    pixels_below_lines=8,
-                                                    justification=Gtk.Justification.LEFT)
+        self._caption_text = self.buffer.create_tag(
+            "illustration-caption", style=Pango.Style.ITALIC, indent=0,
+            pixels_above_lines=2, pixels_below_lines=8, justification=Gtk.Justification.LEFT)
         self._caption_image = self.buffer.create_tag("illustration-captioned-image", indent=0,
                                                      pixels_below_lines=0,
                                                      justification=Gtk.Justification.CENTER)
@@ -117,10 +112,9 @@ class IllustrationUIMixin:
     def _illustration_caption_label(text):
         from gi.repository import Gtk, Pango
 
-        short = len(text) <= 56
         label = Gtk.Label(label=text, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
-                          max_width_chars=72, xalign=0.5 if short else 0,
-                          justify=Gtk.Justification.CENTER if short else Gtk.Justification.LEFT)
+                          max_width_chars=72, xalign=0,
+                          justify=Gtk.Justification.LEFT)
         label.set_direction(Gtk.TextDirection.RTL if first_strong_direction(text) == "rtl"
                             else Gtk.TextDirection.LTR)
         label.add_css_class("illustration-metadata-caption")
@@ -251,9 +245,7 @@ class IllustrationUIMixin:
             # caption range. It lives on the presentation side of the mapping.
             begin = self.reader_iter_at_offset(start, after_images=True)
             finish = self.reader_iter_at_offset(end)
-            short = end - start <= 56 and "\n" not in text[start:end]
-            tag = self._caption_short if short else self._caption_long
-            self.buffer.apply_tag(tag, begin, finish)
+            self.buffer.apply_tag(self._caption_text, begin, finish)
             offset = item.reference.offset
             if 0 <= start - offset <= 2 and not text[offset:start].strip():
                 if text[offset:start] == "\n\n":
@@ -461,6 +453,9 @@ class IllustrationUIMixin:
                              tooltip=_("Save illustration…"), icon="document-save-symbolic")
         save_button.set_sensitive(False)
         header.pack_end(save_button)
+        from .print_ui import print_image
+        header.pack_end(button(_("Print"), lambda _: print_image(self, window, reference),
+                               compact=True, icon="document-print-symbolic"))
         number = next((index for index, item in enumerate(self._illustration_items, 1)
                        if item.reference is reference), 1)
         state = {"image": reference.image, "picture": picture, "scroller": scroller, "caption": caption,

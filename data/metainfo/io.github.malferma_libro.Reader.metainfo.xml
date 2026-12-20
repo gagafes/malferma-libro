@@ -155,6 +155,13 @@
   </categories>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.8.0" date="2026-12-19">
+      <description>
+        <p>Organize books with smart shelves, collect highlights and notes, and track reading time locally.</p>
+        <p>Pin OPDS catalogs, browse covers and follow printed EPUB endnotes. Preview and print chapters, selections or folded booklets.</p>
+        <p xml:lang="ru">Умные полки, цитаты, заметки, статистика чтения и таймер сна. В каталогах OPDS появились избранные источники и сетка обложек. Можно печатать главы, фрагменты и брошюры или сохранять макет в PDF.</p>
+      </description>
+    </release>
     <release version="0.7.0" date="2026-12-15">
       <description>
         <p>Resume reading more reliably, follow embedded PDF and DjVu links, and save illustrations from the viewer.</p>

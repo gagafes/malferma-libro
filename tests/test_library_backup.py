@@ -28,6 +28,13 @@ class LibraryBackupTests(unittest.TestCase):
         self.source.add_bookmark(self.record["id"], 0, 10, "A bookmark", note="Keep this note")
         self.source.mark_opened(self.record["id"])
 
+    def test_reading_stats_roundtrip(self):
+        stats = {"goal": 75, "days": {"2026-12-15": [123, 80, 20]}}
+        self.source.save_feature(None, "reading_stats", stats)
+        export_library(self.source, self.archive)
+        restore_library(self.target, self.archive)
+        self.assertEqual(Library(self.target.root).reading_stats, stats)
+
     def test_roundtrip_into_new_location_preserves_bookmarks_and_progress(self):
         self.target.update_settings({"font_size": 27})
         export_library(self.source, self.archive)

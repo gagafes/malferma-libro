@@ -1,4 +1,4 @@
-.TH MALFERMA-LIBRO 1 "2026-12-15" "Malferma Libro" "User Commands"
+.TH MALFERMA-LIBRO 1 "2026-12-19" "Malferma Libro" "User Commands"
 .SH NAME
 malferma-libro \- GTK ebook reader with OPDS catalogs and offline narration
 .SH SYNOPSIS
@@ -143,6 +143,9 @@ decoder need not stop instantly. Already committed imports and other saved
 changes remain. Errors offer Retry where supported; a missing file can offer
 a new file-selection action.
 .SH KEYBOARD
+.TP
+.B Ctrl+P
+Open print preview to select pages, print a booklet or save the layout as PDF.
 The bindings below are defaults. The main menu's Keyboard shortcuts reference
 shows the active profile. Normal GTK commands such as Escape are independent
 of the profile.
@@ -286,7 +289,7 @@ GTK handles display scaling. Only the current PDF/DjVu/CBZ page is rasterized;
 the raster is capped at 4096 pixels on the longest edge and 12 MiPixels.
 An 8K display or large zoom may therefore enlarge a bounded raster.
 .SH NARRATION
-Narration uses Piper exclusively. Install the piper-tts version 1.8.0 Python distribution
+Narration uses Piper exclusively. Install the piper-tts version 1.9.2 Python distribution
 in a per-user virtual environment, normally
 .IR ~/.local/share/malferma-libro/piper/ ,
 and use paplay from pulseaudio-utils or aplay from alsa-utils for playback.

@@ -108,6 +108,438 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.window.show_book(record, book)
         self.pump()
 
+    def test_direct_pdf_export_and_cancel(self):
+        from gi.repository import Gio
+        from malferma_libro.books import load_book
+        from malferma_libro.pdf_export import export_pdf, suggested_name
+        from malferma_libro.tasks import OperationToken, TaskCancelled
+        from test_formats import write_pdf
+
+        self.open_text_book(repetitions=800)
+        window = self.window
+        window.apply_interface_language("ru")
+        self.assertEqual(suggested_name("Автор / Книга.PDF"), "Автор _ Книга.pdf")
+        target = self.root / "Моя книга"
+        with patch("malferma_libro.pdf_export.Gtk.FileChooserNative") as factory:
+            chooser = factory.return_value
+            chooser.get_file.return_value = Gio.File.new_for_path(str(target))
+            for response in (self.Gtk.ResponseType.CANCEL, self.Gtk.ResponseType.ACCEPT):
+                window.lookup_action("save-pdf").activate(None)
+                self.assertEqual(factory.call_args.kwargs["title"], "Сохранить в PDF…")
+                chooser.set_current_name.assert_called_with("Interface fixture.pdf")
+                chooser.connect.call_args.args[1](chooser, response)
+                self.assertIsNone(window._native_chooser)
+                if response == self.Gtk.ResponseType.CANCEL:
+                    self.assertFalse(target.with_suffix(".pdf").exists())
+            for _ in range(120):
+                if not window._tasks:
+                    break
+                self.pump(.05)
+        self.assertGreater(load_book(target.with_suffix(".pdf")).page_document.page_count, 1)
+        original = write_pdf(self.root / "original.pdf")
+        book = load_book(original)
+        before = original.read_bytes()
+        args = book, book.page_document, self.library.settings, original
+        copy = self.root / "copy.PDF"
+        export_pdf(*args, copy)
+        self.assertEqual(copy.read_bytes(), before)
+        with self.assertRaises(ValueError):
+            export_pdf(*args, original, replace=True)
+        with self.assertRaises(FileExistsError):
+            export_pdf(*args, target, replace=True)
+        token = OperationToken()
+        token.add_progress_callback(lambda *_: token.cancel())
+        copy.write_bytes(b"old")
+        with self.assertRaises(TaskCancelled):
+            export_pdf(*args, copy, token, replace=True)
+        self.assertEqual(copy.read_bytes(), b"old")
+        self.assertEqual(original.read_bytes(), before)
+        self.assertFalse(list(self.root.glob(".libro-*")))
+
+    def test_timer_visibility_and_print_preview(self):
+        from malferma_libro.storage import Library
+        self.open_text_book(repetitions=800)
+        w = self.window
+        w.apply_interface_language("ru")
+        w.arm_sleep_timer(0, 15, False)
+        w.reader_element_switches["sleep_timer"].set_active(False)
+        self.pump()
+        self.assertFalse(w.sleep_button.get_visible())
+        self.assertIn("sleep_timer", Library(self.library.root).settings["hidden_reader_elements"])
+        self.assertIsNotNone(w.sleep_timer)
+        w.lookup_action("sleep-timer").activate(None)
+        self.assertIsNotNone(w.sleep_window)
+        w.sleep_window.close()
+        w.reader_element_switches["sleep_timer"].set_active(True)
+        self.assertTrue(w.sleep_button.get_visible())
+        self.assertTrue(w.key_controller.emit("key-pressed", self.Gdk.KEY_p, 0,
+                                               self.Gdk.ModifierType.CONTROL_MASK))
+        self.pump()
+        win = next(x for x in self.Gtk.Window.get_toplevels()
+                   if x.get_transient_for() is w and x.get_title() == "Предпросмотр печати")
+        preview = win.preview
+        picture = preview.picture
+        for page in (1, 2):
+            for _ in range(60):
+                if picture.get_paintable() is not None:
+                    break
+                self.pump(.1)
+            self.assertIsNotNone(picture.get_paintable(), preview.status.get_label())
+            self.assertTrue(preview.submit.get_sensitive())
+            if page == 1:
+                preview.forward.emit("clicked")
+        win.close()
+
+    def test_print_vector_range_and_crop(self):
+        import subprocess
+        from malferma_libro.books import load_book
+        from malferma_libro.printing import Sheets, Options
+        from malferma_libro.pdf_export import export_pdf
+        from test_formats import write_pdf
+
+        source = write_pdf(self.root / "vector.pdf")
+        book = load_book(source)
+        args = book, book.page_document, self.library.settings
+        sheets = Sheets(*args, options=Options(paper="A5", dpi=0), position=(1, 0))
+        sheets.select(current=True)
+        self.assertEqual(sheets.sides, [(1,)])
+        target = export_pdf(*args, source, self.root / "only.pdf", prepared=sheets)
+        text = subprocess.check_output(["pdftotext", str(target), "-"]).decode()
+        # Poppler can infer a space after the initial S with substitute fonts.
+        self.assertEqual("".join(text.split()), "Secondpage")
+        self.assertEqual(load_book(target).page_document.page_count, 1)
+        from malferma_libro.print_ui import quote_book
+        quotes = quote_book([(dict(title="PDF", author="", path=str(source)),
+                              dict(chapter=1, box=[0, 0, .6, .4], text="", note="Caption"))], None)
+        self.assertTrue(quotes.chapters[0].images)
+        self.assertTrue(Sheets(quotes, None, self.library.settings).preview(0))
+        sheets = Sheets(*args, options=Options(region=(1, (0, 0, .6, .4), 90), dpi=150))
+        self.assertEqual(sheets.count, 1)
+        self.assertTrue(sheets.preview(0).startswith(b"\x89PNG"))
+        target = export_pdf(*args, source, self.root / "crop.pdf", prepared=sheets)
+        self.assertEqual(subprocess.check_output(["pdftotext", str(target), "-"]).strip(), b"")
+
+    def test_print_booklet_notes_and_chapters(self):
+        import subprocess
+        from malferma_libro.books import Book, Chapter, Footnote, load_book
+        from malferma_libro.printing import Sheets, Options
+        from malferma_libro.pdf_export import export_pdf
+
+        chapters = [Chapter("Header", f"Текст {i}[1]", footnotes=[Footnote(7, 10, f"Note{i}")])
+                    for i in range(6)]
+        book = Book("Book", "Author", chapters, "EPUB")
+        args = book, None, self.library.settings
+        sheets = Sheets(*args, options=Options(booklet=True, header=True, numbers=True, notes=True,
+                                                binding=6, chapters=(0, 2, 3, 5)))
+        self.assertEqual(sheets.sides, [(3, 0), (1, 2)])
+        target = export_pdf(*args, None, self.root / "fold.pdf", prepared=sheets)
+        text = subprocess.check_output(["pdftotext", "-layout", str(target), "-"]).decode().split("\f")
+        self.assertLess(text[0].index("Note5"), text[0].index("Note0"))
+        self.assertLess(text[1].index("Note2"), text[1].index("Note3"))
+        self.assertNotIn("Note1", str(text))
+        self.assertIn("Author", text[1])
+        self.assertEqual(load_book(target).page_document.page_count, 2)
+        long = Chapter("Long", "One[1] " + "abc " * 1000, footnotes=[Footnote(3, 6, "long " * 3000)])
+        sheets = Sheets(Book("Test", "", [long], "TXT"), None, self.library.settings,
+                        options=Options(notes=True, paper="A5"))
+        self.assertGreater(sum(bool(f) for f in sheets.footers), 1)
+        for page, footer in zip(sheets.pages, sheets.footers):
+            bottom = page[-1][0] + page[-1][1].height if page else sheets.top
+            self.assertLessEqual(bottom + sum(line.height for line in footer), sheets.bottom + .01)
+
+    def test_print_controls_and_fragments(self):
+        from malferma_libro.print_ui import show_preview, print_quotes, print_image
+        from malferma_libro.illustrations import InlineImage, validate_illustration
+        from test_formats import png
+
+        self.open_text_book(repetitions=200)
+        w = self.window
+
+        def wait_preview():
+            self.pump(.4)
+            win = next(x for x in self.Gtk.Window.get_toplevels() if getattr(x, "preview", None))
+            v = win.preview
+            for _ in range(100):
+                if v.export.get_sensitive():
+                    break
+                self.pump(.05)
+            self.assertTrue(v.export.get_sensitive(), v.status.get_label())
+            self.assertIsNotNone(v.picture.get_paintable())
+            return v
+
+        show_preview(w)
+        v = wait_preview()
+        v.scope.set_selected(4)
+        v.booklet.set_active(True)
+        v.header.set_active(True)
+        v.economy.set_active(True)
+        v = wait_preview()
+        self.assertTrue(v.sheets.options.duplex)
+        self.assertEqual(v.sheets.options.chapters, (w.chapter_index,))
+        self.assertTrue(v.sheets.options.booklet)
+        v.scope.set_selected(2)
+        v.range.set_text("0")
+        self.pump(.8)
+        self.assertFalse(v.submit.get_sensitive())
+        v.range.set_text("1")
+        v = wait_preview()
+        self.assertEqual(v.sheets.sides, [(None, 0), (None, None)])
+        v.win.close()
+        w.buffer.select_range(w.buffer.get_start_iter(), w.buffer.get_iter_at_offset(25))
+        w.print_selected_text()
+        v = wait_preview()
+        self.assertEqual(len(v.book.chapters[0].text), 25)
+        v.win.close()
+        print_image(w, w, InlineImage(0, validate_illustration(png(80, 90))))
+        v = wait_preview()
+        self.assertEqual(v.sheets.pages[0][0][1].style, "image")
+        v.win.close()
+        print_quotes(w, w, [(w.record, dict(chapter=0, text="quotation", note="annotation"))])
+        v = wait_preview()
+        self.assertIn("annotation", v.book.chapters[0].text)
+        v.win.close()
+
+    def test_print_text_and_fixed_books_to_pdf(self):
+        import subprocess
+        import zipfile
+        from test_formats import png, write_pdf
+        from malferma_libro.books import load_book
+        from malferma_libro.printing import Sheets
+        from malferma_libro.pdf_export import export_pdf
+
+        text = self.root / "sample.txt"
+        text.write_text(" ".join(f"word{i:04d}" for i in range(1000)))
+        comic = self.root / "book.cbz"
+        with zipfile.ZipFile(comic, "w") as archive:
+            archive.writestr("a.png", png(30, 40))
+        djvu = self.root / "page.djvu"
+        ppm = self.root / "page.ppm"
+        ppm.write_bytes(b"P6\n80 120\n255\n" + bytes(80 * 120 * 3))
+        subprocess.run(["c44", str(ppm), str(djvu)], check=True, timeout=15)
+        pdf = write_pdf(self.root / "original.pdf")
+        for path in (text, pdf, comic, djvu):
+            with self.subTest(format=path.suffix):
+                original = path.read_bytes()
+                book = load_book(path)
+                sheets = Sheets(book, book.page_document, self.library.settings)
+                self.assertTrue(sheets.preview(0).startswith(b"\x89PNG"))
+                out = self.root / (path.name + ".printed.pdf")
+                result = sheets.print_dialog(self.window, 0, export=out)
+                self.assertEqual(result, self.Gtk.PrintOperationResult.APPLY)
+                printed = load_book(out)
+                self.assertEqual(printed.page_document.page_count, sheets.count)
+                direct = export_pdf(book, book.page_document, self.library.settings, path,
+                                    self.root / (path.name + ".direct.pdf"))
+                self.assertEqual(load_book(direct).page_document.page_count, sheets.count)
+                if path == text:
+                    actual = subprocess.check_output(["pdftotext", str(direct), "-"]).decode()
+                    self.assertEqual(actual.split(), text.read_text().split())
+                self.assertEqual(path.read_bytes(), original)
+                if path == text:
+                    actual = subprocess.check_output(["pdftotext", str(out), "-"]).decode()
+                    self.assertEqual(actual.split(), text.read_text().split())
+                else:
+                    self.assertEqual(sheets.count, book.page_document.page_count)
+        book = load_book(pdf)
+        book.page_document.print_allowed = False
+        with self.assertRaises(ValueError):
+            Sheets(book, book.page_document, self.library.settings)
+
+    def test_statistics_compact_calendar_and_retry(self):
+        from malferma_libro.storage import _CommittedSaveError, Library
+        w = self.window
+        w.meter.pending = {"2025-01-01": [42, 0, 0]}
+        with patch.object(w, "show_error") as error:
+            with patch.object(self.library, "save", side_effect=OSError("disk full")):
+                self.assertFalse(w.flush_statistics())
+            self.assertTrue(w.meter.pending)
+            self.assertFalse(self.library.reading_stats)
+            save = self.library.save
+
+            def committed():
+                save()
+                raise _CommittedSaveError(OSError("sync failed"))
+
+            with patch.object(self.library, "save", side_effect=committed):
+                self.assertFalse(w.flush_statistics())
+            self.assertEqual(error.call_count, 2)
+        self.assertFalse(w.meter.pending)
+        self.assertTrue(w.flush_statistics(45))
+        self.assertEqual(Library(self.library.root).reading_stats["days"]["2025-01-01"][0], 42)
+        w.apply_interface_language("ru")
+        w.show_statistics()
+        win = w.stats_window
+        settings = win.get_settings()
+        self.addCleanup(settings.set_property, "gtk-font-name", settings.get_property("gtk-font-name"))
+        settings.set_property("gtk-font-name", "DejaVu Sans 12")
+        for width in (375, 700, 375):
+            win.set_default_size(width, 600)
+            self.pump(.25)
+            scroll = next(x for x in descendants(win) if isinstance(x, self.Gtk.ScrolledWindow))
+            h = scroll.get_hadjustment()
+            self.assertLessEqual(h.get_upper(), h.get_page_size() + 1)
+        days = [x for x in descendants(win) if x.has_css_class("stats-day")]
+        self.assertGreaterEqual(len(days), 28)
+        days[-1].emit("clicked")
+        self.assertEqual([x for x in days if x.has_css_class("chosen")], [days[-1]])
+        amount = next(x for x in descendants(win) if isinstance(x, self.Gtk.SpinButton))
+        amount.set_value(55)
+        submit = next(x for x in descendants(win) if x.has_css_class("suggested-action"))
+        submit.emit("clicked")
+        self.assertIsNone(w.stats_window)
+        self.assertEqual(Library(self.library.root).reading_stats["goal"], 55)
+
+    def test_statistics_languages(self):
+        from malferma_libro.i18n import SUPPORTED_LANGUAGES, translation_for
+        w = self.window
+        for code in SUPPORTED_LANGUAGES:
+            w.apply_interface_language(code)
+            w.show_statistics()
+            self.assertEqual(w.stats_window.get_title(), translation_for(code).gettext("My statistics"))
+            grid = next(x for x in descendants(w.stats_window) if isinstance(x, self.Gtk.Grid))
+            self.assertIsNotNone(grid.get_child_at(6, 0))
+            w.stats_window.close()
+        w.apply_interface_language("en")
+
+    def test_statistics_goal_and_activity(self):
+        from malferma_libro.storage import Library
+        self.open_text_book(repetitions=800)
+        w = self.window
+        w.apply_interface_language("ru")
+        self.pump(2.9)
+        w.lookup_action("statistics").activate(None)
+        self.pump()
+        win = w.stats_window
+        self.assertEqual(win.get_title(), "Моя статистика")
+        spin = next(x for x in descendants(win) if isinstance(x, self.Gtk.SpinButton))
+        spin.set_value(75)
+        next(x for x in descendants(win) if isinstance(x, self.Gtk.Button) and x.get_label() == "‹").emit("clicked")
+        save = next(x for x in descendants(win) if isinstance(x, self.Gtk.Button)
+                    and x.has_css_class("suggested-action"))
+        save.emit("clicked")
+        self.pump()
+        self.assertIsNone(w.stats_window)
+        stats = Library(self.library.root).reading_stats
+        self.assertEqual(stats["goal"], 75)
+        self.assertGreater(sum(day[0] for day in stats["days"].values()), 0)
+        w.stack.set_visible_child_name("library")
+        self.pump(2.2)
+        w.flush_statistics()
+        self.assertEqual(self.library.reading_stats, stats)
+
+    def test_shelves_and_quote_roundtrip(self):
+        self.open_text_book()
+        w = self.window
+        w.buffer.select_range(w.reader_iter_at_offset(0), w.reader_iter_at_offset(12))
+        w.quote_at(w.text_view, 140, 50, w.record, 0)
+        self.pump()
+        pop = w.quote_pop
+        self.assertTrue(pop.get_mapped())
+        next(x for x in descendants(pop) if isinstance(x, self.Gtk.Entry)).set_text("Memo")
+        controls = [x for x in descendants(pop) if isinstance(x, self.Gtk.Button)]
+        controls[2].emit("clicked")
+        self.pump()
+        quote = w.record["quotes"][0]
+        self.assertEqual((quote["text"], quote["note"], quote["color"]), ("Reading text", "Memo", 2))
+        w.display_chapter(0, 0)
+        self.pump()
+        self.assertTrue(w.reader_iter_at_offset(3).has_tag(w.quote_tags[2]))
+        w.stack.set_visible_child_name("library")
+        self.pump()
+        w.edit_shelf()
+        self.pump()
+        def popup():
+            return next(x for x in self.Gtk.Window.get_toplevels()
+                        if x.get_transient_for() is w and x.get_visible())
+        editor = popup()
+        inputs = [x for x in descendants(editor) if isinstance(x, self.Gtk.Entry)]
+        inputs[0].set_text("Test")
+        inputs[-1].set_text("1")
+        editor.get_child().get_last_child().emit("clicked")
+        self.pump()
+        self.assertEqual(self.library.shelves[0]["rules"], {"quotes": "1"})
+        self.assertEqual(w.library_list.get_first_child().book_id, w.record["id"])
+        w.quote_list()
+        self.pump()
+        quotes = popup()
+        text = next(x for x in descendants(quotes)
+                    if isinstance(x, self.Gtk.Label) and x.get_text() == "Memo")
+        text.get_ancestor(self.Gtk.Button).emit("clicked")
+        self.pump()
+        self.assertEqual(w.stack.get_visible_child_name(), "reader")
+        self.assertTrue(w.reader_iter_at_offset(4).has_tag(w.quote_tags[2]))
+
+    def test_sleep_timer_clock_and_live_languages(self):
+        from datetime import datetime
+        from malferma_libro.i18n import SUPPORTED_LANGUAGES, translation_for
+        from malferma_libro.sleep_timer import next_alarm
+        self.assertEqual(next_alarm(datetime(2026, 12, 31, 23, 57), 0, 5), datetime(2027, 1, 1, 0, 5))
+        self.open_text_book()
+        w = self.window
+        for code in SUPPORTED_LANGUAGES:
+            w.apply_interface_language(code)
+            self.assertEqual(w.sleep_button.get_tooltip_text(), translation_for(code).gettext("Sleep timer"))
+        w.apply_interface_language("en")
+        w.arm_sleep_timer(1, 20*60+10, False)
+        with patch("malferma_libro.sleep_timer.time.time", return_value=w.sleep_timer.deadline + 1):
+            self.assertTrue(w.sleep_due())
+        self.assertIsNone(w.sleep_timer)
+        self.assertFalse(w.record["bookmarks"])
+
+    def test_sleep_timer_stops_scroll_and_saves_bookmark(self):
+        from malferma_libro.sleep_timer import elapsed_clock
+        self.open_text_book(repetitions=800)
+        w = self.window
+        self.assertTrue(w.sleep_button.get_mapped())
+        w.sleep_button.emit("clicked")
+        self.pump()
+        box = w.sleep_window.get_child()
+        box.get_last_child().get_last_child().emit("clicked")
+        self.assertEqual(w.sleep_timer.value, 30)
+        w.toggle_auto_scroll()
+        self.assertIsNotNone(w._auto_scroll_tick)
+        with patch("malferma_libro.sleep_timer.elapsed_clock", return_value=elapsed_clock()+1810):
+            self.pump(.6)
+        self.assertIsNone(w._auto_scroll_tick)
+        self.assertIsNone(w.sleep_timer)
+        self.assertIsNone(w.sleep_source)
+        self.assertEqual(len(w.record["bookmarks"]), 1)
+        w.sample_reading()
+        self.assertIsNone(w.meter.last)
+        self.assertFalse(w.meter.pending)
+        w.arm_sleep_timer(0, 1, True)
+        w.show_sleep_timer()
+        w.sleep_window.get_child().get_last_child().get_first_child().emit("clicked")
+        self.assertIsNone(w.sleep_timer)
+        self.assertIsNone(w.sleep_source)
+
+    def test_sleep_timer_boundaries_and_pending_voice(self):
+        from malferma_libro.books import Book, Chapter
+        from malferma_libro.reading_state import REFERENCE_PAGE_CHARS
+        w = self.window
+        path = self.root / "chapters.txt"
+        path.write_text("Test")
+        book = Book("Timer", "", [Chapter("A", "A " * REFERENCE_PAGE_CHARS), Chapter("B", "B")], "TXT")
+        w.show_book(self.library.import_book(path, book), book)
+        self.pump()
+        w.arm_sleep_timer(2, 1, False)
+        w._speech_book = w.record["id"], 0
+        w._speech_completion_intent = w._speech_intent
+        w.speech_finished()
+        self.assertIsNone(w.sleep_timer)
+        self.assertEqual(w.chapter_index, 0)
+        self.assertEqual(w.record["bookmarks"], [])
+        w._speech_offset = 0
+        w.arm_sleep_timer(3, 1, True)
+        w.speech_range(REFERENCE_PAGE_CHARS, REFERENCE_PAGE_CHARS+3)
+        self.assertIsNone(w.sleep_timer)
+        self.assertEqual(w.record["bookmarks"][0]["offset"], REFERENCE_PAGE_CHARS)
+        w.speech_finished()
+        self.assertEqual(w.chapter_index, 0)
+        w.arm_sleep_timer(1, 120, False)
+        w.clear_open_book()
+        self.assertIsNone(w.sleep_source)
+
     def test_reader_typography_and_wheel(self):
         self.open_text_book()
         w = self.window
@@ -773,6 +1205,27 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(buttons, [])
         self.assertIsNotNone(self.window.lookup_action("preferences"))
 
+    def test_shelf_and_quote_languages(self):
+        from malferma_libro.i18n import SUPPORTED_LANGUAGES, translation_for
+        w = self.window
+        self.open_text_book()
+        for code in SUPPORTED_LANGUAGES:
+            with self.subTest(language=code):
+                w.apply_interface_language(code)
+                catalog = translation_for(code)
+                tr = catalog.gettext
+                self.assertEqual(w.shelf_toggle.get_label(), tr("Show shelves"))
+                self.assertEqual(w.quick_quotes.get_label(), tr("Quotes"))
+                self.assertEqual(w.color_names(), list(map(tr, ("Yellow", "Green", "Blue", "Pink", "Violet"))))
+                for show, key in ((w.edit_shelf, "Smart shelf"), (w.quote_list, "My quotes")):
+                    show()
+                    self.pump(0.03)
+                    popup = next(item for item in self.Gtk.Window.get_toplevels()
+                                 if item.get_transient_for() is w and item.get_visible())
+                    self.assertEqual(popup.get_title(), tr(key))
+                    popup.destroy()
+        w.apply_interface_language("en")
+
     def test_interface_catalogs_switch_live(self):
         self.open_text_book()
         window = self.window
@@ -785,6 +1238,33 @@ class ReaderInterfaceTests(unittest.TestCase):
                 self.assertEqual(window.speech_play.get_tooltip_text(), expected)
                 self.assertIsInstance(window.speech_play.get_child(), self.Gtk.Image)
                 self.assertEqual(window.book.title, "Interface fixture")
+
+    def test_page_spacing_is_shared_and_persistent(self):
+        from gi.repository import Adw
+        from malferma_libro.storage import Library
+
+        self.open_text_book(repetitions=800)
+        w = self.window
+        w.apply_interface_language("ru")
+        w.show_preferences()
+        self.pump()
+        control = w.page_line_spacing
+        self.assertEqual(control.get_ancestor(Adw.PreferencesGroup).get_title(), "Страница книги")
+        self.assertEqual(control.get_ancestor(Adw.ActionRow).get_title(), "Межстрочный интервал")
+        initial = w.text_view.get_pixels_inside_wrap()
+        with patch.object(self.library, "update_settings", wraps=self.library.update_settings) as save:
+            control.set_value(1.7)
+            save.assert_called_once()
+        self.assertGreater(w.text_view.get_pixels_inside_wrap(), initial)
+        self.assertAlmostEqual(w.accessibility_line_spacing.get_value(), 1.7)
+        self.assertAlmostEqual(Library(self.library.root).settings["line_spacing"], 1.7)
+        w.accessibility_line_spacing.set_value(1.4)
+        self.assertAlmostEqual(control.get_value(), 1.4)
+        with patch.object(self.library, "update_settings", side_effect=OSError("disk full")), patch.object(w, "show_error"):
+            control.set_value(1.9)
+        for spin in (control, w.line_spacing, w.accessibility_line_spacing):
+            self.assertAlmostEqual(spin.get_value(), 1.4)
+        w.preferences_window.close()
 
     def test_reader_layout_and_panel_preferences_apply_live(self):
         from malferma_libro.books import Book, Chapter
@@ -855,6 +1335,11 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump()
         self.assertFalse(window.search_button.get_visible())
         self.assertFalse(window.contents_heading.get_visible())
+        self.assertTrue(window.sleep_button.get_visible())
+        self.assertTrue(window.reader_footer.get_visible())
+        window.reader_element_switches["sleep_timer"].set_active(False)
+        self.pump()
+        self.assertFalse(window.sleep_button.get_visible())
         self.assertFalse(window.reader_footer.get_visible())
         self.assertTrue(window.main_menu_button.get_visible())
         window.stack.set_visible_child_name("library")
@@ -999,6 +1484,67 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.assertFalse(self.library.settings["auto_hide_header"])
             self.assertFalse(self.library.settings["auto_hide_footer"])
 
+    def test_catalog_full_search_is_not_a_recent_section(self):
+        from malferma_libro.opds import Acquisition, CatalogEntry, CatalogPage
+
+        w = self.window
+        with patch.object(w, "restore_catalog"):
+            w.navigate_section("catalogs")
+        w.catalog_search_scope.set_selected(1)
+        w.catalog_search.set_text("Private")
+        book = Acquisition("https://example.org/a", "text/plain", "TXT")
+        page = CatalogPage("Private", [CatalogEntry("Book", "", "", None, [book])],
+                           "https://example.org/next", None)
+        with patch.object(w._catalog_session, "search", return_value=(page, "https://example.org/find/Private")):
+            w.catalog_search.emit("activate")
+            for _ in range(30):
+                self.pump(.1)
+                if not w._tasks:
+                    break
+        group = w.catalog_list.get_first_child().get_child()
+        w.catalog_grid.set_active(True)
+        self.assertTrue(hasattr(group.get_last_child().get_prev_sibling().get_first_child(), "cards"))
+        group.get_last_child().emit("clicked")
+        self.assertIs(w.catalog_page, page)
+        self.assertEqual(self.library.settings["catalog_recent"], [])
+        self.assertFalse(w.catalog_crumbs.get_visible())
+
+    def test_catalog_pins_paths_and_grid(self):
+        from malferma_libro.opds import Acquisition, CatalogEntry, CatalogPage
+
+        w = self.window
+        with patch.object(w, "restore_catalog"):
+            w.navigate_section("catalogs")
+        root = self.library.catalogs[1]["url"]
+        row = w.catalog_sources.get_row_at_index(1)
+        row.get_child().get_last_child().emit("clicked")
+        self.assertEqual(w.catalog_sources.get_row_at_index(0).source_index, 1)
+        w.open_catalog(root, reset_history=True, prepared=CatalogPage("Root", [], None, None))
+        self.assertEqual(w.catalog_sources.get_selected_row().source_index, 1)
+        formats = [Acquisition(root + "/a", "text/plain", "TXT"), Acquisition(root + "/b", "application/pdf", "PDF")]
+        page = CatalogPage("Page", [CatalogEntry("Book", "Author", "", None, formats)], None, None)
+        url = "https://example.org/books"
+        w.open_catalog(url, prepared=page, section_title="Books")
+        self.assertEqual(w.catalog_trail[-1], (url, "Books"))
+        w.catalog_list.get_first_child().catalog_data[2].set_selected(1)
+        w.catalog_grid.set_active(True)
+        self.pump()
+        card = w.catalog_list.get_first_child().cards.get_first_child().get_child()
+        self.assertEqual(card.catalog_data[2].get_selected(), 1)
+        w.catalog_grid.set_active(False)
+        self.assertEqual(w.catalog_list.get_first_child().catalog_data[2].get_selected(), 1)
+        with patch.object(w._catalog_session, "load") as load:
+            w.catalog_crumbs.get_first_child().emit("clicked")
+            self.assertEqual(w.catalog_url, root)
+            w.catalog_recent.popup()
+            self.pump()
+            content = w.catalog_recent.get_popover().get_child()
+            content.get_last_child().emit("clicked")
+            self.assertEqual(self.library.settings["catalog_recent"], [])
+            w.catalog_go_back(None)
+            self.assertEqual(w.catalog_url, url)
+            load.assert_not_called()
+
     def test_catalog_add_keeps_results_and_read_opens_the_book(self):
         from malferma_libro.opds import Acquisition, CatalogEntry, CatalogPage
 
@@ -1058,11 +1604,17 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.assertIs(window.catalog_list.get_row_at_index(0), rows[0])
             self.assertIsNone(self.library.last_opened_book())
             self.assertCountEqual([c.args[0] for c in download.call_args_list], acquisitions[:2])
+            mark = next(m for m in window._catalog_marks if m.is_ancestor(rows[0]))
+            self.assertTrue(mark.get_parent().get_visible())
+            format_choice.set_selected(0)
+            self.assertFalse(mark.get_parent().get_visible())
+            format_choice.set_selected(1)
             click(rows[0], "Add to My Books")
             settle()
             self.assertEqual(len(self.library.books), 2)
             self.assertEqual(window.stack.get_visible_child_name(), "catalogs")
 
+            self.assertEqual(download.call_count, 2)
             click(rows[2], "Download and read")
             settle()
             self.assertEqual(len(self.library.books), 3)
@@ -1367,6 +1919,39 @@ class ReaderInterfaceTests(unittest.TestCase):
                 with patch.object(window, "restore_catalog"):
                     window.navigate_section("catalogs")
                 self.pump()
+
+    def test_catalogue_section_row_opens_once_and_preserves_history(self):
+        from malferma_libro.opds import CatalogEntry, CatalogPage
+
+        w = self.window
+        with patch.object(w, "restore_catalog"):
+            w.navigate_section("catalogs")
+        url = "https://example.org/authors"
+        page = CatalogPage("Test source", [CatalogEntry("По авторам", "", "Описание", url, [])], None, None)
+        w.catalog_page = page
+        w.render_catalog(page)
+        self.pump()
+        self.assertTrue(w.catalog_section_bar.get_visible())
+        self.assertEqual(w.catalog_section_count.get_label(), "1")
+        self.assertEqual(w.catalog_source_count.get_label(), str(len(self.library.catalogs)))
+        row = w.catalog_list.get_row_at_index(0)
+        control = row.get_child()
+        self.assertIsInstance(control, self.Gtk.Button)
+        self.assertTrue(control.has_css_class("catalog-section"))
+        self.assertGreaterEqual(control.get_width(), row.get_width() - 40)
+        icons = [item.get_icon_name() for item in descendants(control) if isinstance(item, self.Gtk.Image)]
+        self.assertEqual(icons, ["avatar-default-symbolic", "go-next-symbolic"])
+        detail = CatalogPage("Authors", [], None, None)
+        with patch.object(w._catalog_session, "load", return_value=detail) as load:
+            control.emit("clicked")
+            self.pump(.4)
+            load.assert_called_once()
+            self.assertIs(w.catalog_page, detail)
+            self.assertFalse(w.catalog_section_bar.get_visible())
+            w.catalog_go_back(None)
+            self.assertIs(w.catalog_page, page)
+            self.assertTrue(w.catalog_section_bar.get_visible())
+            load.assert_called_once()
 
     def test_catalogue_search_scope_and_remove_dialog(self):
         from malferma_libro.opds import CatalogEntry, CatalogPage
@@ -1838,6 +2423,42 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump(0.7)
         self.assertEqual(window.visible_text_offsets()[0], first)
         self.assertEqual(self.library.settings["pages_per_view"], 1)
+
+    def test_wrapped_headings_keep_size_and_start_alignment(self):
+        from malferma_libro.books import load_book
+
+        path = self.root / "headings.html"
+        path.write_text("<html><body><h1>" + "Long heading with many words " * 7
+                        + "</h1><p>" + "Body text " * 50 + "</p></body></html>")
+        book = load_book(path)
+        w = self.window
+        w.show_book(self.library.import_book(path, book), book)
+        w.justify_switch.set_active(False)
+        self.pump(.5)
+        chapter = book.chapters[0]
+        start, end, _ = chapter.headings[0]
+        heading = w.reader_iter_at_offset(start)
+        self.assertTrue(heading.has_tag(w.heading_tags[0]))
+        view = w.text_view
+        self.assertGreater(view.get_iter_location(w.reader_iter_at_offset(end-1)).y,
+                           view.get_iter_location(heading).y)
+
+        def positions():
+            return [view.get_iter_location(w.reader_iter_at_offset(i)).x for i in range(start, end)]
+
+        before = positions()
+        w.justify_switch.set_active(True)
+        self.pump(.5)
+        self.assertEqual(positions(), before)
+        paragraph = w._reader_direction_tags["ltr"]
+        self.assertEqual(paragraph.props.justification, self.Gtk.Justification.FILL)
+        for tag in w.heading_tags:
+            self.assertGreater(tag.get_priority(), paragraph.get_priority())
+            self.assertFalse(tag.props.scale_set)
+            self.assertEqual(tag.props.weight, self.Pango.Weight.BOLD)
+            self.assertEqual(tag.props.justification, self.Gtk.Justification.LEFT)
+        w.bold_text_switch.set_active(True)
+        self.assertEqual(w.heading_tags[0].props.weight, self.Pango.Weight.HEAVY)
 
     def test_epub_heading_moves_with_body_on_page_and_spread(self):
         from malferma_libro.books import load_book

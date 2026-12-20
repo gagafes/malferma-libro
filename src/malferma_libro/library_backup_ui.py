@@ -61,6 +61,8 @@ class LibraryBackupMixin:
         title = _("Restore library from backup") if restore else _("Back up library")
         operation = restore_library if restore else export_library
         if not restore:
+            if not self.flush_statistics():
+                return
             self.save_progress()
             if path.suffix.casefold() != ".zip":
                 path = path.with_name(path.name + ".zip")

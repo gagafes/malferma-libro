@@ -147,15 +147,17 @@ class IllustrationInterfaceTests(unittest.TestCase):
         view = window.text_view
         first = window.reader_iter_at_offset(0, after_images=True)
         other = window.reader_iter_at_offset(long_start, after_images=True)
-        short_tag = next(tag for tag in first.get_tags()
-                         if tag.get_property("name") == "illustration-caption-short")
-        long_tag = next(tag for tag in other.get_tags()
-                        if tag.get_property("name") == "illustration-caption-long")
-        self.assertAlmostEqual(short_tag.get_property("scale"), 0.9)
-        self.assertEqual(short_tag.get_property("justification"), self.Gtk.Justification.CENTER)
-        self.assertEqual(long_tag.get_property("justification"), self.Gtk.Justification.LEFT)
-        self.assertFalse(short_tag.get_property("foreground-set"))
-        self.assertFalse(window.reader_iter_at_offset(text.index("Ordinary")).has_tag(long_tag))
+        from gi.repository import Pango
+        window.justify_switch.set_active(True)
+        tag = window._caption_text
+        self.assertTrue(first.has_tag(tag))
+        self.assertTrue(other.has_tag(tag))
+        self.assertFalse(tag.props.scale_set)
+        self.assertEqual(tag.props.style, Pango.Style.ITALIC)
+        self.assertEqual(tag.props.justification, self.Gtk.Justification.LEFT)
+        self.assertGreater(tag.get_priority(), window._reader_direction_tags["ltr"].get_priority())
+        self.assertFalse(tag.props.foreground_set)
+        self.assertFalse(window.reader_iter_at_offset(text.index("Ordinary")).has_tag(tag))
         anchor = window.buffer.get_iter_at_child_anchor(window._illustration_items[0].anchor)
         bounds = view.get_iter_location(anchor)
         self.assertGreaterEqual(view.get_iter_location(first).y, bounds.y + bounds.height)
@@ -188,7 +190,12 @@ class IllustrationInterfaceTests(unittest.TestCase):
         self.assertIsInstance(caption, self.Gtk.Label)
         self.assertEqual(caption.get_text(), title)
         self.assertTrue(caption.get_mapped())
-        self.assertEqual(caption.get_justify(), self.Gtk.Justification.CENTER)
+        from gi.repository import Pango
+        self.assertEqual(caption.get_justify(), self.Gtk.Justification.LEFT)
+        self.assertEqual(caption.get_xalign(), 0)
+        font = caption.get_pango_context().get_font_description()
+        self.assertEqual(font.get_style(), Pango.Style.ITALIC)
+        self.assertEqual(font.get_size(), window.text_view.get_pango_context().get_font_description().get_size())
         after = chapter.anchors["after"]
         view = window.text_view
         anchor = window.buffer.get_iter_at_child_anchor(item.anchor)

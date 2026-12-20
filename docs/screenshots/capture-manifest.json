@@ -1,12 +1,36 @@
 {
-  "capture_method": "Screenshot supplied by the project maintainer",
   "screenshots": [
+    {
+      "file": "moby-dick.png",
+      "scene": "moby-dick",
+      "width": 1282,
+      "height": 771,
+      "sha256": "fbe356312e47d4896ce701148c2b0f996a908fdc2dbe6ea855964554efbee613",
+      "capture_method": "Screenshot supplied by the project maintainer"
+    },
     {
       "file": "facing-pages.png",
       "scene": "facing-pages",
       "width": 1258,
       "height": 747,
-      "sha256": "64c2271e04183a32d0a2490f3b2ade8983b9266cfe56fce6592735f00ac68503"
+      "sha256": "64c2271e04183a32d0a2490f3b2ade8983b9266cfe56fce6592735f00ac68503",
+      "capture_method": "Screenshot supplied by the project maintainer"
+    },
+    {
+      "scale": 1,
+      "file": "library-light.png",
+      "scene": "library-light",
+      "width": 1440,
+      "height": 1000,
+      "window_width": 1428,
+      "window_height": 988,
+      "sha256": "8f45bd1395785843b780dbfcb45328d9fdbd255e3571e2ff8c6b295a86ecf546",
+      "captured_at": "2026-12-19T22:38:07.526353+00:00",
+      "interface_language": "en",
+      "application_version": "0.8.0",
+      "gtk_version": "4.18.6",
+      "libadwaita_version": "1.7.6",
+      "capture_method": "Native X11 window captured with GraphicsMagick import in a temporary library"
     }
   ]
 }

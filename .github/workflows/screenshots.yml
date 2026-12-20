@@ -3,7 +3,7 @@ name: Capture screenshots
 on:
   workflow_dispatch:
   push:
-    branches: [testing/0.7.0]
+    branches: [testing/0.8.0]
 
 permissions:
   contents: read
@@ -17,7 +17,7 @@ jobs:
       - name: Install native Debian 13 capture dependencies
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends git ca-certificates python3 python3-gi python3-cairo \
+          apt-get install -y --no-install-recommends git ca-certificates python3 python3-gi python3-gi-cairo python3-cairo \
             python3-markdown-it python3-mdit-py-plugins python3-defusedxml gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 \
             gir1.2-gdkpixbuf-2.0 librsvg2-common adwaita-icon-theme xvfb xauth dbus-x11 imagemagick fonts-noto-core xdotool make poppler-utils
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

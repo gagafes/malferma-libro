@@ -27,8 +27,8 @@ permissions:
   contents: read
 
 env:
-  UPGRADE_BASELINE_VERSION: '0.6.0-1'
-  UPGRADE_BASELINE_SHA256: '5f30b6bcce2a97190b587083aae9f804bace4626e8373bf3ff353a33f5b6fbba'
+  UPGRADE_BASELINE_VERSION: '0.7.0-1'
+  UPGRADE_BASELINE_SHA256: 'a3e2814d531b4f721d2dc71700b6d98cc600d8d2fca808a4923537772208634c'
 
 jobs:
   linux:
@@ -42,7 +42,7 @@ jobs:
         run: |
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
-            install -y --no-install-recommends python3 python3-gi python3-markdown-it python3-mdit-py-plugins python3-defusedxml python3-setuptools python3-wheel dpkg-dev \
+            install -y --no-install-recommends python3 python3-gi python3-gi-cairo python3-markdown-it python3-mdit-py-plugins python3-defusedxml python3-setuptools python3-wheel dpkg-dev \
             gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 gir1.2-gdkpixbuf-2.0 \
             librsvg2-common poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools xvfb xauth dbus-x11 desktop-file-utils appstream
       - name: Check source and translations
@@ -252,7 +252,7 @@ jobs:
           runuser -u reader-test -- /usr/bin/python3 -B \
             "$GITHUB_WORKSPACE/packaging/check_installed.py" check --package-version "$CANDIDATE_VERSION"
           dpkg-query -W -f='${Package} ${Version}\n' \
-            malferma-libro python3 python3-gi python3-markdown-it python3-mdit-py-plugins python3-defusedxml \
+            malferma-libro python3 python3-gi python3-gi-cairo python3-markdown-it python3-mdit-py-plugins python3-defusedxml \
             gir1.2-gtk-4.0 gir1.2-adw-1 librsvg2-common poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools
 
       - name: Verify all seeded library data after the upgrade
@@ -326,7 +326,7 @@ jobs:
         run: |
           sudo apt-get -o Acquire::Retries=2 update
           sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends \
-            python3 python3-apt python3-gi python3-markdown-it python3-mdit-py-plugins python3-defusedxml \
+            python3 python3-apt python3-gi python3-gi-cairo python3-markdown-it python3-mdit-py-plugins python3-defusedxml \
             gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 gir1.2-gdkpixbuf-2.0 \
             librsvg2-common poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools \
             adwaita-icon-theme hicolor-icon-theme ca-certificates glib-networking \
@@ -363,6 +363,9 @@ jobs:
           }
           # Noble security notices checked for this release: USN-9293-1,
           # USN-9792-1, USN-9763-1 and USN-8950-1. Check the packed files, not just APT.
+          check_runtime markdown-it-py 4.4.0
+          check_runtime mdit-py-plugins 0.8.0
+          check_runtime mdurl 0.1.2
           check_runtime python3.12 3.12.3-1ubuntu0.18
           check_runtime libpango-1.0-0 1.52.1+ds-1ubuntu0.24.04.1
           check_runtime libdjvulibre21 3.5.28-2ubuntu0.24.04.3
@@ -388,7 +391,7 @@ jobs:
   rpm:
     name: Build and install RPM on Fedora 45
     runs-on: ubuntu-24.04
-    container: quay.io/fedora/fedora:45@sha256:dc4565da9a995282fb0de7fbb78f1d7b6d1c7c50289019a3e4a1a7dc6c8145a0
+    container: quay.io/fedora/fedora:45@sha256:fb43adac0dba253d719715aa2fe34f7067c2cc90e6d259066f48a50849f28d6f
     timeout-minutes: 20
     defaults:
       run:

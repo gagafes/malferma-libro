@@ -6,7 +6,7 @@ Run from a graphical X11 session, or with:
     /usr/bin/python3 -B packaging/screenshots.py
 
 Dependencies: the application's GTK4/libadwaita runtime, python3-cairo,
-Xvfb (for headless capture), and ImageMagick's import command. No network,
+Xvfb (for headless capture), and The X11 import command. No network,
 personal library, external artwork, desktop mock-up, or modified UI is used.
 Each scene runs in a fresh process with temporary XDG directories.
 
@@ -418,7 +418,7 @@ def _capture(scene: str, output: Path) -> dict:
         xid = GdkX11.X11Surface.get_xid(target.get_surface())
         if scene == "search":
             xid = "root"
-        subprocess.run(["import", "-window", str(xid), "-strip", str(output)],
+        subprocess.run(["import", "-window", str(xid), str(output)],
                        check=True, timeout=30)
         data = output.read_bytes()
         if data[:8] != b"\x89PNG\r\n\x1a\n":
@@ -457,7 +457,7 @@ def main() -> int:
         print(json.dumps(_capture(arguments.scene, output / f"{arguments.scene}.png"), ensure_ascii=False))
         return 0
     if shutil.which("import") is None:
-        parser.error("ImageMagick's import command is required (Debian package: imagemagick)")
+        parser.error("The X11 import command is required (Debian package: imagemagick)")
     captures = []
     failed = []
     for scene in SCENES:
@@ -486,7 +486,7 @@ def main() -> int:
                 continue
             captures.append(json.loads(result.stdout.strip().splitlines()[-1]))
             print(f"Captured {scene}.png", flush=True)
-    manifest = {"capture_method": "Unaltered native X11 window captured with ImageMagick import",
+    manifest = {"capture_method": "Unaltered native X11 window captured with the import command",
                 "screenshots": captures,
                 "content": {"poem": "Леся Українка. Надія (1880), original Ukrainian text",
                             "poem_source": POEM_SOURCE,
