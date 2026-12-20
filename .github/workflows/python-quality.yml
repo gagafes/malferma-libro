@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
           cache: pip
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
           cache: pip
@@ -60,6 +60,7 @@ jobs:
       - name: Derive pip-managed dependencies from pyproject.toml
         run: |
           python - <<'PY'
+          import json
           import pathlib
           import re
           import tomllib
@@ -76,10 +77,14 @@ jobs:
           path = pathlib.Path("/tmp/malferma-pypi-requirements.txt")
           path.write_text("\n".join(pypi) + "\n", encoding="utf-8")
           print(path.read_text())
+          pins = json.loads(pathlib.Path("packaging/portable-markdown.json").read_text())
+          pathlib.Path("/tmp/portable-markdown.txt").write_text(
+              "".join(f"{name}=={pin['version']}\n" for name, pin in pins.items()))
           PY
       - name: Audit resolved PyPI dependency graph
         run: |
           pip-audit -r /tmp/malferma-pypi-requirements.txt
+          pip-audit --disable-pip --no-deps -r /tmp/portable-markdown.txt
           echo 'PyGObject is installed through APT; pip-audit does not assess distro-managed packages.' >> "$GITHUB_STEP_SUMMARY"
 
   pytest:
@@ -94,7 +99,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            python3 python3-pytest python3-gi python3-markdown-it python3-mdit-py-plugins python3-defusedxml \
+            python3 python3-pytest python3-gi python3-gi-cairo python3-markdown-it python3-mdit-py-plugins python3-defusedxml \
             gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 gir1.2-gdkpixbuf-2.0 \
             librsvg2-common poppler-utils djvulibre-bin libmobi-tools python3-setuptools python3-wheel xvfb xauth dbus-x11
       - name: Run existing unittest suites through pytest

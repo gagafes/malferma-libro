@@ -202,7 +202,7 @@ Ctrl+F öffnet die Suche für den aktuellen Bereich:
   Texterkennung per OCR statt. Ein Treffer wird im Bereich für den
   Seitentext angezeigt; er markiert keine Bildregion im Scan.
 - CBZ-Bildseiten enthalten für die Anwendung keinen Text. Wortsuche und
-  Vorlesen stehen dafür nicht zur Verfügung; OCR wird nicht ausgeführt.
+  Vorlesen stehen dafür nicht zur Verfügung; OCR ist für ausgewählte Bereiche möglich.
 - Die Katalogsuche nutzt eine kompatible OPDS-Suchvorlage oder filtert
   eine vollständige Bücherliste ohne Unterkataloge oder Folgeseiten.
 
@@ -381,8 +381,8 @@ Für die Audioausgabe benötigen Sie `paplay` aus `pulseaudio-utils` oder
 sudo apt install python3-venv pulseaudio-utils
 piper_env="${XDG_DATA_HOME:-$HOME/.local/share}/malferma-libro/piper"
 python3 -m venv "$piper_env"
-"$piper_env/bin/python" -m pip install --upgrade "pip>=26.2"
-"$piper_env/bin/python" -m pip install "piper-tts==1.8.0"
+"$piper_env/bin/python" -m pip install --upgrade "pip>=26.3.1"
+"$piper_env/bin/python" -m pip install "piper-tts==1.9.2"
 ```
 
 Beim üblichen Datenpfad findet die Anwendung diese Umgebung automatisch.
@@ -783,7 +783,7 @@ Bildseiten geprüft. Die erste gültig dekodierbare Seite wird auf höchstens
 bleiben unabhängig von dieser Titelbildsuche lesbar. Die Grenze von 4 MiB
 für Titelbilder begrenzt nicht die CBZ-Quellseite; für diese gelten die
 gesonderten Quellbildgrenzen oben. CBZ liefert keinen
-Seitentext für Suche oder Vorlesen und verwendet kein OCR.
+Seitentext für Suche oder Vorlesen. Für markierte Bereiche ist Tesseract OCR optional verfügbar.
 
 Für Titelbilder werden PNG und JPEG bis zu 4 MiB unterstützt, mit höchstens
 4096 Pixeln je Bildkante und insgesamt höchstens 4 MiPixels. Nicht unterstützte,
@@ -832,3 +832,15 @@ Die Einstellung „Buchschrift“ zeigt installierte Schriftfamilien mit Suchfun
 ## Automatischer Bildlauf
 
 Im fortlaufenden Textmodus lässt sich der automatische Bildlauf starten, anhalten und in Pixeln pro Sekunde einstellen. Für MOBI ohne DRM ist libmobi-tools erforderlich.
+
+## Lesewerkzeuge in Version 0.8
+
+Wählen Sie in der Seitenleiste der Bibliothek ein intelligentes Regal oder eine Sammlung. Mit dem Stern markieren Sie Favoriten. In der Onlinebibliothek können Sie häufig genutzte Kataloge oben anheften.
+
+Markieren Sie eine Passage und wählen Sie eine Farbe. In der Zitatliste können Sie Notizen suchen und zur Textstelle springen. PDF und DjVu benötigen dafür eine Textebene. Ziehen Sie in PDF, DjVu oder CBZ einen Rahmen, um den Ausschnitt als PNG zu speichern oder mit Tesseract und den passenden Sprachdaten Text zu erkennen.
+
+Legen Sie in der Statistik ein Tagesziel fest und wählen Sie im Kalender einen Tag aus, um die Lesezeit zu sehen. Der Einschlaftimer beendet Vorlesen und automatisches Scrollen nach einer Zeitspanne, einer Seitenzahl oder am Kapitelende. ZIP-Sicherungen enthalten Regale, Zitate, Statistik und Tagesziel.
+
+## Drucken und PDF
+
+Mit Strg+P wählen Sie Seiten, Kapitel, Papier, Ränder, Schrift und Fußnoten aus. In der Vorschau können Sie dieses Layout als PDF speichern. Das Hauptmenü exportiert das gesamte Buch. Im Broschürenmodus stehen zwei Seiten auf jeder Blattseite. Prüfen Sie im Druckdialog den Duplexdruck an der kurzen Kante und vermeiden Sie eine zweite Broschürenanordnung. Textauswahl, Bilder, Seitenausschnitte und gefilterte Zitate lassen sich separat drucken.

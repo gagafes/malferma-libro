@@ -1,29 +1,30 @@
-Malferma Libro 0.7.0 improves reading continuity and brings library backups, embedded PDF and DjVu links, and a simpler online library.
+Malferma Libro 0.8.0 brings smart shelves, color highlights and print preview to the Linux reader.
 
-## Reading
+## From your library to the printed page
 
-- Keep your place when reopening an EPUB or resizing the reading window. One-page and facing-page layouts stay aligned. Clicking before a text chapter appears after a PDF no longer leaves the reader blank.
-- Completed background operations no longer retain page images or text from a closed book.
-- Adjust font size from the toolbar, set paragraph indentation and justification, and search without diacritics. Book headings, verse and right-to-left layouts are easier to read.
-- Follow embedded links in PDF and DjVu and use Back and Forward to revisit your reading position. External HTTP(S) links open only when clicked.
-- EPUB and FB2 show explicit illustration captions. Save the original image as PNG, JPEG or WebP from the viewer without re-encoding it.
-- Footnote windows fit short notes and scroll long ones without moving the book. Markdown `[^1]` notes and marked HTML/XHTML footnotes open the same way, without return links in the window.
-- Markdown lists, quotes, code, tables and heading links are easier to read. A standalone `[TOC]` opens the contents. Whole-book search displays results in batches without waiting for layout to finish.
+- Pick a book from a smart shelf, a collection or your favorites. Pin an OPDS catalog and open books you already own directly from the results.
+- Mark passages in five colors and add notes. Search your quotes, jump to the original passage or export a selection as plain text, Markdown or HTML.
+- Select text in PDF and DjVu when a text layer is present. For scans and CBZ comics, drag a rectangle to copy an image, save a PNG or recognize text locally. OCR requires Tesseract and the appropriate language packs.
+- Press Ctrl+P to preview pages, chapters, footnotes or a booklet. Save the preview as PDF or export the whole book from the main menu. For booklets, check short-edge duplex and leave the printer's own booklet imposition off.
 
-- In continuous single-page reading, Space or F8 toggles auto-scroll. It starts at 14 px/s, can be adjusted while running, and moves continuously past illustrations. Shift+Space controls narration.
+## Everyday reading
 
-## My Books and online libraries
+Track a daily goal and reading streak locally. Set the sleep timer to stop narration or auto-scroll after a set time, a page count or a chapter. Headings and captions now keep their natural spacing in justified books. Project Gutenberg EPUBs with footnote blocks now open notes in place, including repeated references. Some EPUB files with unlinked numbered notes now support navigation when a chapter and its notes can be matched.
 
-- Back up imported books, bookmarks, notes, and reading positions to one ZIP. An existing ZIP name is reported before copying books, without overwriting the file. Older TAR backups can still be restored. Restore into an empty library; preferences, added fonts, and Piper voices are not included.
-- Sort My Books by recently added. Browse and search public OPDS 1.x and 2.0 catalogs.
-- Use one search control for all OPDS sources or just one. Results appear as catalogs respond. Add a book without leaving the results, or download and open it directly. The search popup dismisses correctly after using the catalogue selector.
+## Narration and Markdown
+
+Piper 1.9.2 is now supported alongside 1.8.0. Existing voices can stay in place. The optional speech engine is installed separately. Portable builds include markdown-it-py 4.4.0 and mdit-py-plugins 0.8.0. The DEB and RPM use the distribution packages.
+
+## Upgrading from 0.7.0-1
+
+Close the reader and install the new package over the old one. Keep your existing profile. For an extra copy, export a library ZIP before updating. New backups include shelves, highlights, statistics and the reading goal. Preferences, imported fonts and Piper voices remain separate from library backups.
 
 ## Download and install
 
-On Debian 13 or Ubuntu 24.04, download the DEB and `SHA256SUMS` from this release. In the download directory, replace `VERSION` with the full package version from the downloaded filename.
+On Debian 13 or Ubuntu 24.04, download the DEB and `SHA256SUMS` from this release.
 
 ```sh
-file=malferma-libro_VERSION_all.deb
+file=malferma-libro_0.8.0-1_all.deb
 awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
   sudo apt install "./$file"
 ```
@@ -31,7 +32,7 @@ awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
 On Fedora 45, verify the RPM against this release's `SHA256SUMS`, then install it:
 
 ```sh
-file=malferma-libro-0.7.0-1.noarch.rpm
+file=malferma-libro-0.8.0-1.noarch.rpm
 awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
   sudo dnf install "./$file"
 ```

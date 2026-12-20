@@ -117,8 +117,11 @@ class CoverUIMixin:
         widget.cover_caption = _("Cover of “{title}”").format(title=title)
         self._set_cover_accessibility(widget)
 
-    def catalog_cover_widget(self, entry):
-        widget = self.cover_thumbnail(compact=True)
+    def catalog_cover_widget(self, entry, grid=False):
+        widget = self.cover_thumbnail(compact=not grid)
+        if grid:
+            widget.cover_size = (110, 150)
+            widget.set_size_request(*widget.cover_size)
         url = getattr(entry, "cover_url", None)
         if url:
             self._set_cover_request(widget, _CoverRequest(("remote", url), "opds:" + url, url=url))

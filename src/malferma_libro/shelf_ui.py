@@ -1,0 +1,271 @@
+"""Native library sidebar, shelf editor and manual collections."""
+from gi.repository import Adw, Gdk, GObject, Gtk, Pango
+
+from .i18n import _
+from .shelves import collection_counts, matches
+
+
+def action(title, callback):
+    button = Gtk.Button(label=title)
+    button.connect("clicked", lambda _: callback())
+    return button
+
+
+def column():
+    return Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=12,
+                   margin_bottom=12, margin_start=12, margin_end=12)
+
+
+def responsive(child, width, *rows, columns=()):
+    """Stack rows when a dialog has little room, including at large font sizes."""
+    container = Adw.BreakpointBin(child=child, vexpand=True, width_request=270, height_request=160)
+    narrow = Adw.Breakpoint.new(Adw.BreakpointCondition.parse(f"max-width: {width}sp"))
+    for row in rows:
+        narrow.add_setter(row, "orientation", Gtk.Orientation.VERTICAL)
+    for column in columns:
+        narrow.add_setter(column, "orientation", Gtk.Orientation.HORIZONTAL)
+    container.add_breakpoint(narrow)
+    return container
+
+
+def dialog(parent, title, width=440, height=480):
+    window = Gtk.Window(title=title, transient_for=parent, modal=True,
+                        destroy_with_parent=True, default_width=width, default_height=height)
+    window.add_css_class("libro-dialog")
+    bar = Gtk.HeaderBar()
+    bar.add_css_class("libro-bar")
+    window.set_titlebar(bar)
+    box = column()
+    window.set_child(box)
+    keys = Gtk.EventControllerKey()
+
+    def dismiss(controller, key, code, modifiers):
+        if key == Gdk.KEY_Escape:
+            window.close()
+            return True
+        return False
+
+    keys.connect("key-pressed", dismiss)
+    window.add_controller(keys)
+    return window, box
+
+
+class ShelfMixin:
+    def feature_save(self, book_id, key, value):
+        try:
+            self.library.save_feature(book_id, key, value)
+        except (ValueError, KeyError, OSError) as error:
+            self.show_error(_("Could not save the library"), error)
+            return False
+        self.refresh_library()
+        return True
+
+    def shelf_layout(self, page, controls):
+        self.active_shelf = 0
+        self.shelf_order = {}
+        self.shelf_buttons = column()
+        self.shelf_buttons.add_css_class("shelf-nav")
+        self.shelf_buttons.set_spacing(3)
+        self.shelf_panel = Gtk.ScrolledWindow(child=self.shelf_buttons, min_content_width=218,
+                                              hscrollbar_policy=Gtk.PolicyType.NEVER)
+        self.shelf_panel.add_css_class("sidebar")
+        self.shelf_toggle = Gtk.CheckButton(active=True)
+        self.shelf_toggle.bind_property("active", self.shelf_panel, "visible", GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
+        controls.append(self.shelf_toggle)
+        self.quick_quotes = action("", self.quote_list)
+        controls.append(self.quick_quotes)
+        layout = Gtk.Box()
+        layout.append(self.shelf_panel)
+        page.set_hexpand(True)
+        layout.append(page)
+        return layout
+
+    def shelf_filter(self, books):
+        self.shelf_toggle.set_label(_("Show shelves"))
+        self.quick_quotes.set_label(_("Quotes"))
+        definitions = [
+            (_("All books"), {}),
+            (_("In progress"), {"status": "reading"}),
+            (_("Not started"), {"status": "unread"}),
+            (_("Finished"), {"status": "finished"}),
+            ('★ ' + _("Favorites"), {"favorite": "1"}),
+            (_("Nearly finished"), {"minimum": "60", "maximum": "99", "status": "reading"}),
+            (_("New \u00b7 14 days"), {"recent": "14"}),
+            (_("Paused \u00b7 30 days"), {"forgotten": "30", "status": "reading"}),
+            (_("Short \u00b7 \u2264 150 pp."), {"pages": "150"}),
+            (_("With quotes"), {"quotes": "1"}),
+            (_("With notes"), {"notes": "1"}),
+        ]
+        self.custom_start = len(definitions)
+        collections = collection_counts(self.library.books)
+        shelves = [dict(name=n, rules=r) for n, r in definitions] + self.library.shelves
+        self.collection_start = len(shelves)
+        shelves.extend(dict(name=n, rules={"collection": n}) for n in collections)
+        if self.active_shelf >= len(shelves):
+            self.active_shelf = 0
+        self.clear_list(self.shelf_buttons)
+        from .app import button
+        self.shelf_buttons.append(button(_("My statistics"), self.show_statistics, icon="x-office-calendar-symbolic"))
+
+        def select(i):
+            self.shelf_order[self.active_shelf] = self.library_sort.get_selected()
+            self.active_shelf = i
+            # Updating both selectors should schedule a single library render.
+            self._library_refreshing = True
+            try:
+                self.library_sort.set_selected(self.shelf_order.get(i, 0))
+                self.library_filter.set_selected(0)
+            finally:
+                self._library_refreshing = False
+            self.refresh_library()
+
+        for i, shelf in enumerate(shelves):
+            if i == self.collection_start:
+                self.shelf_buttons.append(Gtk.Label(label=_("Collections"), xalign=0, css_classes=["shelf-title"]))
+            elif i in (0, 5, len(definitions)):
+                title = {0: _("Library"), 5: _("Smart shelves"),
+                         len(definitions): _("My shelves")}[i]
+                self.shelf_buttons.append(Gtk.Label(label=title, xalign=0, css_classes=["shelf-title"]))
+            row = Gtk.Box(spacing=3)
+            btn = action("", lambda index=i: select(index))
+            btn.set_hexpand(True)
+            line = Gtk.Box(spacing=6)
+            line.append(Gtk.Label(label=shelf["name"], hexpand=True, xalign=0, ellipsize=Pango.EllipsizeMode.END))
+            count = (collections[shelf["name"]] if i >= self.collection_start else
+                     sum(matches(b, shelf) for b in self.library.books) if i else len(self.library.books))
+            line.append(Gtk.Label(label=str(count), valign=Gtk.Align.CENTER, css_classes=["shelf-count"]))
+            btn.set_child(line)
+            btn.set_tooltip_text(shelf["name"])
+            btn.add_css_class("suggested-action" if i == self.active_shelf else "flat")
+            row.append(btn)
+            if len(definitions) <= i < self.collection_start:
+                edit = action("⋯", lambda index=i-len(definitions): self.edit_shelf(index))
+                edit.add_css_class("flat")
+                row.append(edit)
+            self.shelf_buttons.append(row)
+        self.shelf_buttons.append(Gtk.Separator(margin_top=6, margin_bottom=6))
+        self.shelf_buttons.append(button(_("New shelf"), lambda _: self.edit_shelf(), icon="list-add-symbolic"))
+        self.shelf_buttons.append(button(_("Quotes"), lambda _: self.quote_list(), icon="user-bookmarks-symbolic"))
+        return [b for b in books if matches(b, shelves[self.active_shelf])] if self.active_shelf else books
+
+    def edit_shelf(self, index=None):
+        items = list(self.library.shelves)
+        old = items[index] if index is not None else {"rules": {}}
+        win, box = dialog(self, _("Smart shelf"), height=640)
+        name = Gtk.Entry(text=old.get("name", ""), max_length=64, placeholder_text=_("Name"))
+        box.append(name)
+        mode = Gtk.DropDown.new_from_strings([_("All conditions"), _("Any condition")])
+        mode.set_selected(int(old.get("any", False)))
+        box.append(mode)
+        fields = column()
+        box.append(Gtk.ScrolledWindow(child=fields, vexpand=True))
+        controls = {}
+        signals = []
+        for key, title in [
+            ("collection", _("Collection")), ("author", _("Author contains")),
+            ("title", _("Title contains")), ("format", _("Format")),
+            ("pages", _("Max. pages")),
+            ("status", _("Status")), ("minimum", _("Read from %")),
+            ("maximum", _("Read up to %")), ("quotes", _("Min. quotes")),
+            ("color", _("Quote color")), ("favorite", _("Favorites")),
+            ("notes", _("With notes"))]:
+            row = Gtk.Box(spacing=6)
+            row.append(Gtk.Label(label=title, hexpand=True, xalign=0, wrap=True))
+            value = old["rules"].get(key, "")
+            if key in ("status", "color"):
+                options = (["unread", "reading", "finished"] if key == "status" else list("01234"))
+                labels = ([_("Not started"), _("In progress"), _("Finished")] if key == "status" else self.color_names())
+                widget = Gtk.DropDown.new_from_strings(["—"] + labels)
+                widget.set_selected(options.index(value)+1 if value in options else 0)
+                controls[key] = lambda w=widget, opts=[""]+options: opts[w.get_selected()]
+            elif key in ("favorite", "notes"):
+                widget = Gtk.CheckButton(active=bool(value))
+                controls[key] = lambda w=widget: "1" if w.get_active() else ""
+            else:
+                widget = Gtk.Entry(text=value, max_length=128, width_chars=12)
+                controls[key] = lambda w=widget: w.get_text().strip()
+            signals.append((widget, "notify::selected" if key in ("status", "color")
+                            else "toggled" if key in ("favorite", "notes") else "changed"))
+            row.append(widget)
+            fields.append(row)
+        message = Gtk.Label(wrap=True)
+        box.append(message)
+
+        def proposal():
+            rules = {k: v for k, read in controls.items() if (v := read())}
+            if not rules or any(
+                    not rules[k].isdecimal() or int(rules[k]) > (100 if k not in ("quotes", "pages") else 99999)
+                    for k in ("minimum", "maximum", "quotes", "pages") if k in rules):
+                return None
+            if not mode.get_selected() and int(rules.get("minimum", 0)) > int(rules.get("maximum", 100)):
+                return None
+            return {"name": name.get_text().strip(), "rules": rules, "any": bool(mode.get_selected())}
+
+        def preview(*args):
+            item = proposal()
+            if item:
+                count = sum(matches(book, item) for book in self.library.books)
+                message.set_label(_("Matching books") + " · " + str(count))
+            else:
+                message.set_label(_("Choose valid conditions"))
+
+        for widget, signal in signals:
+            widget.connect(signal, preview)
+        mode.connect("notify::selected", preview)
+        preview()
+
+        def save(remove=False):
+            item = proposal()
+            if not remove and (not item or not item["name"]):
+                message.set_label(_("Check name and conditions"))
+                return
+            updated = list(items)
+            if remove:
+                updated.pop(index)
+            elif index is None:
+                updated.append(item)
+            else:
+                updated[index] = item
+            if self.feature_save(None, "shelves", updated):
+                self.active_shelf = 0 if remove else self.custom_start + (len(items) if index is None else index)
+                self.shelf_order.clear()
+                self.library_filter.set_selected(0)
+                self.refresh_library()
+                win.destroy()
+
+        if index is not None:
+            def move(delta):
+                updated = list(items)
+                updated.insert(index + delta, updated.pop(index))
+                if self.feature_save(None, "shelves", updated):
+                    self.active_shelf = self.custom_start + index + delta
+                    self.shelf_order.clear()
+                    self.refresh_library()
+                    win.destroy()
+
+            tools = Gtk.Box(spacing=8)
+            if index:
+                tools.append(action("↑", lambda: move(-1)))
+            if index+1 < len(items):
+                tools.append(action("↓", lambda: move(1)))
+            tools.append(action(_("Remove shelf"), lambda: save(True)))
+            box.append(tools)
+        submit = action(_("Save"), save)
+        submit.add_css_class("suggested-action")
+        box.append(submit)
+        win.present()
+
+    def edit_collections(self, item):
+        win, box = dialog(self, _("Collections"), height=140)
+        box.append(Gtk.Label(label=_("Collection names, separated by commas")))
+        entry = Gtk.Entry(text=item.get("collections", ""), max_length=1024)
+        box.append(entry)
+
+        def save():
+            if self.active_shelf >= self.collection_start:
+                self.active_shelf = 0
+            if self.feature_save(item["id"], "collections", entry.get_text()):
+                win.destroy()
+
+        box.append(action(_("Save"), save))
+        win.present()

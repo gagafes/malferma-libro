@@ -9,15 +9,11 @@ and voice weights separately, following the [narration instructions](MANUAL.md#Ð
 
 ## Runtime
 
-The selected upstream runtime is **OHF-Voice Piper / piper-tts 1.8.0**,
-licensed **GPL-3.0-or-later**. Its tagged
-[package metadata](https://github.com/OHF-Voice/piper1-gpl/blob/v1.8.0/setup.py)
-declares Python 3.9 or newer. [PyPI 1.8.0](https://pypi.org/project/piper-tts/1.8.0/)
-publishes Linux x86_64 and aarch64 CPython stable-ABI wheels and lists Python 3.13.
-Debian 13's Python 3.13 and glibc 2.41 match those wheel requirements, according
-to the [Debian release notes](https://www.debian.org/releases/trixie/release-notes/whats-new.en.html).
-This is a compatibility check of published metadata; installation and audible
-synthesis were not tested in the build environment.
+The recommended optional runtime is [piper-tts 1.9.2](https://pypi.org/project/piper-tts/1.9.2/).
+Its wheel metadata declares GPL-3.0-or-later and Python 3.9 or newer.
+The reader imports piper_tts first and retains support for piper-tts 1.8.0
+through the legacy piper module. The runtime and voice files are installed
+separately. The following licensing references document the 1.8.0 backend.
 
 The upstream [README](https://github.com/OHF-Voice/piper1-gpl/blob/v1.8.0/README.md)
 states that Piper embeds eSpeak NG for phonemization. Piper is the reader's sole

@@ -25,7 +25,10 @@ class PortableEntryTests(unittest.TestCase):
                 with patch.object(sys, "argv", args.copy()), patch.dict(os.environ), \
                         patch.object(entry.subprocess, "run") as invoke, \
                         patch.object(entry.runpy, "run_module") as launch:
+                    os.environ.update(PYTHONHOME=str(usr), PYTHONPATH=str(script.parent))
                     entry.main()
+                    self.assertNotIn("PYTHONHOME", os.environ)
+                    self.assertNotIn("PYTHONPATH", os.environ)
                     self.assertEqual(sys.argv, args)
                     helper = usr / "lib" / arch / "gdk-pixbuf-2.0/gdk-pixbuf-query-loaders"
                     self.assertEqual(invoke.call_args.args[0], [helper])

@@ -27,6 +27,38 @@ class FixedLinksNativeTest(unittest.TestCase):
             self.pump(.10)
         self.assertTrue(condition())
 
+    def test_second_sheet_quote_rotation_and_backup(self):
+        from malferma_libro.books import load_book
+        from malferma_libro.library_backup import export_library, restore_library
+        from malferma_libro.storage import Library
+        from test_formats import write_pdf
+        path = write_pdf(self.root / "quotes.pdf")
+        before = path.read_bytes()
+        book = load_book(path)
+        w = self.window
+        w.set_default_size(1200, 680)
+        w.page_layout_options[1].set_active(True)
+        w.show_book(self.library.import_book(path, book), book)
+        self.wait_for(lambda: not w._restoring and w._document_ready)
+        rect = [0.02, 0.02, 0.8, 0.45]
+        w.region_editor(w.document_pictures[1], rect)
+        win = next(x for x in self.Gtk.Window.get_toplevels() if x.get_transient_for() is w and x.get_visible())
+        text = next(x for x in test_gui_ui.descendants(win) if isinstance(x, self.Gtk.TextView))
+        self.wait_for(lambda: text.get_buffer().get_char_count() > 0)
+        win.get_child().get_last_child().get_last_child().emit("clicked")
+        q = w.record["quotes"][0]
+        self.assertEqual((q["chapter"], q["box"], q["text"]), (1, rect, "Second page"))
+        w.rotate_document(90)
+        self.wait_for(lambda: not w._restoring and not w._document_render_pending)
+        w.jump_quote(q)
+        self.wait_for(lambda: not w._restoring and w._document_ready)
+        self.assertEqual(w.document_pictures[1].sheet[1:], (1, 90))
+        export_library(self.library, self.root / "regions.zip")
+        restored = Library(self.root / "restored")
+        restore_library(restored, self.root / "regions.zip")
+        self.assertEqual(restored.books[0]["quotes"], [q])
+        self.assertEqual(path.read_bytes(), before)
+
     def test_right_pdf_sheet_link_follows_geometry_and_history(self):
         from malferma_libro.books import load_book
         from malferma_libro.document_links import rotate_point

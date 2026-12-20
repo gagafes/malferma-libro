@@ -2,13 +2,13 @@
 # Translations of the English source messages.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.7.0\nLanguage: he\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=4; plural=(n==1?0:n==2?1:n!=0 && n%10==0?2:3);\n"
+msgstr "Project-Id-Version: Malferma Libro 0.8.0\nLanguage: he\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=4; plural=(n==1?0:n==2?1:n!=0 && n%10==0?2:3);\n"
 
-#: src/malferma_libro/library_ui.py:129
+#: src/malferma_libro/library_ui.py:134
 msgid " · Found: {count}"
 msgstr " · נמצאו: {count}"
 
-#: src/malferma_libro/app.py:1014
+#: src/malferma_libro/app.py:1076
 msgid "100% uses the selected page fit"
 msgstr "ב־100% נעשה שימוש בהתאמת העמוד שנבחרה"
 
@@ -20,31 +20,31 @@ msgstr "אין קול Piper זמין לשפה שנבחרה."
 msgid "A Piper voice for “{language}” is not installed. Download the voice in settings."
 msgstr "לא מותקן קול Piper לשפה „{language}”. יש להוריד את הקול בהגדרות."
 
-#: src/malferma_libro/books.py:705 src/malferma_libro/books.py:722
+#: src/malferma_libro/books.py:831 src/malferma_libro/books.py:848
 msgid "A file inside the book exceeds the size limit"
 msgstr "קובץ בתוך הספר חורג מהגודל המותר"
 
-#: src/malferma_libro/cbz.py:467 src/malferma_libro/djvu.py:375 src/malferma_libro/pdf.py:284
+#: src/malferma_libro/cbz.py:467 src/malferma_libro/djvu.py:408 src/malferma_libro/pdf.py:317
 msgid "A page image cannot replace the book file"
 msgstr "לא ניתן להחליף את קובץ הספר בתמונת עמוד"
 
-#: src/malferma_libro/app.py:510
+#: src/malferma_libro/app.py:543
 msgid "About"
 msgstr "על היישום"
 
-#: src/malferma_libro/task_ui.py:195
+#: src/malferma_libro/task_ui.py:210
 msgid "Access denied. Check file permissions or choose another folder."
 msgstr "הגישה נדחתה. יש לבדוק את הרשאות הקובץ או לבחור תיקייה אחרת."
 
-#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1478 src/malferma_libro/app.py:635 src/malferma_libro/shortcuts.py:36
+#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1587 src/malferma_libro/app.py:672 src/malferma_libro/shortcuts.py:36
 msgid "Accessibility"
 msgstr "נגישות"
 
-#: src/malferma_libro/task_ui.py:132
+#: src/malferma_libro/task_ui.py:135
 msgid "Action cancelled: {action}. Changes already made are preserved."
 msgstr "הפעולה בוטלה: {action}. שינויים שכבר בוצעו נשמרים."
 
-#: src/malferma_libro/app.py:3056 src/malferma_libro/app.py:934 src/malferma_libro/desktop.py:252
+#: src/malferma_libro/app.py:3386 src/malferma_libro/app.py:996 src/malferma_libro/desktop.py:252
 msgid "Add"
 msgstr "הוספה"
 
@@ -52,31 +52,35 @@ msgstr "הוספה"
 msgid "Add Piper model"
 msgstr "הוספת מודל Piper"
 
-#: src/malferma_libro/app.py:2929
+#: src/malferma_libro/app.py:3248
 msgid "Add Project Gutenberg"
 msgstr "הוספת Project Gutenberg"
 
-#: src/malferma_libro/app.py:468
+#: src/malferma_libro/app.py:496
 msgid "Add a book or connect to an OPDS catalog."
 msgstr "אפשר להוסיף ספר או לחבר קטלוג OPDS."
 
-#: src/malferma_libro/app.py:2870 src/malferma_libro/app.py:3035
+#: src/malferma_libro/app.py:3173 src/malferma_libro/app.py:3362
 msgid "Add a catalog"
 msgstr "הוספת קטלוג"
 
-#: src/malferma_libro/app.py:3054
+#: src/malferma_libro/app.py:3384
 msgid "Add an OPDS catalog"
 msgstr "הוספת קטלוג OPDS"
 
-#: src/malferma_libro/app.py:2925
+#: src/malferma_libro/sleep_timer.py:199
+msgid "Add bookmark"
+msgstr "הוספת סימנייה"
+
+#: src/malferma_libro/app.py:3244
 msgid "Add catalog"
 msgstr "הוספת קטלוג"
 
-#: src/malferma_libro/app.py:1443 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
+#: src/malferma_libro/app.py:1539 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
 msgid "Add font…"
 msgstr "הוספת גופן…"
 
-#: src/malferma_libro/app.py:3272
+#: src/malferma_libro/app.py:3681
 msgid "Add to My Books"
 msgstr "הוספה לספרים שלי"
 
@@ -88,7 +92,7 @@ msgstr "הוספת קול…"
 msgid "Add your own Piper model for this language."
 msgstr "לשפה זו יש להוסיף מודל Piper משלך."
 
-#: src/malferma_libro/app.py:980
+#: src/malferma_libro/app.py:1042
 msgid "Adding books: {count}…"
 msgstr "הוספת ספרים: {count}…"
 
@@ -100,23 +104,31 @@ msgstr "מוסיף קול…"
 msgid "Addresses containing a username or password are not supported."
 msgstr "אין תמיכה בכתובות עם שם משתמש או סיסמה."
 
-#: src/malferma_libro/library_ui.py:53
+#: src/malferma_libro/library_ui.py:55 src/malferma_libro/shelf_ui.py:87
 msgid "All books"
 msgstr "כל הספרים"
 
-#: src/malferma_libro/app.py:3385 src/malferma_libro/app.py:3392
+#: src/malferma_libro/app.py:3800 src/malferma_libro/app.py:3807
 msgid "All catalogue results"
 msgstr "כל תוצאות הקטלוג"
 
-#: src/malferma_libro/app.py:2893 src/malferma_libro/app.py:3041
+#: src/malferma_libro/app.py:3197 src/malferma_libro/app.py:3371
 msgid "All catalogues"
 msgstr "כל הקטלוגים"
 
-#: src/malferma_libro/app.py:676
+#: src/malferma_libro/quote_ui.py:152
+msgid "All colors"
+msgstr "כל הצבעים"
+
+#: src/malferma_libro/shelf_ui.py:157
+msgid "All conditions"
+msgstr "כל התנאים"
+
+#: src/malferma_libro/app.py:713
 msgid "An EPUB, DRM-free MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown, and CBZ reader with a local library and OPDS catalogs."
 msgstr "קורא EPUB, MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown ו־CBZ עם ספרייה מקומית וקטלוגי OPDS."
 
-#: src/malferma_libro/books.py:1354
+#: src/malferma_libro/books.py:1507
 msgid "An FB2 archive must contain exactly one .fb2 file"
 msgstr "ארכיון FB2 חייב להכיל קובץ ‎.fb2 אחד בדיוק"
 
@@ -124,35 +136,47 @@ msgstr "ארכיון FB2 חייב להכיל קובץ ‎.fb2 אחד בדיוק"
 msgid "An OPDS catalog in Atom format was expected."
 msgstr "נדרש קטלוג OPDS בפורמט Atom."
 
-#: src/malferma_libro/storage.py:454 src/malferma_libro/storage.py:474
+#: src/malferma_libro/storage.py:502 src/malferma_libro/storage.py:522
 msgid "An empty library was created. Book files remain in the books folder and can be imported again."
 msgstr "נוצרה ספרייה ריקה. קובצי הספרים נשמרו בתיקייה books; ניתן לייבא אותם שוב."
 
-#: src/malferma_libro/books.py:742
+#: src/malferma_libro/books.py:868
 msgid "An internal EPUB link points outside the archive"
 msgstr "קישור פנימי ב־EPUB חורג מגבולות הארכיון"
 
-#: src/malferma_libro/books.py:734
+#: src/malferma_libro/books.py:860
 msgid "An internal EPUB link points outside the book"
 msgstr "קישור פנימי ב־EPUB מפנה אל מחוץ לספר"
 
-#: src/malferma_libro/app.py:1476 src/malferma_libro/app.py:2603
+#: src/malferma_libro/shelf_ui.py:157
+msgid "Any condition"
+msgstr "תנאי אחד לפחות"
+
+#: src/malferma_libro/app.py:1585 src/malferma_libro/app.py:2879
 msgid "Applies to PDF, DjVu, and CBZ. The angle is saved for each document."
 msgstr "חל על קובצי PDF, DjVu ו־CBZ. הזווית נשמרת לכל מסמך בנפרד."
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1490
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1596 src/malferma_libro/sleep_timer.py:215
 msgid "Apply"
 msgstr "החלה"
 
-#: src/malferma_libro/app.py:1436
+#: src/malferma_libro/sleep_timer.py:154
+msgid "At time"
+msgstr "בשעה מסוימת"
+
+#: src/malferma_libro/shelf_ui.py:165
+msgid "Author contains"
+msgstr "שם המחבר מכיל"
+
+#: src/malferma_libro/app.py:1532
 msgid "Auto-hide bars in windowed mode"
 msgstr "הסתרת הסרגלים אוטומטית במצב חלון"
 
-#: src/malferma_libro/app.py:631 src/malferma_libro/auto_scroll_ui.py:15 src/malferma_libro/auto_scroll_ui.py:16 src/malferma_libro/shortcuts.py:60
+#: src/malferma_libro/app.py:668 src/malferma_libro/auto_scroll_ui.py:19 src/malferma_libro/auto_scroll_ui.py:20 src/malferma_libro/shortcuts.py:62
 msgid "Auto-scroll"
 msgstr "גלילה אוטומטית"
 
-#: src/malferma_libro/auto_scroll_ui.py:28
+#: src/malferma_libro/auto_scroll_ui.py:32
 msgid "Auto-scroll is available in continuous text mode."
 msgstr "גלילה אוטומטית זמינה במצב טקסט רציף."
 
@@ -172,57 +196,77 @@ msgstr "פריסת עמודים אוטומטית"
 msgid "Automatic page margins"
 msgstr "שוליים אוטומטיים לעמוד"
 
-#: src/malferma_libro/app.py:2872 src/malferma_libro/app.py:996
+#: src/malferma_libro/stats_ui.py:109
+msgid "Average speed, words/min"
+msgstr "מהירות ממוצעת, מילים בדקה"
+
+#: src/malferma_libro/app.py:1058 src/malferma_libro/app.py:3175
 msgid "Back"
 msgstr "חזרה"
 
-#: src/malferma_libro/app.py:503 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:59
+#: src/malferma_libro/app.py:532 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Back up library"
 msgstr "גיבוי הספרייה"
 
-#: src/malferma_libro/reader_preferences.py:165
+#: src/malferma_libro/reader_preferences.py:166
 msgid "Background around the page"
 msgstr "הרקע סביב העמוד"
 
-#: src/malferma_libro/task_ui.py:52 src/malferma_libro/task_ui.py:72 src/malferma_libro/task_ui.py:73
+#: src/malferma_libro/task_ui.py:53 src/malferma_libro/task_ui.py:73 src/malferma_libro/task_ui.py:74
 msgid "Background operations"
 msgstr "פעולות מתבצעות"
 
-#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1488
+#: src/malferma_libro/print_ui.py:225
+msgid "Binding, mm"
+msgstr "כריכה, מ״מ"
+
+#: src/malferma_libro/quote_ui.py:13
+msgid "Blue"
+msgstr "כחול"
+
+#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1594
 msgid "Bold text"
 msgstr "טקסט מודגש"
 
-#: src/malferma_libro/opds.py:908 src/malferma_libro/opds.py:924 src/malferma_libro/opds.py:930
+#: src/malferma_libro/opds.py:908 src/malferma_libro/opds.py:924 src/malferma_libro/opds.py:930 src/malferma_libro/print_ui.py:202
 msgid "Book"
 msgstr "ספר"
 
-#: src/malferma_libro/library_ui.py:216 src/malferma_libro/library_ui.py:217
+#: src/malferma_libro/library_ui.py:230 src/malferma_libro/library_ui.py:232
 msgid "Book actions"
 msgstr "פעולות בספר"
 
-#: src/malferma_libro/app.py:1440
+#: src/malferma_libro/app.py:1536 src/malferma_libro/print_ui.py:243
 msgid "Book font"
 msgstr "גופן הספר"
 
-#: src/malferma_libro/storage.py:877
+#: src/malferma_libro/storage.py:978
 msgid "Book not found: {book_id}"
 msgstr "הספר לא נמצא: {book_id}"
 
-#: src/malferma_libro/app.py:2183
+#: src/malferma_libro/app.py:2374
 msgid "Book opened. Your reading position is saved automatically."
 msgstr "הספר נפתח. מיקום הקריאה נשמר אוטומטית."
 
-#: src/malferma_libro/app.py:1080 src/malferma_libro/app.py:1173 src/malferma_libro/app.py:1174 src/malferma_libro/app.py:1416 src/malferma_libro/reader_preferences.py:320
+#: src/malferma_libro/app.py:1144 src/malferma_libro/app.py:1247 src/malferma_libro/app.py:1248 src/malferma_libro/app.py:1512 src/malferma_libro/reader_preferences.py:321
 msgid "Book page"
 msgstr "עמוד הספר"
 
-#: src/malferma_libro/app.py:3394
+#: src/malferma_libro/app.py:3809
 msgid "Book search"
 msgstr "חיפוש ספרים"
 
 #: src/malferma_libro/reader_preferences.py:103
 msgid "Book title"
 msgstr "שם הספר"
+
+#: src/malferma_libro/quote_ui.py:149
+msgid "Book, author, quote, note"
+msgstr "ספר, מחבר, ציטוט, הערה"
+
+#: src/malferma_libro/print_ui.py:222
+msgid "Booklet"
+msgstr "חוברת"
 
 #: src/malferma_libro/bookmarks_ui.py:37
 msgid "Bookmark"
@@ -232,11 +276,11 @@ msgstr "סימנייה"
 msgid "Bookmark added."
 msgstr "נוספה סימנייה."
 
-#: src/malferma_libro/bookmarks_ui.py:132 src/malferma_libro/bookmarks_ui.py:173 src/malferma_libro/bookmarks_ui.py:187
+#: src/malferma_libro/bookmarks_ui.py:135 src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/bookmarks_ui.py:190
 msgid "Bookmark note"
 msgstr "הערה לסימנייה"
 
-#: src/malferma_libro/app.py:1046 src/malferma_libro/app.py:1047 src/malferma_libro/reader_preferences.py:105
+#: src/malferma_libro/app.py:1109 src/malferma_libro/app.py:1110 src/malferma_libro/reader_preferences.py:105
 msgid "Bookmarks"
 msgstr "סימניות"
 
@@ -244,7 +288,11 @@ msgstr "סימניות"
 msgid "Books (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 msgstr "ספרים (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 
-#: src/malferma_libro/library_ui.py:128
+#: src/malferma_libro/stats_ui.py:109
+msgid "Books finished"
+msgstr "ספרים שהושלמו"
+
+#: src/malferma_libro/library_ui.py:133
 msgid "Books: {count}"
 msgstr "ספרים: {count}"
 
@@ -252,19 +300,19 @@ msgstr "ספרים: {count}"
 msgid "Bottom bar height, px"
 msgstr "גובה הסרגל התחתון בפיקסלים"
 
-#: src/malferma_libro/library_ui.py:17
+#: src/malferma_libro/library_ui.py:19
 msgid "By author"
 msgstr "לפי מחבר"
 
-#: src/malferma_libro/library_ui.py:18
+#: src/malferma_libro/library_ui.py:20
 msgid "By title"
 msgstr "לפי כותרת"
 
-#: src/malferma_libro/app.py:3055 src/malferma_libro/app.py:3091 src/malferma_libro/app.py:935 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/bookmarks_ui.py:175 src/malferma_libro/font_preferences.py:68 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:255 src/malferma_libro/library_ui.py:352 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3385 src/malferma_libro/app.py:3421 src/malferma_libro/app.py:997 src/malferma_libro/bookmarks_ui.py:178 src/malferma_libro/bookmarks_ui.py:178 src/malferma_libro/font_preferences.py:68 src/malferma_libro/illustration_ui.py:519 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:271 src/malferma_libro/library_ui.py:369 src/malferma_libro/narration_ui.py:199 src/malferma_libro/pdf_export.py:95 src/malferma_libro/print_ui.py:147
 msgid "Cancel"
 msgstr "ביטול"
 
-#: src/malferma_libro/task_ui.py:98 src/malferma_libro/task_ui.py:99
+#: src/malferma_libro/task_ui.py:100 src/malferma_libro/task_ui.py:99
 msgid "Cancel operation"
 msgstr "ביטול"
 
@@ -272,7 +320,11 @@ msgstr "ביטול"
 msgid "Cancel search"
 msgstr "ביטול החיפוש"
 
-#: src/malferma_libro/task_ui.py:129
+#: src/malferma_libro/sleep_timer.py:214
+msgid "Cancel timer"
+msgstr "ביטול הטיימר"
+
+#: src/malferma_libro/task_ui.py:132
 msgid "Cancellation requested"
 msgstr "התבקש ביטול"
 
@@ -280,11 +332,11 @@ msgstr "התבקש ביטול"
 msgid "Catalog"
 msgstr "קטלוג"
 
-#: src/malferma_libro/app.py:3195
+#: src/malferma_libro/app.py:3532
 msgid "Catalog loaded. Entries: {count}."
 msgstr "הקטלוג נטען. מספר רשומות: {count}."
 
-#: src/malferma_libro/app.py:3141
+#: src/malferma_libro/app.py:3473
 msgid "Catalog removed from the list."
 msgstr "הקטלוג הוסר מהרשימה."
 
@@ -296,15 +348,15 @@ msgstr "קטלוג: {exc}."
 msgid "Catalogs with DTDs or XML entities are not supported."
 msgstr "אין תמיכה בקטלוגים עם DTD או ישויות XML."
 
-#: src/malferma_libro/app.py:3096
+#: src/malferma_libro/app.py:3426
 msgid "Catalogue to remove"
 msgstr "קטלוג להסרה"
 
-#: src/malferma_libro/app.py:2895
+#: src/malferma_libro/app.py:3199
 msgid "Catalogue to search"
 msgstr "קטלוג לחיפוש"
 
-#: src/malferma_libro/library_ui.py:219
+#: src/malferma_libro/library_ui.py:234
 msgid "Change reading status"
 msgstr "שינוי מצב הקריאה"
 
@@ -312,35 +364,51 @@ msgstr "שינוי מצב הקריאה"
 msgid "Change shortcut"
 msgstr "שינוי קיצור מקשים"
 
-#: src/malferma_libro/books.py:896 src/malferma_libro/outline_ui.py:139
+#: src/malferma_libro/books.py:1022 src/malferma_libro/outline_ui.py:139 src/malferma_libro/print_ui.py:260
 msgid "Chapter {number}"
 msgstr "פרק {number}"
 
-#: src/malferma_libro/outline_ui.py:86
+#: src/malferma_libro/outline_ui.py:86 src/malferma_libro/print_ui.py:204 src/malferma_libro/print_ui.py:282
 msgid "Chapters"
 msgstr "פרקים"
 
-#: src/malferma_libro/task_ui.py:199
+#: src/malferma_libro/pdf_export.py:111 src/malferma_libro/task_ui.py:214
 msgid "Check access to the file or folder and try again."
 msgstr "יש לבדוק את הגישה לקובץ או לתיקייה ולנסות שוב."
 
-#: src/malferma_libro/task_ui.py:224 src/malferma_libro/task_ui.py:224
+#: src/malferma_libro/shelf_ui.py:220
+msgid "Check name and conditions"
+msgstr "יש לבדוק את השם והתנאים"
+
+#: src/malferma_libro/task_ui.py:239 src/malferma_libro/task_ui.py:239
 msgid "Choose a book…"
 msgstr "בחירת ספר…"
 
-#: src/malferma_libro/app.py:2907
+#: src/malferma_libro/app.py:3227
 msgid "Choose a catalogue or add your own network library."
 msgstr "יש לבחור קטלוג או להוסיף ספריית רשת משלך."
+
+#: src/malferma_libro/pdf_export.py:115 src/malferma_libro/pdf_export.py:50 src/malferma_libro/pdf_export.py:52
+msgid "Choose a different file name."
+msgstr "יש לבחור שם קובץ אחר."
 
 #: src/malferma_libro/font_preferences.py:85
 msgid "Choose a local TTF or OTF file."
 msgstr "יש לבחור קובץ TTF או OTF מקומי."
 
-#: src/malferma_libro/app.py:1468
+#: src/malferma_libro/shelf_ui.py:210
+msgid "Choose valid conditions"
+msgstr "יש לבחור תנאים תקינים"
+
+#: src/malferma_libro/catalog_tools.py:91
+msgid "Clear history"
+msgstr "ניקוי ההיסטוריה"
+
+#: src/malferma_libro/app.py:1577
 msgid "Clockwise"
 msgstr "עם כיוון השעון"
 
-#: src/malferma_libro/app.py:2363 src/malferma_libro/task_ui.py:204 src/malferma_libro/task_ui.py:204
+#: src/malferma_libro/app.py:2612 src/malferma_libro/illustration_ui.py:534 src/malferma_libro/task_ui.py:219 src/malferma_libro/task_ui.py:219
 msgid "Close"
 msgstr "סגירה"
 
@@ -352,15 +420,27 @@ msgstr "סגירת תפריט, ביטול מחווה או יציאה ממסך מ
 msgid "Close main window"
 msgstr "סגירת החלון הראשי"
 
-#: src/malferma_libro/books.py:1231
+#: src/malferma_libro/shelf_ui.py:165
+msgid "Collection"
+msgstr "אוסף"
+
+#: src/malferma_libro/shelf_ui.py:260
+msgid "Collection names, separated by commas"
+msgstr "שמות האוספים מופרדים בפסיקים"
+
+#: src/malferma_libro/library_ui.py:239 src/malferma_libro/shelf_ui.py:124 src/malferma_libro/shelf_ui.py:259
+msgid "Collections"
+msgstr "אוספים"
+
+#: src/malferma_libro/books.py:1384
 msgid "Comments"
 msgstr "ביאורים"
 
-#: src/malferma_libro/task_ui.py:146
+#: src/malferma_libro/task_ui.py:149
 msgid "Completed: {percent}%"
 msgstr "הושלמו: {percent}%"
 
-#: src/malferma_libro/app.py:630 src/malferma_libro/app.py:987 src/malferma_libro/app.py:988 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:61
+#: src/malferma_libro/app.py:1049 src/malferma_libro/app.py:1050 src/malferma_libro/app.py:2583 src/malferma_libro/app.py:667 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:63
 msgid "Contents"
 msgstr "תוכן עניינים"
 
@@ -376,27 +456,31 @@ msgstr "כותרת תוכן העניינים"
 msgid "Contents sidebar"
 msgstr "סרגל הצד של תוכן העניינים"
 
-#: src/malferma_libro/library_ui.py:140 src/malferma_libro/library_ui.py:77
+#: src/malferma_libro/library_ui.py:145 src/malferma_libro/library_ui.py:79
 msgid "Continue reading"
 msgstr "המשך קריאה"
 
-#: src/malferma_libro/app.py:1258
+#: src/malferma_libro/app.py:1339 src/malferma_libro/quote_ui.py:129
 msgid "Copy"
 msgstr "העתקה"
+
+#: src/malferma_libro/region_ui.py:222
+msgid "Copy image"
+msgstr "העתקת תמונה"
 
 #: src/malferma_libro/font_preferences.py:88
 msgid "Could not add font"
 msgstr "לא ניתן להוסיף את הגופן"
 
-#: src/malferma_libro/app.py:2997 src/malferma_libro/app.py:3079
+#: src/malferma_libro/app.py:3319 src/malferma_libro/app.py:3409
 msgid "Could not add the catalog"
 msgstr "לא ניתן להוסיף את הקטלוג"
 
-#: src/malferma_libro/app.py:728
+#: src/malferma_libro/app.py:765
 msgid "Could not complete the action"
 msgstr "לא ניתן לבצע את הפעולה"
 
-#: src/malferma_libro/library_ui.py:268
+#: src/malferma_libro/library_ui.py:284
 msgid "Could not delete the book"
 msgstr "לא ניתן למחוק את הספר"
 
@@ -404,11 +488,11 @@ msgstr "לא ניתן למחוק את הספר"
 msgid "Could not determine a supported read-aloud language. Select Russian, Ukrainian, English, German, French, Spanish, Italian or Portuguese in settings."
 msgstr "לא ניתן לזהות שפה נתמכת להקראה. יש לבחור רוסית, אוקראינית, אנגלית, גרמנית, צרפתית, ספרדית, איטלקית או פורטוגזית בהגדרות."
 
-#: src/malferma_libro/djvu.py:319
+#: src/malferma_libro/djvu.py:318
 msgid "Could not determine the DjVu page dimensions"
 msgstr "לא ניתן לקבוע את גודל עמוד ה־DjVu"
 
-#: src/malferma_libro/pdf.py:128
+#: src/malferma_libro/pdf.py:124
 msgid "Could not determine the PDF page dimensions"
 msgstr "לא ניתן לקבוע את גודל עמוד ה־PDF"
 
@@ -416,7 +500,7 @@ msgstr "לא ניתן לקבוע את גודל עמוד ה־PDF"
 msgid "Could not download the Piper voice."
 msgstr "לא ניתן להוריד את קול Piper."
 
-#: src/malferma_libro/books.py:720
+#: src/malferma_libro/books.py:846
 msgid "Could not extract a file from the book: {name}"
 msgstr "לא ניתן לחלץ קובץ מתוך הספר: {name}"
 
@@ -424,7 +508,7 @@ msgstr "לא ניתן לחלץ קובץ מתוך הספר: {name}"
 msgid "Could not find an available filename."
 msgstr "לא נמצא שם קובץ פנוי."
 
-#: src/malferma_libro/app.py:2547
+#: src/malferma_libro/app.py:2823
 msgid "Could not load page {page}"
 msgstr "לא ניתן לטעון את עמוד {page}"
 
@@ -436,27 +520,27 @@ msgstr "לא ניתן לטעון את גופני היישום."
 msgid "Could not load the Piper voice."
 msgstr "לא ניתן לטעון את קול Piper."
 
-#: src/malferma_libro/app.py:2548
+#: src/malferma_libro/app.py:2824
 msgid "Could not load the page. Select “Retry” or choose another page."
 msgstr "לא ניתן לטעון את העמוד. יש ללחוץ על „ניסיון חוזר” או לבחור עמוד אחר."
 
-#: src/malferma_libro/djvu.py:51
+#: src/malferma_libro/djvu.py:50
 msgid "Could not open the DjVu file"
 msgstr "לא ניתן לפתוח את קובץ ה־DjVu"
 
-#: src/malferma_libro/pdf.py:68
+#: src/malferma_libro/pdf.py:70
 msgid "Could not open the PDF file"
 msgstr "לא ניתן לפתוח את קובץ ה־PDF"
 
-#: src/malferma_libro/app.py:263
+#: src/malferma_libro/app.py:283
 msgid "Could not open the library"
 msgstr "לא ניתן לפתוח את הספרייה"
 
-#: src/malferma_libro/mobi.py:79
+#: src/malferma_libro/mobi.py:82
 msgid "Could not open this MOBI book. The file may be damaged or protected by DRM."
 msgstr "לא ניתן לפתוח את ספר ה־MOBI הזה. ייתכן שהקובץ פגום או מוגן באמצעות DRM."
 
-#: src/malferma_libro/search_ui.py:184
+#: src/malferma_libro/search_ui.py:183
 msgid "Could not perform the search."
 msgstr "לא ניתן לבצע את החיפוש."
 
@@ -468,7 +552,7 @@ msgstr "לא ניתן להשמיע את ההקראה."
 msgid "Could not process the CBZ page image."
 msgstr "לא ניתן לעבד את תמונת עמוד ה־CBZ."
 
-#: src/malferma_libro/djvu.py:190
+#: src/malferma_libro/djvu.py:185
 msgid "Could not process the DjVu. "
 msgstr "לא ניתן לעבד את ה־DjVu. "
 
@@ -476,19 +560,19 @@ msgstr "לא ניתן לעבד את ה־DjVu. "
 msgid "Could not read CBZ: the archive is damaged, unsupported, or exceeds the permitted limits."
 msgstr "לא ניתן לקרוא CBZ: הארכיון פגום, אינו נתמך או חורג מהמגבלות המותרות."
 
-#: src/malferma_libro/search_ui.py:225
+#: src/malferma_libro/search_ui.py:266
 msgid "Could not read text on pages: {count}."
 msgstr "מספר העמודים שלא ניתן לקרוא בהם את הטקסט: {count}."
 
-#: src/malferma_libro/djvu.py:178
+#: src/malferma_libro/djvu.py:173
 msgid "Could not read the DjVu: the file is damaged or has an unsupported structure"
 msgstr "לא ניתן לקרוא את ה־DjVu: הקובץ פגום או שמבנהו אינו נתמך"
 
-#: src/malferma_libro/pdf.py:118
+#: src/malferma_libro/pdf.py:114
 msgid "Could not read the PDF: the file is damaged or has an unsupported structure"
 msgstr "לא ניתן לקרוא את ה־PDF: הקובץ פגום או שמבנהו אינו נתמך"
 
-#: src/malferma_libro/books.py:1388 src/malferma_libro/markup.py:81
+#: src/malferma_libro/books.py:1541 src/malferma_libro/markup.py:82
 msgid "Could not read the book: {exc}"
 msgstr "לא ניתן לקרוא את הספר: {exc}"
 
@@ -500,11 +584,11 @@ msgstr "לא ניתן להקריא את הטקסט: {error}"
 msgid "Could not remove font"
 msgstr "לא ניתן להסיר את הגופן"
 
-#: src/malferma_libro/bookmarks_ui.py:85
+#: src/malferma_libro/bookmarks_ui.py:86
 msgid "Could not remove the bookmark"
 msgstr "לא ניתן להסיר את הסימנייה"
 
-#: src/malferma_libro/task_ui.py:197
+#: src/malferma_libro/task_ui.py:212
 msgid "Could not retrieve data. Check the connection and catalog address, then try again."
 msgstr "לא ניתן לקבל נתונים. יש לבדוק את החיבור ואת כתובת הקטלוג ולנסות שוב."
 
@@ -512,7 +596,7 @@ msgstr "לא ניתן לקבל נתונים. יש לבדוק את החיבור �
 msgid "Could not retrieve data: {exc}"
 msgstr "לא ניתן לקבל נתונים: {exc}"
 
-#: src/malferma_libro/app.py:2484
+#: src/malferma_libro/app.py:2750
 msgid "Could not rotate the page"
 msgstr "לא ניתן לסובב את העמוד"
 
@@ -520,11 +604,11 @@ msgstr "לא ניתן לסובב את העמוד"
 msgid "Could not save the CBZ page image."
 msgstr "לא ניתן לשמור את תמונת עמוד ה־CBZ."
 
-#: src/malferma_libro/djvu.py:390
+#: src/malferma_libro/djvu.py:423
 msgid "Could not save the DjVu page image"
 msgstr "לא ניתן לשמור את תמונת עמוד ה־DjVu"
 
-#: src/malferma_libro/pdf.py:312
+#: src/malferma_libro/pdf.py:345
 msgid "Could not save the PDF page image"
 msgstr "לא ניתן לשמור את תמונת עמוד ה־PDF"
 
@@ -536,23 +620,23 @@ msgstr "לא ניתן לשמור את קול Piper."
 msgid "Could not save the bookmark"
 msgstr "לא ניתן לשמור את הסימנייה"
 
-#: src/malferma_libro/app.py:3117
+#: src/malferma_libro/app.py:3447
 msgid "Could not save the catalog list"
 msgstr "לא ניתן לשמור את רשימת הקטלוגים"
 
-#: src/malferma_libro/illustration_ui.py:409
+#: src/malferma_libro/illustration_ui.py:530 src/malferma_libro/region_ui.py:180
 msgid "Could not save the illustration."
 msgstr "לא ניתן לשמור את האיור."
 
-#: src/malferma_libro/app.py:2038 src/malferma_libro/app.py:2075 src/malferma_libro/app.py:2135 src/malferma_libro/app.py:2617 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:242
+#: src/malferma_libro/app.py:2216 src/malferma_libro/app.py:2252 src/malferma_libro/app.py:2321 src/malferma_libro/app.py:2893 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:258 src/malferma_libro/shelf_ui.py:58 src/malferma_libro/stats_ui.py:61 src/malferma_libro/stats_ui.py:64
 msgid "Could not save the library"
 msgstr "לא ניתן לשמור את הספרייה"
 
-#: src/malferma_libro/bookmarks_ui.py:227
+#: src/malferma_libro/bookmarks_ui.py:230
 msgid "Could not save the note"
 msgstr "לא ניתן לשמור את ההערה"
 
-#: src/malferma_libro/app.py:2840
+#: src/malferma_libro/app.py:3143
 msgid "Could not save the reading position"
 msgstr "לא ניתן לשמור את מיקום הקריאה"
 
@@ -560,7 +644,7 @@ msgstr "לא ניתן לשמור את מיקום הקריאה"
 msgid "Could not start Piper."
 msgstr "לא ניתן להפעיל את Piper."
 
-#: src/malferma_libro/pdf.py:108
+#: src/malferma_libro/pdf.py:104
 msgid "Could not start the PDF processor. "
 msgstr "לא ניתן להפעיל את מעבד ה־PDF. "
 
@@ -568,43 +652,59 @@ msgstr "לא ניתן להפעיל את מעבד ה־PDF. "
 msgid "Could not synthesize speech with Piper."
 msgstr "לא ניתן לסנתז דיבור באמצעות Piper."
 
-#: src/malferma_libro/app.py:1468
+#: src/malferma_libro/app.py:1577
 msgid "Counterclockwise"
 msgstr "נגד כיוון השעון"
 
-#: src/malferma_libro/cover_ui.py:117 src/malferma_libro/cover_ui.py:125
+#: src/malferma_libro/catalog_tools.py:159
+msgid "Cover grid"
+msgstr "רשת כריכות"
+
+#: src/malferma_libro/cover_ui.py:117 src/malferma_libro/cover_ui.py:128
 msgid "Cover of “{title}”"
 msgstr "כריכת הספר „{title}“"
 
-#: src/malferma_libro/cover_ui.py:135
+#: src/malferma_libro/cover_ui.py:138
 msgid "Cover unavailable"
 msgstr "הכריכה אינה זמינה"
 
-#: src/malferma_libro/app.py:1475
+#: src/malferma_libro/print_ui.py:204
+msgid "Current chapter"
+msgstr "הפרק הנוכחי"
+
+#: src/malferma_libro/app.py:1584
 msgid "Current document angle"
 msgstr "זווית הסיבוב הנוכחית של המסמך"
+
+#: src/malferma_libro/print_ui.py:202
+msgid "Current page"
+msgstr "העמוד הנוכחי"
 
 #: src/malferma_libro/keybindings_ui.py:51
 msgid "Custom"
 msgstr "מותאמים אישית"
 
-#: src/malferma_libro/app.py:1446
+#: src/malferma_libro/app.py:1548
 msgid "Custom fonts"
 msgstr "גופנים מותאמים אישית"
 
-#: src/malferma_libro/reader_preferences.py:164
+#: src/malferma_libro/reader_preferences.py:165
 msgid "Custom page color"
 msgstr "צבע עמוד מותאם אישית"
 
-#: src/malferma_libro/books.py:680 src/malferma_libro/books.py:701
+#: src/malferma_libro/stats_ui.py:181
+msgid "Daily goal"
+msgstr "יעד יומי"
+
+#: src/malferma_libro/books.py:806 src/malferma_libro/books.py:827
 msgid "Damaged ZIP book archive"
 msgstr "ארכיון ZIP של הספר פגום"
 
-#: src/malferma_libro/app.py:1368
+#: src/malferma_libro/app.py:1464
 msgid "Dark"
 msgstr "כהה"
 
-#: src/malferma_libro/app.py:1419
+#: src/malferma_libro/app.py:1515
 msgid "Day"
 msgstr "יום"
 
@@ -612,11 +712,11 @@ msgstr "יום"
 msgid "Day / night mode"
 msgstr "מצב יום / לילה"
 
-#: src/malferma_libro/app.py:1191 src/malferma_libro/app.py:1199 src/malferma_libro/app.py:636
+#: src/malferma_libro/app.py:1266 src/malferma_libro/app.py:1274 src/malferma_libro/app.py:673
 msgid "Decrease text size"
 msgstr "הקטנת הטקסט"
 
-#: src/malferma_libro/shortcuts.py:52
+#: src/malferma_libro/shortcuts.py:54
 msgid "Decrease text size or page zoom"
 msgstr "הקטנת הטקסט או התצוגה של העמוד"
 
@@ -624,23 +724,23 @@ msgstr "הקטנת הטקסט או התצוגה של העמוד"
 msgid "Default"
 msgstr "ברירת מחדל"
 
-#: src/malferma_libro/app.py:1193 src/malferma_libro/app.py:637
+#: src/malferma_libro/app.py:1268 src/malferma_libro/app.py:674
 msgid "Default text size"
 msgstr "גודל הטקסט המוגדר כברירת מחדל"
 
-#: src/malferma_libro/library_ui.py:230 src/malferma_libro/library_ui.py:252 src/malferma_libro/library_ui.py:256
+#: src/malferma_libro/library_ui.py:246 src/malferma_libro/library_ui.py:268 src/malferma_libro/library_ui.py:272
 msgid "Delete book"
 msgstr "מחיקת הספר"
 
-#: src/malferma_libro/library_ui.py:253
+#: src/malferma_libro/library_ui.py:269
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "למחוק את העותק של ״{title}״ מהספרייה, יחד עם הסימניות ומיקום הקריאה?"
 
-#: src/malferma_libro/app.py:1498
+#: src/malferma_libro/app.py:1604
 msgid "Detect from chapter text"
 msgstr "לפי טקסט הפרק"
 
-#: src/malferma_libro/app.py:1431
+#: src/malferma_libro/app.py:1527
 msgid "Dims the page colors; does not change monitor brightness."
 msgstr "עמעום צבעי העמוד; בהירות הצג אינה משתנה."
 
@@ -652,31 +752,35 @@ msgstr "השבתה"
 msgid "Disabled"
 msgstr "מושבת"
 
-#: src/malferma_libro/djvu.py:295
+#: src/malferma_libro/djvu.py:292
 msgid "DjVu copying was not completed: the book's size changed"
 msgstr "העתקת ה־DjVu לא הושלמה: גודל הספר השתנה"
 
-#: src/malferma_libro/djvu.py:126
+#: src/malferma_libro/djvu.py:125
 msgid "DjVu documents with external files are not supported"
 msgstr "אין תמיכה במסמכי DjVu עם קבצים חיצוניים"
 
-#: src/malferma_libro/djvu.py:309
+#: src/malferma_libro/djvu.py:308
 msgid "DjVu page number out of range"
 msgstr "מספר עמוד ה־DjVu מחוץ לטווח המותר"
 
-#: src/malferma_libro/djvu.py:174
+#: src/malferma_libro/djvu.py:169
 msgid "DjVu processing timed out"
 msgstr "עיבוד ה־DjVu ארך זמן רב מדי"
 
-#: src/malferma_libro/djvu.py:353
+#: src/malferma_libro/djvu.py:386
 msgid "DjVu zoom must be a positive number"
 msgstr "קנה המידה של DjVu חייב להיות מספר חיובי"
 
-#: src/malferma_libro/app.py:1115 src/malferma_libro/app.py:1118
+#: src/malferma_libro/app.py:1183 src/malferma_libro/app.py:1186
 msgid "Document page"
 msgstr "עמוד המסמך"
 
-#: src/malferma_libro/app.py:3273
+#: src/malferma_libro/print_ui.py:223
+msgid "Double-sided"
+msgstr "הדפסה דו־צדדית"
+
+#: src/malferma_libro/app.py:3682
 msgid "Download and read"
 msgstr "הורדה וקריאה"
 
@@ -684,11 +788,11 @@ msgstr "הורדה וקריאה"
 msgid "Download voice"
 msgstr "הורדת קול"
 
-#: src/malferma_libro/app.py:3275
+#: src/malferma_libro/app.py:3684
 msgid "Download {format}"
 msgstr "הורדת {format}"
 
-#: src/malferma_libro/app.py:3411
+#: src/malferma_libro/app.py:3826
 msgid "Downloading book…"
 msgstr "הספר בהורדה…"
 
@@ -696,27 +800,35 @@ msgstr "הספר בהורדה…"
 msgid "Downloading voice: {voice}"
 msgstr "מוריד קול: {voice}"
 
-#: src/malferma_libro/books.py:848
+#: src/malferma_libro/app.py:1093 src/malferma_libro/app.py:2107 src/malferma_libro/app.py:2802 src/malferma_libro/app.py:2816
+msgid "Drag to select a page region for a quote or OCR."
+msgstr "יש לגרור כדי לבחור אזור בדף לציטוט או לזיהוי טקסט."
+
+#: src/malferma_libro/books.py:974
 msgid "Duplicate ID in the EPUB file manifest"
 msgstr "מזהה כפול ברשימת קובצי ה־EPUB"
 
-#: src/malferma_libro/books.py:696
+#: src/malferma_libro/books.py:822
 msgid "Duplicate filenames in the book archive"
 msgstr "שמות קבצים כפולים בארכיון הספר"
 
-#: src/malferma_libro/library_ui.py:95
+#: src/malferma_libro/library_ui.py:97
 msgid "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Books are copied to the local library."
 msgstr "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. הספרים מועתקים לספרייה המקומית."
 
-#: src/malferma_libro/app.py:584
+#: src/malferma_libro/print_ui.py:239
+msgid "Economy mode"
+msgstr "מצב חיסכון"
+
+#: src/malferma_libro/app.py:621
 msgid "Enable day mode"
 msgstr "הפעלת מצב יום"
 
-#: src/malferma_libro/app.py:584
+#: src/malferma_libro/app.py:621
 msgid "Enable night mode"
 msgstr "הפעלת מצב לילה"
 
-#: src/malferma_libro/books.py:699
+#: src/malferma_libro/books.py:825
 msgid "Encrypted book archives are not supported"
 msgstr "אין תמיכה בארכיוני ספרים מוצפנים"
 
@@ -724,15 +836,15 @@ msgstr "אין תמיכה בארכיוני ספרים מוצפנים"
 msgid "End of book"
 msgstr "סוף הספר"
 
-#: src/malferma_libro/keyboard_navigation.py:30
+#: src/malferma_libro/keyboard_navigation.py:30 src/malferma_libro/sleep_timer.py:154 src/malferma_libro/sleep_timer.py:88
 msgid "End of chapter or page"
 msgstr "סוף הפרק או העמוד"
 
-#: src/malferma_libro/storage.py:1009
+#: src/malferma_libro/storage.py:1110
 msgid "Enter a catalog name."
 msgstr "יש לציין שם קטלוג."
 
-#: src/malferma_libro/storage.py:270
+#: src/malferma_libro/storage.py:310
 msgid "Enter the full OPDS catalog address: https://example.org/opds."
 msgstr "יש לציין את הכתובת המלאה של קטלוג ה־OPDS: https://example.org/opds."
 
@@ -740,27 +852,35 @@ msgstr "יש לציין את הכתובת המלאה של קטלוג ה־OPDS: h
 msgid "Exit code {code}"
 msgstr "קוד יציאה {code}"
 
-#: src/malferma_libro/app.py:565 src/malferma_libro/app.py:624
+#: src/malferma_libro/app.py:602 src/malferma_libro/app.py:661
 msgid "Exit fullscreen mode"
 msgstr "יציאה ממצב מסך מלא"
+
+#: src/malferma_libro/quote_ui.py:218 src/malferma_libro/quote_ui.py:232 src/malferma_libro/quote_ui.py:237
+msgid "Export"
+msgstr "ייצוא"
 
 #: src/malferma_libro/reader_preferences.py:77
 msgid "Fast"
 msgstr "מהירה"
 
-#: src/malferma_libro/app.py:3261 src/malferma_libro/task_ui.py:217
+#: src/malferma_libro/library_ui.py:222 src/malferma_libro/shelf_ui.py:170 src/malferma_libro/shelf_ui.py:91
+msgid "Favorites"
+msgstr "מועדפים"
+
+#: src/malferma_libro/app.py:3665 src/malferma_libro/task_ui.py:232
 msgid "File format"
 msgstr "תבנית הקובץ"
 
-#: src/malferma_libro/task_ui.py:193
+#: src/malferma_libro/task_ui.py:208
 msgid "File not found. Choose the book again or check whether the drive is available."
 msgstr "הקובץ לא נמצא. יש לבחור את הספר מחדש או לבדוק אם הכונן זמין."
 
-#: src/malferma_libro/library_ui.py:14
+#: src/malferma_libro/library_ui.py:16 src/malferma_libro/shelf_ui.py:177 src/malferma_libro/shelf_ui.py:90
 msgid "Finished"
 msgstr "נקרא"
 
-#: src/malferma_libro/app.py:2032
+#: src/malferma_libro/app.py:2210
 msgid "Finished reading the book aloud."
 msgstr "הקראת הספר הסתיימה."
 
@@ -768,47 +888,55 @@ msgstr "הקראת הספר הסתיימה."
 msgid "First-line indent, px"
 msgstr "הזחת שורה ראשונה בפיקסלים"
 
-#: src/malferma_libro/app.py:1019
+#: src/malferma_libro/app.py:1081
 msgid "Fit to width"
 msgstr "התאמה לרוחב"
 
-#: src/malferma_libro/illustration_ui.py:340
+#: src/malferma_libro/illustration_ui.py:471
 msgid "Fit to window"
 msgstr "התאמה לחלון"
 
-#: src/malferma_libro/app.py:1019
+#: src/malferma_libro/app.py:1081 src/malferma_libro/print_ui.py:131
 msgid "Fit whole page"
 msgstr "הצגת העמוד כולו"
 
-#: src/malferma_libro/app.py:1368 src/malferma_libro/app.py:1419
+#: src/malferma_libro/app.py:1464 src/malferma_libro/app.py:1515
 msgid "Follow system"
 msgstr "לפי המערכת"
 
-#: src/malferma_libro/app.py:1450
+#: src/malferma_libro/app.py:1552
 msgid "Font preview"
 msgstr "תצוגה מקדימה של הגופן"
 
-#: src/malferma_libro/app.py:1006
+#: src/malferma_libro/app.py:1068 src/malferma_libro/print_ui.py:249
 msgid "Font size"
 msgstr "גודל גופן"
 
-#: src/malferma_libro/app.py:2341 src/malferma_libro/app.py:2361
+#: src/malferma_libro/app.py:2585 src/malferma_libro/app.py:2611
 msgid "Footnote"
 msgstr "הערת שוליים"
+
+#: src/malferma_libro/print_ui.py:241
+msgid "Footnotes"
+msgstr "הערות שוליים"
 
 #: src/malferma_libro/narration_ui.py:66
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "לקול משלך, יש לבחור בקובץ .onnx שקובץ .onnx.json התואם שלו נמצא באותה תיקייה. תנאי השימוש נקבעים על ידי יוצר המודל."
 
-#: src/malferma_libro/app.py:3069
+#: src/malferma_libro/app.py:3399
 msgid "For a local Calibre server: http://hostname:8080/opds"
 msgstr "ל־Calibre מקומי: http://address:8080/opds"
 
-#: src/malferma_libro/search_ui.py:317
+#: src/malferma_libro/shelf_ui.py:166
+msgid "Format"
+msgstr "תבנית"
+
+#: src/malferma_libro/search_ui.py:367
 msgid "Found in the page's text: {query}"
 msgstr "נמצא בטקסט של העמוד: {query}"
 
-#: src/malferma_libro/search_ui.py:318
+#: src/malferma_libro/search_ui.py:368
 msgid "Found: {query}"
 msgstr "נמצא: {query}"
 
@@ -816,7 +944,7 @@ msgstr "נמצא: {query}"
 msgid "Fullscreen button"
 msgstr "כפתור מסך מלא"
 
-#: src/malferma_libro/app.py:463 src/malferma_libro/app.py:565 src/malferma_libro/app.py:625 src/malferma_libro/shortcuts.py:41
+#: src/malferma_libro/app.py:491 src/malferma_libro/app.py:602 src/malferma_libro/app.py:662 src/malferma_libro/shortcuts.py:41
 msgid "Fullscreen mode"
 msgstr "מצב מסך מלא"
 
@@ -824,11 +952,19 @@ msgstr "מצב מסך מלא"
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "להפעלה נדרשים GTK 4, libadwaita ו־PyGObject. ב־Debian 13 יש להריץ:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nיש להפעיל את היישום באמצעות /usr/bin/python3.\nפרטים: {error}"
 
-#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1487
+#: src/malferma_libro/quote_ui.py:13
+msgid "Green"
+msgstr "ירוק"
+
+#: src/malferma_libro/print_ui.py:230
+msgid "Header"
+msgstr "כותרת עליונה"
+
+#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1593
 msgid "High contrast"
 msgstr "ניגודיות גבוהה"
 
-#: src/malferma_libro/app.py:1486
+#: src/malferma_libro/app.py:1592
 msgid "Hold the right mouse button and move the mouse left or right to switch between chapters or pages."
 msgstr "יש להחזיק את לחצן העכבר הימני לחוץ ולהזיז את העכבר שמאלה או ימינה כדי לעבור בין פרקים או עמודים."
 
@@ -840,39 +976,47 @@ msgstr "פיצול מילים ארוכות במקף"
 msgid "Ignore diacritics"
 msgstr "התעלמות מניקוד"
 
-#: src/malferma_libro/illustration_ui.py:111 src/malferma_libro/illustration_ui.py:319 src/malferma_libro/illustration_ui.py:325
+#: src/malferma_libro/illustration_ui.py:147 src/malferma_libro/illustration_ui.py:426 src/malferma_libro/illustration_ui.py:432
 msgid "Illustration"
 msgstr "איור"
 
-#: src/malferma_libro/illustration_ui.py:420
+#: src/malferma_libro/illustration_ui.py:541 src/malferma_libro/region_ui.py:187
 msgid "Illustration saved."
 msgstr "האיור נשמר."
 
-#: src/malferma_libro/illustration_ui.py:139 src/malferma_libro/illustration_ui.py:140 src/malferma_libro/illustration_ui.py:287
+#: src/malferma_libro/illustration_ui.py:177 src/malferma_libro/illustration_ui.py:178 src/malferma_libro/illustration_ui.py:394 src/malferma_libro/print_ui.py:66 src/malferma_libro/printing.py:242
 msgid "Illustration unavailable"
 msgstr "האיור אינו זמין"
 
-#: src/malferma_libro/app.py:1455
+#: src/malferma_libro/catalog_tools.py:205
+msgid "In library"
+msgstr "בספרייה"
+
+#: src/malferma_libro/app.py:1564
 msgid "In pixels; text is centered in wide windows."
 msgstr "בפיקסלים; בחלון רחב הטקסט ממורכז."
 
-#: src/malferma_libro/library_ui.py:13
+#: src/malferma_libro/library_ui.py:15 src/malferma_libro/shelf_ui.py:177 src/malferma_libro/shelf_ui.py:88
 msgid "In progress"
 msgstr "בקריאה"
 
-#: src/malferma_libro/app.py:1195 src/malferma_libro/app.py:1201 src/malferma_libro/app.py:638
+#: src/malferma_libro/app.py:1270 src/malferma_libro/app.py:1276 src/malferma_libro/app.py:675
 msgid "Increase text size"
 msgstr "הגדלת הטקסט"
 
-#: src/malferma_libro/shortcuts.py:50
+#: src/malferma_libro/shortcuts.py:52
 msgid "Increase text size or page zoom"
 msgstr "הגדלת הטקסט או התצוגה של העמוד"
 
-#: src/malferma_libro/app.py:1365
+#: src/malferma_libro/region_ui.py:196
+msgid "Install Tesseract and language packs for OCR."
+msgstr "לזיהוי טקסט יש להתקין את Tesseract ואת חבילות השפה."
+
+#: src/malferma_libro/app.py:1461
 msgid "Interface"
 msgstr "ממשק"
 
-#: src/malferma_libro/app.py:1413 src/malferma_libro/app.py:691
+#: src/malferma_libro/app.py:1509 src/malferma_libro/app.py:728
 msgid "Interface language"
 msgstr "שפת הממשק"
 
@@ -880,71 +1024,71 @@ msgstr "שפת הממשק"
 msgid "Invalid CBZ page parameters."
 msgstr "הפרמטרים של עמוד ה־CBZ אינם תקינים."
 
-#: src/malferma_libro/djvu.py:282
+#: src/malferma_libro/djvu.py:279
 msgid "Invalid DjVu page count"
 msgstr "מספר עמודים לא חוקי ב־DjVu"
 
-#: src/malferma_libro/djvu.py:118
+#: src/malferma_libro/djvu.py:117
 msgid "Invalid DjVu page dimensions"
 msgstr "גודל עמוד DjVu לא חוקי"
 
-#: src/malferma_libro/djvu.py:351
+#: src/malferma_libro/djvu.py:384
 msgid "Invalid DjVu zoom"
 msgstr "קנה מידה לא חוקי ל־DjVu"
 
-#: src/malferma_libro/pdf.py:174
+#: src/malferma_libro/pdf.py:171
 msgid "Invalid PDF page count"
 msgstr "מספר עמודים לא חוקי ב־PDF"
 
-#: src/malferma_libro/pdf.py:132 src/malferma_libro/pdf.py:134
+#: src/malferma_libro/pdf.py:128 src/malferma_libro/pdf.py:130
 msgid "Invalid PDF page dimensions"
 msgstr "גודל עמוד PDF לא חוקי"
 
-#: src/malferma_libro/pdf.py:159
+#: src/malferma_libro/pdf.py:155
 msgid "Invalid PDF password"
 msgstr "סיסמת PDF לא חוקית"
 
-#: src/malferma_libro/pdf.py:258
+#: src/malferma_libro/pdf.py:291
 msgid "Invalid PDF zoom"
 msgstr "קנה מידה לא חוקי ל־PDF"
 
-#: src/malferma_libro/storage.py:306
+#: src/malferma_libro/storage.py:352
 msgid "Invalid book ID."
 msgstr "מזהה ספר לא תקין."
 
-#: src/malferma_libro/storage.py:303
+#: src/malferma_libro/storage.py:349
 msgid "Invalid book entry."
 msgstr "רשומת ספר לא תקינה."
 
-#: src/malferma_libro/storage.py:298
+#: src/malferma_libro/storage.py:338
 msgid "Invalid book list."
 msgstr "רשימת ספרים לא תקינה."
 
-#: src/malferma_libro/storage.py:227 src/malferma_libro/storage.py:309 src/malferma_libro/storage.py:595 src/malferma_libro/storage.py:597 src/malferma_libro/storage.py:660
+#: src/malferma_libro/storage.py:249 src/malferma_libro/storage.py:355 src/malferma_libro/storage.py:375 src/malferma_libro/storage.py:643 src/malferma_libro/storage.py:645 src/malferma_libro/storage.py:742
 msgid "Invalid book metadata."
 msgstr "פרטי ספר לא תקינים."
 
-#: src/malferma_libro/storage.py:311
+#: src/malferma_libro/storage.py:357
 msgid "Invalid book path."
 msgstr "נתיב ספר לא תקין."
 
-#: src/malferma_libro/storage.py:315
+#: src/malferma_libro/storage.py:361
 msgid "Invalid bookmark list."
 msgstr "רשימת סימניות לא תקינה."
 
-#: src/malferma_libro/storage.py:319 src/malferma_libro/storage.py:937 src/malferma_libro/storage.py:973
+#: src/malferma_libro/storage.py:1038 src/malferma_libro/storage.py:1074 src/malferma_libro/storage.py:365
 msgid "Invalid bookmark."
 msgstr "סימנייה לא תקינה."
 
-#: src/malferma_libro/storage.py:336
+#: src/malferma_libro/storage.py:384
 msgid "Invalid catalog list."
 msgstr "רשימת קטלוגים לא תקינה."
 
-#: src/malferma_libro/opds.py:571 src/malferma_libro/opds.py:574 src/malferma_libro/storage.py:339
+#: src/malferma_libro/opds.py:571 src/malferma_libro/opds.py:574 src/malferma_libro/storage.py:387
 msgid "Invalid catalog."
 msgstr "קטלוג לא תקין."
 
-#: src/malferma_libro/storage.py:111
+#: src/malferma_libro/storage.py:133
 msgid "Invalid font size."
 msgstr "גודל גופן לא תקין."
 
@@ -952,19 +1096,27 @@ msgstr "גודל גופן לא תקין."
 msgid "Invalid keyboard shortcut."
 msgstr "קיצור מקשים לא תקין."
 
-#: src/malferma_libro/library_backup.py:42 src/malferma_libro/library_backup_ui.py:50 src/malferma_libro/storage.py:291 src/malferma_libro/storage.py:355
+#: src/malferma_libro/library_backup.py:49 src/malferma_libro/library_backup_ui.py:52 src/malferma_libro/storage.py:331 src/malferma_libro/storage.py:341 src/malferma_libro/storage.py:344 src/malferma_libro/storage.py:403
 msgid "Invalid library file."
 msgstr "קובץ ספרייה לא תקין."
 
-#: src/malferma_libro/storage.py:333
+#: src/malferma_libro/storage.py:381
 msgid "Invalid library settings."
 msgstr "הגדרות ספרייה לא תקינות."
 
-#: src/malferma_libro/books.py:739
+#: src/malferma_libro/printing.py:83
+msgid "Invalid margins"
+msgstr "שוליים שגויים"
+
+#: src/malferma_libro/print_plan.py:42 src/malferma_libro/print_plan.py:45
+msgid "Invalid page range"
+msgstr "טווח עמודים שגוי"
+
+#: src/malferma_libro/books.py:865
 msgid "Invalid path in an internal EPUB link"
 msgstr "נתיב לא חוקי בקישור פנימי ב־EPUB"
 
-#: src/malferma_libro/books.py:694
+#: src/malferma_libro/books.py:820
 msgid "Invalid path in the book archive"
 msgstr "נתיב לא חוקי בארכיון הספר"
 
@@ -972,75 +1124,91 @@ msgstr "נתיב לא חוקי בארכיון הספר"
 msgid "Invalid server address."
 msgstr "כתובת השרת שגויה."
 
-#: src/malferma_libro/reader_preferences.py:87
+#: src/malferma_libro/stats_ui.py:120
+msgid "January February March April May June July August September October November December"
+msgstr "ינואר פברואר מרץ אפריל מאי יוני יולי אוגוסט ספטמבר אוקטובר נובמבר דצמבר"
+
+#: src/malferma_libro/print_ui.py:251 src/malferma_libro/reader_preferences.py:87
 msgid "Justify text"
 msgstr "יישור לשני הצדדים"
 
-#: src/malferma_libro/app.py:1438
+#: src/malferma_libro/app.py:1534
 msgid "Keep bottom bar visible in fullscreen"
 msgstr "הצגת הסרגל התחתון גם במסך מלא"
 
-#: src/malferma_libro/app.py:1437
+#: src/malferma_libro/app.py:1533
 msgid "Keep top bar visible in fullscreen"
 msgstr "הצגת הסרגל העליון גם במסך מלא"
 
-#: src/malferma_libro/app.py:509 src/malferma_libro/app.py:771 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcuts.py:44
+#: src/malferma_libro/app.py:542 src/malferma_libro/app.py:808 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcuts.py:44
 msgid "Keyboard shortcuts"
 msgstr "קיצורי מקשים"
 
-#: src/malferma_libro/app.py:1502 src/malferma_libro/app.py:693 src/malferma_libro/app.py:694
+#: src/malferma_libro/print_ui.py:221
+msgid "Landscape"
+msgstr "לרוחב"
+
+#: src/malferma_libro/app.py:1608 src/malferma_libro/app.py:730 src/malferma_libro/app.py:731
 msgid "Language"
 msgstr "שפה"
 
-#: src/malferma_libro/library_backup_ui.py:72
+#: src/malferma_libro/shelf_ui.py:126
+msgid "Library"
+msgstr "ספרייה"
+
+#: src/malferma_libro/library_backup_ui.py:76
 msgid "Library backup saved."
 msgstr "גיבוי הספרייה נשמר."
 
-#: src/malferma_libro/library_ui.py:55 src/malferma_libro/library_ui.py:57 src/malferma_libro/library_ui.py:64 src/malferma_libro/library_ui.py:66
+#: src/malferma_libro/library_ui.py:57 src/malferma_libro/library_ui.py:59 src/malferma_libro/library_ui.py:66 src/malferma_libro/library_ui.py:68
 msgid "Library filter"
 msgstr "סינון הספרייה"
 
-#: src/malferma_libro/library_backup_ui.py:70
+#: src/malferma_libro/library_backup_ui.py:74
 msgid "Library restored."
 msgstr "הספרייה שוחזרה."
 
-#: src/malferma_libro/library_ui.py:56 src/malferma_libro/library_ui.py:58
+#: src/malferma_libro/library_ui.py:58 src/malferma_libro/library_ui.py:60
 msgid "Library sort order"
 msgstr "מיון הספרייה"
 
-#: src/malferma_libro/app.py:1368
+#: src/malferma_libro/app.py:1464
 msgid "Light"
 msgstr "בהיר"
 
-#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1489
+#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1562 src/malferma_libro/app.py:1595 src/malferma_libro/print_ui.py:250
 msgid "Line spacing"
 msgstr "מרווח בין שורות"
+
+#: src/malferma_libro/catalog_tools.py:159
+msgid "List view"
+msgstr "תצוגת רשימה"
 
 #: src/malferma_libro/narration_ui.py:262 src/malferma_libro/narration_ui.py:60
 msgid "Listen to sample"
 msgstr "האזנה לדוגמה"
 
-#: src/malferma_libro/app.py:3178
+#: src/malferma_libro/app.py:3511
 msgid "Loading catalog…"
 msgstr "הקטלוג בטעינה…"
 
-#: src/malferma_libro/app.py:2446
+#: src/malferma_libro/app.py:2712
 msgid "Loading page {page}"
 msgstr "טעינת עמוד {page}"
 
-#: src/malferma_libro/app.py:2447 src/malferma_libro/app.py:2554
+#: src/malferma_libro/app.py:2713 src/malferma_libro/app.py:2830
 msgid "Loading page {page}…"
 msgstr "טעינת עמוד {page}…"
 
-#: src/malferma_libro/app.py:1120
+#: src/malferma_libro/app.py:1188 src/malferma_libro/print_ui.py:335
 msgid "Loading page…"
 msgstr "העמוד בטעינה…"
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1490
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1596
 msgid "Low vision mode"
 msgstr "מצב ללקויי ראייה"
 
-#: src/malferma_libro/mobi.py:74 src/malferma_libro/mobi.py:76
+#: src/malferma_libro/mobi.py:66 src/malferma_libro/mobi.py:77 src/malferma_libro/mobi.py:79
 msgid "MOBI support requires libmobi-tools."
 msgstr "לתמיכה ב־MOBI נדרשת החבילה libmobi-tools."
 
@@ -1048,67 +1216,127 @@ msgstr "לתמיכה ב־MOBI נדרשת החבילה libmobi-tools."
 msgid "Magnifier zoom"
 msgstr "רמת ההגדלה של זכוכית המגדלת"
 
-#: src/malferma_libro/app.py:512 src/malferma_libro/app.py:513 src/malferma_libro/shortcuts.py:26
+#: src/malferma_libro/app.py:545 src/malferma_libro/app.py:546 src/malferma_libro/shortcuts.py:26
 msgid "Main menu"
 msgstr "תפריט ראשי"
 
-#: src/malferma_libro/books.py:737 src/malferma_libro/books.py:760
+#: src/malferma_libro/books.py:863 src/malferma_libro/books.py:886
 msgid "Malformed internal EPUB link"
 msgstr "קישור פנימי פגום ב־EPUB"
 
-#: src/malferma_libro/search_ui.py:222
+#: src/malferma_libro/print_ui.py:224
+msgid "Margins, mm"
+msgstr "שוליים, מ״מ"
+
+#: src/malferma_libro/search_ui.py:263
 msgid "Matches: {count}"
 msgstr "התאמות: {count}"
 
-#: src/malferma_libro/app.py:1454
+#: src/malferma_libro/shelf_ui.py:208
+msgid "Matching books"
+msgstr "ספרים מתאימים"
+
+#: src/malferma_libro/shelf_ui.py:167
+msgid "Max. pages"
+msgstr "מספר עמודים מרבי"
+
+#: src/malferma_libro/app.py:1563
 msgid "Maximum text width"
 msgstr "רוחב טקסט מרבי"
 
-#: src/malferma_libro/app.py:1439
+#: src/malferma_libro/shelf_ui.py:169
+msgid "Min. quotes"
+msgstr "מספר ציטוטים מזערי"
+
+#: src/malferma_libro/app.py:1535
 msgid "Minimize to tray when closing the window"
 msgstr "מזעור לאזור ההודעות בעת סגירת החלון"
+
+#: src/malferma_libro/sleep_timer.py:154 src/malferma_libro/stats_ui.py:186
+msgid "Minutes"
+msgstr "דקות"
+
+#: src/malferma_libro/print_ui.py:226
+msgid "Mirror margins"
+msgstr "שוליים משתקפים"
+
+#: src/malferma_libro/stats_ui.py:121
+msgid "Mo Tu We Th Fr Sa Su"
+msgstr "ב ג ד ה ו ש א"
 
 #: src/malferma_libro/keybindings_ui.py:50 src/malferma_libro/keybindings_ui.py:53
 msgid "Mode"
 msgstr "מצב"
 
-#: src/malferma_libro/app.py:1491
+#: src/malferma_libro/quote_ui.py:197
+msgid "More"
+msgstr "עוד"
+
+#: src/malferma_libro/app.py:1597
 msgid "Mouse gestures"
 msgstr "מחוות עכבר"
 
-#: src/malferma_libro/djvu.py:102
+#: src/malferma_libro/djvu.py:101
 msgid "Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b."
 msgstr "אין תמיכה ב־DjVu מרובה קבצים. תחילה יש לאחד את הספר לקובץ אחד באמצעות הפקודה djvmcvt -b."
 
-#: src/malferma_libro/app.py:2911 src/malferma_libro/app.py:2912 src/malferma_libro/app.py:2914
+#: src/malferma_libro/app.py:3231 src/malferma_libro/app.py:3232 src/malferma_libro/app.py:3236
 msgid "My OPDS catalogues"
 msgstr "קטלוגי OPDS שלי"
 
-#: src/malferma_libro/app.py:420 src/malferma_libro/app.py:442 src/malferma_libro/app.py:498 src/malferma_libro/shortcuts.py:38
+#: src/malferma_libro/app.py:444 src/malferma_libro/app.py:466 src/malferma_libro/app.py:527 src/malferma_libro/shortcuts.py:38
 msgid "My books"
 msgstr "הספרים שלי"
 
-#: src/malferma_libro/app.py:3061
+#: src/malferma_libro/app.py:3391
 msgid "My library"
 msgstr "הספרייה שלי"
 
-#: src/malferma_libro/app.py:3060
+#: src/malferma_libro/bookmarks_ui.py:101 src/malferma_libro/print_ui.py:69 src/malferma_libro/print_ui.py:80 src/malferma_libro/quote_ui.py:136 src/malferma_libro/quote_ui.py:148
+msgid "My quotes"
+msgstr "הציטוטים שלי"
+
+#: src/malferma_libro/shelf_ui.py:127
+msgid "My shelves"
+msgstr "המדפים שלי"
+
+#: src/malferma_libro/app.py:538 src/malferma_libro/shelf_ui.py:108 src/malferma_libro/stats_ui.py:80
+msgid "My statistics"
+msgstr "הסטטיסטיקה שלי"
+
+#: src/malferma_libro/app.py:3390 src/malferma_libro/shelf_ui.py:155
 msgid "Name"
 msgstr "שם"
 
-#: src/malferma_libro/app.py:1178 src/malferma_libro/app.py:1492 src/malferma_libro/app.py:1493 src/malferma_libro/reader_preferences.py:120
+#: src/malferma_libro/app.py:1252 src/malferma_libro/app.py:1598 src/malferma_libro/app.py:1599 src/malferma_libro/reader_preferences.py:120
 msgid "Narration"
 msgstr "הקראה"
 
-#: src/malferma_libro/app.py:2881 src/malferma_libro/app.py:998
+#: src/malferma_libro/shelf_ui.py:92
+msgid "Nearly finished"
+msgstr "כמעט סיימתי"
+
+#: src/malferma_libro/print_ui.py:240
+msgid "New page per chapter"
+msgstr "עמוד חדש לכל פרק"
+
+#: src/malferma_libro/shelf_ui.py:147
+msgid "New shelf"
+msgstr "מדף חדש"
+
+#: src/malferma_libro/shelf_ui.py:93
+msgid "New · 14 days"
+msgstr "חדשים · 14 ימים"
+
+#: src/malferma_libro/app.py:1060 src/malferma_libro/app.py:3184
 msgid "Next"
 msgstr "הבא"
 
-#: src/malferma_libro/app.py:991
+#: src/malferma_libro/app.py:1053
 msgid "Next chapter"
 msgstr "הפרק הבא"
 
-#: src/malferma_libro/shortcuts.py:58
+#: src/malferma_libro/shortcuts.py:60
 msgid "Next chapter, page or spread"
 msgstr "הפרק, העמוד או צמד העמודים הבא"
 
@@ -1116,7 +1344,7 @@ msgstr "הפרק, העמוד או צמד העמודים הבא"
 msgid "Next match"
 msgstr "ההתאמה הבאה"
 
-#: src/malferma_libro/reader_preferences.py:341
+#: src/malferma_libro/print_ui.py:127 src/malferma_libro/reader_preferences.py:343
 msgid "Next page"
 msgstr "העמוד הבא"
 
@@ -1128,11 +1356,11 @@ msgstr "העמוד או צמד העמודים הבא"
 msgid "Next search result"
 msgstr "תוצאת החיפוש הבאה"
 
-#: src/malferma_libro/reader_preferences.py:340
+#: src/malferma_libro/reader_preferences.py:342
 msgid "Next spread"
 msgstr "צמד העמודים הבא"
 
-#: src/malferma_libro/app.py:1419
+#: src/malferma_libro/app.py:1515
 msgid "Night"
 msgstr "לילה"
 
@@ -1140,7 +1368,7 @@ msgstr "לילה"
 msgid "No book open"
 msgstr "לא נפתח ספר"
 
-#: src/malferma_libro/bookmarks_ui.py:105
+#: src/malferma_libro/bookmarks_ui.py:108
 msgid "No bookmarks yet."
 msgstr "אין עדיין סימניות."
 
@@ -1148,39 +1376,47 @@ msgstr "אין עדיין סימניות."
 msgid "No catalog address was provided."
 msgstr "לא צוינה כתובת קטלוג."
 
-#: src/malferma_libro/books.py:942
+#: src/malferma_libro/books.py:1068
 msgid "No chapters with text were found in the EPUB file"
 msgstr "קובץ ה־EPUB אינו מכיל פרקי טקסט זמינים"
 
-#: src/malferma_libro/app.py:3371 src/malferma_libro/library_ui.py:101 src/malferma_libro/search_ui.py:223
+#: src/malferma_libro/app.py:3786 src/malferma_libro/library_ui.py:103 src/malferma_libro/quote_ui.py:214 src/malferma_libro/search_ui.py:264
 msgid "No results found."
 msgstr "לא נמצא דבר."
 
-#: src/malferma_libro/app.py:3249
+#: src/malferma_libro/app.py:3645
 msgid "No supported direct download"
 msgstr "אין הורדה ישירה נתמכת"
 
-#: src/malferma_libro/djvu.py:133
+#: src/malferma_libro/region_ui.py:210
+msgid "No text found"
+msgstr "לא נמצא טקסט"
+
+#: src/malferma_libro/djvu.py:132
 msgid "No valid page directory was found in the DjVu"
 msgstr "לא נמצא אינדקס עמודים תקין ב־DjVu"
 
-#: src/malferma_libro/library_ui.py:13
+#: src/malferma_libro/library_ui.py:15 src/malferma_libro/shelf_ui.py:177 src/malferma_libro/shelf_ui.py:89
 msgid "Not started"
 msgstr "טרם הוחל בקריאה"
 
-#: src/malferma_libro/books.py:1252
+#: src/malferma_libro/quote_ui.py:124 src/malferma_libro/region_ui.py:127
+msgid "Note"
+msgstr "הערה"
+
+#: src/malferma_libro/books.py:1405
 msgid "Note {number}"
 msgstr "הערה {number}"
 
-#: src/malferma_libro/books.py:1231 src/malferma_libro/outline_ui.py:137 src/malferma_libro/outline_ui.py:82 src/malferma_libro/reader_preferences.py:114
+#: src/malferma_libro/books.py:1384 src/malferma_libro/outline_ui.py:137 src/malferma_libro/outline_ui.py:82 src/malferma_libro/reader_preferences.py:114
 msgid "Notes"
 msgstr "הערות"
 
-#: src/malferma_libro/app.py:3183 src/malferma_libro/app.py:3184
+#: src/malferma_libro/app.py:3520 src/malferma_libro/app.py:3521
 msgid "OPDS catalog"
 msgstr "קטלוג OPDS"
 
-#: src/malferma_libro/app.py:3063
+#: src/malferma_libro/app.py:3393
 msgid "OPDS catalog address"
 msgstr "כתובת קטלוג OPDS"
 
@@ -1188,11 +1424,11 @@ msgstr "כתובת קטלוג OPDS"
 msgid "One page"
 msgstr "עמוד אחד"
 
-#: src/malferma_libro/app.py:2906
+#: src/malferma_libro/app.py:3226
 msgid "Online OPDS libraries"
 msgstr "ספריות OPDS ברשת"
 
-#: src/malferma_libro/app.py:2875 src/malferma_libro/app.py:3131 src/malferma_libro/app.py:423 src/malferma_libro/app.py:444 src/malferma_libro/app.py:500 src/malferma_libro/shortcuts.py:40
+#: src/malferma_libro/app.py:3178 src/malferma_libro/app.py:3462 src/malferma_libro/app.py:447 src/malferma_libro/app.py:468 src/malferma_libro/app.py:529 src/malferma_libro/shortcuts.py:40
 msgid "Online libraries"
 msgstr "ספריות ברשת"
 
@@ -1200,27 +1436,27 @@ msgstr "ספריות ברשת"
 msgid "Only HTTP and HTTPS addresses are allowed."
 msgstr "מותרות רק כתובות HTTP ו־HTTPS."
 
-#: src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:353
+#: src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:370
 msgid "Open"
 msgstr "פתיחה"
 
-#: src/malferma_libro/app.py:1920 src/malferma_libro/bookmarks_ui.py:41
+#: src/malferma_libro/app.py:2094 src/malferma_libro/bookmarks_ui.py:41 src/malferma_libro/pdf_export.py:84 src/malferma_libro/print_ui.py:88 src/malferma_libro/sleep_timer.py:137
 msgid "Open a book first."
 msgstr "יש לפתוח ספר תחילה."
 
-#: src/malferma_libro/app.py:1048 src/malferma_libro/app.py:2107 src/malferma_libro/library_ui.py:304
+#: src/malferma_libro/app.py:1111 src/malferma_libro/app.py:2288 src/malferma_libro/library_ui.py:320
 msgid "Open a book from the library."
 msgstr "יש לפתוח ספר בספרייה."
 
-#: src/malferma_libro/library_ui.py:94
+#: src/malferma_libro/library_ui.py:96
 msgid "Open a book or connect to an OPDS catalog in the “Online libraries” tab."
 msgstr "אפשר לפתוח ספר או לחבר קטלוג OPDS בלשונית „ספריות ברשת”."
 
-#: src/malferma_libro/bookmarks_ui.py:124
+#: src/malferma_libro/bookmarks_ui.py:127
 msgid "Open bookmark: {chapter}. {excerpt}"
 msgstr "פתיחת סימנייה: {chapter}. {excerpt}"
 
-#: src/malferma_libro/app.py:628 src/malferma_libro/app.py:930 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
+#: src/malferma_libro/app.py:665 src/malferma_libro/app.py:992 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
 msgid "Open books"
 msgstr "פתיחת ספרים"
 
@@ -1228,51 +1464,55 @@ msgstr "פתיחת ספרים"
 msgid "Open file button"
 msgstr "כפתור לפתיחת קובץ"
 
-#: src/malferma_libro/app.py:3245
+#: src/malferma_libro/app.py:3627 src/malferma_libro/app.py:3638
 msgid "Open section"
 msgstr "פתיחת מדור"
 
-#: src/malferma_libro/app.py:1415
+#: src/malferma_libro/app.py:1511
 msgid "Open the last book at startup"
 msgstr "פתיחת הספר האחרון עם ההפעלה"
 
-#: src/malferma_libro/library_ui.py:341
+#: src/malferma_libro/library_ui.py:358
 msgid "Opening book…"
 msgstr "הספר נפתח…"
 
-#: src/malferma_libro/app.py:3566 src/malferma_libro/app.py:417 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:3996 src/malferma_libro/app.py:441 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
 msgid "Open…"
 msgstr "פתיחה…"
 
-#: src/malferma_libro/pdf.py:190
+#: src/malferma_libro/pdf.py:191
 msgid "PDF copying was not completed: the book's size changed"
 msgstr "העתקת ה־PDF לא הושלמה: גודל הספר השתנה"
 
-#: src/malferma_libro/pdf.py:216
+#: src/malferma_libro/pdf.py:219
 msgid "PDF page number out of range"
 msgstr "מספר עמוד ה־PDF מחוץ לטווח המותר"
 
-#: src/malferma_libro/pdf.py:104
+#: src/malferma_libro/pdf.py:100
 msgid "PDF processing timed out"
 msgstr "עיבוד ה־PDF ארך זמן רב מדי"
 
-#: src/malferma_libro/pdf.py:260
+#: src/malferma_libro/pdf_export.py:120
+msgid "PDF saved."
+msgstr "קובץ PDF נשמר."
+
+#: src/malferma_libro/pdf.py:293
 msgid "PDF zoom must be a positive number"
 msgstr "קנה המידה של PDF חייב להיות מספר חיובי"
 
-#: src/malferma_libro/app.py:1457
+#: src/malferma_libro/app.py:1566
 msgid "PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."
 msgstr "PDF, DjVu ו־CBZ שומרים על הגופנים והצבעים המקוריים; הגודל משתנה באמצעות שינוי קנה המידה."
 
-#: src/malferma_libro/app.py:1434
+#: src/malferma_libro/app.py:1530
 msgid "Page background"
 msgstr "רקע העמוד"
 
-#: src/malferma_libro/app.py:1456
+#: src/malferma_libro/app.py:1565
 msgid "Page brightness, %"
 msgstr "בהירות העמוד, %"
 
-#: src/malferma_libro/app.py:1417
+#: src/malferma_libro/app.py:1513
 msgid "Page colors and fonts are configured separately from the interface."
 msgstr "הצבעים והגופנים של העמוד מוגדרים בנפרד מהממשק."
 
@@ -1284,7 +1524,7 @@ msgstr "מונה עמודים"
 msgid "Page down"
 msgstr "מסך אחד למטה"
 
-#: src/malferma_libro/app.py:1020
+#: src/malferma_libro/app.py:1082
 msgid "Page fit"
 msgstr "התאמת העמוד"
 
@@ -1292,7 +1532,15 @@ msgstr "התאמת העמוד"
 msgid "Page margins, px"
 msgstr "שולי העמוד בפיקסלים"
 
-#: src/malferma_libro/app.py:1466
+#: src/malferma_libro/print_ui.py:229
+msgid "Page numbers"
+msgstr "מספרי עמודים"
+
+#: src/malferma_libro/print_ui.py:202
+msgid "Page range"
+msgstr "טווח עמודים"
+
+#: src/malferma_libro/app.py:1575
 msgid "Page rotation"
 msgstr "סיבוב העמוד"
 
@@ -1304,7 +1552,7 @@ msgstr "כפתור לסיבוב העמוד"
 msgid "Page slider"
 msgstr "מחוון עמודים"
 
-#: src/malferma_libro/app.py:1162 src/malferma_libro/app.py:1167
+#: src/malferma_libro/app.py:1235 src/malferma_libro/app.py:1241
 msgid "Page text · search and read aloud"
 msgstr "טקסט העמוד · חיפוש והקראה"
 
@@ -1316,27 +1564,27 @@ msgstr "הנפשת דפדוף"
 msgid "Page up"
 msgstr "מסך אחד למעלה"
 
-#: src/malferma_libro/app.py:1011 src/malferma_libro/app.py:1015
+#: src/malferma_libro/app.py:1073 src/malferma_libro/app.py:1077
 msgid "Page zoom, %"
 msgstr "קנה המידה של העמוד, %"
 
-#: src/malferma_libro/books.py:1314 src/malferma_libro/books.py:1328 src/malferma_libro/cbz.py:508 src/malferma_libro/outline_ui.py:104 src/malferma_libro/outline_ui.py:138
+#: src/malferma_libro/books.py:1467 src/malferma_libro/books.py:1481 src/malferma_libro/cbz.py:508 src/malferma_libro/outline_ui.py:104 src/malferma_libro/outline_ui.py:138
 msgid "Page {number}"
 msgstr "עמוד {number}"
 
-#: src/malferma_libro/bookmarks_ui.py:34 src/malferma_libro/bookmarks_ui.py:52
+#: src/malferma_libro/bookmarks_ui.py:34 src/malferma_libro/bookmarks_ui.py:52 src/malferma_libro/quote_ui.py:183 src/malferma_libro/region_ui.py:106 src/malferma_libro/sleep_timer.py:90
 msgid "Page {page}"
 msgstr "עמוד {page}"
 
-#: src/malferma_libro/app.py:2523 src/malferma_libro/pagination.py:525
+#: src/malferma_libro/app.py:2792 src/malferma_libro/pagination.py:543 src/malferma_libro/print_ui.py:410
 msgid "Page {page} of {pages}"
 msgstr "עמוד {page} מתוך {pages}"
 
-#: src/malferma_libro/app.py:2856
+#: src/malferma_libro/app.py:3159
 msgid "Page {page} of {pages}  ·  {percent}% of the book"
 msgstr "עמוד {page} מתוך {pages}  ·  {percent}% מהספר"
 
-#: src/malferma_libro/outline_ui.py:84 src/malferma_libro/pagination.py:121 src/malferma_libro/pagination.py:122
+#: src/malferma_libro/outline_ui.py:84 src/malferma_libro/pagination.py:121 src/malferma_libro/pagination.py:122 src/malferma_libro/print_ui.py:201 src/malferma_libro/sleep_timer.py:154
 msgid "Pages"
 msgstr "עמודים"
 
@@ -1344,19 +1592,35 @@ msgstr "עמודים"
 msgid "Pages side by side"
 msgstr "עמודים זה לצד זה"
 
-#: src/malferma_libro/pagination.py:526
+#: src/malferma_libro/pagination.py:544
 msgid "Pages {first}–{last} of {pages}"
 msgstr "עמודים {first}–{last} מתוך {pages}"
 
-#: src/malferma_libro/app.py:1965
+#: src/malferma_libro/print_ui.py:220
+msgid "Paper"
+msgstr "נייר"
+
+#: src/malferma_libro/app.py:2139
 msgid "Pause"
 msgstr "השהיה"
 
-#: src/malferma_libro/auto_scroll_ui.py:63
+#: src/malferma_libro/auto_scroll_ui.py:67
 msgid "Pause auto-scroll"
 msgstr "השהיית הגלילה האוטומטית"
 
-#: src/malferma_libro/app.py:1985 src/malferma_libro/narration_ui.py:62
+#: src/malferma_libro/shelf_ui.py:94
+msgid "Paused · 30 days"
+msgstr "בהפסקה · 30 ימים"
+
+#: src/malferma_libro/catalog_tools.py:60
+msgid "Pin catalogue"
+msgstr "הצמדת קטלוג"
+
+#: src/malferma_libro/quote_ui.py:13
+msgid "Pink"
+msgstr "ורוד"
+
+#: src/malferma_libro/app.py:2159 src/malferma_libro/narration_ui.py:62
 msgid "Piper installation"
 msgstr "התקנת Piper"
 
@@ -1364,7 +1628,7 @@ msgstr "התקנת Piper"
 msgid "Piper model (*.onnx)"
 msgstr "מודל Piper (*.onnx)"
 
-#: src/malferma_libro/app.py:1985
+#: src/malferma_libro/app.py:2159
 msgid "Piper voices"
 msgstr "קולות Piper"
 
@@ -1376,11 +1640,11 @@ msgstr "יש ללחוץ על קיצור המקשים החדש."
 msgid "Previous and next buttons"
 msgstr "כפתורי הקודם והבא"
 
-#: src/malferma_libro/app.py:990
+#: src/malferma_libro/app.py:1052
 msgid "Previous chapter"
 msgstr "הפרק הקודם"
 
-#: src/malferma_libro/shortcuts.py:56
+#: src/malferma_libro/shortcuts.py:58
 msgid "Previous chapter, page or spread"
 msgstr "הפרק, העמוד או צמד העמודים הקודם"
 
@@ -1388,7 +1652,7 @@ msgstr "הפרק, העמוד או צמד העמודים הקודם"
 msgid "Previous match"
 msgstr "ההתאמה הקודמת"
 
-#: src/malferma_libro/reader_preferences.py:341
+#: src/malferma_libro/print_ui.py:126 src/malferma_libro/reader_preferences.py:343
 msgid "Previous page"
 msgstr "העמוד הקודם"
 
@@ -1400,19 +1664,47 @@ msgstr "העמוד או צמד העמודים הקודם"
 msgid "Previous search result"
 msgstr "תוצאת החיפוש הקודמת"
 
-#: src/malferma_libro/reader_preferences.py:340
+#: src/malferma_libro/reader_preferences.py:342
 msgid "Previous spread"
 msgstr "צמד העמודים הקודם"
 
-#: src/malferma_libro/app.py:3566
+#: src/malferma_libro/app.py:1341 src/malferma_libro/app.py:1445 src/malferma_libro/app.py:537 src/malferma_libro/illustration_ui.py:457 src/malferma_libro/print_ui.py:148 src/malferma_libro/print_ui.py:92 src/malferma_libro/quote_ui.py:132 src/malferma_libro/quote_ui.py:241 src/malferma_libro/region_ui.py:226 src/malferma_libro/shortcuts.py:50
+msgid "Print"
+msgstr "הדפסה"
+
+#: src/malferma_libro/print_ui.py:109 src/malferma_libro/print_ui.py:350
+msgid "Print preview"
+msgstr "תצוגה מקדימה להדפסה"
+
+#: src/malferma_libro/print_ui.py:57 src/malferma_libro/print_ui.py:92 src/malferma_libro/printing.py:269 src/malferma_libro/printing.py:91
+msgid "Printing is not allowed for this document."
+msgstr "אין הרשאה להדפיס מסמך זה."
+
+#: src/malferma_libro/app.py:3996
 msgid "Quit application"
 msgstr "יציאה מהיישום"
 
-#: src/malferma_libro/app.py:1176 src/malferma_libro/app.py:1966
+#: src/malferma_libro/shelf_ui.py:170
+msgid "Quote color"
+msgstr "צבע הציטוט"
+
+#: src/malferma_libro/region_ui.py:265 src/malferma_libro/shelf_ui.py:148 src/malferma_libro/shelf_ui.py:85
+msgid "Quotes"
+msgstr "ציטוטים"
+
+#: src/malferma_libro/app.py:1250 src/malferma_libro/app.py:2140
 msgid "Read aloud"
 msgstr "הקראה"
 
-#: src/malferma_libro/app.py:427 src/malferma_libro/app.py:443 src/malferma_libro/app.py:499 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
+#: src/malferma_libro/shelf_ui.py:168
+msgid "Read from %"
+msgstr "אחוז קריאה מזערי"
+
+#: src/malferma_libro/shelf_ui.py:169
+msgid "Read up to %"
+msgstr "אחוז קריאה מרבי"
+
+#: src/malferma_libro/app.py:451 src/malferma_libro/app.py:467 src/malferma_libro/app.py:528 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
 msgid "Reading"
 msgstr "קריאה"
 
@@ -1432,7 +1724,11 @@ msgstr "ניווט בזמן הקריאה"
 msgid "Reading percentage"
 msgstr "אחוז הקריאה"
 
-#: src/malferma_libro/mobi.py:72
+#: src/malferma_libro/stats_ui.py:110
+msgid "Reading streak, days"
+msgstr "ימי קריאה רצופים"
+
+#: src/malferma_libro/mobi.py:75
 msgid "Reading the MOBI book timed out."
 msgstr "תם הזמן שהוקצב לקריאת ספר ה־MOBI."
 
@@ -1440,59 +1736,71 @@ msgstr "תם הזמן שהוקצב לקריאת ספר ה־MOBI."
 msgid "Reading toolbar"
 msgstr "סרגל כלי הקריאה"
 
-#: src/malferma_libro/library_ui.py:19
+#: src/malferma_libro/catalog_tools.py:33 src/malferma_libro/catalog_tools.py:34 src/malferma_libro/catalog_tools.py:71
+msgid "Recent sections"
+msgstr "מדורים אחרונים"
+
+#: src/malferma_libro/library_ui.py:21
 msgid "Recently added"
 msgstr "נוספו לאחרונה"
 
-#: src/malferma_libro/library_ui.py:16
+#: src/malferma_libro/library_ui.py:18
 msgid "Recently opened"
 msgstr "נפתחו לאחרונה"
 
-#: src/malferma_libro/pagination.py:508 src/malferma_libro/pagination.py:574
+#: src/malferma_libro/pagination.py:526 src/malferma_libro/pagination.py:595
 msgid "Reference pages for the whole book"
 msgstr "עמודי ייחוס לכל הספר"
 
-#: src/malferma_libro/app.py:1444
+#: src/malferma_libro/quote_ui.py:134 src/malferma_libro/region_ui.py:237
+msgid "Remove"
+msgstr "הסרה"
+
+#: src/malferma_libro/app.py:1540
 msgid "Remove added font"
 msgstr "הסרת גופן שנוסף"
 
-#: src/malferma_libro/bookmarks_ui.py:135
+#: src/malferma_libro/bookmarks_ui.py:138
 msgid "Remove bookmark"
 msgstr "הסרת סימנייה"
 
-#: src/malferma_libro/app.py:3092
+#: src/malferma_libro/app.py:3422
 msgid "Remove catalogue"
 msgstr "הסרת קטלוג"
 
-#: src/malferma_libro/app.py:2926 src/malferma_libro/app.py:3090
+#: src/malferma_libro/app.py:3246 src/malferma_libro/app.py:3420
 msgid "Remove catalogue…"
 msgstr "הסרת קטלוג…"
+
+#: src/malferma_libro/shelf_ui.py:251
+msgid "Remove shelf"
+msgstr "הסרת המדף"
 
 #: src/malferma_libro/keybindings_ui.py:57
 msgid "Reset all shortcuts"
 msgstr "איפוס כל קיצורי המקשים"
 
-#: src/malferma_libro/shortcuts.py:54
+#: src/malferma_libro/shortcuts.py:56
 msgid "Reset text size or page zoom"
 msgstr "איפוס גודל הטקסט או רמת התקריב של העמוד"
 
-#: src/malferma_libro/library_backup.py:183 src/malferma_libro/library_backup_ui.py:28
+#: src/malferma_libro/library_backup.py:202 src/malferma_libro/library_backup_ui.py:28
 msgid "Restore is only available in an empty library."
 msgstr "אפשר לשחזר רק לספרייה ריקה."
 
-#: src/malferma_libro/app.py:504 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:59
+#: src/malferma_libro/app.py:533 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Restore library from backup"
 msgstr "שחזור הספרייה מגיבוי"
 
-#: src/malferma_libro/search_ui.py:315
+#: src/malferma_libro/search_ui.py:365
 msgid "Result {number} of {count}"
 msgstr "תוצאה {number} מתוך {count}"
 
-#: src/malferma_libro/app.py:1965
+#: src/malferma_libro/app.py:2139
 msgid "Resume"
 msgstr "המשך"
 
-#: src/malferma_libro/app.py:1031 src/malferma_libro/task_ui.py:206 src/malferma_libro/task_ui.py:206
+#: src/malferma_libro/app.py:1094 src/malferma_libro/task_ui.py:221 src/malferma_libro/task_ui.py:221
 msgid "Retry"
 msgstr "ניסיון חוזר"
 
@@ -1500,39 +1808,43 @@ msgstr "ניסיון חוזר"
 msgid "Return to the position before searching"
 msgstr "חזרה למיקום שלפני החיפוש"
 
-#: src/malferma_libro/app.py:1025 src/malferma_libro/app.py:2600
+#: src/malferma_libro/app.py:1087 src/malferma_libro/app.py:2876
 msgid "Rotate left"
 msgstr "סיבוב שמאלה"
 
-#: src/malferma_libro/app.py:455
+#: src/malferma_libro/app.py:483
 msgid "Rotate page"
 msgstr "סיבוב העמוד"
 
-#: src/malferma_libro/app.py:1026 src/malferma_libro/app.py:2600
+#: src/malferma_libro/app.py:1088 src/malferma_libro/app.py:2876
 msgid "Rotate right"
 msgstr "סיבוב ימינה"
 
-#: src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/keybindings_ui.py:252 src/malferma_libro/library_backup_ui.py:32
+#: src/malferma_libro/bookmarks_ui.py:179 src/malferma_libro/bookmarks_ui.py:179 src/malferma_libro/illustration_ui.py:452 src/malferma_libro/illustration_ui.py:519 src/malferma_libro/keybindings_ui.py:252 src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/pdf_export.py:95 src/malferma_libro/quote_ui.py:128 src/malferma_libro/region_ui.py:238 src/malferma_libro/shelf_ui.py:253 src/malferma_libro/shelf_ui.py:270 src/malferma_libro/stats_ui.py:202
 msgid "Save"
 msgstr "שמירה"
 
-#: src/malferma_libro/illustration_ui.py:335 src/malferma_libro/illustration_ui.py:396
+#: src/malferma_libro/app.py:536 src/malferma_libro/pdf_export.py:92 src/malferma_libro/print_ui.py:144
+msgid "Save as PDF…"
+msgstr "שמירה כ־PDF…"
+
+#: src/malferma_libro/illustration_ui.py:453 src/malferma_libro/illustration_ui.py:517 src/malferma_libro/region_ui.py:167 src/malferma_libro/region_ui.py:188
 msgid "Save illustration…"
 msgstr "שמירת האיור…"
 
-#: src/malferma_libro/app.py:1041 src/malferma_libro/app.py:2889 src/malferma_libro/app.py:450 src/malferma_libro/app.py:451 src/malferma_libro/app.py:629 src/malferma_libro/shortcuts.py:32
+#: src/malferma_libro/app.py:1104 src/malferma_libro/app.py:3192 src/malferma_libro/app.py:475 src/malferma_libro/app.py:476 src/malferma_libro/app.py:666 src/malferma_libro/shortcuts.py:32
 msgid "Search"
 msgstr "חיפוש"
 
-#: src/malferma_libro/app.py:2918 src/malferma_libro/app.py:2919
+#: src/malferma_libro/app.py:3379
 msgid "Search all catalogues"
 msgstr "חיפוש בכל הקטלוגים"
 
-#: src/malferma_libro/app.py:2528 src/malferma_libro/app.py:2539
+#: src/malferma_libro/app.py:2801 src/malferma_libro/app.py:2815
 msgid "Search and read aloud are available for the page's text."
 msgstr "חיפוש והקראה זמינים בטקסט של העמוד."
 
-#: src/malferma_libro/app.py:2885
+#: src/malferma_libro/app.py:3188
 msgid "Search books"
 msgstr "חיפוש ספרים"
 
@@ -1540,15 +1852,15 @@ msgstr "חיפוש ספרים"
 msgid "Search button"
 msgstr "כפתור חיפוש"
 
-#: src/malferma_libro/app.py:3397 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:191
+#: src/malferma_libro/app.py:3812 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:190
 msgid "Search cancelled."
 msgstr "החיפוש בוטל."
 
-#: src/malferma_libro/app.py:2920 src/malferma_libro/app.py:2921
+#: src/malferma_libro/app.py:3379
 msgid "Search one catalogue"
 msgstr "חיפוש בקטלוג אחד"
 
-#: src/malferma_libro/app.py:1039 src/malferma_libro/app.py:2146 src/malferma_libro/search_ui.py:45
+#: src/malferma_libro/app.py:1102 src/malferma_libro/app.py:2332 src/malferma_libro/search_ui.py:45
 msgid "Search the whole book"
 msgstr "חיפוש בספר כולו"
 
@@ -1556,11 +1868,11 @@ msgstr "חיפוש בספר כולו"
 msgid "Search within the book"
 msgstr "חיפוש בתוך הספר"
 
-#: src/malferma_libro/search_ui.py:159 src/malferma_libro/search_ui.py:194
+#: src/malferma_libro/search_ui.py:158 src/malferma_libro/search_ui.py:193
 msgid "Searching the book…"
 msgstr "חיפוש בספר…"
 
-#: src/malferma_libro/app.py:3353
+#: src/malferma_libro/app.py:3768
 msgid "Searching…"
 msgstr "החיפוש מתבצע…"
 
@@ -1568,11 +1880,15 @@ msgstr "החיפוש מתבצע…"
 msgid "Section headings"
 msgstr "כותרות הסעיפים"
 
-#: src/malferma_libro/books.py:1218
+#: src/malferma_libro/books.py:1371
 msgid "Section {number}"
 msgstr "מדור {number}"
 
-#: src/malferma_libro/storage.py:766 src/malferma_libro/storage.py:788
+#: src/malferma_libro/app.py:3212
+msgid "Sections"
+msgstr "מדורים"
+
+#: src/malferma_libro/storage.py:850 src/malferma_libro/storage.py:872
 msgid "Select a book file."
 msgstr "יש לבחור קובץ ספר."
 
@@ -1580,25 +1896,37 @@ msgstr "יש לבחור קובץ ספר."
 msgid "Select a language or voice."
 msgstr "יש לבחור שפה או קול."
 
-#: src/malferma_libro/djvu.py:53
+#: src/malferma_libro/djvu.py:52
 msgid "Select a regular DjVu file"
 msgstr "יש לבחור קובץ DjVu רגיל"
 
-#: src/malferma_libro/pdf.py:70
+#: src/malferma_libro/pdf.py:72
 msgid "Select a regular PDF file"
 msgstr "יש לבחור קובץ PDF רגיל"
 
-#: src/malferma_libro/app.py:1259
+#: src/malferma_libro/app.py:1340
 msgid "Select all"
 msgstr "בחירת הכול"
 
-#: src/malferma_libro/app.py:1419
+#: src/malferma_libro/quote_ui.py:93 src/malferma_libro/region_ui.py:153
+msgid "Select up to 16,000 characters"
+msgstr "אפשר לבחור עד 16,000 תווים"
+
+#: src/malferma_libro/quote_ui.py:89
+msgid "Selection overlaps a quote"
+msgstr "הבחירה חופפת לציטוט"
+
+#: src/malferma_libro/app.py:1515
 msgid "Sepia"
 msgstr "ספיה"
 
-#: src/malferma_libro/app.py:1356 src/malferma_libro/app.py:1362 src/malferma_libro/app.py:507 src/malferma_libro/shortcuts.py:34
+#: src/malferma_libro/app.py:1452 src/malferma_libro/app.py:1458 src/malferma_libro/app.py:540 src/malferma_libro/print_ui.py:228 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "הגדרות"
+
+#: src/malferma_libro/shelf_ui.py:95
+msgid "Short · ≤ 150 pp."
+msgstr "עד 150 עמודים"
 
 #: src/malferma_libro/keybindings_ui.py:189
 msgid "Shortcut already assigned: {action}"
@@ -1608,7 +1936,11 @@ msgstr "קיצור המקשים כבר הוקצה: {action}"
 msgid "Show and focus the top bar"
 msgstr "הצגת הסרגל העליון והעברת המיקוד אליו"
 
-#: src/malferma_libro/search_ui.py:221
+#: src/malferma_libro/shelf_ui.py:84
+msgid "Show shelves"
+msgstr "הצגת מדפים"
+
+#: src/malferma_libro/search_ui.py:262
 msgid "Showing the first {count} matches. Refine your search."
 msgstr "מוצגות {count} ההתאמות הראשונות. יש למקד את החיפוש."
 
@@ -1616,27 +1948,43 @@ msgstr "מוצגות {count} ההתאמות הראשונות. יש למקד את
 msgid "Sidebar width, px"
 msgstr "רוחב סרגל הצד בפיקסלים"
 
+#: src/malferma_libro/app.py:539 src/malferma_libro/reader_preferences.py:121 src/malferma_libro/sleep_timer.py:143 src/malferma_libro/sleep_timer.py:43 src/malferma_libro/sleep_timer.py:61 src/malferma_libro/sleep_timer.py:91
+msgid "Sleep timer"
+msgstr "טיימר שינה"
+
+#: src/malferma_libro/sleep_timer.py:132
+msgid "Sleep timer finished"
+msgstr "הזמן תם"
+
 #: src/malferma_libro/reader_preferences.py:77
 msgid "Slow"
 msgstr "איטית"
+
+#: src/malferma_libro/shelf_ui.py:154
+msgid "Smart shelf"
+msgstr "מדף חכם"
+
+#: src/malferma_libro/shelf_ui.py:126
+msgid "Smart shelves"
+msgstr "מדפים חכמים"
 
 #: src/malferma_libro/reader_preferences.py:77
 msgid "Smooth"
 msgstr "חלקה"
 
-#: src/malferma_libro/app.py:976
+#: src/malferma_libro/app.py:1038
 msgid "Some books could not be opened"
 msgstr "לא ניתן לפתוח חלק מהספרים"
 
-#: src/malferma_libro/app.py:1503
+#: src/malferma_libro/app.py:1609
 msgid "Speed, %"
 msgstr "מהירות, %"
 
-#: src/malferma_libro/auto_scroll_ui.py:20
+#: src/malferma_libro/auto_scroll_ui.py:24
 msgid "Speed, px/s"
 msgstr "מהירות בפיקסלים לשנייה"
 
-#: src/malferma_libro/auto_scroll_ui.py:31 src/malferma_libro/auto_scroll_ui.py:78
+#: src/malferma_libro/auto_scroll_ui.py:35 src/malferma_libro/auto_scroll_ui.py:88
 msgid "Start auto-scroll"
 msgstr "התחלת גלילה אוטומטית"
 
@@ -1648,43 +1996,51 @@ msgstr "תחילת הספר"
 msgid "Start of chapter or page"
 msgstr "תחילת הפרק או העמוד"
 
-#: src/malferma_libro/shortcuts.py:64
+#: src/malferma_libro/shortcuts.py:66
 msgid "Start, pause or resume narration"
 msgstr "התחלה, השהיה או המשך של ההקראה"
 
-#: src/malferma_libro/app.py:1177 src/malferma_libro/narration_ui.py:262
+#: src/malferma_libro/shelf_ui.py:168
+msgid "Status"
+msgstr "מצב"
+
+#: src/malferma_libro/app.py:1251 src/malferma_libro/narration_ui.py:262
 msgid "Stop"
 msgstr "עצירה"
 
-#: src/malferma_libro/shortcuts.py:65
+#: src/malferma_libro/shortcuts.py:67
 msgid "Stop narration"
 msgstr "עצירת ההקראה"
 
-#: src/malferma_libro/books.py:1359
+#: src/malferma_libro/sleep_timer.py:201
+msgid "Stops narration and auto-scroll."
+msgstr "עוצר את ההקראה ואת הגלילה האוטומטית."
+
+#: src/malferma_libro/books.py:1512
 msgid "Supported formats: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, and CBZ"
 msgstr "נתמכים EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown ו־CBZ"
 
-#: src/malferma_libro/books.py:703
+#: src/malferma_libro/books.py:829
 msgid "Symbolic links are not allowed in book archives"
 msgstr "קישורים סמליים אסורים בארכיון הספר"
 
-#: src/malferma_libro/app.py:1371 src/malferma_libro/appearance.py:21
+#: src/malferma_libro/app.py:1467 src/malferma_libro/appearance.py:21
 msgid "System"
 msgstr "לפי המערכת"
 
-#: src/malferma_libro/app.py:1447
+#: src/malferma_libro/app.py:1549
 msgid "TTF and OTF fonts are saved for this reader only."
 msgstr "גופני TTF ו־OTF נשמרים ליישום הקריאה הזה בלבד."
 
-#: src/malferma_libro/books.py:1378
+#: src/malferma_libro/books.py:1531
 msgid "TXT files must use UTF-8 or Windows-1251 encoding"
 msgstr "קובץ TXT חייב להיות בקידוד UTF-8 או Windows-1251"
 
-#: src/malferma_libro/app.py:1464
+#: src/malferma_libro/app.py:1573
 msgid "Text contrast, %"
 msgstr "ניגודיות הטקסט באחוזים"
 
-#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1453
+#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1555
 msgid "Text size"
 msgstr "גודל הטקסט"
 
@@ -1696,107 +2052,107 @@ msgstr "הטקסט להקראה חייב להיות מחרוזת."
 msgid "The CBZ archive contains no supported images."
 msgstr "ארכיון CBZ אינו מכיל תמונות נתמכות."
 
-#: src/malferma_libro/books.py:190
+#: src/malferma_libro/books.py:198
 msgid "The CBZ archive exceeds the permitted size (512 MiB)"
 msgstr "ארכיון CBZ חורג מהגודל המותר (512 MiB)"
 
-#: src/malferma_libro/djvu.py:77
+#: src/malferma_libro/djvu.py:76
 msgid "The DjVu document structure is too complex"
 msgstr "מבנה מסמך ה־DjVu מורכב מדי"
 
-#: src/malferma_libro/djvu.py:156
+#: src/malferma_libro/djvu.py:151
 msgid "The DjVu file exceeds the 64 MiB size limit"
 msgstr "קובץ ה־DjVu חורג מהגודל המותר של 64 MiB"
 
-#: src/malferma_libro/djvu.py:55
+#: src/malferma_libro/djvu.py:54
 msgid "The DjVu file is empty or exceeds the 64 MiB size limit"
 msgstr "קובץ ה־DjVu ריק או חורג מהגודל המותר של 64 MiB"
 
-#: src/malferma_libro/djvu.py:65 src/malferma_libro/djvu.py:87 src/malferma_libro/djvu.py:93
+#: src/malferma_libro/djvu.py:64 src/malferma_libro/djvu.py:86 src/malferma_libro/djvu.py:92
 msgid "The DjVu file structure is damaged"
 msgstr "מבנה קובץ ה־DjVu פגום"
 
-#: src/malferma_libro/djvu.py:284
+#: src/malferma_libro/djvu.py:281
 msgid "The DjVu must contain between 1 and {max_pages} pages"
 msgstr "מספר העמודים ב־DjVu חייב להיות בין 1 ל־{max_pages}"
 
-#: src/malferma_libro/djvu.py:82
+#: src/malferma_libro/djvu.py:81
 msgid "The DjVu must contain no more than {max_pages} pages"
 msgstr "מספר העמודים ב־DjVu לא יכול לעלות על {max_pages}"
 
-#: src/malferma_libro/djvu.py:184
+#: src/malferma_libro/djvu.py:179
 msgid "The DjVu page data exceeds the size limit"
 msgstr "נתוני עמוד ה־DjVu חורגים מהגודל המותר"
 
-#: src/malferma_libro/djvu.py:110 src/malferma_libro/djvu.py:115
+#: src/malferma_libro/djvu.py:109 src/malferma_libro/djvu.py:114
 msgid "The DjVu page directory is damaged"
 msgstr "אינדקס עמודי ה־DjVu פגום"
 
-#: src/malferma_libro/djvu.py:181
+#: src/malferma_libro/djvu.py:176
 msgid "The DjVu page image exceeds the size limit"
 msgstr "תמונת עמוד ה־DjVu חורגת מהגודל המותר"
 
-#: src/malferma_libro/djvu.py:129
+#: src/malferma_libro/djvu.py:128
 msgid "The DjVu page structure is damaged"
 msgstr "מבנה עמוד ה־DjVu פגום"
 
-#: src/malferma_libro/djvu.py:357
+#: src/malferma_libro/djvu.py:390
 msgid "The DjVu page width must be a positive integer"
 msgstr "רוחב עמוד ה־DjVu חייב להיות מספר שלם חיובי"
 
-#: src/malferma_libro/djvu.py:244
+#: src/malferma_libro/djvu.py:239
 msgid "The DjVu processor produced an invalid page image"
 msgstr "מעבד ה־DjVu יצר תמונת עמוד לא חוקית"
 
-#: src/malferma_libro/books.py:916
+#: src/malferma_libro/books.py:1042
 msgid "The EPUB chapter order refers to a missing file"
 msgstr "סדר הפרקים ב־EPUB מפנה לקובץ חסר"
 
-#: src/malferma_libro/books.py:832
+#: src/malferma_libro/books.py:958
 msgid "The EPUB contains no book description"
 msgstr "קובץ ה־EPUB אינו מכיל תיאור של הספר"
 
-#: src/malferma_libro/books.py:837
+#: src/malferma_libro/books.py:963
 msgid "The EPUB is missing metadata, a file manifest, or the chapter order"
 msgstr "ב־EPUB חסרים מטא־נתונים, רשימת קבצים או סדר הפרקים"
 
-#: src/malferma_libro/books.py:1276
+#: src/malferma_libro/books.py:1429
 msgid "The FB2 contains no readable text"
 msgstr "קובץ ה־FB2 אינו מכיל טקסט זמין"
 
-#: src/malferma_libro/pdf.py:117
+#: src/malferma_libro/pdf.py:113
 msgid "The PDF author has disabled text extraction for this document"
 msgstr "מחבר ה־PDF אסר חילוץ טקסט מהמסמך הזה"
 
-#: src/malferma_libro/pdf.py:72
+#: src/malferma_libro/pdf.py:74
 msgid "The PDF file is empty or exceeds the 64 MiB size limit"
 msgstr "קובץ ה־PDF ריק או חורג מהגודל המותר של 64 MiB"
 
-#: src/malferma_libro/pdf.py:114
+#: src/malferma_libro/pdf.py:110
 msgid "The PDF is password protected. Open an unencrypted copy of the book."
 msgstr "קובץ ה־PDF מוגן בסיסמה. יש לפתוח עותק לא מוצפן של הספר."
 
-#: src/malferma_libro/pdf.py:176
+#: src/malferma_libro/pdf.py:173
 msgid "The PDF must contain between 1 and {max_pages} pages"
 msgstr "מספר העמודים ב־PDF חייב להיות בין 1 ל־{max_pages}"
 
-#: src/malferma_libro/pdf.py:120
+#: src/malferma_libro/pdf.py:116
 msgid "The PDF page data exceeds the size limit"
 msgstr "נתוני עמוד ה־PDF חורגים מהגודל המותר"
 
-#: src/malferma_libro/pdf.py:307
+#: src/malferma_libro/pdf.py:340
 msgid "The PDF page image exceeds the size limit"
 msgstr "תמונת עמוד ה־PDF חורגת מהגודל המותר"
 
-#: src/malferma_libro/pdf.py:264
+#: src/malferma_libro/pdf.py:297
 msgid "The PDF page width must be a positive integer"
 msgstr "רוחב עמוד ה־PDF חייב להיות מספר שלם חיובי"
 
-#: src/malferma_libro/pdf.py:296
+#: src/malferma_libro/pdf.py:329
 msgid "The PDF processor did not produce a page image"
 msgstr "מעבד ה־PDF לא יצר תמונת עמוד"
 
-#: src/malferma_libro/pdf.py:300
+#: src/malferma_libro/pdf.py:333
 msgid "The PDF processor produced an invalid image"
 msgstr "מעבד ה־PDF יצר תמונה לא חוקית"
 
@@ -1804,7 +2160,7 @@ msgstr "מעבד ה־PDF יצר תמונה לא חוקית"
 msgid "The Piper voice files failed verification."
 msgstr "קובצי הקול של Piper לא עברו את האימות."
 
-#: src/malferma_libro/books.py:1380
+#: src/malferma_libro/books.py:1533
 msgid "The TXT file contains binary data"
 msgstr "קובץ ה־TXT מכיל נתונים בינריים"
 
@@ -1812,7 +2168,7 @@ msgstr "קובץ ה־TXT מכיל נתונים בינריים"
 msgid "The address contains invalid characters."
 msgstr "הכתובת מכילה תווים לא חוקיים."
 
-#: src/malferma_libro/books.py:1369 src/malferma_libro/books.py:191 src/malferma_libro/markup.py:74 src/malferma_libro/markup.py:78
+#: src/malferma_libro/books.py:1522 src/malferma_libro/books.py:199 src/malferma_libro/markup.py:75 src/malferma_libro/markup.py:79
 msgid "The book exceeds the size limit (64 MiB)"
 msgstr "הספר חורג מהגודל המותר (64 MiB)"
 
@@ -1820,27 +2176,27 @@ msgstr "הספר חורג מהגודל המותר (64 MiB)"
 msgid "The book exceeds the size limit."
 msgstr "הספר חורג מהגודל המותר."
 
-#: src/malferma_libro/library_ui.py:350
+#: src/malferma_libro/library_ui.py:367
 msgid "The book is already in the library"
 msgstr "הספר כבר בספרייה"
 
-#: src/malferma_libro/books.py:715
+#: src/malferma_libro/books.py:841
 msgid "The book is missing a file: {name}"
 msgstr "בספר חסר קובץ: {name}"
 
-#: src/malferma_libro/app.py:3463 src/malferma_libro/app.py:910
+#: src/malferma_libro/app.py:3879 src/malferma_libro/app.py:972
 msgid "The book is ready to read in your library."
 msgstr "הספר מוכן לקריאה בספרייה."
 
-#: src/malferma_libro/storage.py:456 src/malferma_libro/storage.py:476
+#: src/malferma_libro/storage.py:504 src/malferma_libro/storage.py:524
 msgid "The book list and settings were restored from the latest backup."
 msgstr "רשימת הספרים וההגדרות שוחזרו מהגיבוי האחרון."
 
-#: src/malferma_libro/books.py:1179 src/malferma_libro/books.py:895 src/malferma_libro/markup.py:121 src/malferma_libro/markup.py:242 src/malferma_libro/markup.py:415 src/malferma_libro/markup.py:470
+#: src/malferma_libro/books.py:1021 src/malferma_libro/books.py:1330 src/malferma_libro/markup.py:122 src/malferma_libro/markup.py:251 src/malferma_libro/markup.py:580 src/malferma_libro/markup.py:657 src/malferma_libro/printing.py:160
 msgid "The book text exceeds the size limit"
 msgstr "טקסט הספר חורג מהגודל המותר"
 
-#: src/malferma_libro/library_ui.py:351
+#: src/malferma_libro/library_ui.py:368
 msgid "The book “{title}” has already been added. Your saved bookmarks and reading position will be used."
 msgstr "הספר „{title}” כבר נוסף. ייעשה שימוש בסימניות ובמיקום הקריאה שנשמרו."
 
@@ -1848,7 +2204,7 @@ msgstr "הספר „{title}” כבר נוסף. ייעשה שימוש בסימנ
 msgid "The bookmark is no longer available."
 msgstr "הסימנייה אינה זמינה עוד."
 
-#: src/malferma_libro/storage.py:285
+#: src/malferma_libro/storage.py:325
 msgid "The catalog address must begin with http:// or https:// and contain no password."
 msgstr "כתובת הקטלוג חייבת להתחיל ב־http:// או ב־https:// ולא להכיל סיסמה."
 
@@ -1864,47 +2220,47 @@ msgstr "הקטלוג דורש פרמטרים נוספים לחיפוש."
 msgid "The chunk size must be positive."
 msgstr "גודל המקטע חייב להיות חיובי."
 
-#: src/malferma_libro/markup.py:373
+#: src/malferma_libro/markup.py:484
 msgid "The file contains no readable text."
 msgstr "הקובץ אינו מכיל טקסט קריא."
 
-#: src/malferma_libro/djvu.py:62
+#: src/malferma_libro/djvu.py:61
 msgid "The file is not a DjVu document"
 msgstr "הקובץ אינו מסמך DjVu"
 
-#: src/malferma_libro/books.py:1125
+#: src/malferma_libro/books.py:1276
 msgid "The file is not an FB2 book"
 msgstr "הקובץ אינו ספר FB2"
 
-#: src/malferma_libro/storage.py:453 src/malferma_libro/storage.py:468
+#: src/malferma_libro/storage.py:501 src/malferma_libro/storage.py:516
 msgid "The library file is damaged. The original file was preserved: {preserved}"
 msgstr "קובץ הספרייה פגום. הקובץ המקורי נשמר: {preserved}"
 
-#: src/malferma_libro/storage.py:294
+#: src/malferma_libro/storage.py:334
 msgid "The library was created with a newer version of the application. Please update the application."
 msgstr "הספרייה נוצרה בגרסה חדשה יותר של התוכנית. יש לעדכן את היישום."
 
-#: src/malferma_libro/markup.py:119
+#: src/malferma_libro/markup.py:120
 msgid "The markup file contains binary data."
 msgstr "קובץ הסימון מכיל נתונים בינריים."
 
-#: src/malferma_libro/books.py:472 src/malferma_libro/markup.py:43
+#: src/malferma_libro/books.py:495 src/malferma_libro/markup.py:44
 msgid "The markup file is too complex."
 msgstr "קובץ הסימון מורכב מדי."
 
-#: src/malferma_libro/bookmarks_ui.py:222
+#: src/malferma_libro/bookmarks_ui.py:225
 msgid "The note is too long: maximum {limit} characters."
 msgstr "ההערה ארוכה מדי: עד {limit} תווים."
 
-#: src/malferma_libro/storage.py:214
+#: src/malferma_libro/storage.py:236
 msgid "The position in the book must be a nonnegative integer."
 msgstr "המיקום בספר חייב להיות מספר שלם שאינו שלילי."
 
-#: src/malferma_libro/app.py:1448
+#: src/malferma_libro/app.py:1550
 msgid "The quick brown fox jumps over the lazy dog."
 msgstr "השועל החום הזריז קופץ מעל הכלב העצלן."
 
-#: src/malferma_libro/storage.py:362
+#: src/malferma_libro/storage.py:410
 msgid "The read-aloud language “{language}” is no longer supported. Automatic language detection has been selected."
 msgstr "שפת ההקראה „{language}” אינה נתמכת עוד. נבחר זיהוי שפה אוטומטי."
 
@@ -1936,19 +2292,19 @@ msgstr "השרת החזיר קובץ מסוג לא נתמך."
 msgid "The server sent an incomplete file."
 msgstr "השרת העביר קובץ לא שלם."
 
-#: src/malferma_libro/books.py:1300 src/malferma_libro/books.py:1364 src/malferma_libro/mobi.py:39
+#: src/malferma_libro/books.py:1453 src/malferma_libro/books.py:1517 src/malferma_libro/mobi.py:39
 msgid "The specified path is not a file"
 msgstr "הנתיב שצוין אינו קובץ"
 
-#: src/malferma_libro/books.py:1383
+#: src/malferma_libro/books.py:1536
 msgid "The text file is empty"
 msgstr "קובץ הטקסט ריק"
 
-#: src/malferma_libro/books.py:708
+#: src/malferma_libro/books.py:834
 msgid "The uncompressed book exceeds the size limit"
 msgstr "גודל הספר לאחר חילוץ חורג מהמגבלה המותרת"
 
-#: src/malferma_libro/app.py:3194
+#: src/malferma_libro/app.py:3531
 msgid "There are no books in this section."
 msgstr "אין ספרים במדור הזה."
 
@@ -1960,7 +2316,7 @@ msgstr "ספר ה־MOBI הזה מוגן באמצעות DRM."
 msgid "This book format is not supported."
 msgstr "פורמט הספר הזה אינו נתמך."
 
-#: src/malferma_libro/storage.py:1012
+#: src/malferma_libro/storage.py:1113
 msgid "This catalog has already been added."
 msgstr "הקטלוג הזה כבר נוסף."
 
@@ -1972,19 +2328,27 @@ msgstr "הקטלוג אינו מציע חיפוש OPDS."
 msgid "This file is not a MOBI book."
 msgstr "קובץ זה אינו ספר MOBI."
 
-#: src/malferma_libro/app.py:1933
-msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
-msgstr "אין בעמוד הזה טקסט זמין להקראה. זיהוי טקסט בסריקות עדיין אינו נתמך."
-
-#: src/malferma_libro/app.py:2529 src/malferma_libro/app.py:2540
-msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
-msgstr "לעמוד אין שכבת טקסט. ניתן לצפות בסריקה; OCR עדיין אינו נתמך."
+#: src/malferma_libro/stats_ui.py:92
+msgid "This month"
+msgstr "החודש"
 
 #: src/malferma_libro/keybindings_ui.py:169
 msgid "This shortcut is reserved by the system."
 msgstr "קיצור מקשים זה שמור למערכת."
 
-#: src/malferma_libro/library_ui.py:48
+#: src/malferma_libro/stats_ui.py:92
+msgid "This week"
+msgstr "השבוע"
+
+#: src/malferma_libro/stats_ui.py:92
+msgid "This year"
+msgstr "השנה"
+
+#: src/malferma_libro/shelf_ui.py:166
+msgid "Title contains"
+msgstr "הכותרת מכילה"
+
+#: src/malferma_libro/library_ui.py:50
 msgid "Title or author"
 msgstr "כותרת או מחבר"
 
@@ -1992,15 +2356,15 @@ msgstr "כותרת או מחבר"
 msgid "To play the read-aloud audio, install paplay or aplay."
 msgstr "להשמעת ההקראה, יש להתקין את paplay או aplay."
 
-#: src/malferma_libro/djvu.py:39
+#: src/malferma_libro/djvu.py:38
 msgid "To read DjVu, install the djvulibre-bin package: sudo apt install djvulibre-bin."
 msgstr "לקריאת DjVu יש להתקין את החבילה djvulibre-bin: sudo apt install djvulibre-bin."
 
-#: src/malferma_libro/markup.py:421
+#: src/malferma_libro/markup.py:587
 msgid "To read Markdown, install the python3-markdown-it package."
 msgstr "לקריאת Markdown, יש להתקין את החבילה python3-markdown-it."
 
-#: src/malferma_libro/pdf.py:45
+#: src/malferma_libro/pdf.py:47
 msgid "To read PDF, install the poppler-utils package: sudo apt install poppler-utils."
 msgstr "לקריאת PDF יש להתקין את החבילה poppler-utils: sudo apt install poppler-utils."
 
@@ -2008,11 +2372,15 @@ msgstr "לקריאת PDF יש להתקין את החבילה poppler-utils: sudo
 msgid "To read aloud, install Piper by following the instructions in the user guide."
 msgstr "להקראה, יש להתקין את Piper לפי ההוראות במדריך למשתמש."
 
-#: src/malferma_libro/books.py:685
+#: src/malferma_libro/stats_ui.py:92
+msgid "Today"
+msgstr "היום"
+
+#: src/malferma_libro/books.py:811
 msgid "Too many files in the book archive"
 msgstr "יותר מדי קבצים בארכיון הספר"
 
-#: src/malferma_libro/app.py:1470
+#: src/malferma_libro/app.py:1579
 msgid "Toolbar rotation direction"
 msgstr "כיוון הסיבוב של הכפתור בסרגל הכלים"
 
@@ -2020,11 +2388,11 @@ msgstr "כיוון הסיבוב של הכפתור בסרגל הכלים"
 msgid "Top bar height, px"
 msgstr "גובה הסרגל העליון בפיקסלים"
 
-#: src/malferma_libro/task_ui.py:219
+#: src/malferma_libro/task_ui.py:234
 msgid "Try another format"
 msgstr "לנסות פורמט אחר"
 
-#: src/malferma_libro/app.py:1930
+#: src/malferma_libro/app.py:2104
 msgid "Try loading the page again."
 msgstr "יש לנסות לטעון את העמוד שוב."
 
@@ -2032,11 +2400,11 @@ msgstr "יש לנסות לטעון את העמוד שוב."
 msgid "Two pages"
 msgstr "שני עמודים"
 
-#: src/malferma_libro/library_ui.py:201
+#: src/malferma_libro/library_ui.py:207
 msgid "Unknown author"
 msgstr "המחבר לא צוין"
 
-#: src/malferma_libro/library_backup.py:162 src/malferma_libro/storage.py:296
+#: src/malferma_libro/library_backup.py:180 src/malferma_libro/storage.py:336
 msgid "Unknown library file version."
 msgstr "גרסה לא מוכרת של קובץ הספרייה."
 
@@ -2044,19 +2412,23 @@ msgstr "גרסה לא מוכרת של קובץ הספרייה."
 msgid "Unknown narration language: {language}."
 msgstr "שפת ההקראה אינה מוכרת: {language}."
 
-#: src/malferma_libro/djvu.py:107
+#: src/malferma_libro/catalog_tools.py:60
+msgid "Unpin catalogue"
+msgstr "ביטול הצמדת קטלוג"
+
+#: src/malferma_libro/djvu.py:106
 msgid "Unsupported DjVu directory version"
 msgstr "גרסה לא נתמכת של אינדקס DjVu"
 
-#: src/malferma_libro/djvu.py:96
+#: src/malferma_libro/djvu.py:95
 msgid "Unsupported DjVu document structure"
 msgstr "מבנה מסמך DjVu לא נתמך"
 
-#: src/malferma_libro/djvu.py:68
+#: src/malferma_libro/djvu.py:67
 msgid "Unsupported DjVu document type"
 msgstr "סוג מסמך DjVu לא נתמך"
 
-#: src/malferma_libro/books.py:919
+#: src/malferma_libro/books.py:1045
 msgid "Unsupported EPUB chapter format: {media}"
 msgstr "פורמט פרק EPUB לא נתמך: {media}"
 
@@ -2068,13 +2440,21 @@ msgstr "ללא כותרת"
 msgid "Use Ctrl, Alt or a function key."
 msgstr "יש להשתמש ב־Ctrl, ב־Alt או במקש פונקציה."
 
-#: src/malferma_libro/reader_preferences.py:168
+#: src/malferma_libro/reader_preferences.py:169
 msgid "Use theme background"
 msgstr "שימוש ברקע של ערכת הנושא"
 
-#: src/malferma_libro/app.py:508 src/malferma_libro/app.py:685 src/malferma_libro/app.py:706 src/malferma_libro/shortcuts.py:43
+#: src/malferma_libro/app.py:541 src/malferma_libro/app.py:722 src/malferma_libro/app.py:743 src/malferma_libro/shortcuts.py:43
 msgid "User guide"
 msgstr "מדריך למשתמש"
+
+#: src/malferma_libro/print_ui.py:236
+msgid "Vector"
+msgstr "הדפסה וקטורית"
+
+#: src/malferma_libro/quote_ui.py:13
+msgid "Violet"
+msgstr "סגול"
 
 #: src/malferma_libro/narration_ui.py:47
 msgid "Voice"
@@ -2092,35 +2472,47 @@ msgstr "מודל הקול אינו מותקן"
 msgid "Voice ready: {voice}"
 msgstr "הקול מוכן: {voice}"
 
-#: src/malferma_libro/app.py:1930
+#: src/malferma_libro/app.py:2104
 msgid "Wait for the page to load."
 msgstr "יש להמתין לטעינת העמוד."
 
-#: src/malferma_libro/task_ui.py:108 src/malferma_libro/task_ui.py:149
+#: src/malferma_libro/task_ui.py:111 src/malferma_libro/task_ui.py:152
 msgid "Waiting for data…"
 msgstr "ממתין לנתונים…"
 
-#: src/malferma_libro/app.py:1414
+#: src/malferma_libro/app.py:1510
 msgid "Window appearance"
 msgstr "מראה החלון"
+
+#: src/malferma_libro/shelf_ui.py:171 src/malferma_libro/shelf_ui.py:97
+msgid "With notes"
+msgstr "עם הערות"
+
+#: src/malferma_libro/shelf_ui.py:96
+msgid "With quotes"
+msgstr "עם ציטוטים"
 
 #: src/malferma_libro/xmlutil.py:30
 msgid "XML nesting is too deep"
 msgstr "עומק קינון ה־XML גדול מדי"
 
-#: src/malferma_libro/app.py:1366
+#: src/malferma_libro/quote_ui.py:13
+msgid "Yellow"
+msgstr "צהוב"
+
+#: src/malferma_libro/app.py:1462
 msgid "Your desktop environment controls system fonts, scaling, and window buttons. Widgets use libadwaita."
 msgstr "גופני המערכת, קנה המידה וכפתורי החלון נקבעים בסביבת שולחן העבודה. רכיבי הממשק משתמשים ב־libadwaita."
 
-#: src/malferma_libro/library_ui.py:36
+#: src/malferma_libro/library_ui.py:38
 msgid "Your library"
 msgstr "הספרייה שלך"
 
-#: src/malferma_libro/illustration_ui.py:339
+#: src/malferma_libro/illustration_ui.py:470 src/malferma_libro/print_ui.py:132
 msgid "Zoom in"
 msgstr "הגדלה"
 
-#: src/malferma_libro/illustration_ui.py:338
+#: src/malferma_libro/illustration_ui.py:469 src/malferma_libro/print_ui.py:130
 msgid "Zoom out"
 msgstr "הקטנה"
 
@@ -2128,7 +2520,7 @@ msgstr "הקטנה"
 msgid "too many XML elements"
 msgstr "יותר מדי רכיבי XML"
 
-#: src/malferma_libro/books.py:919
+#: src/malferma_libro/books.py:1045
 msgid "unspecified"
 msgstr "לא צוין"
 
@@ -2136,45 +2528,51 @@ msgstr "לא צוין"
 msgid "{APP_NAME} {__version__} — EPUB, MOBI, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ reader\n\nUsage: malferma-libro [OPTIONS] [--] [FILE ...]\n\n  -h, --help       Show this help without starting the graphical interface\n      --manual     Print the full manual for the locale (English fallback)\n      --manual=CODE Manual language: ru, en, de or uk\n      --license    Print the full GNU GPL v3 license text in the terminal\n      --version    Print application name and version\n      --           Treat all following arguments as filenames\n\nExamples:\n  malferma-libro \"Book with spaces.epub\" \"Another book.fb2\"\n  malferma-libro -- -book.txt\n  malferma-libro --manual\n  malferma-libro --manual=en\n\nThe manual is also available in the application menu, with F1 by default,\nand in man malferma-libro.\n"
 msgstr "{APP_NAME} {__version__} — EPUB, MOBI, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ reader\n\nUsage: malferma-libro [OPTIONS] [--] [FILE ...]\n\n  -h, --help       Show this help without starting the graphical interface\n      --manual     Print the full manual for the locale (English fallback)\n      --manual=CODE Manual language: ru, en, de or uk\n      --license    Print the full GNU GPL v3 license text in the terminal\n      --version    Print application name and version\n      --           Treat all following arguments as filenames\n\nExamples:\n  malferma-libro \"Book with spaces.epub\" \"Another book.fb2\"\n  malferma-libro -- -book.txt\n  malferma-libro --manual\n  malferma-libro --manual=en\n\nThe manual is also available in the application menu, with F1 by default,\nand in man malferma-libro.\n"
 
-#: src/malferma_libro/bookmarks_ui.py:195
+#: src/malferma_libro/bookmarks_ui.py:198
 msgid "{count} of {limit} characters"
 msgstr "{count} מתוך {limit} תווים"
 
-#: src/malferma_libro/books.py:243 src/malferma_libro/books.py:249 src/malferma_libro/markup.py:138
+#: src/malferma_libro/books.py:251 src/malferma_libro/books.py:257 src/malferma_libro/markup.py:139
 msgid "{label}: DTD and XML entity declarations are not allowed"
 msgstr "{label}: הצהרות DTD וישויות XML אסורות"
 
-#: src/malferma_libro/books.py:627
+#: src/malferma_libro/books.py:700
 msgid "{label}: DTD declarations are not allowed"
 msgstr "{label}: הצהרות DTD אסורות"
 
-#: src/malferma_libro/books.py:638
+#: src/malferma_libro/books.py:711
 msgid "{label}: could not read the EPUB text"
 msgstr "{label}: לא ניתן לקרוא את טקסט ה־EPUB"
 
-#: src/malferma_libro/markup.py:117 src/malferma_libro/markup.py:371 src/malferma_libro/markup.py:468
+#: src/malferma_libro/markup.py:118 src/malferma_libro/markup.py:482 src/malferma_libro/markup.py:655
 msgid "{label}: could not read the text."
 msgstr "{label}: לא ניתן לקרוא את הטקסט."
 
-#: src/malferma_libro/books.py:624
+#: src/malferma_libro/books.py:697
 msgid "{label}: entity declarations are not allowed"
 msgstr "{label}: הצהרות על ישויות אסורות"
 
-#: src/malferma_libro/books.py:255
+#: src/malferma_libro/books.py:263
 msgid "{label}: malformed XML"
 msgstr "{label}: XML פגום"
 
-#: src/malferma_libro/books.py:237
+#: src/malferma_libro/books.py:245
 msgid "{label}: the XML exceeds the size limit"
 msgstr "{label}: ה־XML חורג מהגודל המותר"
 
-#: src/malferma_libro/app.py:2860 src/malferma_libro/library_ui.py:138 src/malferma_libro/library_ui.py:209
+#: src/malferma_libro/app.py:3163 src/malferma_libro/library_ui.py:143 src/malferma_libro/library_ui.py:215
 msgid "{percent}% read"
 msgstr "נקראו {percent}%"
 
-#: src/malferma_libro/bookmarks_ui.py:98 src/malferma_libro/shortcuts.py:62
+#: src/malferma_libro/bookmarks_ui.py:99 src/malferma_libro/shortcuts.py:64
 msgid "＋ Bookmark"
 msgstr "＋ סימנייה"
 
 #~ msgid "Recent"
 #~ msgstr "אחרונים"
+
+#~ msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
+#~ msgstr "אין בעמוד הזה טקסט זמין להקראה. זיהוי טקסט בסריקות עדיין אינו נתמך."
+
+#~ msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
+#~ msgstr "לעמוד אין שכבת טקסט. ניתן לצפות בסריקה; OCR עדיין אינו נתמך."

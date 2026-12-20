@@ -171,8 +171,7 @@ Ctrl+F opens search for the current section:
 - In PDF and DjVu, search checks the pages' text layers one at a time.
   It does not generate images of every page or perform OCR. A match opens
   in the page-text panel; it is not a highlighted region on the scanned image.
-- CBZ contains page images without a text layer. Searching their contents
-  and OCR are not available.
+- CBZ contains page images without a text layer. Full-text search is unavailable. Drag across an area to copy or save it, or use optional Tesseract OCR.
 - Catalogs can be searched using a compatible OPDS template, or by title
   and author in a complete list of books with no pagination or sections.
 
@@ -319,8 +318,8 @@ PulseAudio or PipeWire is:
 sudo apt install python3-venv pulseaudio-utils
 piper_env="${XDG_DATA_HOME:-$HOME/.local/share}/malferma-libro/piper"
 python3 -m venv "$piper_env"
-"$piper_env/bin/python" -m pip install --upgrade "pip>=26.2"
-"$piper_env/bin/python" -m pip install "piper-tts==1.8.0"
+"$piper_env/bin/python" -m pip install --upgrade "pip>=26.3.1"
+"$piper_env/bin/python" -m pip install "piper-tts==1.9.2"
 ```
 
 The application discovers this environment automatically with the default
@@ -719,3 +718,15 @@ Book font preferences list the installed font families and support search. Add f
 ## Auto-scroll
 
 In continuous text mode, open Auto-scroll, set the speed in pixels per second and select Start. Use the same menu to pause. DRM-free MOBI requires libmobi-tools.
+
+## Reading tools in 0.8
+
+Use the sidebar in My Books to filter by smart shelf or collection. Click the star to mark a favorite. Pin a catalog in the online library to keep it near the top.
+
+Select a passage and choose a color. In Quotes, search your notes and open a match to return to the book. PDF and DjVu need a text layer for text selection. Drag a rectangle in PDF, DjVu or CBZ to save a PNG or recognize text with optional Tesseract and language data.
+
+Set a daily goal in My Statistics and select a calendar date to see its reading time. Set the sleep timer by time, page count or chapter end to stop narration and auto-scroll. Library ZIP backups include shelves, quotes, statistics and the goal.
+
+## Print and PDF
+
+Press Ctrl+P to select pages, chapters, paper, margins, type and footnotes. Save as PDF in the preview exports that layout. The main menu exports the complete book. Booklet mode arranges two pages per side. Check short-edge duplex in the printer dialog and avoid applying booklet layout twice. Print selections, illustrations, page regions and filtered quotes from their respective menus.

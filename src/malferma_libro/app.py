@@ -17,6 +17,7 @@ from .i18n import (
     configure_language, is_rtl_language, LANGUAGE_CHOICES, SPEECH_LANGUAGE_CHOICES,
     INTERFACE_LANGUAGE_CODES, SPEECH_LANGUAGE_CODES,
 )
+from .catalog_tools import CatalogToolsMixin, acquisition_key
 from .live_i18n import LocalizedText, TranslationBindings, localized as _, localized_join
 from .opds import CatalogPage, CatalogSession, download_book
 from .storage import (
@@ -30,7 +31,11 @@ from .document_position import DocumentPosition
 from .document_links_ui import DocumentLinksMixin
 from .library_backup_ui import LibraryBackupMixin
 from .library_ui import LibraryMixin
+from .region_ui import PagePicture
 from .auto_scroll_ui import AutoScrollMixin
+from .sleep_timer import SleepTimerMixin
+from .pdf_export import choose_pdf
+from .stats_ui import StatisticsMixin
 from .search_ui import SearchMixin
 from .immersive import ImmersiveMixin
 from .task_ui import TaskMixin
@@ -302,9 +307,10 @@ class _CatalogueView:
     query: str
     scope: str | None
     scroll: float
+    trail: tuple = ()
 
 
-class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, BookmarkMixin,
+class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, BookmarkMixin,
                    AccessibilityMixin, PageNumberMixin, OutlineMixin, CoverUIMixin, KeybindingsMixin, NarrationMixin,
                    KeyboardNavigationMixin, IllustrationUIMixin, ReaderPreferencesMixin, DocumentLinksMixin,
                    FontPreferencesMixin, Adw.ApplicationWindow):
@@ -504,7 +510,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         about_action = Gio.SimpleAction.new("about", None)
         about_action.connect("activate", self.show_about)
         self.add_action(about_action)
-        for name, callback in (("manual", self.show_manual), ("shortcuts", self.show_shortcuts),
+        for name, callback in (("save-pdf", lambda *_: choose_pdf(self)),
+                               ("print", self.show_print_preview), ("statistics", self.show_statistics), ("sleep-timer", self.show_sleep_timer), ("manual", self.show_manual), ("shortcuts", self.show_shortcuts),
                                ("backup-library", self.choose_backup_destination),
                                ("restore-library", self.choose_backup_source)):
             action = Gio.SimpleAction.new(name, None)
@@ -526,6 +533,10 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             (_("Restore library from backup"), "win.restore-library"),
         )))
         menu.append_section(None, translated_menu((
+            (_("Save as PDF…"), "win.save-pdf"),
+            (_("Print"), "win.print"),
+            (_("My statistics"), "win.statistics"),
+            (_("Sleep timer"), "win.sleep-timer"),
             (_("Settings"), "win.preferences"),
             (_("User guide"), "win.manual"),
             (_("Keyboard shortcuts"), "win.shortcuts"),
@@ -549,6 +560,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.speech = SpeechReader(GLib.idle_add, self.speech_state, self.speech_range, self.speech_finished,
                                    voices=self.voice_manager)
         self.speech_state(self.speech.state, "")
+        self.init_statistics()
         self.stack.connect("notify::visible-child-name", self.page_changed)
         self._style_handler = self.style_manager.connect("notify::dark", self.refresh_reader_style)
         self._style_contrast_handler = self.style_manager.connect(
@@ -857,6 +869,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         if not self._internal_navigation:
             self._navigation_serial += 1
         if self._last_page == "reader" and page != "reader":
+            self.meter.pause()
+            self.flush_statistics()
             self.finish_page_transition()
             self.pause_auto_scroll()
             self._speech_intent += 1
@@ -945,12 +959,15 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
 
         self._accessibility_popup_tick = self.accessibility_button.add_tick_callback(popup)
 
-    def complete_book(self, record, book, navigation):
+    def complete_book(self, record, book, navigation, quote=None):
         self.refresh_library()
         if self.library.find(record["id"]) is not record:
             return
         if navigation == self._navigation_serial:
-            self.show_book(record, book)
+            if quote is not None:
+                self.show_book(record, book, quote=quote)
+            else:
+                self.show_book(record, book)
         else:
             self.set_status(_("The book is ready to read in your library."))
 
@@ -1073,6 +1090,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             rotation_buttons.append(button(caption, lambda _button, step=delta: self.rotate_document(step),
                                            icon=icon))
         self.document_toolbar.append(rotation_buttons)
+        self.document_toolbar.append(label(_("Drag to select a page region for a quote or OCR."), "dim-label", True))
         self.document_retry = button(_("Retry"), lambda _b: self.render_document_page(self.current_offset()),
                                      compact=True, icon="view-refresh-symbolic")
         self.document_retry.set_visible(False)
@@ -1106,6 +1124,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         breakpoint = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 900sp"))
         breakpoint.add_setter(self.reader_split, "collapsed", True)
         breakpoint.add_setter(self.reader_split, "show-sidebar", False)
+        breakpoint.add_setter(self.shelf_toggle, "active", False)
         breakpoint.add_setter(self.library_list, "min-children-per-line", 1)
         breakpoint.add_setter(self.library_list, "max-children-per-line", 1)
         self.add_breakpoint(breakpoint)
@@ -1148,16 +1167,19 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.heading_keep_tag = self.buffer.create_tag(HEADING_KEEP_TAG)
         self.code_tag = self.buffer.create_tag("markdown-code", family="monospace", insert_hyphens=False)
         self.heading_tags = tuple(
-            self.buffer.create_tag(f"heading-{level}", scale=scale, weight=Pango.Weight.MEDIUM,
-                                   indent=0, pixels_above_lines=8, pixels_below_lines=6)
-            for level, scale in enumerate((1.45, 1.30, 1.20, 1.13, 1.08, 1.04), 1)
+            # Override paragraph fill, retaining the paragraph's writing direction.
+            self.buffer.create_tag(f"heading-{level}", weight=Pango.Weight.BOLD,
+                                   justification=Gtk.Justification.LEFT, indent=0,
+                                   pixels_above_lines=8, pixels_below_lines=6)
+            for level in range(1, 7)
         )
+        self.init_quotes()
         self.search_tag = self.buffer.create_tag("search", background="#f3d775", foreground="#222222")
         self.speech_tag = self.buffer.create_tag("speech", background="#d4e4b8", foreground="#202820")
         self.reader_scroll = Gtk.ScrolledWindow(has_frame=False)
         self.reader_scroll.set_child(self.text_view)
         self.init_illustration_ui()
-        self.document_picture = Gtk.Picture(can_shrink=False, halign=Gtk.Align.CENTER, valign=Gtk.Align.START)
+        self.document_picture = PagePicture(can_shrink=False, halign=Gtk.Align.CENTER, valign=Gtk.Align.START)
         bind(self.document_picture, alternative_text=_("Document page"))
         self.document_canvas = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.document_canvas.set_focusable(True)
@@ -1169,7 +1191,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.document_pages = Gtk.Box(spacing=PAGE_GUTTER, halign=Gtk.Align.CENTER)
         self.document_pages.set_direction(Gtk.TextDirection.LTR)
         self.document_pictures = [self.document_picture]
-        self.document_pictures.append(Gtk.Picture(can_shrink=False, valign=Gtk.Align.START, visible=False))
+        self.document_pictures.append(PagePicture(can_shrink=False, valign=Gtk.Align.START, visible=False))
         self.document_page_numbers = []
         for picture in self.document_pictures:
             column, number = self.numbered_spread_page(picture)
@@ -1179,6 +1201,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             self.document_page_numbers.append(number)
         self.document_canvas.append(self.document_pages)
         self.init_fixed_links()
+        for picture in self.document_pictures:
+            self.watch_region(picture)
         self.reader_scroll.add_tick_callback(self.document_view_tick)
         self.reader_scroll.add_tick_callback(self.reader_layout_tick)
         self.text_view.connect("map", self.watch_text_layout)
@@ -1210,6 +1234,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.document_text_view.set_direction(Gtk.TextDirection.LTR)
         accessible_label(self.document_text_view, _("Page text · search and read aloud"))
         self.document_text_view.add_css_class("reader-text")
+        self.watch_quotes(self.document_text_view)
         text_scroll = Gtk.ScrolledWindow(min_content_height=120, max_content_height=240,
                                          propagate_natural_height=True)
         text_scroll.set_child(self.document_text_view)
@@ -1234,6 +1259,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.speech_frame = Gtk.Frame(child=self.speech_controls, valign=Gtk.Align.CENTER)
         self.reader_footer.append(self.speech_frame)
         self.build_auto_scroll()
+        self.build_sleep_timer()
         self.reader_actions = Gtk.Box(spacing=2)
         self.text_size_actions = Gtk.Box()
         self.text_size_actions.add_css_class("linked")
@@ -1312,7 +1338,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         self.copy_context_button = button(_("Copy"), self.copy_reader_text)
         self.select_context_button = button(_("Select all"), self.select_reader_text)
-        for item in (self.copy_context_button, self.select_context_button):
+        self.print_context_button = button(_("Print"), self.print_selected_text, icon="document-print-symbolic")
+        for item in (self.copy_context_button, self.select_context_button, self.print_context_button):
             item.add_css_class("flat")
             menu.append(item)
         self.reading_context_popover = Gtk.Popover(child=margins(menu, 4), has_arrow=False)
@@ -1388,6 +1415,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
 
     def show_reader_context_menu(self, x, y):
         self.copy_context_button.set_sensitive(bool(self.buffer.get_selection_bounds()))
+        self.print_context_button.set_sensitive(bool(self.buffer.get_selection_bounds()) and not self.is_paged())
         self.select_context_button.set_sensitive(self.buffer.get_char_count() > 0)
         rectangle = Gdk.Rectangle()
         rectangle.x, rectangle.y, rectangle.width, rectangle.height = round(x), round(y), 1, 1
@@ -1402,6 +1430,19 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.manual_scroll()
         self.buffer.select_range(self.buffer.get_start_iter(), self.buffer.get_end_iter())
         self.reading_context_popover.popdown()
+
+    def print_selected_text(self, *_args):
+        from .print_ui import print_selection
+        bounds = self.buffer.get_selection_bounds()
+        if bounds:
+            print_selection(self, self.buffer.get_text(*bounds, False))
+
+    def show_print_preview(self, *_args):
+        try:
+            from .print_ui import show_preview
+            show_preview(self)
+        except (ImportError, ValueError, OSError) as exc:
+            self.show_error(_("Print"), exc)
 
     def show_preferences(self, *_args):
         self.preferences_window.set_visible_page(self.general_preferences_page)
@@ -1498,6 +1539,12 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         font_actions.append(button(_("Add font…"), self.choose_reader_font))
         self.remove_font_button = button(_("Remove added font"), self.remove_reader_font)
         font_actions.append(self.remove_font_button)
+        # Allow translated labels to shrink while the compact layout takes effect.
+        for action in (font_actions.get_first_child(), self.remove_font_button):
+            content = action.get_child()
+            caption = content.get_last_child() if isinstance(content, Gtk.Box) else content
+            caption.set_wrap(True)
+            caption.set_justify(Gtk.Justification.CENTER)
         row(reading, _("Custom fonts"), font_actions,
             _("TTF and OTF fonts are saved for this reader only."))
         self.font_preview = label(_("The quick brown fox jumps over the lazy dog."), wrap=True)
@@ -1506,6 +1553,13 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.update_font_preview()
         self.font_selector.connect("notify::selected", self.update_font_preview)
         row(reading, _("Text size"), self.font_size)
+        self.line_spacing = Gtk.SpinButton.new_with_range(LINE_SPACING_MIN, LINE_SPACING_MAX, 0.1)
+        self.line_spacing.set_digits(1)
+        self.line_spacing.set_value(self.library.settings["line_spacing"])
+        # Share the adjustment so both settings rows use one save handler.
+        self.page_line_spacing = Gtk.SpinButton(adjustment=self.line_spacing.get_adjustment(),
+                                               digits=1, climb_rate=0.1, numeric=True)
+        row(reading, _("Line spacing"), self.page_line_spacing)
         row(reading, _("Maximum text width"), self.reader_width,
             _("In pixels; text is centered in wide windows."))
         row(reading, _("Page brightness, %"), self.brightness,
@@ -1534,9 +1588,6 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         page.add(accessibility)
         self.high_contrast_switch = Gtk.Switch(active=self.library.settings["high_contrast"])
         self.bold_text_switch = Gtk.Switch(active=self.library.settings["bold_text"])
-        self.line_spacing = Gtk.SpinButton.new_with_range(LINE_SPACING_MIN, LINE_SPACING_MAX, 0.1)
-        self.line_spacing.set_digits(1)
-        self.line_spacing.set_value(self.library.settings["line_spacing"])
         self.mouse_gestures_switch = Gtk.Switch(active=self.library.settings["mouse_gestures"])
         bind(self.mouse_gestures_switch, tooltip_text=_("Hold the right mouse button and move the mouse left or right to switch between chapters or pages."))
         row(accessibility, _("High contrast"), self.high_contrast_switch)
@@ -1771,6 +1822,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             theme, settings["brightness"], high_contrast, settings["reader_page_color"], settings["reader_surround_color"],
             contrast=settings["page_contrast"],
         )
+        self.style_quotes(background, foreground)
         self._turn_paper = background
         self.sync_background_controls(theme)
         notice_text = contrasting_text(surrounding) if settings["reader_surround_color"] else foreground
@@ -1830,6 +1882,11 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             # rem follows the system font without compounding in nested menus;
             # the explicit reader-text rule below keeps book size independent.
             "window, popover { font-size: 1.15rem; }\n" +
+            "button.stats-day { padding: 2px; min-width: 24px; min-height: 28px; border-radius: 9px; }\n"
+            "button.stats-day.read { background-color: alpha(@accent_bg_color, 0.20); }\n"
+            "button.stats-day.read:hover { background-color: alpha(@accent_bg_color, 0.35); }\n"
+            "button.stats-day.today { box-shadow: inset 0 0 0 2px @accent_color; }\n"
+            "button.stats-day.chosen { background-color: @accent_bg_color; color: @accent_fg_color; }\n"
             ".compact-reader-header, .reader-footer { background-color: @window_bg_color; opacity: 1; }\n"
             ".compact-reader-header { min-height: 0; }\n"
             f".compact-reader-header > windowhandle > box {{ padding: 0 {header_padding}px; }}\n"
@@ -1871,16 +1928,40 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             ".header-operation-activity > image, .header-operation-activity > spinner "
             f"{{ -gtk-icon-size: {max(8, top_icon - 4)}px; }}\n"
             f".reader-header-titles label.scalable-header-title {{ font-size: {header_title_size}px; }}\n"
-            ".catalog-page .navigation-sidebar row { min-height: 28px; padding: 0 4px; margin: 1px 3px; }\n"
+            ".libro-bar { min-height: 36px; }\n"
+            ".libro-bar > windowhandle > box { padding: 2px 6px; }\n"
+            ".libro-bar windowcontrols > button { padding: 0; min-height: 24px; min-width: 24px; }\n"
+            "window.libro-dialog .libro-bar label.title, window.libro-dialog label.heading, "
+            ".reader-window label.shelf-title, .reader-window .library-book label.heading { font-weight: 600; }\n"
+            ".reader-window label.shelf-title { margin: 10px 6px 3px; }\n"
+            ".shelf-nav button { min-height: 32px; padding: 1px 8px; border-radius: 8px; }\n"
+            ".shelf-nav label.shelf-count { min-width: 16px; }\n"
+            ".reader-window button.book-star { min-width: 26px; min-height: 26px; padding: 0; }\n"
+            ".libro-dialog .stats-panel { padding: 12px; }\n"
+            ".libro-dialog button, .libro-dialog spinbutton { border-radius: 8px; }\n"
+            ".libro-dialog .card, .reader-window .library-book { border-radius: 12px; }\n"
+            ".catalog-page .navigation-sidebar { padding: 6px; }\n"
+            ".catalog-page .navigation-sidebar row { min-height: 34px; padding: 0 8px; margin: 1px 0; border-radius: 8px; }\n"
+            ".catalog-page .navigation-sidebar row:selected { background-color: @accent_bg_color; color: @accent_fg_color; }\n"
+            ".catalog-page label.catalog-group-title { font-weight: 700; font-size: 1.08em; }\n"
+            ".shelf-nav label.shelf-count, .catalog-page label.catalog-count { background-color: alpha(currentColor, 0.09); "
+            "border-radius: 12px; padding: 2px 8px; font-size: 0.86em; }\n"
+            ".catalog-page button.catalog-section { border-radius: 0; padding: 11px 16px; }\n"
+            ".catalog-page .catalog-section-icon { min-height: 38px; min-width: 38px; "
+            "background-color: alpha(@accent_bg_color, 0.14); color: @accent_color; border-radius: 10px; }\n"
             ".catalog-page button.catalog-icon-button { min-width: 34px; min-height: 34px; padding: 0; }\n"
             ".catalog-page button.catalog-icon-button image { -gtk-icon-size: 16px; }\n"
+            ".catalog-page button.catalog-star { min-width: 24px; min-height: 24px; padding: 0; }\n"
+            ".catalog-page .card { padding: 10px; }\n"
             ".catalog-page .catalog-entry { padding: 0; }\n"
             ".catalog-page .catalog-actions flowboxchild { padding: 0; }\n"
             ".catalog-page .catalog-actions button { min-height: 24px; padding: 1px 8px; }\n"
             ".catalog-page .catalog-actions image { -gtk-icon-size: 16px; }\n"
-            ".catalog-page .catalog-summary { font-size: 0.92em; }\n"
+            ".catalog-page .catalog-summary { font-size: 0.92em; opacity: 0.76; }\n"
             f"textview.reader-text {{ font-family: {family}; font-size: {size}px; font-weight: {weight}; color: {foreground}; background-color: {background}; }}\n"
-            f"textview.reader-text .illustration-metadata-caption {{ font-family: {family}; font-size: {size * .9}px; font-weight: {weight}; color: {foreground}; }}\n"
+            f"label.illustration-metadata-caption {{ font-family: {family}; font-size: {size}px; "
+            f"font-style: italic; font-weight: {weight}; }}\n"
+            f"textview.reader-text label.illustration-metadata-caption {{ color: {foreground}; }}\n"
             f"textview.reader-text text {{ color: {foreground}; background-color: {background}; }}\n"
             f".reader-surface {{ background-color: {surrounding}; }}\n"
             f".reader-spread > .text-paper {{ background-color: {background}; "
@@ -1905,6 +1986,10 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             ".document-notice { color: #ffffff; }").encode()
         )
         self._reader_style_key = style_key
+        heading_weight = Pango.Weight.HEAVY if self.library.settings["bold_text"] else Pango.Weight.BOLD
+        for tag in self.heading_tags:
+            if tag.props.weight != heading_weight:
+                tag.props.weight = heading_weight
         for picture in self.document_pictures:
             picture.set_opacity(1.0 if high_contrast else self.library.settings.get("brightness", 1.0))
         for view in (self.text_view, self.document_text_view, *(view for _scroll, view in self.extra_text_columns)):
@@ -2019,7 +2104,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             self.set_status(_("Try loading the page again.") if self.document_retry.get_visible() else _("Wait for the page to load."))
             return
         if self.is_paged() and not text.strip():
-            self.set_status(_("This page has no readable text to read aloud. Text recognition for scans is not yet supported."))
+            self.set_status(_("Drag to select a page region for a quote or OCR."))
             return
         position = (0 if self.is_paged() else self.current_offset()) if offset is None else offset
         if position >= len(text):
@@ -2087,6 +2172,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         if not self.is_paged():
             self.cancel_restore()
         self._speech_offset = start
+        if self.sleep_due():
+            return
         if self.stack.get_visible_child_name() != "reader":
             self.save_progress()
             return
@@ -2114,6 +2201,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.save_progress()
         self.update_progress_label(self.current_offset())
         if self.stack.get_visible_child_name() != "reader":
+            return
+        if self.sleep_due(end=True):
             return
         if self.chapter_index + 1 < len(self.book.chapters):
             self.display_chapter(self.chapter_index + 1, autoplay=True)
@@ -2165,6 +2254,9 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         return True
 
     def clear_open_book(self):
+        self.meter.pause()
+        self.flush_statistics()
+        self.cancel_sleep_timer()
         self.cancel_pending_text_open()
         self.record = self.book = self.page_document = None
         self.set_book_direction(False)
@@ -2199,7 +2291,10 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.set_title(APP_NAME)
         self.update_header()
 
-    def show_book(self, record, book):
+    def show_book(self, record, book, quote=None):
+        self.sleep_position = None
+        self.meter.pause()
+        self.cancel_sleep_timer()
         self.pause_auto_scroll()
         self.cancel_page_seek()
         self.cancel_mouse_gesture()
@@ -2221,7 +2316,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.reset_link_history()
         self._reading_progress_index = ReadingProgressIndex.from_book(book)
         try:
-            self.library.mark_opened(record["id"])
+            self.library.mark_opened(record["id"], self._reading_progress_index.reference_pages[-1])
         except (OSError, ValueError) as error:
             self.show_error(_("Could not save the library"), error)
         self.page_document = document
@@ -2263,9 +2358,13 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.stack.set_visible_child_name("reader")
         self._internal_navigation = False
         chapter, offset = int(record.get("chapter", 0)), int(record.get("offset", 0))
+        if quote:
+            chapter, offset = quote["chapter"], quote["start"]
         anchor = min(max(0, chapter), len(book.chapters) - 1)
         if self.is_paged():
             chapter = anchor // self.reading_spread_size() * self.reading_spread_size()
+            if quote:
+                return self.jump_quote(quote, save=False)
         def show_contents():
             self.display_chapter(chapter, offset, save=False, layout_anchor=anchor)
             self.refresh_bookmarks()
@@ -2408,6 +2507,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             self.buffer.apply_tag(self.footnote_tag, self.reader_iter_at_offset(note.start, after_images=True),
                                   self.reader_iter_at_offset(note.end))
         offset = max(0, min(offset, len(chapter.text)))
+        self.paint_quotes()
         self.restore_position(offset)
         self.update_page_number()
         self.refresh_bookmarks()
@@ -2431,6 +2531,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         return True
 
     def jump_to_link(self, chapter, offset, horizontal=0, *, forward=None, source_page=None, point=None):
+        self.meter.pause()
         history = self.link_future if forward is False else self.link_past
         origin = self.chapter_index, self.visible_offset()
         if self.is_paged():
@@ -2459,6 +2560,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
                      if link.start <= offset < link.end), None)
 
     def install_link_handlers(self, view):
+        self.watch_quotes(view)
         click = Gtk.GestureClick(button=1)
         click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         click.connect("released", self.footnote_clicked)
@@ -2564,6 +2666,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
     def clear_document_spread(self):
         self.cancel_fixed_links()
         for index, picture in enumerate(self.document_pictures):
+            picture.sheet = picture.draft = None
             picture.set_paintable(None)
             picture.set_size_request(-1, -1)
             picture.set_visible(index == 0)
@@ -2680,6 +2783,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
                 picture.set_visible(False)
                 picture.get_parent().set_visible(False)
             for position, (picture, (texture, layout, _intrinsic)) in enumerate(zip(self.document_pictures, pages), index + 1):
+                picture.sheet = self.record, position-1, rotation
+                picture.draft = None
                 picture.set_paintable(DocumentPaintable(texture, layout.logical_width, layout.logical_height))
                 picture.set_size_request(layout.logical_width, layout.logical_height)
                 picture.set_visible(True)
@@ -2694,18 +2799,21 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             if image_only:
                 self.restore_position(restored_offset)
                 self.set_status(warning or (_("Search and read aloud are available for the page's text.") if chapter.text.strip()
-                                           else _("This page has no text layer. You can view the scan; OCR is not yet supported.")),
+                                           else _("Drag to select a page region for a quote or OCR.")),
                                 announce=False)
                 return
             chapter.text = text
             self.set_reader_text(text)
+            self.paint_quotes()
             self._document_ready = True
+            if isinstance(self._fixed_pending_view, dict) and "box" not in self._fixed_pending_view:
+                self.reveal_text_quote(self._fixed_pending_view)
             self.update_accessibility_state()
             self.speech_play.set_sensitive(True)
             self.restore_position(self._pending_offset)
             self.after_book_search_page_ready()
             self.set_status(warning or (_("Search and read aloud are available for the page's text.") if text.strip()
-                                       else _("This page has no text layer. You can view the scan; OCR is not yet supported.")))
+                                       else _("Drag to select a page region for a quote or OCR.")))
             if autoplay and speech_intent == self._speech_intent and self.stack.get_visible_child_name() == "reader":
                 self.start_speech(0)
 
@@ -3099,7 +3207,21 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.catalog_results_scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.catalog_results_scroll.set_child(self.catalog_list)
         self.catalog_content = Gtk.Stack(vexpand=True, hexpand=True)
-        self.catalog_content.add_named(margins(self.catalog_results_scroll, 8), "entries")
+        entries = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.catalog_section_bar = Gtk.Box(spacing=8, visible=False)
+        self.catalog_section_bar.append(label(_("Sections"), "catalog-group-title"))
+        self.catalog_section_count = label("", "catalog-count")
+        self.catalog_section_bar.append(self.catalog_section_count)
+        compact_title = Gtk.Label(visible=False, hexpand=True, xalign=1, ellipsize=Pango.EllipsizeMode.END,
+                                  css_classes=["dim-label"])
+        self.catalog_heading.bind_property("label", compact_title, "label", GObject.BindingFlags.SYNC_CREATE)
+        self.compact_breakpoint.add_setter(compact_title, "visible", True)
+        self.catalog_section_bar.append(compact_title)
+        self.catalog_crumbs = Gtk.Box(spacing=5, visible=False)
+        entries.append(self.catalog_crumbs)
+        entries.append(self.catalog_section_bar)
+        entries.append(self.catalog_results_scroll)
+        self.catalog_content.add_named(margins(entries, 16), "entries")
         self.catalog_content.add_named(translated(Adw.StatusPage,
             icon_name="network-server-symbolic", title=_("Online OPDS libraries"),
             description=_("Choose a catalogue or add your own network library.")), "empty")
@@ -3110,10 +3232,15 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         accessible_label(self.catalog_sidebar_button, _("My OPDS catalogues"))
         controls.append(self.catalog_sidebar_button)
         self.catalog_sidebar_button.add_css_class("catalog-icon-button")
-        shelf_heading = label(_("My OPDS catalogues"), "heading")
-        shelf_heading.set_hexpand(True)
+        self.catalog_sidebar_button.add_css_class("flat")
+        shelf_heading = label(_("My OPDS catalogues"), "catalog-group-title")
         shelf_heading.set_ellipsize(Pango.EllipsizeMode.END)
         controls.append(shelf_heading)
+        self.catalog_source_count = label("", "catalog-count")
+        self.catalog_source_count.set_valign(Gtk.Align.CENTER)
+        controls.append(self.catalog_source_count)
+        controls.append(Gtk.Box(hexpand=True))
+        self.init_catalog_tools(controls)
         self.catalog_add_button = button(_("Add catalog"), self.add_catalog_dialog,
                                          compact=True, icon="list-add-symbolic")
         self.catalog_remove_button = button(_("Remove catalogue…"), self.remove_catalog,
@@ -3126,7 +3253,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
 
         self.catalog_sources = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE, activate_on_single_click=True)
         self.catalog_sources.add_css_class("navigation-sidebar")
-        self.catalog_sources.connect("row-activated", lambda _list, row: self.catalog_select_source(row.get_index()))
+        self.catalog_sources.connect("row-activated", lambda _list, row: self.catalog_select_source(row.source_index))
         self.catalog_selector.connect("notify::selected", self.sync_catalog_sidebar_selection)
         sources_scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
         sources_scroll.set_child(self.catalog_sources)
@@ -3148,7 +3275,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
 
     @staticmethod
     def new_catalog_list():
-        listing = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        listing = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, valign=Gtk.Align.START)
         listing.add_css_class("boxed-list")
         return listing
 
@@ -3160,6 +3287,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             self.catalog_url, self.catalog_page, self._catalog_source_url, results,
             frozenset(self._catalog_search_sources), self._catalog_search_query,
             self._catalog_search_scope_url, self.catalog_results_scroll.get_vadjustment().get_value(),
+            self.catalog_trail,
         )
 
     def restore_catalog_scroll(self, value):
@@ -3181,7 +3309,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
 
     def sync_catalog_sidebar_selection(self, *_args):
         index = self.catalog_selector.get_selected()
-        row = self.catalog_sources.get_row_at_index(index) if index < len(self.library.catalogs) else None
+        row = self.catalog_source_rows.get(index)
         self.catalog_sources.select_row(row)
 
     def add_gutenberg(self, _button):
@@ -3216,12 +3344,17 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         for control in (self.catalog_search, self.catalog_search_button,
                         self.catalog_search_scope, self.catalog_remove_button):
             control.set_sensitive(available)
+        self.catalog_source_count.set_label(str(len(self.library.catalogs)))
         self.clear_list(self.catalog_sources)
-        for source in self.library.catalogs:
-            row = Gtk.ListBoxRow(tooltip_text=source["url"])
+        self.catalog_source_rows = {}
+        pins = self.library.settings.get("catalog_pins", [])
+        for index, source in sorted(enumerate(self.library.catalogs), key=lambda pair: pair[1]["url"] not in pins):
+            row = Gtk.ListBoxRow(tooltip_text=source["name"] + "\n" + source["url"])
             title = margins(label(source["name"]), 4)
             title.set_ellipsize(Pango.EllipsizeMode.END)
-            row.set_child(title)
+            row.source_index = index
+            self.catalog_source_rows[index] = row
+            row.set_child(self.catalog_source_content(title, source))
             self.catalog_sources.append(row)
         self.gutenberg_button.set_visible(not self.library.catalogs)
         self.update_header()
@@ -3324,6 +3457,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             self.catalog_page = self.catalog_url = self._catalog_source_url = None
             self._catalog_pending_source_url = None
             self.catalog_history.clear()
+            self.show_catalog_path(())
             self.clear_list(self.catalog_list)
             bind(self.catalog_heading, label=_("Online libraries"), tooltip_text=None)
             self.catalog_content.set_visible_child_name("empty")
@@ -3334,10 +3468,11 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
                 view for view in self.catalog_history if view.source != url and url not in view.search_sources
             ]
             self.catalog_back.set_sensitive(bool(self.catalog_history))
+        self.prune_catalog_paths(url)
         self.refresh_catalogs()
         self.set_status(_("Catalog removed from the list."))
 
-    def open_catalog(self, url, remember=True, reset_history=False, source_url=None, *, prepared=None):
+    def open_catalog(self, url, remember=True, reset_history=False, source_url=None, *, prepared=None, trail=None, section_title=None):
         self.cancel_catalog_search()
         if getattr(self, "_catalog_token", None) is not None:
             self._catalog_token.cancel()
@@ -3365,6 +3500,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             self._catalog_source_url = requested_source
             self._catalog_pending_source_url = None
             self._catalog_search_sources.clear()
+            self.visit_catalog_path(url, page, requested_source, reset_history, trail, section_title)
             self.render_catalog(page)
 
         if prepared is not None:
@@ -3374,9 +3510,13 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.run_task(lambda: self._catalog_session.load(requested_source or url, url, cancel=token),
                       loaded, _("Loading catalog…"),
                       relevant=lambda: serial == self._catalog_serial, token=token,
-                      retry=lambda: self.open_catalog(url, remember, reset_history, source_url))
+                      retry=lambda: self.open_catalog(url, remember, reset_history, source_url,
+                                                      trail=trail, section_title=section_title))
 
     def render_catalog(self, page, *, scroll=0):
+        sections = bool(page.entries) and all(entry.catalog_url and not entry.downloads for entry in page.entries)
+        self.catalog_section_bar.set_visible(sections)
+        self.catalog_section_count.set_label(str(len(page.entries)))
         bind(self.catalog_heading, label=page.title or _("OPDS catalog"))
         bind(self.catalog_heading, tooltip_text=page.title or _("OPDS catalog"))
         self.catalog_content.set_visible_child_name("entries")
@@ -3416,12 +3556,39 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         if populate():
             GLib.idle_add(populate)
 
-    def append_catalog_entry(self, target, entry, source_url):
+    @staticmethod
+    def catalog_section_icon(title):
+        # OPDS navigation titles are supplied by the source, independently of the UI locale.
+        words = set(re.findall(r"\w+", title.casefold()))
+        for icon, names in (
+            ("document-open-recent", {"новинки", "новые", "нові", "new", "recent", "latest", "nouvelles"}),
+            ("avatar-default", {"авторы", "авторам", "автори", "авторами", "author", "authors", "autoren", "auteurs"}),
+            ("view-list", {"серии", "сериям", "серії", "series", "séries", "reihen"}),
+            ("view-grid", {"жанры", "жанрам", "жанри", "genres", "subjects", "categories", "topics"}),
+            ("user-bookmarks", {"полка", "полиця", "bookshelf", "favorites", "bookmarks", "shelf"}),
+        ):
+            if words & names:
+                return icon + "-symbolic"
+        return "folder-symbolic"
+
+    def append_catalog_entry(self, target, entry, source_url, selected=0):
+        # Keep the Python wrapper alive for nested search lists owned by GTK.
+        if not hasattr(target, "catalog_target"):
+            target.catalog_target = True
+            self._catalog_targets.add(target)
+        grid = bool(entry.downloads and self.catalog_grid.get_active())
         row = Gtk.ListBoxRow(activatable=False)
         row.add_css_class("catalog-entry")
         horizontal = Gtk.Box(spacing=9, margin_top=6, margin_bottom=6, margin_start=10, margin_end=10)
+        row.catalog_data = (entry, source_url, None)
+        if grid:
+            horizontal.set_orientation(Gtk.Orientation.VERTICAL)
+        section = entry.catalog_url and not entry.downloads
         if entry.downloads or getattr(entry, "cover_url", None):
-            horizontal.append(self.catalog_cover_widget(entry))
+            horizontal.append(self.catalog_cover_widget(entry, grid=True) if grid else self.catalog_cover_widget(entry))
+        elif section:
+            horizontal.append(Gtk.Image(icon_name=self.catalog_section_icon(entry.title), pixel_size=20,
+                                        valign=Gtk.Align.CENTER, css_classes=["catalog-section-icon"]))
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3, hexpand=True,
                       valign=Gtk.Align.CENTER)
         title = label(entry.title, "heading", True)
@@ -3434,12 +3601,35 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             author.set_ellipsize(Pango.EllipsizeMode.END)
             author.set_tooltip_text(entry.author)
             box.append(author)
-        if entry.summary:
+        if grid:
+            title.set_max_width_chars(17)
+            title.set_xalign(.5)
+            title.set_justify(Gtk.Justification.CENTER)
+            if entry.author:
+                author.set_max_width_chars(17)
+                author.set_xalign(.5)
+            box.set_valign(Gtk.Align.FILL)
+            box.set_vexpand(True)
+        if entry.summary and not grid:
             summary = label(" ".join(entry.summary[:500].split()), "catalog-summary", True)
+            summary.add_css_class("dim-label")
             summary.set_lines(2)
             summary.set_ellipsize(Pango.EllipsizeMode.END)
             summary.set_tooltip_text(entry.summary[:500])
             box.append(summary)
+        if section:
+            horizontal.set_spacing(12)
+            margins(horizontal, 0)
+            horizontal.append(box)
+            horizontal.append(Gtk.Image(icon_name="go-next-symbolic", css_classes=["dim-label"]))
+            link = Gtk.Button(child=horizontal, css_classes=["flat", "catalog-section"])
+            accessible_label(link, entry.title)
+            bind(link, tooltip_text=_("Open section") + " · " + entry.title)
+            link.connect("clicked", lambda _button: self.open_catalog(entry.catalog_url, source_url=source_url, section_title=entry.title))
+            row.set_focusable(False)
+            row.set_child(link)
+            target.append(row)
+            return
         actions = Gtk.FlowBox(selection_mode=Gtk.SelectionMode.NONE, homogeneous=False,
                               min_children_per_line=1, max_children_per_line=4,
                               column_spacing=5, row_spacing=4, halign=Gtk.Align.START)
@@ -3447,15 +3637,26 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         if entry.catalog_url:
             actions.append(button(_("Open section"), lambda _b, url=entry.catalog_url: self.open_catalog(url, source_url=source_url)))
         if entry.downloads:
-            self.append_catalog_download_actions(actions, entry)
+            chooser = self.append_catalog_download_actions(actions, entry, grid)
+            if chooser:
+                chooser.set_selected(selected)
+            row.catalog_data = (entry, source_url, chooser)
         if not entry.catalog_url and not entry.downloads:
             actions.append(label(_("No supported direct download"), "dim-label", True))
+        if grid:
+            actions.set_halign(Gtk.Align.CENTER)
+            actions.set_valign(Gtk.Align.END)
+            actions.set_vexpand(True)
         box.append(actions)
         horizontal.append(box)
+        if grid:
+            horizontal.catalog_data = row.catalog_data
+            self.append_catalog_card(target, horizontal)
+            return
         row.set_child(horizontal)
         target.append(row)
 
-    def append_catalog_download_actions(self, actions, entry):
+    def append_catalog_download_actions(self, actions, entry, grid=False):
         acquisitions = entry.downloads
         formats = [item.label for item in acquisitions]
         chooser = None
@@ -3469,15 +3670,22 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         def select(read):
             index = chooser.get_selected() if chooser is not None else 0
             if index < len(acquisitions):
+                existing = self._catalog_keys.get(acquisition_key(acquisitions[index]))
+                if existing:
+                    if read:
+                        self.open_library_book(existing)
+                    return
                 self.acquire_book(acquisitions[index], getattr(entry, "cover_url", None), read=read,
                                   alternatives=acquisitions)
 
-        add = button(_("Add to My Books"), lambda _button: select(False), icon="document-save-symbolic")
-        read = button(_("Download and read"), lambda _button: select(True), icon="document-open-symbolic")
+        add = button(_("Add to My Books"), lambda _button: select(False), compact=grid, icon="document-save-symbolic")
+        read = button(_("Download and read"), lambda _button: select(True), compact=grid, icon="document-open-symbolic")
         if chooser is None:
             bind(add, tooltip_text=_("Download {format}").format(format=formats[0]))
         actions.append(add)
         actions.append(read)
+        self.attach_catalog_mark(actions, entry, chooser, add, read)
+        return chooser
 
     def catalog_go_back(self, _button):
         if not self.catalog_history:
@@ -3489,6 +3697,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self._catalog_serial += 1
         self.catalog_url, self.catalog_page, self._catalog_source_url = view.address, view.page, view.source
         self._catalog_pending_source_url = None
+        self.show_catalog_path(view.trail)
         self._catalog_search_sources = set(view.search_sources)
         self._catalog_search_query = view.query
         self._catalog_search_scope_url = view.scope
@@ -3502,6 +3711,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             (index for index, source in enumerate(self.library.catalogs, 1)
              if source["url"] == view.scope), 0,
         ))
+        self.catalog_section_bar.set_visible(False)
         bind(self.catalog_heading, label=view.query, tooltip_text=view.query)
         self.catalog_content.set_visible_child_name("entries")
         self.catalog_next.set_sensitive(False)
@@ -3511,7 +3721,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
 
     def catalog_next_page(self, _button):
         if self.catalog_page and self.catalog_page.next_url:
-            self.open_catalog(self.catalog_page.next_url)
+            self.open_catalog(self.catalog_page.next_url, trail=self.catalog_trail)
 
     def cancel_catalog_search(self):
         for token in self._catalog_search_tokens:
@@ -3542,6 +3752,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.search_popover.popdown()
         self.clear_list(self.catalog_list)
         self.catalog_content.set_visible_child_name("entries")
+        self.show_catalog_path(())
+        self.catalog_section_bar.set_visible(False)
         bind(self.catalog_heading, label=query, tooltip_text=query)
         self.catalog_results_scroll.get_vadjustment().set_value(0)
         self._catalog_result_count = 0
@@ -3586,7 +3798,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
                 return
             if page.next_url:
                 group.append(button(_("All catalogue results"), lambda _b: self.open_catalog(
-                    address, source_url=url, prepared=page)))
+                    address, source_url=url, prepared=page, trail=())))
             elif len(page.entries) > 30:
                 def expand(control):
                     control.set_visible(False)
@@ -3653,6 +3865,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             path = download_book(acquisition, self.library.downloads_dir, cancel=token)
             try:
                 item, book = self.library.import_book_with_content(path, cancel=token)
+                self.library.record_acquisition(item["id"], acquisition_key(acquisition))
             finally:
                 path.unlink(missing_ok=True)
             return item, book, item["id"] in known_ids
@@ -3760,6 +3973,7 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
             "manual": self.show_manual,
             "shortcuts": self.show_shortcuts,
             "quit": self.close,
+            "print": self.show_print_preview,
             "larger": lambda: self.adjust_text_size(1),
             "smaller": lambda: self.adjust_text_size(-1),
             "reset-size": lambda: self.adjust_text_size(0),
@@ -3793,6 +4007,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.close()
 
     def on_close(self, _window):
+        self.flush_statistics()
+        self.meter.pause()
         self.pause_auto_scroll()
         self.flush_speech_rate_change()
         if not self._exiting_tray and self._tray is not None and self._tray.ready:
@@ -3810,6 +4026,8 @@ class ReaderWindow(AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixi
         self.safe_save()
         if self._status_toast is not None:
             self._status_toast.dismiss()
+        GLib.source_remove(self.stats_source)
+        self.cancel_sleep_timer()
         self._closing = True
         self.cancel_pending_text_open()
         self.unwatch_text_layout(self.text_view)

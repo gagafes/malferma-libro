@@ -12,6 +12,7 @@ BuildArch:      noarch
 
 Requires:       python3 >= 3.11
 Requires:       python3-gobject >= 3.42
+Requires:       python3-cairo
 Requires:       python3-markdown-it-py >= 3.0.0
 Requires:       python3-mdit-py-plugins >= 0.4.0
 Requires:       python3-defusedxml >= 0.7.1

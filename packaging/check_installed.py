@@ -202,6 +202,8 @@ def check(package_version: str, module) -> None:
     import gi
     import markdown_it
 
+    if (INSTALLED / "malferma_libro/printing.py").is_file():
+        gi.require_foreign("cairo")
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
     from gi.repository import Adw, Gtk

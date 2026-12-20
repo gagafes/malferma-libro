@@ -171,6 +171,8 @@ class PdfDocument:
             raise PdfError(_("Invalid PDF page count")) from exc
         if not 1 <= self.page_count <= MAX_PAGES:
             raise PdfError(_("The PDF must contain between 1 and {max_pages} pages").format(max_pages=MAX_PAGES))
+        restrictions = fields.get("Encrypted", "no").lower()
+        self.print_allowed = restrictions == "no" or "print:yes" in restrictions
         self.title = fields.get("Title", "").strip() or self.path.stem
         self.author = fields.get("Author", "").strip()
         self._sizes[0] = _size_from_info(info)
@@ -191,6 +193,7 @@ class PdfDocument:
         relocated.path = target
         relocated._file_size = self._file_size
         relocated._password = self._password
+        relocated.print_allowed = self.print_allowed
         relocated.title = self.title
         relocated.author = self.author
         relocated.page_count = self.page_count

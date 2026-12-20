@@ -35,6 +35,7 @@ from .illustrations import (
     MAX_IMAGE_REFERENCES,
 )
 from .tasks import check_cancel
+from .epub_notes import add_printed_notes
 from .xmlutil import XMLLimitError, parse_xml
 
 if TYPE_CHECKING:
@@ -503,6 +504,11 @@ class _TextHTML(HTMLParser):
             return
         inherited = self.elements[-1][1] if self.elements else ""
         explicit = _semantic_kind(" ".join(attributes.get(key) or "" for key in ("epub:type", "role")))
+        # Gutenberg marks the note body with a CSS class instead of epub:type.
+        # Never infer a note from a generic internal link or its number alone.
+        classes = (attributes.get("class") or "").split()
+        if not explicit and tag in {"p", "div", "aside", "li"} and "footnote" in classes:
+            explicit = "notes"
         kind = explicit or inherited
         if tag in {"html", "body"} and explicit:
             self.root_kind = explicit
@@ -529,18 +535,26 @@ class _TextHTML(HTMLParser):
                     figure.caption = index
                     self.note_positions[("caption-start", index)] = self.length
                     self.note_frames.setdefault(len(self.elements), []).append(("caption-end", index))
+        # Some editions put fn-N on the return link itself. Its closing
+        # tag ends only the label, while the parent contains the explanation.
+        return_number = None
+        if tag == "a" and inherited == "notes":
+            return_number = re.fullmatch(r"fnref-([0-9]+)", (attributes.get("href") or "").partition("#")[2])
         for anchor in (attributes.get("id"), attributes.get("name") if tag == "a" else None):
             if anchor and anchor not in self.anchors:
                 self.anchors[anchor] = self.length
                 self.anchor_kinds[anchor] = kind
                 if tag not in self._void:
-                    self.note_frames.setdefault(len(self.elements), []).append(("target", anchor))
+                    depth = len(self.elements)
+                    if return_number and anchor == "fn-" + return_number[1]:
+                        depth -= 1
+                    self.note_frames.setdefault(depth, []).append(("target", anchor))
         if tag == "a" and (href := attributes.get("href")):
             tokens = (attributes.get("epub:type") or "").split() + (attributes.get("role") or "").split()
             index = len(self.note_links)
             self.note_links.append((href, bool({"noteref", "doc-noteref"}.intersection(tokens))))
-            classes = (attributes.get("class") or "").split()
-            if {"backlink", "doc-backlink", "footnote-backref", "footnote-backlink"}.intersection(tokens + classes):
+            if return_number or {"backlink", "doc-backlink", "footnote-backref",
+                                 "footnote-backlink"}.intersection(tokens + classes):
                 self.backlink_indices.add(index)
             self.note_positions[("start", index)] = self.length
             self.note_frames.setdefault(len(self.elements), []).append(("end", index))
@@ -1098,6 +1112,7 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
                     )
                 if note := resolved_notes[key]:
                     chapter.footnotes.append(Footnote(start, end, note))
+        add_printed_notes(chapters, cancel)
         outline: list[NavigationEntry] = []
         for link in navigation:
             chapter_index = locations.get(link.path)
@@ -1343,7 +1358,9 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
             # links, narration and reading positions count body characters.
             heading = source_title if source_title != text.partition("\n")[0] else ""
             chapter = Chapter(chapter_title, text, kind, max(0, level), anchors, images,
-                              display_title=heading, literary_blocks=literary_blocks)
+                              display_title=heading, literary_blocks=literary_blocks,
+                              headings=[(0, len(source_title), min(6, max(1, level + 1)))]
+                              if source_title and not heading else [])
             append_chapter(chapter)
             if references:
                 pending_links.append((chapter, references))

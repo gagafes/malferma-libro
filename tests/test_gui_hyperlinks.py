@@ -35,6 +35,31 @@ class LinkNavigationNativeTest(unittest.TestCase):
                                                        self.Gdk.ModifierType(0)))
         self.pump(0.7)
 
+    def test_printed_epub_notes_open_in_place(self):
+        path = write_epub(self.root / "printed.epub", overrides={
+            "OPS/chapter.xhtml": "<html><body><p>Read[1] and [1*].</p></body></html>",
+            "OPS/notes.xhtml": "<html><body><h1>Notes</h1><p>[1] one</p><p>[1][*] two</p></body></html>",
+        })
+        book = self.open(path)
+        before = self.window.current_offset()
+        with patch.object(self.window, "show_footnote") as popup:
+            for marker, body in (("[1]", "one"), ("[1*]", "two")):
+                self.activate_link(book.chapters[0].text.index(marker))
+                popup.assert_called_with(body)
+        self.assertEqual(self.window.current_offset(), before)
+
+    def test_gutenberg_return_label_opens_complete_note_in_place(self):
+        path = write_epub(self.root / "classic.epub", overrides={
+            "OPS/chapter.xhtml": '<body><p>Text<a id="fnref-5" href="#fn-5"><sup>[5]</sup></a></p>'
+                                 '<p class="footnote"><a id="fn-5" href="#fnref-5">[5]</a> Explanation.</p></body>',
+        })
+        book = self.open(path)
+        before = self.window.current_offset()
+        with patch.object(self.window, "show_footnote") as popup:
+            self.activate_link(book.chapters[0].text.index("[5]"))
+            popup.assert_called_once_with("Explanation.")
+        self.assertEqual(self.window.current_offset(), before)
+
     def test_epub_click_and_back_forward(self):
         path = write_epub(self.root / "jumps.epub", overrides={
             "OPS/chapter.xhtml": (

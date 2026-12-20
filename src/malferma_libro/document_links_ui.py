@@ -143,6 +143,10 @@ class DocumentLinksMixin:
         pending = self._fixed_pending_view
         if pending is None:
             return
+        if isinstance(pending, dict):
+            if "box" in pending:
+                self.center_region(pending)
+            return
         horizontal, point = pending
         hadjustment = self.reader_scroll.get_hadjustment()
         if point is None:

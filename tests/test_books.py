@@ -92,6 +92,14 @@ class BookLoadingTests(unittest.TestCase):
         self.assertEqual(book.outline[-1].kind, "notes")
         self.assertIn("n1", book.chapters[-1].anchors)
 
+    def test_fb2_title_already_in_body_is_styled_once(self):
+        xml = """<FictionBook><body><section><title><p>Chapter</p></title>
+        <p>Chapter</p><p>Paragraph.</p></section></body></FictionBook>"""
+        chapter = load_book(self.write("heading.fb2", xml)).chapters[0]
+        self.assertEqual(chapter.display_title, "")
+        self.assertEqual(chapter.text.count("Chapter"), 1)
+        self.assertEqual(chapter.headings, [(0, 7, 1)])
+
     def test_literary_blocks_in_fb2_keep_canonical_text_and_anchors(self):
         xml = """<FictionBook><description><title-info><book-title>Fixture</book-title>
         </title-info></description><body><section><title><p>Chapter</p></title>
@@ -179,6 +187,22 @@ class BookLoadingTests(unittest.TestCase):
         self.assertEqual(chapter.text, "Inner\n\nOuter\n\nBefore the image\n\nStill text")
         self.assertEqual([chapter.text[a:b] for a, b in
                           (image.caption for image in chapter.images)], ["Inner", "Before the image"])
+
+    def test_epub_gutenberg_footnote_targets_and_returns(self):
+        markup = """<body><p>Text<a id="fnref-1" href="#fn-1"><sup>[1]</sup></a>
+          and <a href="chapter.xhtml#fn-1">[1]</a> again.
+          <a id="fnref-2" href="#fn-2">[2]</a></p>
+          <p class="footnote" id="fn-1"><a href="#fnref-1">[1]</a> First.</p>
+          <div class="extra footnote"><a class="label pginternal" id="fn-2"
+             href="chapter.xhtml#fnref-2">[2]</a> Second <em>note</em>.<p>More.</p></div>
+          <p>Outside. <a class="pginternal" href="#fn-3">[3]</a></p>
+          <p id="fn-3">Ordinary target.</p></body>"""
+        chapter = load_book(write_epub(self.root / "classic.epub",
+                            overrides={"OPS/chapter.xhtml": markup})).chapters[0]
+        self.assertEqual([(chapter.text[n.start:n.end], n.text) for n in chapter.footnotes],
+                         [("[1]", "First."), ("[1]", "First."), ("[2]", "Second note.\n\nMore.")])
+        self.assertEqual([link.offset for link in chapter.links],
+                         [chapter.anchors[name] for name in ("fnref-1", "fnref-2", "fn-3")])
 
     def test_epub_links_and_notes_are_distinct(self):
         path = write_epub(self.root / "links.epub", overrides={

@@ -10,6 +10,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import argparse
 import gzip
 import hashlib
+import json
 import os
 from pathlib import Path
 import platform
@@ -18,6 +19,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import zipfile
 from urllib.parse import quote
 
 from build import ROOT, package_version, source_epoch, source_files, write_checksums
@@ -30,7 +32,7 @@ ARCHITECTURES = {
     "aarch64": ("aarch64-linux-gnu", "00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444"),
 }
 PACKAGES = (
-    "python3", "python3-gi", "python3-markdown-it", "python3-mdit-py-plugins", "python3-defusedxml",
+    "python3", "python3-gi", "python3-gi-cairo", "python3-cairo", "python3-defusedxml",
     "gir1.2-gtk-4.0", "gir1.2-adw-1", "gir1.2-pango-1.0", "gir1.2-gdkpixbuf-2.0",
     "librsvg2-common", "poppler-utils", "gir1.2-poppler-0.18", "djvulibre-bin", "libmobi-tools",
     "adwaita-icon-theme", "hicolor-icon-theme", "ca-certificates", "glib-networking",
@@ -103,8 +105,46 @@ def copy_dependency(source, stage):
         shutil.copy(source, destination)
 
 
+def install_markdown(stage, work):
+    """Ship the same hash-checked pure Python wheels on both architectures."""
+    pins = json.loads((ROOT / "packaging/portable-markdown.json").read_text(encoding="utf-8"))
+    target = stage / "usr/share/malferma-libro"
+    rows = []
+    for name, pin in sorted(pins.items()):
+        version = pin["version"]
+        url = pin["url"]
+        if not url.startswith("https://files.pythonhosted.org/") or not url.endswith("-py3-none-any.whl"):
+            raise ValueError(f"Unexpected portable wheel for {name}")
+        wheel = work / "dependency.whl"
+        subprocess.run(["curl", "--fail", "--silent", "--show-error", "--retry", "2",
+                        "--connect-timeout", "15", "--max-time", "90", "--max-filesize", "2097152",
+                        "--output", str(wheel), url], check=True)
+        if hashlib.sha256(wheel.read_bytes()).hexdigest() != pin["sha256"]:
+            raise ValueError(f"Portable wheel checksum mismatch: {name}")
+        # These three wheels contain only their module and dist-info, including
+        # license notices. Do not install scripts or copy build-host paths.
+        metadata = f"{name.replace('-', '_')}-{version}.dist-info"
+        module = "markdown_it" if name == "markdown-it-py" else name.replace("-", "_")
+        with zipfile.ZipFile(wheel) as archive:
+            for item in archive.infolist():
+                path = Path(item.filename)
+                if not path.parts or path.parts[0] not in {module, metadata} or ".." in path.parts:
+                    raise ValueError(f"Unexpected wheel member in {name}")
+                if not item.is_dir():
+                    destination = target / path
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    with archive.open(item) as source, destination.open("xb") as output:
+                        shutil.copyfileobj(source, output)
+        if not (target / metadata / "METADATA").is_file() or not (target / module / "__init__.py").is_file():
+            raise ValueError(f"Incomplete portable wheel: {name}")
+        rows.append(f"{name}\t{version}\t{name}\t{version}\thttps://pypi.org/project/{name}/{version}/\n")
+    return "".join(rows)
+
+
 def stage_app(stage, triplet):
     packages = installed_dependencies()
+    with tempfile.TemporaryDirectory() as work:
+        markdown_rows = install_markdown(stage, Path(work))
     for version in packages.values():
         for filename in version.package.installed_files:
             copy_dependency(Path(filename), stage)
@@ -131,7 +171,7 @@ def stage_app(stage, triplet):
             + location.format(name=quote(item.source_name, safe=""),
                               version=quote(item.source_version, safe="")) + "\n"
             for name, item in sorted(packages.items())
-        ), encoding="utf-8",
+        ) + markdown_rows, encoding="utf-8",
     )
     (docs / "appimage-runtime.txt").write_text(
         f"AppImage type-2 runtime {RUNTIME_RELEASE}\n"

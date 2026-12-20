@@ -118,6 +118,7 @@ class ReaderPreferencesMixin:
                 ("page_count", _("Page counter")),
                 ("percentage", _("Reading percentage")),
                 ("narration", _("Narration")),
+                ("sleep_timer", _("Sleep timer")),
             )),
         ):
             group = translated(Adw.PreferencesGroup, title=title)

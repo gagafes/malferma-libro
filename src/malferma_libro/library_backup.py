@@ -37,6 +37,7 @@ _RENAME_NOREPLACE = 1
 _OPEN_REGULAR = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW
 _BOOK_NAME = re.compile(r"[0-9a-f]{64}\.(?:epub|mobi|fb2(?:\.zip)?|txt|pdf|djvu?|html?|xhtml|md|markdown|cbz)")
 _BOOK_FIELDS = (
+    "favorite", "quotes", "collections", "pages",
     "id", "title", "author", "format", "added_at", "chapter", "offset", "bookmarks",
     "reading_status", "last_opened_at", "progress_percent", "document_fit", "document_rotation", "source_name",
 )
@@ -113,7 +114,8 @@ def export_library(library, destination, *, cancel=None):
                                      for mark in record["bookmarks"]]
             records.append(dict(portable, path=_member_name(record)))
         manifest = json.dumps({
-            "format": _FORMAT, "version": 1, "books": records, "last_book_id": document["last_book_id"],
+            "reading_stats": document.get("reading_stats", {}),
+            "format": _FORMAT, "version": 1, "shelves": document.get("shelves", []), "books": records, "last_book_id": document["last_book_id"],
         }, ensure_ascii=False, allow_nan=False).encode("utf-8")
     if len(manifest) > _MAX_MANIFEST:
         raise _invalid()
@@ -185,11 +187,12 @@ def _parse_manifest(data, library):
     with library._lock:
         document = _validate_document(library._data | {
             "books": [dict(record, path=str(library.books_dir / record["path"])) for record in records],
-            "last_book_id": manifest.get("last_book_id"),
+            "reading_stats": manifest.get("reading_stats", library.reading_stats),
+            "shelves": manifest.get("shelves", []), "last_book_id": manifest.get("last_book_id"),
         })
     for record in document["books"]:
         _member_name(record)
-    return document["books"], document["last_book_id"]
+    return document["books"], document["last_book_id"], document["shelves"], document["reading_stats"]
 
 
 def _empty(library):
@@ -250,7 +253,7 @@ def _zip_member(archive, name, maximum):
 
 def _stage_books(library, staging, member, cancel, *, zip_members=None):
     with member(_MANIFEST, _MAX_MANIFEST) as (stream, size):
-        records, last_book_id = _parse_manifest(
+        records, last_book_id, shelves, stats = _parse_manifest(
             b"".join(_read_exact(stream, min(_CHUNK, size - start)) for start in range(0, size, _CHUNK)),
             library,
         )
@@ -269,7 +272,7 @@ def _stage_books(library, staging, member, cancel, *, zip_members=None):
                 os.fsync(target.fileno())
         if cancel is not None:
             cancel.progress(index, len(records))
-    return records, last_book_id
+    return records, last_book_id, shelves, stats
 
 
 def _stage_archive(library, staging, stream, cancel):
@@ -303,15 +306,15 @@ def restore_library(library, source, *, cancel=None):
     with _regular_file(source) as (stream, _size), tempfile.TemporaryDirectory(
             dir=library.root, prefix=".restore-") as work:
         staging = Path(work)
-        records, last_book_id = _stage_archive(library, staging, stream, cancel)
+        records, last_book_id, shelves, stats = _stage_archive(library, staging, stream, cancel)
         with library._lock:
             _empty(library)
             check_cancel(cancel)
-            _publish(library, staging, records, last_book_id)
+            _publish(library, staging, records, last_book_id, shelves, stats)
     return len(records)
 
 
-def _publish(library, staging, records, last_book_id):
+def _publish(library, staging, records, last_book_id, shelves, stats):
     directory = os.open(library.books_dir, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     old = library._data
     linked = []
@@ -321,7 +324,7 @@ def _publish(library, staging, records, last_book_id):
             os.link(staging / name, name, dst_dir_fd=directory)
             linked.append(name)
         os.fsync(directory)
-        library._data = old | {"books": records, "last_book_id": last_book_id}
+        library._data = old | {"reading_stats": stats, "shelves": shelves, "books": records, "last_book_id": last_book_id}
         library.save()
     except _CommittedSaveError:
         # Primary metadata already refers to these files; do not roll it back.

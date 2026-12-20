@@ -38,7 +38,10 @@ The DEB uses separate system packages for GTK, libadwaita, Python/PyGObject,
 markdown-it-py, mdit-py-plugins (MIT), defusedxml, Poppler, DjVuLibre and libmobi. Portable AppImage and
 `.run` bundles include copies of the required runtime components. The packaged
 distribution copyright notices and `usr/share/doc/malferma-libro/runtime-packages.tsv`
-identify their versions and source locations. The AppImage also includes
+identify their versions and source locations. Portable builds use the pure Python
+wheels for markdown-it-py, mdit-py-plugins and mdurl pinned by SHA-256 in
+`packaging/portable-markdown.json`. Their license files are retained alongside
+the modules in `usr/share/malferma-libro`. The AppImage also includes
 `appimage-runtime.txt` for its pinned runtime. The Piper runtime and model
 weights are excluded from both the DEB and portable artifacts. Verification
 of the model catalog relies on retained upstream information; it does not
