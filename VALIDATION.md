@@ -1,5 +1,12 @@
 # Release validation
 
+## Malferma Libro 0.8.0-1 · Compact statistics · 20 December 2026
+
+The only installed file changed from the desktop-tested candidate below is stats_ui.py. The daily goal's Save button now moves below the input on narrow screens. The previous DEB failed the expanded font regression. The corrected package passed at 100% and 200% under Xvfb, including saving and reopening the goal from disk. All 30 statistics locales opened. The earlier physical printer result applies to the preceding DEB.
+
+- DEB SHA-256 `276bac9f35006e1a7d2907d4cf35b98dc6be8f9918e6733ef370bed2bda91aa8`
+- Local RPM SHA-256 `4b803b9a6270cce9a6a6739e957f52e33e7b5c35de51faa9ddedde25cdb5b135`
+
 ## Malferma Libro 0.8.0-1 · Piper and Markdown update · 20 December 2026
 
 This candidate replaces the Gutenberg build below. The package version remains 0.8.0-1. Reinstall the local DEB to replace an earlier candidate with the same version.

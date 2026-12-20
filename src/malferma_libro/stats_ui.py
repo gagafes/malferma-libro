@@ -201,7 +201,10 @@ class StatisticsMixin:
 
         submit = action(_("Save"), save)
         submit.add_css_class("suggested-action")
-        row.append(submit)
+        # Keep the input and unit together when the goal controls stack.
+        submit.set_halign(Gtk.Align.END)
+        submit.set_valign(Gtk.Align.CENTER)
+        goal_row.append(submit)
         root.append(responsive(scroll, 560, top, grid, goal_row, columns=metrics))
         amount.connect("value-changed", preview)
         preview()

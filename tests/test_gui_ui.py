@@ -369,6 +369,9 @@ class ReaderInterfaceTests(unittest.TestCase):
         w.apply_interface_language("ru")
         w.show_statistics()
         win = w.stats_window
+        settings = win.get_settings()
+        self.addCleanup(settings.set_property, "gtk-font-name", settings.get_property("gtk-font-name"))
+        settings.set_property("gtk-font-name", "DejaVu Sans 12")
         for width in (375, 700, 375):
             win.set_default_size(width, 600)
             self.pump(.25)
@@ -379,7 +382,12 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertGreaterEqual(len(days), 28)
         days[-1].emit("clicked")
         self.assertEqual([x for x in days if x.has_css_class("chosen")], [days[-1]])
-        win.close()
+        amount = next(x for x in descendants(win) if isinstance(x, self.Gtk.SpinButton))
+        amount.set_value(55)
+        submit = next(x for x in descendants(win) if x.has_css_class("suggested-action"))
+        submit.emit("clicked")
+        self.assertIsNone(w.stats_window)
+        self.assertEqual(Library(self.library.root).reading_stats["goal"], 55)
 
     def test_statistics_languages(self):
         from malferma_libro.i18n import SUPPORTED_LANGUAGES, translation_for
