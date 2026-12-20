@@ -205,8 +205,8 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(sheets.sides, [(1,)])
         target = export_pdf(*args, source, self.root / "only.pdf", prepared=sheets)
         text = subprocess.check_output(["pdftotext", str(target), "-"]).decode()
-        self.assertIn("Second page", text)
-        self.assertNotIn("First", text)
+        # Poppler can infer a space after the initial S with substitute fonts.
+        self.assertEqual("".join(text.split()), "Secondpage")
         self.assertEqual(load_book(target).page_document.page_count, 1)
         from malferma_libro.print_ui import quote_book
         quotes = quote_book([(dict(title="PDF", author="", path=str(source)),
@@ -217,7 +217,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(sheets.count, 1)
         self.assertTrue(sheets.preview(0).startswith(b"\x89PNG"))
         target = export_pdf(*args, source, self.root / "crop.pdf", prepared=sheets)
-        self.assertNotIn(b"Second", subprocess.check_output(["pdftotext", str(target), "-"]))
+        self.assertEqual(subprocess.check_output(["pdftotext", str(target), "-"]).strip(), b"")
 
     def test_print_booklet_notes_and_chapters(self):
         import subprocess
