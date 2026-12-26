@@ -17,14 +17,14 @@ Malferma Libro 0.9.0 adds batch EPUB conversion, tools for reading scanned books
 
 | Platform or format | Asset |
 | --- | --- |
-| Debian 13 and Ubuntu 24.04 | `01-malferma-libro_0.9.0-2_all.deb` |
-| Arch Linux | `02-malferma-libro-0.9.0-2-any.pkg.tar.zst` |
-| Fedora 45 | `03-malferma-libro-0.9.0-2.noarch.rpm` |
-| AppImage | `04` for x86_64 and `05` for aarch64 |
-| Portable .run | `06` for x86_64 and `07` for aarch64 |
-| Source archives | `08` for tar.gz and `09` for ZIP |
+| Debian 13 and Ubuntu 24.04 | `malferma-libro_0.9.0-2_all.deb` |
+| Arch Linux | `malferma-libro-0.9.0-2-any.pkg.tar.zst` |
+| Fedora 45 | `malferma-libro-0.9.0-2.noarch.rpm` |
+| AppImage | x86_64 and aarch64 |
+| Portable .run | x86_64 and aarch64 |
+| Source archives | tar.gz and ZIP |
 
-Verify the downloaded file with the matching entry in `SHA256SUMS`. Install the DEB with `sudo apt install ./01-malferma-libro_0.9.0-2_all.deb`, the Arch package with `sudo pacman -U ./02-malferma-libro-0.9.0-2-any.pkg.tar.zst`, or the RPM with `sudo dnf install ./03-malferma-libro-0.9.0-2.noarch.rpm`. Use the matching .run file on systems without FUSE.
+Verify the downloaded file with the matching entry in `SHA256SUMS`. Install the DEB with `sudo apt install ./malferma-libro_0.9.0-2_all.deb`, the Arch package with `sudo pacman -U ./malferma-libro-0.9.0-2-any.pkg.tar.zst`, or the RPM with `sudo dnf install ./malferma-libro-0.9.0-2.noarch.rpm`. Use the matching .run file on systems without FUSE.
 
 Close the reader before upgrading. Existing libraries and preferences can be used after the upgrade. The package revision is 2 so users of the local test packages can also upgrade in place.
 

@@ -22,7 +22,7 @@ The interface is available in English and 30 translations. See the [release note
 On Debian 13 or Ubuntu 24.04, save the DEB and `SHA256SUMS` to the same directory:
 
 ```sh
-file=01-malferma-libro_0.9.0-2_all.deb
+file=malferma-libro_0.9.0-2_all.deb
 awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
   sudo apt install "./$file" &&
   malferma-libro
@@ -31,7 +31,7 @@ awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
 On Arch Linux, download the package and `SHA256SUMS` to the same directory.
 
 ```sh
-file=02-malferma-libro-0.9.0-2-any.pkg.tar.zst
+file=malferma-libro-0.9.0-2-any.pkg.tar.zst
 awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
   sudo pacman -U "./$file" &&
   malferma-libro
@@ -40,7 +40,7 @@ awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
 On Fedora 45, download the RPM and `SHA256SUMS` to the same directory.
 
 ```sh
-file=03-malferma-libro-0.9.0-2.noarch.rpm
+file=malferma-libro-0.9.0-2.noarch.rpm
 awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
   sudo dnf install "./$file" &&
   malferma-libro
@@ -55,7 +55,7 @@ document tools. Portable editions bundle markdown-it-py 4.4.0 and mdit-py-plugin
 DEB and RPM packages use the distribution libraries. CI builds target glibc 2.39 or later. Local Debian 13 builds may require glibc 2.41.
 
 ```sh
-file=04-malferma-libro_0.9.0-2_x86_64.AppImage
+file=malferma-libro_0.9.0-2_x86_64.AppImage
 awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
   chmod +x "$file" && "./$file"
 ```
@@ -82,7 +82,7 @@ make run
 Project by Andrey Popovich, developed with assistance from OpenAI Codex.
 
 [latest release]: https://github.com/gagafes/malferma-libro/releases/latest
-[deb]: https://github.com/gagafes/malferma-libro/releases/download/v0.9.0-2/01-malferma-libro_0.9.0-2_all.deb
-[arch]: https://github.com/gagafes/malferma-libro/releases/download/v0.9.0-2/02-malferma-libro-0.9.0-2-any.pkg.tar.zst
-[rpm]: https://github.com/gagafes/malferma-libro/releases/download/v0.9.0-2/03-malferma-libro-0.9.0-2.noarch.rpm
+[deb]: https://github.com/gagafes/malferma-libro/releases/download/v0.9.0-2/malferma-libro_0.9.0-2_all.deb
+[arch]: https://github.com/gagafes/malferma-libro/releases/download/v0.9.0-2/malferma-libro-0.9.0-2-any.pkg.tar.zst
+[rpm]: https://github.com/gagafes/malferma-libro/releases/download/v0.9.0-2/malferma-libro-0.9.0-2.noarch.rpm
 [checksums]: https://github.com/gagafes/malferma-libro/releases/download/v0.9.0-2/SHA256SUMS
