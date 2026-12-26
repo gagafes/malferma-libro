@@ -281,7 +281,7 @@ class BookLoadingTests(unittest.TestCase):
             load_book(path)
 
     def test_epub_rejects_archive_traversal_and_absolute_paths(self):
-        for name in ("../escape.txt", "/absolute.txt", "C:/escape.txt", "dir\\escape.txt", "dir/./escape.txt"):
+        for name in ("../escape.txt", "/absolute.txt", "C:/escape.txt", "dir\\..\\escape.txt", "dir/../escape.txt"):
             with self.subTest(name=name), self.assertRaises(BookError):
                 load_book(write_epub(self.root / "unsafe.epub", extra=((name, "payload"),)))
         self.assertFalse((self.root.parent / "escape.txt").exists())

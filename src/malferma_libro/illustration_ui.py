@@ -422,7 +422,9 @@ class IllustrationUIMixin:
         if self._illustrations_closed:
             return
         self._close_illustration_viewer()
-        window = Adw.Window(transient_for=self, modal=True, default_width=960, default_height=720)
+        from .dialog_ui import style_dialog
+        window = Adw.Window(transient_for=self, modal=True)
+        style_dialog(window, "preview")
         bind(window, title=_("Illustration"))
         toolbar = Adw.ToolbarView()
         header = Adw.HeaderBar()
@@ -507,6 +509,7 @@ class IllustrationUIMixin:
     def _choose_illustration_destination(self, *_args):
         from gi.repository import Adw, Gio, GLib, Gtk, Pango
         from .app import bind, translated
+        from .dialog_ui import style_dialog
 
         state = self._illustration_viewer_state
         if state is None or not state["save_button"].get_sensitive():
@@ -526,14 +529,15 @@ class IllustrationUIMixin:
                 file.replace_contents_finish(result)
             except GLib.Error as error:
                 if state is self._illustration_viewer_state:
-                    dialog = translated(Adw.MessageDialog, transient_for=window, modal=True,
-                                        destroy_with_parent=True, heading=_("Could not save the illustration."))
+                    dialog = translated(Gtk.MessageDialog, transient_for=window, modal=True,
+                                        destroy_with_parent=True, message_type=Gtk.MessageType.ERROR,
+                                        text=_("Could not save the illustration."))
+                    style_dialog(dialog, "compact")
                     details = Gtk.Label(label=error.message, wrap=True, wrap_mode=Pango.WrapMode.WORD_CHAR,
                                         max_width_chars=42, selectable=True, xalign=0)
-                    dialog.set_extra_child(details)
-                    dialog.add_response("close", str(_("Close")))
-                    dialog.set_default_response("close")
-                    dialog.set_close_response("close")
+                    dialog.get_message_area().append(details)
+                    bind(dialog.add_button(str(_("Close")), Gtk.ResponseType.CLOSE), label=_("Close"))
+                    dialog.set_default_response(Gtk.ResponseType.CLOSE)
                     dialog.connect("response", lambda alert, _response: alert.destroy())
                     dialog.present()
             else:

@@ -27,9 +27,9 @@ class ReaderPreferencesMixin:
         return AUTOMATIC_PAGE_OPTION if settings["auto_page_layout"] else settings["pages_per_view"] - 1
 
     def build_page_layout_menu(self):
-        from .app import accessible_label, margins, translated
+        from .app import accessible_label, label, margins, translated
 
-        caption = _("Pages side by side")
+        caption = _("Page layout")
         menu = translated(Gtk.MenuButton, icon_name="view-dual-symbolic", tooltip_text=caption)
         accessible_label(menu, caption)
         options = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -44,6 +44,14 @@ class ReaderPreferencesMixin:
             option.connect("toggled", self.choose_toolbar_page_layout, index, menu)
             options.append(option)
         self._syncing_page_layout_menu = False
+        # Continuous scrolling is a page layout choice, not appearance.
+        continuous_row = Gtk.Box(spacing=8, visible=False)
+        title = label(_("Continuous scrolling"), wrap=True)
+        title.set_hexpand(True)
+        title.set_max_width_chars(24)
+        continuous_row.append(title)
+        continuous_row.append(self.continuous_switch)
+        options.append(continuous_row)
         menu.set_popover(Gtk.Popover(child=margins(options, 8)))
         return menu
 
@@ -99,7 +107,7 @@ class ReaderPreferencesMixin:
             (_("Reading toolbar"), "reader_header_height", _("Top bar height, px"), (
                 ("open", _("Open file button")),
                 ("contents", _("Contents button")),
-                ("navigation", _("Previous and next buttons")),
+                ("navigation", _("Reading navigation")),
                 ("title", _("Book title")),
                 ("search", _("Search button")),
                 ("bookmarks", _("Bookmarks")),
@@ -123,6 +131,11 @@ class ReaderPreferencesMixin:
         ):
             group = translated(Adw.PreferencesGroup, title=title)
             page.add(group)
+            if size_key == "reader_header_height":
+                row(group, _("Auto-hide bars in windowed mode"), self.windowed_hide_switch)
+                row(group, _("Keep top bar visible in fullscreen"), self.pin_header_switch)
+            elif size_key == "reader_footer_height":
+                row(group, _("Keep bottom bar visible in fullscreen"), self.pin_footer_switch)
             minimum, maximum = PANEL_SIZE_LIMITS[size_key]
             size = Gtk.SpinButton.new_with_range(minimum, maximum, 1)
             size.set_value(settings[size_key])
@@ -276,7 +289,7 @@ class ReaderPreferencesMixin:
             anchor = self._layout_page_anchor
             first = anchor // size * size
             if first != self.chapter_index:
-                self.display_chapter(first, offset, save=False, layout_anchor=anchor)
+                self.display_chapter(first, offset, save=False, layout_anchor=anchor, scan_half=self._scan_half)
             else:
                 self.render_document_page(offset, image_only=self._document_ready)
         self.update_page_number()
@@ -294,7 +307,7 @@ class ReaderPreferencesMixin:
         hidden = self.library.settings["hidden_reader_elements"]
         for key, widget in (
             ("open", self.open_button), ("contents", self.toc_button),
-            ("navigation", self.previous_button), ("navigation", self.next_button),
+            ("navigation", self.book_start), ("navigation", self.page_jump), ("navigation", self.book_end),
             ("title", self.reader_title), ("search", self.search_button),
             ("bookmarks", self.bookmarks_button), ("appearance", self.day_night_button),
             ("fullscreen", self.fullscreen_button),
@@ -309,7 +322,9 @@ class ReaderPreferencesMixin:
         self.text_page_numbers = []
         self._spread_column_positions = ()
         self._reader_measure_cache = None
-        self.text_columns = Gtk.Box(homogeneous=True, spacing=PAGE_GUTTER, vexpand=True, hexpand=True)
+        self.text_columns = Gtk.Box(homogeneous=True, spacing=PAGE_GUTTER, vexpand=True, hexpand=True,
+                                    focusable=True)
+        accessible_label(self.text_columns, _("Book page"))
         self.text_columns.set_direction(Gtk.TextDirection.LTR)
         column, number = self.numbered_spread_page(self.reader_scroll)
         self.text_columns.append(column)
@@ -337,25 +352,13 @@ class ReaderPreferencesMixin:
         self.reader_hyphens_tag = self.buffer.create_tag("reader-hyphens")
         self.apply_reader_layout()
 
-    def reader_turn_titles(self):
-        if self.reading_spread_size() > 1:
-            return _("Previous spread"), _("Next spread")
-        return _("Previous page"), _("Next page")
-
     def apply_reader_layout(self):
-        from .app import accessible_label, bind
-
         settings = self.library.settings
         count = self._reading_spread_size = self.preferred_spread_size()
         paged = self.is_paged()
         self.sync_auto_scroll()
         self.text_view.whole_lines = not paged
         self.text_view.queue_draw()
-        for button, action, caption in zip((self.previous_button, self.next_button),
-                                           ("previous", "next"), self.reader_turn_titles()):
-            hint = self.shortcut_hint(action, caption)
-            bind(button, tooltip_text=hint)
-            accessible_label(button, hint)
         self.reader_scroll.set_kinetic_scrolling(paged)
         self.reader_scroll.set_policy(
             # NEVER propagates the previous image width to the window

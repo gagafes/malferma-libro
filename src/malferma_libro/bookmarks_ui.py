@@ -52,7 +52,8 @@ class BookmarkMixin:
         fallback = _("Page {page}").format(page=page) if page is not None else chapter.title
         try:
             self.library.add_bookmark(self.record["id"], self.chapter_index, offset,
-                                      excerpt or str(fallback), page=page)
+                                      excerpt or str(fallback), page=page,
+                                      scan_half=self._scan_half if self.scan_split_active() else None)
         except (OSError, ValueError) as error:
             self.show_error(_("Could not save the bookmark"), error)
             return
@@ -73,7 +74,7 @@ class BookmarkMixin:
             return
         if popover is not None:
             popover.popdown()
-        self.display_chapter(bookmark["chapter"], bookmark["offset"])
+        self.display_chapter(bookmark["chapter"], bookmark["offset"], scan_half=bookmark.get("scan_half"))
 
     def remove_bookmark(self, book_id, bookmark):
         index = self._bookmark_target(book_id, bookmark)
@@ -173,8 +174,10 @@ class BookmarkMixin:
                 return dialog
         self.bookmarks_button.get_popover().popdown()
         dialog = translated(Gtk.Dialog, transient_for=self, modal=True, destroy_with_parent=True,
-                            title=_("Bookmark note"), default_width=480, default_height=340,
-                            use_header_bar=True)
+                            title=_("Bookmark note"),
+                            use_header_bar=False)
+        from .dialog_ui import style_dialog
+        style_dialog(dialog, "editor")
         bind(dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL), label=_("Cancel"))
         save = bind(dialog.add_button(_("Save"), Gtk.ResponseType.ACCEPT), label=_("Save"))
         save.add_css_class("suggested-action")

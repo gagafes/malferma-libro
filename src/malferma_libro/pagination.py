@@ -159,7 +159,7 @@ class PageNumberMixin:
         reader_overlay.add_overlay(self._turn_picture)
         self._page_number_adjustment = self.reader_scroll.get_vadjustment()
         self._page_number_handlers = tuple(
-            self._page_number_adjustment.connect(signal, self.update_page_number)
+            self._page_number_adjustment.connect(signal, self.scroll_page_number)
             for signal in ("changed", "value-changed")
         )
         self.update_page_number()
@@ -291,12 +291,15 @@ class PageNumberMixin:
             return
         size = self.reading_spread_size()
         if self.is_paged():
+            if self.turn_scan_half(direction):
+                self.queue_progress_save()
+                return
             target = (self.chapter_index // size + direction) * size
             if direction < 0 and self.chapter_index % size:
                 target = self.chapter_index // size * size
             if 0 <= target < len(self.book.chapters):
                 self.start_page_transition(direction)
-                self.display_chapter(target, 0)
+                self.display_chapter(target, 0, auto_scroll=True)
             return
 
         start, end = self.visible_text_offsets()
@@ -308,7 +311,7 @@ class PageNumberMixin:
             self._spread_turns.append((layout, end, start))
             del self._spread_turns[:-128]
             self.start_page_transition(direction)
-            self.manual_scroll()
+            self.manual_scroll(keep_auto_scroll=True)
             self.restore_position(end)
         elif direction < 0 and start > 0:
             if self._spread_turns and self._spread_turns[-1][:2] == (layout, start):
@@ -323,20 +326,71 @@ class PageNumberMixin:
                     view.backward_display_line_start(iterator)
                 offset = self.reader_text_offset(iterator)
             self.start_page_transition(direction)
-            self.manual_scroll()
+            self.manual_scroll(keep_auto_scroll=True)
             self.restore_position(offset)
         else:
             target = self.chapter_index + direction
             if 0 <= target < len(self.book.chapters):
                 offset = 0 if direction > 0 else len(self.book.chapters[target].text)
                 self.start_page_transition(direction)
-                self.display_chapter(target, offset)
+                self.display_chapter(target, offset, auto_scroll=True)
         self.queue_progress_save()
+
+    def build_page_jump(self):
+        from gi.repository import Gtk
+        from .app import accessible_label, button, margins, translated
+        from .live_i18n import localized as _
+
+        title = _("Go to page")
+        popup = self.page_jump_popover = Gtk.Popover()
+        menu = translated(Gtk.MenuButton, icon_name="go-jump-symbolic", tooltip_text=title, popover=popup)
+        accessible_label(menu, title)
+        box = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8), 6)
+        box.append(translated(Gtk.Label, label=title, xalign=0))
+        row = Gtk.Box(spacing=8)
+        entry = self.page_jump_entry = Gtk.Entry(input_purpose=Gtk.InputPurpose.DIGITS, width_chars=6,
+                                                 max_width_chars=10, max_length=10)
+        accessible_label(entry, title)
+        total = Gtk.Label()
+        submit = button(title, self.submit_page_jump, compact=True, icon="go-next-symbolic")
+        submit.add_css_class("suggested-action")
+        for control in (entry, total, submit):
+            row.append(control)
+        box.append(row)
+        popup.set_child(box)
+
+        def prepare(*_):
+            if self.book:
+                span = self.current_page_span()
+                total.set_label(f"/ {span.pages}")
+                entry.set_text(str(span.first))
+                entry.grab_focus()
+                entry.select_region(0, -1)
+
+        popup.connect("map", prepare)
+        entry.connect("changed", lambda *_: submit.set_sensitive(self.jump_page_number() is not None))
+        entry.connect("activate", self.submit_page_jump)
+        return menu
+
+    def jump_page_number(self):
+        value = self.page_jump_entry.get_text().strip()
+        if self.book and value.isdecimal() and 1 <= int(value) <= self.current_page_span().pages:
+            return int(value)
+        return None
+
+    def submit_page_jump(self, *_):
+        page = self.jump_page_number()
+        if page is not None:
+            self.page_jump_popover.popdown()
+            self.cancel_page_seek()
+            self.seek_page(page)
+            self.focus_reading_surface()
 
     def queue_page_seek(self, scale):
         from gi.repository import GLib
 
         self._turn_scale = None
+        self.stop_strip_scroll()
         self.cancel_page_seek()
         if self._current_page_span is None or self._closing:
             return
@@ -356,7 +410,7 @@ class PageNumberMixin:
         self._page_number_state = None
         if self.book is None or self._closing or self.stack.get_visible_child_name() != "reader":
             return GLib.SOURCE_REMOVE
-        self.manual_scroll()
+        self.manual_scroll(keep_auto_scroll=True)
         if self.is_paged():
             chapter, offset = page - 1, 0
         else:
@@ -366,7 +420,7 @@ class PageNumberMixin:
         if destination != origin:
             self.start_page_transition(1 if destination > origin else -1)
         if chapter != self.chapter_index:
-            self.display_chapter(chapter, offset)
+            self.display_chapter(chapter, offset, auto_scroll=True)
         elif not self.is_paged() or self._document_ready:
             self.restore_position(offset)
         self._page_seek_target = page
@@ -386,6 +440,15 @@ class PageNumberMixin:
         column.append(view)
         column.append(number)
         return column, number
+
+    @staticmethod
+    def document_sheet(picture):
+        from gi.repository import Gtk
+
+        sheet = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        sheet.add_css_class("spread-page")
+        sheet.append(picture)
+        return sheet
 
     def watch_text_layout(self, view):
         self.unwatch_text_layout(view)
@@ -503,14 +566,6 @@ class PageNumberMixin:
         from .live_i18n import localized as _, localized_join
 
         chapter = self.chapter_index
-        for index, (picture, number) in enumerate(zip(self.document_pictures, self.document_page_numbers)):
-            visible = paged and index < self.reading_spread_size() and picture.get_paintable() is not None
-            number.set_visible(visible)
-            if visible:
-                page = chapter + index + 1
-                number.set_label(str(page))
-                bind(number, tooltip_text=self.page_number_text(PageSpan(page, page, self.page_document.page_count)))
-
         columns = [(self.reader_scroll, self.text_view), *self.extra_text_columns]
         for (scroller, view), number in zip(columns, self.text_page_numbers):
             visible = not paged and scroller.get_visible()
@@ -545,6 +600,13 @@ class PageNumberMixin:
             first=span.first, last=span.last, pages=span.pages,
         )
 
+    def scroll_page_number(self, *_args):
+        # Pixel motion does not require recomputing page labels on every frame.
+        # The scrolling tick refreshes them periodically; direct navigation
+        # and layout changes still update immediately.
+        if getattr(self, "_auto_scroll_tick", None) is None:
+            self.update_page_number()
+
     def update_page_number(self, *_args):
         if not hasattr(self, "text_page_numbers"):
             return
@@ -561,7 +623,7 @@ class PageNumberMixin:
         paged = self.is_paged()
         self.update_spread_page_numbers(paged)
         result = self._current_page_span = self.current_page_span()
-        state = id(self.book), paged, result, self.reading_spread_size()
+        state = id(self.book), paged, result, self.reading_spread_size(), self._scan_half if self.scan_split_active() else None
         if self._page_seek_source is None and state != self._page_number_state:
             self._page_number_state = state
             self.bind_page_number(result, paged)
@@ -581,6 +643,7 @@ class PageNumberMixin:
         self.page_number_separator.set_visible(counter and percent)
         self.reading_progress.set_visible(percent)
         self.page_position.set_visible(counter or percent)
+        speech = speech and self.narration_possible()
         self.speech_frame.set_visible(speech)
         timer = "sleep_timer" not in hidden
         self.sleep_button.set_visible(timer)
@@ -592,6 +655,8 @@ class PageNumberMixin:
         from .live_i18n import localized as _, localized_join
 
         text = self.page_number_text(span)
+        if paged and self.scan_split_active():
+            text = text + f" · {self._scan_half+1}/2"
         hint = None if paged else _("Reference pages for the whole book")
         description = text if paged else localized_join(" · ", (text, hint))
         bind(self.page_number_label, label=text, tooltip_text=description)

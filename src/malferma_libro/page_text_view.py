@@ -114,8 +114,13 @@ class PageTextView(Gtk.TextView):
     whole_lines = False
     continuous_scroll = False
 
-    def display_line_start(self, x, y):
+    def display_line_start(self, x, y, *, first=None, height=0):
         _found, iterator, _trailing = self.get_iter_at_position(x, y)
+        # When replacing a PDF viewport GTK can report the buffer end for
+        # every unallocated row. Even one pixel per paragraph cannot fit
+        # that many lines. Avoid querying the tail until GTK lays it out.
+        if first is not None and iterator.is_end() and iterator.get_line() - first.get_line() > height:
+            return None
         if not self.starts_display_line(iterator):
             self.backward_display_line_start(iterator)
         return iterator
@@ -127,7 +132,10 @@ class PageTextView(Gtk.TextView):
         first = self.display_line_start(visible.x, top)
         if visible.height <= 0:
             return first, first, top, bottom
-        last = self.display_line_start(visible.x, bottom - 1)
+        last = self.display_line_start(visible.x, bottom - 1, first=first, height=visible.height)
+        if last is None:
+            # Keep GTK's normal viewport clip for this transient frame.
+            return first, first.copy(), top, bottom
         first_position = self.get_iter_location(first)
         last_position = self.get_iter_location(last)
         if self.whole_lines and not self.continuous_scroll:

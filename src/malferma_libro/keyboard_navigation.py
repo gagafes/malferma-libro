@@ -20,8 +20,8 @@ class NavigationShortcut:
 
 
 NAVIGATION_SHORTCUTS = (
-    NavigationShortcut("line-up", "Up", N_("Previous page or spread"), "Up"),
-    NavigationShortcut("line-down", "Down", N_("Next page or spread"), "Down"),
+    NavigationShortcut("line-up", "Up", N_("Scroll up"), "Up"),
+    NavigationShortcut("line-down", "Down", N_("Scroll down"), "Down"),
     NavigationShortcut("page-up", "Page_Up", N_("Page up"), "Page_Up"),
     NavigationShortcut("page-down", "Page_Down", N_("Page down"), "Page_Down"),
     NavigationShortcut("turn-previous", "Left", N_("Previous page or spread"), "Left"),

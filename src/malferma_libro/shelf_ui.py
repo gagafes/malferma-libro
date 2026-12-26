@@ -2,6 +2,7 @@
 from gi.repository import Adw, Gdk, GObject, Gtk, Pango
 
 from .i18n import _
+from .dialog_ui import style_dialog
 from .shelves import collection_counts, matches
 
 
@@ -28,13 +29,19 @@ def responsive(child, width, *rows, columns=()):
     return container
 
 
-def dialog(parent, title, width=440, height=480):
+def dialog(parent, title, role="editor"):
+    # A callback may open this editor while another reader dialog is active.
+    # Respect the existing modal stack rather than creating a sibling grab.
+    if hasattr(parent, "dialog_parent"):
+        owner = parent
+        parent = owner.dialog_parent(parent)
+        owner._dismiss_dialog_popovers(parent)
     window = Gtk.Window(title=title, transient_for=parent, modal=True,
-                        destroy_with_parent=True, default_width=width, default_height=height)
-    window.add_css_class("libro-dialog")
+                        destroy_with_parent=True)
     bar = Gtk.HeaderBar()
     bar.add_css_class("libro-bar")
     window.set_titlebar(bar)
+    style_dialog(window, role)
     box = column()
     window.set_child(box)
     keys = Gtk.EventControllerKey()
@@ -57,7 +64,13 @@ class ShelfMixin:
         except (ValueError, KeyError, OSError) as error:
             self.show_error(_("Could not save the library"), error)
             return False
-        self.refresh_library()
+        # Quote metadata affects only quote-related shelf counts and possible
+        # membership of one book. A full redraw destroys every cover and moves
+        # the user's library scroll position beneath the quote editor.
+        if key == "quotes":
+            self.refresh_quote_library(book_id)
+        elif key != "document_continuous":
+            self.refresh_library()
         return True
 
     def shelf_layout(self, page, controls):
@@ -71,8 +84,11 @@ class ShelfMixin:
         self.shelf_panel.add_css_class("sidebar")
         self.shelf_toggle = Gtk.CheckButton(active=True)
         self.shelf_toggle.bind_property("active", self.shelf_panel, "visible", GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
+        controls.append(Gtk.Separator())
         controls.append(self.shelf_toggle)
-        self.quick_quotes = action("", self.quote_list)
+        from .app import button
+        from .live_i18n import localized
+        self.quick_quotes = button(localized("Quotes"), lambda _: self.quote_list(), icon="libro-quotes-symbolic")
         controls.append(self.quick_quotes)
         layout = Gtk.Box()
         layout.append(self.shelf_panel)
@@ -82,7 +98,6 @@ class ShelfMixin:
 
     def shelf_filter(self, books):
         self.shelf_toggle.set_label(_("Show shelves"))
-        self.quick_quotes.set_label(_("Quotes"))
         definitions = [
             (_("All books"), {}),
             (_("In progress"), {"status": "reading"}),
@@ -103,9 +118,30 @@ class ShelfMixin:
         shelves.extend(dict(name=n, rules={"collection": n}) for n in collections)
         if self.active_shelf >= len(shelves):
             self.active_shelf = 0
+        # Most library mutations only change counts. Keep existing sidebar
+        # widgets (and its independent scroll position) if its structure has
+        # not changed.
+        signature = (self.library.settings.get("interface_language"),
+                     tuple((shelf["name"], tuple(sorted(shelf["rules"].items())), shelf.get("any"))
+                           for shelf in shelves))
+        if signature == getattr(self, "_shelf_signature", None):
+            for i, (shelf, count_label) in enumerate(self._shelf_count_rows):
+                count = (collections[shelf["name"]] if i >= self.collection_start else
+                         sum(matches(b, shelf) for b in self.library.books) if i else len(self.library.books))
+                new_count = str(count)
+                if new_count != count_label.get_label():
+                    count_label.set_label(new_count)
+                btn = self._shelf_select_buttons[i]
+                active = i == self.active_shelf
+                btn.remove_css_class("flat" if active else "suggested-action")
+                btn.add_css_class("suggested-action" if active else "flat")
+            return [b for b in books if matches(b, shelves[self.active_shelf])] if self.active_shelf else books
+
+        self._shelf_signature = signature
         self.clear_list(self.shelf_buttons)
+        self._shelf_count_rows = []
+        self._shelf_select_buttons = []
         from .app import button
-        self.shelf_buttons.append(button(_("My statistics"), self.show_statistics, icon="x-office-calendar-symbolic"))
 
         def select(i):
             self.shelf_order[self.active_shelf] = self.library_sort.get_selected()
@@ -128,12 +164,15 @@ class ShelfMixin:
                 self.shelf_buttons.append(Gtk.Label(label=title, xalign=0, css_classes=["shelf-title"]))
             row = Gtk.Box(spacing=3)
             btn = action("", lambda index=i: select(index))
+            self._shelf_select_buttons.append(btn)
             btn.set_hexpand(True)
             line = Gtk.Box(spacing=6)
             line.append(Gtk.Label(label=shelf["name"], hexpand=True, xalign=0, ellipsize=Pango.EllipsizeMode.END))
             count = (collections[shelf["name"]] if i >= self.collection_start else
                      sum(matches(b, shelf) for b in self.library.books) if i else len(self.library.books))
-            line.append(Gtk.Label(label=str(count), valign=Gtk.Align.CENTER, css_classes=["shelf-count"]))
+            count_label = Gtk.Label(label=str(count), valign=Gtk.Align.CENTER, css_classes=["shelf-count"])
+            self._shelf_count_rows.append((shelf, count_label))
+            line.append(count_label)
             btn.set_child(line)
             btn.set_tooltip_text(shelf["name"])
             btn.add_css_class("suggested-action" if i == self.active_shelf else "flat")
@@ -145,13 +184,15 @@ class ShelfMixin:
             self.shelf_buttons.append(row)
         self.shelf_buttons.append(Gtk.Separator(margin_top=6, margin_bottom=6))
         self.shelf_buttons.append(button(_("New shelf"), lambda _: self.edit_shelf(), icon="list-add-symbolic"))
-        self.shelf_buttons.append(button(_("Quotes"), lambda _: self.quote_list(), icon="user-bookmarks-symbolic"))
+        self.shelf_buttons.append(Gtk.Separator(margin_top=6, margin_bottom=6))
+        self.shelf_buttons.append(button(_("Quotes"), lambda _: self.quote_list(), icon="libro-quotes-symbolic"))
+        self.shelf_buttons.append(button(_("My statistics"), self.show_statistics, icon="libro-statistics-symbolic"))
         return [b for b in books if matches(b, shelves[self.active_shelf])] if self.active_shelf else books
 
     def edit_shelf(self, index=None):
         items = list(self.library.shelves)
         old = items[index] if index is not None else {"rules": {}}
-        win, box = dialog(self, _("Smart shelf"), height=640)
+        win, box = dialog(self, _("Smart shelf"), "editor")
         name = Gtk.Entry(text=old.get("name", ""), max_length=64, placeholder_text=_("Name"))
         box.append(name)
         mode = Gtk.DropDown.new_from_strings([_("All conditions"), _("Any condition")])
@@ -252,12 +293,13 @@ class ShelfMixin:
             box.append(tools)
         submit = action(_("Save"), save)
         submit.add_css_class("suggested-action")
+        submit.set_halign(Gtk.Align.END)
         box.append(submit)
         win.present()
 
     def edit_collections(self, item):
-        win, box = dialog(self, _("Collections"), height=140)
-        box.append(Gtk.Label(label=_("Collection names, separated by commas")))
+        win, box = dialog(self, _("Collections"), "compact")
+        box.append(Gtk.Label(label=_("Collection names, separated by commas"), wrap=True, xalign=0))
         entry = Gtk.Entry(text=item.get("collections", ""), max_length=1024)
         box.append(entry)
 
@@ -267,5 +309,8 @@ class ShelfMixin:
             if self.feature_save(item["id"], "collections", entry.get_text()):
                 win.destroy()
 
-        box.append(action(_("Save"), save))
+        submit = action(_("Save"), save)
+        submit.add_css_class("suggested-action")
+        submit.set_halign(Gtk.Align.END)
+        box.append(submit)
         win.present()

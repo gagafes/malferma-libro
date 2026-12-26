@@ -280,9 +280,7 @@ class NarrationMixin:
     def present_voice_settings(self):
         self._voice_settings_source = 0
         if not self._voice_ui_closed:
-            self.preferences_window.set_visible_page(self.narration_page)
-            self.preferences_window.present()
-            self.speech_voice.grab_focus()
+            self.present_preferences(self.narration_page, focus=self.speech_voice)
         return GLib.SOURCE_REMOVE
 
     def narration_preferences_visible(self, window, *_args):

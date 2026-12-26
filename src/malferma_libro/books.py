@@ -114,6 +114,7 @@ class Chapter:
     literary_blocks: list[tuple[int, int, str]] = field(default_factory=list)
     code_ranges: list[tuple[int, int]] = field(default_factory=list)
     display_inserts: list[tuple[int, str]] = field(default_factory=list)
+    conversion_styles: list[tuple[int, int, str]] = field(default_factory=list)
 
 
 @dataclass
@@ -137,6 +138,8 @@ class Book:
     cover: CoverData | None = None
     cbz_document: CbzDocument | None = None
     language: str = ""
+
+    conversion_warnings: list[str] = field(default_factory=list)
 
     @property
     def page_document(self) -> PdfDocument | DjvuDocument | CbzDocument | None:
@@ -249,7 +252,7 @@ def _xml(data: bytes, label: str, *, allow_doctype: bool = False) -> ET.Element:
         kind = declaration.group("kind")
         if kind.upper() == b"ENTITY":
             raise BookError(_("{label}: DTD and XML entity declarations are not allowed").format(label=label))
-        # Older EPUBs commonly declare the standard XHTML/NCX external DTD.
+        # Older EPUBs commonly declare an OPF, XHTML or NCX external DTD.
         # ElementTree does not fetch it. Permit only the declaration itself,
         # never an internal subset or an entity definition.
         safe_doctype = _SAFE_DOCTYPE.match(declarations, declaration.start())
@@ -351,12 +354,19 @@ class _IllustrationStore:
         self.cache: dict[str, ImageData | None] = {}
         self.invalid: set[bytes] = set()
         self.cancel = cancel
+        self.missing = 0
 
     @property
     def remaining_references(self) -> int:
         return max(0, MAX_IMAGE_REFERENCES - self.references)
 
     def load(self, key: str, read: Callable[[], bytes | None]) -> ImageData | None:
+        image = self._load(key, read)
+        if image is None:
+            self.missing += 1
+        return image
+
+    def _load(self, key: str, read: Callable[[], bytes | None]) -> ImageData | None:
         check_cancel(self.cancel)
         if not self.remaining_references:
             return None
@@ -424,13 +434,14 @@ class _TextHTML(HTMLParser):
     _hidden = {"head", "script", "style", "template", "svg", "math"}
     _void = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 
-    def __init__(self, *, image_base: str | None = None, image_limit: int = 0) -> None:
+    def __init__(self, *, image_base: str | None = None, image_limit: int = 0, for_conversion: bool = False) -> None:
         super().__init__(convert_charrefs=True)
         self.parts: list[str] = []
         self.hidden: list[str] = []
         self.heading_parts: list[str] = []
         self.heading_levels: list[int] = []
         self.literary_kinds: list[str] = []
+        self.conversion_kinds: list[str] | None = [] if for_conversion else None
         self.heading = ""
         self.heading_tag: str | None = None
         self.pre_depth = 0
@@ -443,6 +454,7 @@ class _TextHTML(HTMLParser):
         self.note_text = False
         self.image_base = image_base
         self.image_limit = image_limit
+        self.omitted_images = 0
         self.images: list[_ImageReference] = []
         self.image_contexts: list[tuple[str, str | None]] = []
         self.figures: list[_Figure] = []
@@ -453,9 +465,13 @@ class _TextHTML(HTMLParser):
         self.note_frames: dict[int, list[object]] = {}
         self.note_links: list[tuple[str, bool]] = []
         self.backlink_indices: set[int] = set()
+        self._legacy_note_anchor: str | None = None
+        self._last_text_end = 0
 
     def _image_start(self, tag: str, attributes: dict[str, str | None]) -> None:
         if not self.image_limit:
+            if self.conversion_kinds is not None and tag in {"img", "image"} and not self.hidden:
+                self.omitted_images += 1
             return
         base = self.image_contexts[-1][1] if self.image_contexts else self.image_base
         if base is not None and len(base) > MAX_IMAGE_REFERENCE_CHARS:
@@ -479,6 +495,10 @@ class _TextHTML(HTMLParser):
                 if self.figures:
                     self.figures[-1].images.append(len(self.images))
                 self.images.append(_ImageReference(self.length, path, (attributes.get("alt") or "")[:4096]))
+            elif self.conversion_kinds is not None:
+                self.omitted_images += 1
+        elif source and allowed and self.conversion_kinds is not None:
+            self.omitted_images += 1
         # The optional resolver stays bounded even inside ignored SVG markup.
         if tag not in self._void and len(self.image_contexts) < MAX_XML_DEPTH:
             self.image_contexts.append((tag, base))
@@ -486,6 +506,8 @@ class _TextHTML(HTMLParser):
     def _append(self, value: str) -> None:
         self.parts.append(value)
         self.length += len(value)
+        if self.conversion_kinds is not None and value.strip():
+            self._last_text_end = self.length
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self.element_count += 1
@@ -509,6 +531,13 @@ class _TextHTML(HTMLParser):
         classes = (attributes.get("class") or "").split()
         if not explicit and tag in {"p", "div", "aside", "li"} and "footnote" in classes:
             explicit = "notes"
+        legacy_note = None
+        if self.conversion_kinds is not None and tag in {"p", "div", "aside", "li"} and "foot" in classes:
+            anchor = self._legacy_note_anchor
+            if anchor and self._last_text_end <= self.anchors[anchor] and self.length - self.anchors[anchor] <= 256:
+                legacy_note = anchor
+                self._legacy_note_anchor = None
+                explicit = "notes"
         kind = explicit or inherited
         if tag in {"html", "body"} and explicit:
             self.root_kind = explicit
@@ -522,6 +551,10 @@ class _TextHTML(HTMLParser):
             self._append("\n")
         elif tag in {"td", "th"}:
             self._append(" | ")
+        if legacy_note:
+            self.anchors[legacy_note] = self.length
+            self.anchor_kinds[legacy_note] = "notes"
+            self.note_frames.setdefault(len(self.elements), []).append(("target", legacy_note))
         if self.image_limit:
             if tag == "figure":
                 self.figures.append(_Figure(len(self.elements)))
@@ -544,6 +577,8 @@ class _TextHTML(HTMLParser):
             if anchor and anchor not in self.anchors:
                 self.anchors[anchor] = self.length
                 self.anchor_kinds[anchor] = kind
+                if self.conversion_kinds is not None and tag == "a" and re.fullmatch(r"linknote-[0-9.]+[a-zA-Z]?", anchor):
+                    self._legacy_note_anchor = anchor
                 if tag not in self._void:
                     depth = len(self.elements)
                     if return_number and anchor == "fn-" + return_number[1]:
@@ -552,7 +587,11 @@ class _TextHTML(HTMLParser):
         if tag == "a" and (href := attributes.get("href")):
             tokens = (attributes.get("epub:type") or "").split() + (attributes.get("role") or "").split()
             index = len(self.note_links)
-            self.note_links.append((href, bool({"noteref", "doc-noteref"}.intersection(tokens))))
+            legacy_ref = False
+            if self.conversion_kinds is not None:
+                marker = re.fullmatch(r"linknoteref-([0-9.]+[a-zA-Z]?)", attributes.get("id") or "")
+                legacy_ref = bool(marker and href.partition("#")[2] == "linknote-" + marker[1])
+            self.note_links.append((href, legacy_ref or bool({"noteref", "doc-noteref"}.intersection(tokens))))
             if return_number or {"backlink", "doc-backlink", "footnote-backref",
                                  "footnote-backlink"}.intersection(tokens + classes):
                 self.backlink_indices.add(index)
@@ -586,6 +625,15 @@ class _TextHTML(HTMLParser):
                 self.literary_kinds.append(literary)
                 self.note_positions[("literary-start", index)] = self.length
                 self.note_frames.setdefault(len(self.elements), []).append(("literary-end", index))
+        if self.conversion_kinds is not None:
+            conversion_tag = {"b": "strong", "strong": "strong", "i": "em", "em": "em",
+                              "s": "s", "strike": "s", "del": "s", "sub": "sub",
+                              "sup": "sup", "code": "code"}.get(tag)
+            if conversion_tag:
+                index = len(self.conversion_kinds)
+                self.conversion_kinds.append(conversion_tag)
+                self.note_positions[("conversion-start", index)] = self.length
+                self.note_frames.setdefault(len(self.elements), []).append(("conversion-end", index))
         if tag in {"h1", "h2", "h3", "h4", "h5", "h6"} and not self.heading:
             self.heading_tag = tag
             self.heading_parts = []
@@ -671,6 +719,8 @@ class _HTMLContent:
     headings: list[tuple[int, int, int]] = field(default_factory=list)
     literary_blocks: list[tuple[int, int, str]] = field(default_factory=list)
     backlinks: list[tuple[int, int]] = field(default_factory=list)
+    conversion_styles: list[tuple[int, int, str]] = field(default_factory=list)
+    omitted_images: int = 0
 
 
 def _styled_ranges(text, positions, kinds, prefix):
@@ -689,7 +739,7 @@ def heading_ranges(text, positions, levels):
     return _styled_ranges(text, positions, levels, "heading")
 
 
-def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLContent:
+def _html_details(data: bytes, label: str, *, image_limit: int = 0, for_conversion: bool = False) -> _HTMLContent:
     declarations = data.replace(b"\x00", b"")
     for declaration, end in _xml_declarations(declarations):
         kind = declaration.group("kind")
@@ -704,7 +754,7 @@ def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLCont
         else:
             encoding = re.search(br"<\?xml[^>]*encoding\s*=\s*['\"]([^'\"]+)", data[:512], re.I)
             value = data.decode(encoding.group(1).decode("ascii") if encoding else "utf-8-sig")
-        parser = _TextHTML(image_base=label, image_limit=image_limit)
+        parser = _TextHTML(image_base=label, image_limit=image_limit, for_conversion=for_conversion)
         parser.feed(value)
         parser.close()
     except (UnicodeError, LookupError, ValueError) as exc:
@@ -734,7 +784,9 @@ def _html_details(data: bytes, label: str, *, image_limit: int = 0) -> _HTMLCont
     return _HTMLContent(text, parser.heading, anchors, parser.anchor_kinds, kind, images, links, ends,
                         heading_ranges(text, mapped, parser.heading_levels),
                         _styled_ranges(text, mapped, parser.literary_kinds, "literary"),
-                        parser.popup_backlinks(text, mapped))
+                        parser.popup_backlinks(text, mapped),
+                        _styled_ranges(text, mapped, parser.conversion_kinds or (), "conversion"),
+                        parser.omitted_images)
 
 
 def _html(data: bytes, label: str) -> tuple[str, str]:
@@ -805,22 +857,36 @@ class _Archive:
                 self._stream.close()
             raise BookError(_("Damaged ZIP book archive")) from exc
         self.names: set[str] = set()
+        self._members: dict[str, zipfile.ZipInfo] = {}
         try:
             entries = self.zip.infolist()
             if len(entries) > MAX_ZIP_ENTRIES:
                 raise BookError(_("Too many files in the book archive"))
             total = 0
             for entry in entries:
-                name = entry.filename
+                # EPUB archives are read by member, never unpacked to disk.
+                # Canonicalize harmless legacy separators and dot components
+                # before lookup; keep all traversal/absolute-path checks.
+                raw_name = entry.orig_filename
+                separators = raw_name.replace("\\", "/")
+                parts = separators.split("/")
+                name = "/".join(part for part in parts if part not in {"", "."})
                 if (
-                    not name or name.startswith("/") or "\\" in name or "\x00" in name
-                    or any(part in {".", ".."} for part in name.rstrip("/").split("/"))
-                    or re.match(r"^[A-Za-z]:", name)
+                    not raw_name or "\x00" in raw_name or separators.startswith("/")
+                    or ".." in parts or re.match(r"^[A-Za-z]:", name)
+                    or (not name and not separators.endswith("/"))
+                    or (path.suffix.casefold() != ".epub" and
+                        ("\\" in raw_name or "." in parts))
                 ):
                     raise BookError(_("Invalid path in the book archive"))
+                if path.suffix.casefold() != ".epub":
+                    name = raw_name
+                elif separators.endswith("/"):
+                    name = (name or ".") + "/"
                 if name in self.names:
                     raise BookError(_("Duplicate filenames in the book archive"))
                 self.names.add(name)
+                self._members[name] = entry
                 if entry.flag_bits & 1:
                     raise BookError(_("Encrypted book archives are not supported"))
                 if entry.compress_type not in {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED}:
@@ -836,11 +902,14 @@ class _Archive:
             self.close()
             raise
 
+    def getinfo(self, name: str) -> zipfile.ZipInfo:
+        return self._members[name]
+
     def read(self, name: str, *, limit=MAX_ENTRY_BYTES) -> bytes:
         if name not in self.names or name.endswith("/"):
             raise BookError(_("The book is missing a file: {name}").format(name=name))
         try:
-            with self.zip.open(name) as stream:
+            with self.zip.open(self.getinfo(name)) as stream:
                 data = stream.read(limit + 1)
         except (OSError, RuntimeError, zipfile.BadZipFile, NotImplementedError, zlib.error) as exc:
             raise BookError(_("Could not extract a file from the book: {name}").format(name=name)) from exc
@@ -949,7 +1018,7 @@ def _epub_titles(archive: _Archive, manifest: dict[str, tuple[str, str, str]], s
     return titles
 
 
-def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
+def _epub(path: Path, *, cancel=None, archive_type=_Archive, for_conversion: bool = False) -> Book:
     archive = archive_type(path)
     try:
         container = _xml(archive.read("META-INF/container.xml"), "container.xml")
@@ -957,7 +1026,7 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
         if not rootfiles or not rootfiles[0].get("full-path"):
             raise BookError(_("The EPUB contains no book description"))
         package_path = _reference("", rootfiles[0].attrib["full-path"])
-        root = _xml(archive.read(package_path), package_path)
+        root = _xml(archive.read(package_path), package_path, allow_doctype=True)
         metadata, manifest_node, spine = _child(root, "metadata"), _child(root, "manifest"), _child(root, "spine")
         if metadata is None or manifest_node is None or spine is None:
             raise BookError(_("The EPUB is missing metadata, a file manifest, or the chapter order"))
@@ -1000,15 +1069,42 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
         def image_bytes(name: str) -> bytes | None:
             if name not in archive.names or name.endswith("/"):
                 return None
-            if archive.zip.getinfo(name).file_size > MAX_ILLUSTRATION_BYTES:
+            if archive.getinfo(name).file_size > MAX_ILLUSTRATION_BYTES:
                 return None
             try:
-                return archive.read(name)
-            except BookError:
+                raw = archive.read(name)
+                if not for_conversion or not name.casefold().endswith(".svg"):
+                    return raw
+                # Kindle's generated EPUB sometimes uses a pure SVG raster
+                # wrapper for its cover. Extract only a plain local image;
+                # never render SVG or load an external resource.
+                svg = _xml(raw, name)
+                if (svg.tag != "{http://www.w3.org/2000/svg}svg" or len(svg) != 1
+                        or (svg.text or "").strip()
+                        or set(svg.attrib) - {"width", "height", "viewBox", "preserveAspectRatio", "version", "class", "id"}):
+                    return None
+                image = svg[0]
+                href_key = "{http://www.w3.org/1999/xlink}href"
+                if (image.tag != "{http://www.w3.org/2000/svg}image" or len(image)
+                        or (image.text or "").strip() or (image.tail or "").strip()
+                        or set(image.attrib) - {"x", "y", "width", "height", "href", href_key, "preserveAspectRatio", "id", "class"}):
+                    return None
+                href = image.get(href_key) or image.get("href") or ""
+                parsed = urlsplit(href)
+                if not parsed.path or parsed.query or parsed.fragment:
+                    return None
+                raster = _reference(name, href)
+                if (raster not in archive.names or raster.endswith("/")
+                        or raster.casefold().endswith(".svg")
+                        or archive.getinfo(raster).file_size > MAX_ILLUSTRATION_BYTES):
+                    return None
+                return archive.read(raster)
+            except (BookError, ValueError):
                 return None
 
         def append_document(chapter_path: str, content: _HTMLContent) -> None:
             nonlocal text_chars, text_chapters
+            artwork.missing += content.omitted_images
             images = []
             for reference in content.images:
                 image = artwork.load(reference.path, lambda name=reference.path: image_bytes(name))
@@ -1029,7 +1125,8 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
             kind = content.kind or _title_kind(content.heading) or title_kind or "chapter"
             levels = [link.level for link in document_links]
             chapters.append(Chapter(chapter_title, content.text, kind, min(levels, default=0), content.anchors, images,
-                                    headings=content.headings, literary_blocks=content.literary_blocks))
+                                    headings=content.headings, literary_blocks=content.literary_blocks,
+                                    conversion_styles=content.conversion_styles))
             locations.setdefault(chapter_path, len(chapters) - 1)
             details[chapter_path] = content
 
@@ -1047,7 +1144,7 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
                 continue
             processed_spine.add(chapter_path)
             append_document(chapter_path, _html_details(archive.read(chapter_path), chapter_path,
-                                                      image_limit=artwork.remaining_references))
+                                                      image_limit=artwork.remaining_references, for_conversion=for_conversion))
 
         # A publisher may keep the notes outside the linear spine. Import only
         # local manifest documents explicitly linked by the TOC and identified
@@ -1058,7 +1155,7 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
             if link.path in considered or available.get(link.path) not in {"application/xhtml+xml", "text/html"}:
                 continue
             considered.add(link.path)
-            content = _html_details(archive.read(link.path), link.path, image_limit=artwork.remaining_references)
+            content = _html_details(archive.read(link.path), link.path, image_limit=artwork.remaining_references, for_conversion=for_conversion)
             supplementary_kind = content.kind or link.kind or _title_kind(content.heading)
             if supplementary_kind == "notes":
                 append_document(link.path, content)
@@ -1090,7 +1187,7 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
                     if target_path not in supplementary and len(supplementary) < 128:
                         check_cancel(cancel)
                         try:
-                            auxiliary = _html_details(archive.read(target_path), target_path)
+                            auxiliary = _html_details(archive.read(target_path), target_path, for_conversion=for_conversion)
                         except BookError:
                             auxiliary = None
                         supplementary[target_path] = auxiliary
@@ -1110,6 +1207,8 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
                     resolved_notes[key] = _footnote_text(
                         target.text, note_start, target.note_ends.get(fragment, note_start), target.backlinks,
                     )
+                    if for_conversion and re.fullmatch(r"linknote-[0-9.]+[a-zA-Z]?", fragment):
+                        resolved_notes[key] = re.sub(r"^(\d+(?:\.\d+)?[a-zA-Z]?)\s*\(\s*\)\s*", r"\1\n", resolved_notes[key], count=1)
                 if note := resolved_notes[key]:
                     chapter.footnotes.append(Footnote(start, end, note))
         add_printed_notes(chapters, cancel)
@@ -1145,7 +1244,9 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive) -> Book:
         except Exception:
             # Optional artwork must never prevent opening a readable book.
             pass
-        return Book(title, author, chapters, "EPUB", outline=outline, cover=cover, language=language)
+        warnings = [_("Illustrations not preserved: {count}").format(count=artwork.missing)] if for_conversion and artwork.missing else []
+        return Book(title, author, chapters, "EPUB", outline=outline, cover=cover, language=language,
+                    conversion_warnings=warnings)
     finally:
         archive.close()
 
@@ -1155,13 +1256,16 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                 images: list[InlineImage] | None = None,
                 references: list[tuple[int, int, str]] | None = None,
                 note_targets: dict[str, str] | None = None,
-                literary_blocks: list[tuple[int, int, str]] | None = None) -> tuple[str, dict[str, int], dict[int, int]]:
+                literary_blocks: list[tuple[int, int, str]] | None = None,
+                conversion_styles: list[tuple[int, int, str]] | None = None) -> tuple[str, dict[str, int], dict[int, int]]:
     parts: list[str] = []
     positions: dict[object, int] = {}
     length = 0
     artwork: list[tuple[ImageData, str, str]] = []
     links: list[tuple[str, bool]] = []
     kinds: list[str] = []
+    conversion_kinds: list[str] = []
+    conversion_tags = {"strong":"strong","emphasis":"em","strikethrough":"s","sub":"sub","sup":"sup","code":"code"}
     literary_tags = {"epigraph": "epigraph", "cite": "quote", "stanza": "stanza"}
     blocks = {"p", "title", "subtitle", "v", "stanza", "poem", "cite", "epigraph", "text-author", "annotation", "section"}
 
@@ -1207,6 +1311,11 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                 link = len(links)
                 links.append((href, node.get("type") == "backlink"))
                 positions[("link-start", link)] = length
+        style_index = None
+        if conversion_styles is not None and tag in conversion_tags and len(conversion_kinds)<MAX_XML_NODES:
+            style_index=len(conversion_kinds)
+            conversion_kinds.append(conversion_tags[tag])
+            positions[("conversion-start",style_index)]=length
         if node.text:
             append(node.text)
         previous_image = None
@@ -1228,6 +1337,8 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                 append(child.tail)
         if link is not None:
             positions[("link-end", link)] = length
+        if style_index is not None:
+            positions[("conversion-end",style_index)]=length
         if literary_index is not None:
             positions[("literary-end", literary_index)] = length
         if note_targets is not None and tag == "section" and node.get("id"):
@@ -1239,6 +1350,8 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
     text, mapped = _clean_positions("".join(parts), positions)
     if literary_blocks is not None:
         literary_blocks.extend(_styled_ranges(text, mapped, kinds, "literary"))
+    if conversion_styles is not None:
+        conversion_styles.extend(_styled_ranges(text,mapped,conversion_kinds,"conversion"))
     anchors = {key: offset for key, offset in mapped.items() if isinstance(key, str)}
     sections = {key[1]: offset for key, offset in mapped.items() if isinstance(key, tuple) and key[0] == "section"}
     if images is not None:
@@ -1270,7 +1383,7 @@ def _fb2_text(element: ET.Element) -> str:
     return _fb2_render(element)[0]
 
 
-def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
+def _fb2(data: bytes, path: Path, *, cancel=None, for_conversion=False) -> Book:
     root = _xml(data, path.name)
     if _local(root.tag) != "FictionBook":
         raise BookError(_("The file is not an FB2 book"))
@@ -1316,6 +1429,8 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
 
     def load_image(href: str) -> ImageData | None:
         if not href.startswith("#") or len(href) < 2:
+            if for_conversion:
+                artwork.missing += 1
             return None
         try:
             identifier = unquote(href[1:], errors="strict")
@@ -1349,8 +1464,10 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
         images: list[InlineImage] = []
         references: list[tuple[int, int, str]] = []
         literary_blocks: list[tuple[int, int, str]] = []
+        conversion_styles=[] if for_conversion else None
         text, anchors, _positions = _fb2_render(node, image_loader=load_image, images=images,
-                                                references=references, literary_blocks=literary_blocks)
+                                                references=references, literary_blocks=literary_blocks,
+                                                conversion_styles=conversion_styles)
         chapter_index = len(chapters)
         entry = None
         if text or images:
@@ -1359,6 +1476,7 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
             heading = source_title if source_title != text.partition("\n")[0] else ""
             chapter = Chapter(chapter_title, text, kind, max(0, level), anchors, images,
                               display_title=heading, literary_blocks=literary_blocks,
+                              conversion_styles=conversion_styles or [],
                               headings=[(0, len(source_title), min(6, max(1, level + 1)))]
                               if source_title and not heading else [])
             append_chapter(chapter)
@@ -1435,11 +1553,12 @@ def _fb2(data: bytes, path: Path, *, cancel=None) -> Book:
     except Exception:
         pass
     language = _inline(_child(info, "lang")) if info is not None else ""
+    warnings = [_("Illustrations not preserved: {count}").format(count=artwork.missing)] if for_conversion and artwork.missing else []
     return Book(title or path.stem.removesuffix(".fb2"), ", ".join(filter(None, authors)), chapters,
-                "FB2", outline=outline, cover=cover, language=language)
+                "FB2", outline=outline, cover=cover, language=language, conversion_warnings=warnings)
 
 
-def load_book(path: Path | str, *, cancel=None, source_name: str | None = None) -> Book:
+def load_book(path: Path | str, *, cancel=None, source_name: str | None = None, djvu_session=None, for_conversion=False) -> Book:
     """Load supported text books and fixed-layout documents, raising BookError.
 
     PDF and DjVu loading reads metadata only. Page text and raster images are
@@ -1458,7 +1577,7 @@ def load_book(path: Path | str, *, cancel=None, source_name: str | None = None) 
             from .djvu import DjvuDocument, DjvuError
 
             try:
-                document = DjvuDocument(path)
+                document = DjvuDocument(path, session=djvu_session)
             except DjvuError as exc:
                 raise BookError(str(exc)) from exc
             return Book(
@@ -1483,10 +1602,10 @@ def load_book(path: Path | str, *, cancel=None, source_name: str | None = None) 
                 document,
             )
         if suffix == ".epub":
-            return _epub(path, cancel=cancel)
+            return _epub(path, cancel=cancel, for_conversion=for_conversion)
         if suffix == ".mobi":
             from .mobi import load_mobi
-            return load_mobi(path, cancel=cancel)
+            return load_mobi(path, cancel=cancel, for_conversion=for_conversion)
         if suffix in {".html", ".htm", ".xhtml"}:
             from .markup import load_html
             return load_html(path, cancel=cancel, source_name=source_name)
@@ -1505,7 +1624,7 @@ def load_book(path: Path | str, *, cancel=None, source_name: str | None = None) 
                 names = [name for name in archive.names if name.lower().endswith(".fb2")]
                 if len(names) != 1:
                     raise BookError(_("An FB2 archive must contain exactly one .fb2 file"))
-                return _fb2(archive.read(names[0]), path, cancel=cancel)
+                return _fb2(archive.read(names[0]), path, cancel=cancel, for_conversion=for_conversion)
             finally:
                 archive.close()
         if suffix not in {".fb2", ".txt"}:
@@ -1521,7 +1640,7 @@ def load_book(path: Path | str, *, cancel=None, source_name: str | None = None) 
         if len(data) > MAX_FILE_BYTES:
             raise BookError(_("The book exceeds the size limit (64 MiB)"))
         if suffix == ".fb2":
-            return _fb2(data, path, cancel=cancel)
+            return _fb2(data, path, cancel=cancel, for_conversion=for_conversion)
         try:
             text = data.decode("utf-8-sig")
         except UnicodeDecodeError:

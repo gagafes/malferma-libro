@@ -11,6 +11,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 import os
 from pathlib import Path
+import select
 import shutil
 import signal
 import subprocess
@@ -22,6 +23,10 @@ from .tasks import check_cancel
 
 _CURRENT_CANCELLATION = ContextVar("document_process_cancellation", default=None)
 _POLL_SECONDS = 0.05
+
+
+def check_native_cancel():
+    check_cancel(_CURRENT_CANCELLATION.get())
 
 
 def find_native_tool(name: str) -> str | None:
@@ -77,7 +82,7 @@ def run_native_command(command, *, timeout, **kwargs):
         raise ValueError("Document helpers must run without a shell")
     original_command = command
     if os.name == "posix":
-        command = [sys.executable, "-I", str(Path(__file__).with_name("native_limits.py")),
+        command = [sys.executable, "-IS", str(Path(__file__).with_name("native_limits.py")),
                    *command]
     if cancel is None:
         try:
@@ -94,14 +99,28 @@ def run_native_command(command, *, timeout, **kwargs):
     kwargs["start_new_session"] = True
     process = subprocess.Popen(command, **kwargs)
     deadline = time.monotonic() + timeout
+    pidfd = None
     try:
+        # On Linux wake immediately on pdfinfo/pdftotext exit, without
+        # subprocess.wait's exponential backoff. Retain cancellation polling.
+        if hasattr(os, "pidfd_open"):
+            try:
+                pidfd = os.pidfd_open(process.pid)
+            except OSError:
+                pass
+            else:
+                poller = select.poll()
+                poller.register(pidfd, select.POLLIN)
         while True:
             check_cancel(cancel)
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise subprocess.TimeoutExpired(original_command, timeout)
+            interval = min(_POLL_SECONDS, remaining)
+            if pidfd is not None and not poller.poll(interval * 1000):
+                continue
             try:
-                result = process.wait(timeout=min(_POLL_SECONDS, remaining))
+                result = process.wait(timeout=interval)
             except subprocess.TimeoutExpired:
                 continue
             check_cancel(cancel)
@@ -111,3 +130,6 @@ def run_native_command(command, *, timeout, **kwargs):
     except BaseException:
         _stop_process_group(process)
         raise
+    finally:
+        if pidfd is not None:
+            os.close(pidfd)

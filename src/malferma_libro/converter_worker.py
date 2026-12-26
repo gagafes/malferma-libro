@@ -1,0 +1,77 @@
+"""Resource-limited conversion process. JSON metadata, no executable IPC.
+
+SPDX-License-Identifier: GPL-3.0-or-later
+"""
+
+import hashlib
+import json
+import signal
+import sys
+import time
+from pathlib import Path
+
+
+def main():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from malferma_libro.epub_converter import ConversionOptions, convert_epub
+    from malferma_libro.i18n import configure_language
+    from malferma_libro.reading_state import ReadingProgressIndex
+    from malferma_libro.tasks import OperationToken, TaskCancelled
+
+    root = Path(sys.argv[1]).resolve()
+    request = json.loads((root / "request.json").read_text(encoding="utf-8"))
+    configure_language(request.get("interface_language", "en"))
+    token = OperationToken()
+    signal.signal(signal.SIGTERM, lambda *_: token.cancel())
+    last = 0.0
+
+    def progress(done, total):
+        nonlocal last
+        now = time.monotonic()
+        if now - last < 0.15 and done != total:
+            return
+        last = now
+        staged = root / "progress.tmp"
+        staged.write_text(json.dumps([done, total]), encoding="utf-8")
+        staged.replace(root / "progress.json")
+
+    token.add_progress_callback(progress)
+
+    def reply(result):
+        (root / "result.json").write_text(
+            json.dumps(result, ensure_ascii=True), encoding="utf-8"
+        )
+
+    try:
+        out = root / "converted.epub"
+        book = convert_epub(
+            request["source"],
+            out,
+            ConversionOptions(**request["options"]),
+            cancel=token,
+            source_name=request.get("source_name"),
+        )
+        digest = hashlib.sha256()
+        with out.open("rb") as stream:
+            while chunk := stream.read(1024 * 1024):
+                token.check()
+                digest.update(chunk)
+        reply(
+            {
+                "title": book.title,
+                "author": book.author,
+                "pages": ReadingProgressIndex.from_book(book).reference_pages[-1],
+                "sha256": digest.hexdigest(),
+                "warnings": book.conversion_warnings[:10],
+            }
+        )
+        return 0
+    except TaskCancelled:
+        return 2
+    except Exception as error:  # noqa: BLE001 - report failure over the process boundary.
+        reply({"error": str(error)[:4096]})
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

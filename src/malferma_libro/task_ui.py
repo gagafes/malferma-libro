@@ -10,6 +10,7 @@ from threading import Lock
 from gi.repository import GLib, Gtk, Pango
 
 from .live_i18n import TranslationBindings, localized as _, localized_join
+from .dialog_ui import style_dialog
 from .tasks import OperationToken, TaskCancelled, error_category
 from .books import BookError
 from .native_process import native_process_cancellation
@@ -58,7 +59,8 @@ class TaskMixin:
         scroll.set_child(self.operation_rows)
         content.append(scroll)
         self.operation_popover = Gtk.Popover(child=content)
-        self.operation_count = Gtk.Label(max_width_chars=2, ellipsize=Pango.EllipsizeMode.END)
+        self.operation_count = Gtk.Label(width_chars=2, max_width_chars=2,
+                                         ellipsize=Pango.EllipsizeMode.END)
         self.operation_count.add_css_class("header-operation-count")
         icon = Gtk.Image.new_from_icon_name("view-list-symbolic")
         self.operation_activity = Gtk.Stack()
@@ -72,7 +74,22 @@ class TaskMixin:
         self.operation_button.set_popover(self.operation_popover)
         self._task_bindings.bind(self.operation_button, tooltip_text=_("Background operations"))
         self._bind_task_accessible_label(self.operation_button, _("Background operations"))
-        self.utility_controls.append(self.operation_button)
+        # Paint the native toggle button's background, not its contents. A
+        # widget-local provider cannot recolor other toolbar/menu buttons, and
+        # changing a gradient never changes the button's measured size.
+        self._operation_fill_css = Gtk.CssProvider()
+        self.operation_button.get_first_child().get_style_context().add_provider(
+            self._operation_fill_css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1,
+        )
+        self._operation_fill_key = None
+        self.operation_button.connect("direction-changed", lambda *_args: self._refresh_tasks())
+        # Reserve the task button's allocation even when there are no tasks.
+        # A page render must not move any neighbouring header button. The
+        # homogeneous stack measures both children but maps only the active one.
+        self.operation_slot = Gtk.Stack(hhomogeneous=True, vhomogeneous=True)
+        self.operation_slot.add_named(Gtk.Box(), "idle")
+        self.operation_slot.add_named(self.operation_button, "active")
+        self.utility_controls.append(self.operation_slot)
         self._refresh_tasks()
 
     def refresh_task_translations(self):
@@ -113,16 +130,57 @@ class TaskMixin:
         self.operation_rows.append(task.row)
 
     def _refresh_tasks(self):
-        self._busy_count = sum(not task.token.cancelled for task in self._tasks.values())
-        if self._busy_count:
+        active = [task.token for task in self._tasks.values() if not task.token.cancelled]
+        self._busy_count = len(active)
+        # Work units may be bytes, pages or books, so aggregate normalized
+        # completion fractions, not raw totals. Unknown totals stay indeterminate.
+        fractions = []
+        for token in active:
+            done, total = token.progress_value
+            if total is not None and total > 0:
+                fractions.append(max(0, min(1, done / total)))
+        indeterminate = len(fractions) < len(active)
+        percent = round(100 * sum(fractions) / len(fractions)) if fractions else 0
+        if indeterminate:
             self.spinner.start()
         else:
             self.spinner.stop()
-        if hasattr(self, "operation_activity"):
-            self.operation_activity.set_visible_child_name("busy" if self._busy_count else "idle")
+        self.operation_activity.set_visible_child_name("busy" if indeterminate else "idle")
+        self._refresh_operation_fill(percent)
+        details = []
+        if fractions:
+            details.append(_("Completed: {percent}%").format(percent=percent))
+        if indeterminate:
+            details.append(_("Waiting for data…"))
+        if self._tasks and not active:
+            details.append(_("Cancellation requested"))
+        tooltip = localized_join("\n", (_("Background operations"), *details))
+        self._task_bindings.bind(self.operation_button, tooltip_text=tooltip)
+        self._task_bindings.bind_value(
+            self.operation_button, "accessible-description", localized_join("\n", details),
+            lambda item, value: item.update_property([Gtk.AccessibleProperty.DESCRIPTION], [value]),
+        )
         self.operation_count.set_text(str(len(self._tasks)))
-        self.operation_button.set_sensitive(bool(self._tasks))
-        self.operation_button.set_visible(bool(self._tasks))
+        has_tasks = bool(self._tasks)
+        self.operation_button.set_sensitive(has_tasks)
+        if not has_tasks:
+            self.operation_popover.popdown()
+        self.operation_slot.set_visible_child_name("active" if has_tasks else "idle")
+
+    def _refresh_operation_fill(self, percent):
+        direction = "left" if Gtk.Widget.get_direction(self.operation_button) == Gtk.TextDirection.RTL else "right"
+        key = (percent, direction)
+        if self._operation_fill_key == key:
+            return
+        self._operation_fill_key = key
+        css = ""
+        if percent:
+            accent = "alpha(@accent_bg_color, 0.38)"
+            css = (
+                f"button {{ background-image: linear-gradient(to {direction}, "
+                f"{accent} 0%, {accent} {percent}%, transparent {percent}%, transparent 100%); }}"
+            )
+        self._operation_fill_css.load_from_data(css.encode())
 
     def _update_task_row(self, task):
         if task.token.cancelled:
@@ -214,6 +272,7 @@ class TaskMixin:
             instruction = _("Check access to the file or folder and try again.")
         dialog = Gtk.MessageDialog(transient_for=self, modal=True, destroy_with_parent=True,
                                    message_type=Gtk.MessageType.ERROR, buttons=Gtk.ButtonsType.NONE)
+        style_dialog(dialog, "compact")
         self._task_bindings.bind(dialog, text=description,
                                  secondary_text=localized_join("\n\n", (str(error), instruction)))
         self._task_bindings.bind(dialog.add_button(str(_("Close")), Gtk.ResponseType.CLOSE), label=_("Close"))

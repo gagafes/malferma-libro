@@ -128,8 +128,10 @@ Markdown headings form the outline. Add [TOC] as a separate paragraph to open th
 Choose a book in the library. The application restores its chapter and
 reading position. Your position is saved automatically as you read,
 navigate and close the window. EPUB, MOBI, FB2, TXT, HTML/XHTML and Markdown use
-chapter navigation; PDF, DjVu and CBZ use pages. The arrow buttons and Alt+← / Alt+→ move
+chapter navigation; PDF, DjVu and CBZ use pages. The arrow keys and Alt+← / Alt+→ move
 to the adjacent chapter or page. Navigation stops at the book's boundaries.
+
+Choose “Go to page” between the book start and end buttons. Enter a page number from the footer and press Enter. The button between − and + restores text size 20 or 100% zoom. Narration controls appear on PDF and DjVu pages with text and stay hidden for CBZ.
 
 Click or drag the bottom toolbar's slider to jump to a page.
 The counter shows the current position in the whole book. The counter
@@ -264,7 +266,7 @@ the current gesture. With gestures enabled, a brief right click opens the
 copying and text-selection menu. With gestures disabled, the text widget's
 standard context menu remains available.
 
-Turn gestures off in the “Accessibility” section of Settings. The navigation
+Turn gestures off in the “Reading” section of Settings. The navigation
 buttons and Alt+← / Alt+→ work whether gestures are enabled or not.
 
 ## Accessibility
@@ -335,7 +337,7 @@ Ukrainian, German, French, Spanish and Italian. Russian and Portuguese
 currently require adding a local model; the application does not certify
 the license of a file you select yourself.
 
-Open “Settings” → “Read aloud” or use ⏏ in the bottom toolbar and choose
+Open “Settings” → “Narration” or use ⚙ in the bottom toolbar and choose
 “Piper voices”. Select a language and voice. The voice
 list is filtered by language. Selecting a specific voice sets its language;
 changing to an incompatible language restores automatic voice selection.
@@ -351,7 +353,7 @@ offline. It pauses any current book narration and leaves it paused.
 The Piper installation-instructions button opens this guide. Downloaded
 models are saved in `voices/` under the application data directory.
 
-Use ⏏ in the bottom toolbar to choose a language and a speed from 44–250%.
+Use ⚙ in the bottom toolbar to choose a language and a speed from 44–250%.
 “Detect from chapter text” tries to identify one of these eight languages;
 for short or ambiguous text, it is better to select the language manually.
 Narration in other languages is not claimed; this does not restrict interface
@@ -359,10 +361,10 @@ translations or the display of books.
 100% is the model's normal speed. Percentages control relative synthesis
 speed; the actual words per minute depend on the model and text.
 
-Open a book and press ▶ in the bottom toolbar to read aloud from the current
-position. During playback it changes to ⏸; press it to pause, then press ▶
+Open a book and press 🔊 in the bottom toolbar to read aloud from the current
+position. During playback it changes to ⏸; press it to pause, then press 🔊
 to resume. The adjacent ■ button stops narration and is enabled only during
-playback or a pause. Hover over a button to see its action. Use ⏏ to open the narration section in Settings.
+playback or a pause. Hover over a button to see its action. Use ⚙ to open the narration section in Settings.
 
 If Piper or the required voice is missing, a message stays visible until
 dismissed and offers a button leading to installation instructions or voice
@@ -407,9 +409,15 @@ its bookmarks.
 
 Choose one page, two pages or automatic layout. Automatic layout uses the available width and font size. The bottom slider jumps through the book.
 
-For reflowable books, set margins, maximum text width and hyphenation separately. Arrow keys and navigation buttons turn the visible spread. The shared slider jumps to the selected reference page. DRM-free MOBI books open using libmobi-tools.
+For reflowable books, set margins, maximum text width and hyphenation separately. Left and right arrow keys turn the visible spread; up and down scroll manually. The shared slider jumps to the selected reference page. DRM-free MOBI books open using libmobi-tools.
 
 For PDF, DjVu and CBZ, the shared slider selects a spread. The **Book page** menu offers width and whole-page fitting and 90° rotation. The top-bar rotation button turns the document by 90°. Page rotation preferences set the button direction and the current document angle. Fit and rotation are saved for each book. You can hide individual controls in the panel settings.
+
+PDF, DjVu and CBZ use continuous scrolling by default in single-page **Fit width** mode. Hold ↑ or ↓ to scroll smoothly across pages. Change this setting in **Page layout**. The bottom bar shows the page number. The choice is saved per book and suspended in spreads or whole-page mode. Auto-scroll works in all three formats in single-page mode. Switching to a spread stops it and hides the footer button.
+
+In PDF, DjVu and CBZ, press **Space** in the reading area or **F8** to start or pause auto-scroll. Adjust speed in the footer. Scrolling continues on the next page. When the page fits, the delay in seconds is the viewport height in pixels divided by the speed. Auto-scroll stays on when you use the wheel or turn a page manually. Scroll down at the bottom to turn forward or up at the top to return to the bottom of the previous page.
+
+In **Book page**, select **Night mode** to read light text on a dark background. Each PDF, DjVu and CBZ remembers its own setting independently of the app theme. The effect also changes the brightness of illustrations on screen. The original file, printing, exports, copied regions and OCR retain the original colors.
 
 In book page settings you can choose separate colors for the page and the area around it. The reset button restores the theme color.
 
@@ -512,23 +520,24 @@ a book open.
 | F11 | Enter or leave fullscreen mode |
 | F10 | Reveal the hidden top bar and focus its buttons |
 | Escape | Close a menu, cancel a gesture or leave fullscreen |
-| Space / F8 | Start or pause continuous single-page auto-scroll |
+| Space / F8 | Start or pause auto-scroll in single-page mode, including PDF, DjVu and CBZ |
 | Shift+Space | Narrate / pause / resume with focus in the reading area |
 | Ctrl+Shift+S | Stop narration |
 | F1 | Open this guide |
 | Ctrl+? (Ctrl+Shift+/) | Show keyboard shortcuts |
 | Ctrl+Q | Close the main window |
 
-Auto-scroll starts at 14 pixels per second. Adjust the speed in the auto-scroll menu while it is running.
+Use the slider or enter a speed from 8 to 160 pixels per second before starting, during auto-scroll or on pause. The speed applies to all books and is saved across restarts.
 
-In Reading, the arrow keys turn pages even after you click a toolbar button,
+In Reading, the arrow keys navigate even after you click a toolbar button,
 a contents entry or the page slider. Text fields, open menus and dialogs keep
 their usual arrow keys. Focus the reading area to use the other navigation keys.
 
 | Reading keys | Action |
 | --- | --- |
-| ← / ↑ / Page Up | Previous |
-| → / ↓ / Page Down | Next |
+| ← / Page Up | Previous |
+| → / Page Down | Next |
+| ↑ / ↓ | Manual scrolling up / down. In PDF, DjVu and CBZ, scrolling continues on the adjacent page at its edge; in text books, on the adjacent chapter. |
 | Home / End | Beginning / end of the current chapter or document page |
 | Ctrl+Home / Ctrl+End | Beginning / end of the whole book |
 
@@ -723,10 +732,56 @@ In continuous text mode, open Auto-scroll, set the speed in pixels per second an
 
 Use the sidebar in My Books to filter by smart shelf or collection. Click the star to mark a favorite. Pin a catalog in the online library to keep it near the top.
 
-Select a passage and choose a color. In Quotes, search your notes and open a match to return to the book. PDF and DjVu need a text layer for text selection. Drag a rectangle in PDF, DjVu or CBZ to save a PNG or recognize text with optional Tesseract and language data.
+Select a passage and choose a color. In Quotes, search your notes and open a match to return to the book. PDF and DjVu need a text layer for text selection. Open Search and expand **Page text** for text quotes. Where copying is permitted, select available text directly on the PDF page and press **Ctrl+C**. Press **Esc** to clear the selection. Hold **Shift** or enable **Select area** in the PDF context menu to select a region instead. Drag a rectangle in PDF, DjVu or CBZ to save a PNG or recognize text with optional Tesseract and language data.
 
 Set a daily goal in My Statistics and select a calendar date to see its reading time. Set the sleep timer by time, page count or chapter end to stop narration and auto-scroll. Library ZIP backups include shelves, quotes, statistics and the goal.
 
 ## Print and PDF
 
 Press Ctrl+P to select pages, chapters, paper, margins, type and footnotes. Save as PDF in the preview exports that layout. The main menu exports the complete book. Booklet mode arranges two pages per side. Check short-edge duplex in the printer dialog and avoid applying booklet layout twice. Print selections, illustrations, page regions and filtered quotes from their respective menus.
+
+## Scanned books (PDF, DjVu, CBZ)
+
+Open Scanned books in the page menu. Choose original, automatic or manual
+margins. Automatic cropping keeps the full page when uncertain; adjust the
+manual frame with its corners or the four percentage controls. Apply a frame
+to the current, all, odd or even pages. Split a scanned spread, adjust its
+fold and reading order, and turn the two halves separately (also with
+auto-scroll). Original page numbers are unchanged. Continuous strips support
+cropping, but are temporarily unavailable during splitting. The adjacent
+original-page button temporarily restores the full sheet. Contrast and
+brightness adjustments are display-only. The book remembers settings,
+zoom and half; printing, export and copied regions use the source data.
+
+## Quote actions
+
+Selecting a row in My quotes opens an action menu instead of opening the book.
+Jump to the quote, copy, edit its note and color, print or export that quote.
+Removal requires confirmation. In a PDF with a text layer, selecting text
+directly on the page offers to save a quote. The text and precise line
+regions are saved without OCR; the highlight remains in source-page
+coordinates when rotating, cropping or splitting a scan. Ctrl+C remains
+available. You can also save a quote from the selection context menu.
+Scanned pages without a text layer still support region selection and OCR.
+
+## PDF and DjVu links
+
+Click an embedded link to reach its destination. Right-click an internal link and choose Preview link to inspect the destination without leaving your current position. Web links can be opened or copied. Back and Forward remember the viewport, zoom and split half. Dragging to select text does not follow a link. Link maps are loaded before text geometry. Document actions that execute commands or open local files are not supported.
+
+## Interface organization
+
+The current section is highlighted in the top toolbar. The main menu groups book actions, library management, settings and help. Rotation is displayed only for paged books. The context menu offers actions appropriate to a link, text selection or page region.
+
+Settings has five tabs: Interface (window, toolbars and startup), Reading (page appearance, typography, layout, gestures and rotation), Accessibility, Narration and Keyboard shortcuts. Page brightness and contrast use consistent sliders. Auto-scroll speed remains in its bottom-bar menu. Quotes and statistics are grouped after the library shelves.
+
+## Convert to EPUB
+
+In My books, open a book's actions menu and choose **Convert to EPUB**. The Library section of the main menu opens the batch converter. The converter displays only its queue. Choose **Add from library…** to search by title or author and select books; results are paged in groups of ten, and selections persist across pages and searches. **Add files…** opens the system multi-file picker. Remove items from the queue without deleting originals. Finished EPUBs appear in My books; source books, bookmarks and reading progress remain unchanged. To save a separate file, use **Save EPUB copy…** in an EPUB book's actions.
+
+The built-in converter works locally without an external conversion engine. Supported input: FB2/FB2.ZIP, DRM-free MOBI and AZW/AZW3, TXT, HTML, Markdown, DOCX, ODT, PDF, DjVu and CBZ. It creates EPUB 3 with available headings, contents, notes, internal links, illustrations and metadata. Supported semantic markup, lists and tables are retained in HTML, Markdown and Office documents; long documents are split at headings. For HTML or Markdown with separate image files, select the original with Add files…: only local images from its directory and subdirectories are read. Remote resources are not fetched and embedded executable Office objects are unsupported.
+
+PDF, DjVu and CBZ offer automatic mode, text mode (no page-image fallback for missing text), and image pages (fixed-layout EPUB). For text-layer PDFs, the converter reconstructs column order, paragraphs and line breaks and preserves supported semantic font styles. Recurring margin labels can be removed. When illustration extraction is enabled, raster artwork and recognizable graphical areas, including diagrams and tables, are retained. Reliably matched text links, bookmarks and recognizable printed notes are preserved; links to explicit notes sections become footnotes, while bibliography links remain navigational. Complex diagrams, tables and unusual notes may require review. Choose image pages for exact visual layout. OCR uses installed Tesseract with a separate increased rendering resolution; automatic mode preserves the original page when recognition is unreliable.
+
+Conversion runs in the background; the background-operations button fills as work progresses. Cancel at any time; completed books remain. Identical EPUBs are not added again and are counted separately. Each EPUB is reopened and checked, and individual failures do not stop the rest. Unavailable or unsupported source illustrations are reported. Large scans may need smaller ranges or lower image quality: output is limited to 64 MiB with 32 MiB of embedded raster images; an over-limit book is not partially imported.
+
+TXT retains source text and derives a contents list from explicit chapter headings. Unambiguous publisher metadata or user overrides supply title and author. HTML retains a marked contents list, supported links and notes, including legacy Project Gutenberg notes. MOBI retains supported semantic styles. DRM, RTF and CBR are not supported by the built-in converter. Source files are not changed.

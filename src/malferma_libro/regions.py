@@ -23,6 +23,19 @@ def valid_box(box):
             and box[0] < box[2] and box[1] < box[3])
 
 
+MAX_TEXT_QUOTE_BOXES = 2048
+
+
+def fixed_quote_bounds(quote):
+    if "box" in quote:
+        return quote["box"]
+    boxes = quote.get("text_boxes")
+    if boxes:
+        return (min(b[0] for b in boxes), min(b[1] for b in boxes),
+                max(b[2] for b in boxes), max(b[3] for b in boxes))
+    return None
+
+
 def pixel_box(box, width, height):
     x, y, u, v = box
     left, top = min(width-1, round(width*x)), min(height-1, round(height*y))

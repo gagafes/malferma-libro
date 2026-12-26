@@ -9,6 +9,7 @@ text layer or OCR. The model does not initialize GTK or require a display.
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from contextlib import contextmanager
 import math
 import os
@@ -23,6 +24,7 @@ import xml.etree.ElementTree as ET  # nosemgrep: python.lang.security.use-defuse
 import zipfile
 import zlib
 
+from .view_cache import raster_budget
 from .covers import _jpeg_data, validate_cover
 from .i18n import _
 from .xmlutil import XMLLimitError, parse_xml
@@ -377,6 +379,7 @@ class CbzDocument:
         self.path, details = _local_file(path)
         self._file_size = details.st_size
         self._sizes = {}
+        self._images = OrderedDict()
         self._lock = threading.RLock()
         self.title, self.author = self.path.stem, ""
         self._members = []
@@ -423,6 +426,7 @@ class CbzDocument:
         result = object.__new__(type(self))
         result.path, result._file_size = target, self._file_size
         result.title, result.author, result.page_count = self.title, self.author, self.page_count
+        result._images = OrderedDict()
         result._members, result._lock = self._members, threading.RLock()
         with self._lock:
             result._sizes = dict(self._sizes)
@@ -434,12 +438,23 @@ class CbzDocument:
 
     def _page_image(self, index):
         self._check_index(index)
+        with self._lock:
+            if index in self._images:
+                self._images.move_to_end(index)
+                return self._images[index]
         try:
             with _archive(self.path) as archive:
                 data = _read_member(archive, archive.getinfo(self._members[index]), MAX_IMAGE_BYTES)
             image = _image(data)
             with self._lock:
                 self._sizes[index] = image[2]
+                # Layout and painting consume the same validated member.
+                # Keep only a small working set, never the entire archive.
+                budget = raster_budget() // 2
+                if len(image[0]) <= budget:
+                    self._images[index] = image
+                    while len(self._images) > 4 or sum(len(i[0]) for i in self._images.values()) > budget:
+                        self._images.popitem(last=False)
             return image
         except CbzError:
             raise
@@ -456,11 +471,13 @@ class CbzDocument:
         self._check_index(index)
         return ""
 
-    def render_page(self, index, output, *, scale=1.0, fit_width=None):
-        self._check_index(index)
+    def screen_pixbuf(self, index, *, scale=1.0, fit_width=None):
         data, kind, dimensions = self._page_image(index)
         target_size = _render_size(*dimensions, scale, fit_width)
-        image = _decode(data, kind, dimensions, target_size)
+        return _decode(data, kind, dimensions, target_size)
+
+    def render_page(self, index, output, *, scale=1.0, fit_width=None):
+        image = self.screen_pixbuf(index, scale=scale, fit_width=fit_width)
         try:
             target = Path(output).expanduser().resolve()
             if target == self.path:

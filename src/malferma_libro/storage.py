@@ -63,7 +63,7 @@ DEFAULT_SETTINGS = {
     "font_size": 20,
     # Retain this legacy preference for profile compatibility. The active
     # speed is session-local and resets to START_SPEED when scrolling starts.
-    "auto_scroll_speed": 36,
+    "auto_scroll_speed": 14,
     "theme": "system",
     "reader_page_color": "",
     "reader_surround_color": "",
@@ -292,8 +292,16 @@ def _book_metadata(book: dict[str, Any]) -> dict[str, Any]:
         result["progress_percent"] = _percent(book.get("progress_percent", 0.0))
     except ValueError:
         result["progress_percent"] = 0.0
+    for flag in ("document_night", "document_continuous"):
+        if flag in result and type(result[flag]) is not bool:
+            result.pop(flag)
     if "document_rotation" in result or "document_fit" in result:
         result.update(_document_view(book.get("document_fit"), book.get("document_rotation")))
+    if "document_scan" in result:
+        from .scan_view import normalize_scan
+        result["document_scan"] = normalize_scan(result["document_scan"])
+    if type(result.get("document_scan_half")) is not int or result.get("document_scan_half") not in (0, 1):
+        result.pop("document_scan_half", None)
     return result
 
 
@@ -370,6 +378,8 @@ def _validate_document(value: Any) -> dict[str, Any]:
                 bookmark["note"] = ""
             if "page" in bookmark and (type(bookmark["page"]) is not int or bookmark["page"] < 1):
                 bookmark.pop("page")
+            if type(bookmark.get("scan_half")) is not int or bookmark.get("scan_half") not in (0, 1):
+                bookmark.pop("scan_half", None)
             bookmarks.append(bookmark)
         if not valid_marks(book):
             raise LibraryError(_("Invalid book metadata."))
@@ -720,8 +730,11 @@ class Library:
                 self.save_feature(book_id, "catalog_keys", [key, *keys[:7]])
 
     def save_feature(self, book_id, key, value):
-        if key not in (("favorite", "quotes", "collections", "catalog_keys") if book_id else ("shelves", "reading_stats")):
+        if key not in (("favorite", "quotes", "collections", "catalog_keys", "document_night", "document_continuous", "document_scan") if book_id else ("shelves", "reading_stats")):
             raise ValueError(key)
+        if key == "document_scan":
+            from .scan_view import normalize_scan
+            value = normalize_scan(value)
         with self._lock:
             target = self._require_book(book_id) if book_id else self._data
             previous = target.get(key)
@@ -799,6 +812,28 @@ class Library:
         self._cache_book_cover(record, content)
         return record
 
+    def import_verified_epub(self, path: Path, summary: dict, *, cancel=None):
+        """Commit a generated EPUB already opened in the isolated converter.
+
+        Bind the metadata to the exact SHA-256 verified by the child. No
+        untrusted input is allowed to bypass normal parsing through this path.
+        """
+        from .books import Book
+        digest = summary.get("sha256")
+        pages = summary.get("pages")
+        title, author = summary.get("title"), summary.get("author")
+        if (not isinstance(digest, str) or len(digest) != 64
+                or any(c not in "0123456789abcdef" for c in digest)
+                or type(pages) is not int or not 1 <= pages <= 1_000_000
+                or not isinstance(title, str) or not isinstance(author, str)
+                or len(title) > 4096 or len(author) > 4096
+                or Path(path).suffix.casefold() != ".epub"):
+            raise ValueError(_("Invalid converted EPUB metadata."))
+        book = Book(title, author, [], "EPUB")
+        record, _content = self._import_book(path, book, cancel=cancel,
+                                             verified_digest=digest, verified_pages=pages)
+        return record
+
     def import_book_with_content(self, path: Path, *, cancel: Any = None) -> tuple[dict[str, Any], Book]:
         """Return a managed record and content parsed from the same snapshot.
 
@@ -841,7 +876,8 @@ class Library:
             # disk or unwritable image cache simply leaves a placeholder.
             pass
 
-    def _import_book(self, path: Path, book: Book | None = None, *, cancel: Any = None) -> tuple[dict[str, Any], Book]:
+    def _import_book(self, path: Path, book: Book | None = None, *, cancel: Any = None,
+                     verified_digest=None, verified_pages=None) -> tuple[dict[str, Any], Book]:
         from .books import file_size_limit, file_size_error, load_book
 
         check_cancel(cancel)
@@ -886,6 +922,8 @@ class Library:
                 output.flush()
                 os.fsync(output.fileno())
             book_id = digest.hexdigest()
+            if verified_digest is not None and book_id != verified_digest:
+                raise ValueError(_("The converted EPUB changed before import."))
             if book is None:
                 with self._lock:
                     existing = self.find(book_id)
@@ -939,7 +977,7 @@ class Library:
                 temporary = None
                 from .reading_state import ReadingProgressIndex
                 record = {
-                    "pages": ReadingProgressIndex.from_book(book).reference_pages[-1],
+                    "pages": verified_pages if verified_pages is not None else ReadingProgressIndex.from_book(book).reference_pages[-1],
                     "id": book_id,
                     "title": book.title.strip() or source.stem,
                     "author": book.author,
@@ -1010,7 +1048,7 @@ class Library:
                 book.update(previous)
                 raise
 
-    def update_reading_progress(self, book_id: str, chapter: int, offset: int, percent: float) -> None:
+    def update_reading_progress(self, book_id: str, chapter: int, offset: int, percent: float, *, scan_half=None, continuous=None) -> None:
         """Persist a position and its display progress in one transaction.
 
         Reaching the final position does not silently mark a book as finished:
@@ -1020,19 +1058,33 @@ class Library:
         with self._lock:
             book = self._require_book(book_id)
             previous = book["chapter"], book["offset"], book.get("progress_percent", 0.0)
-            if previous == (chapter, offset, percent):
+            previous_half = book.get("document_scan_half")
+            half = scan_half if type(scan_half) is int and scan_half in (0, 1) else previous_half
+            previous_continuous = book.get("document_continuous")
+            adopt_continuous = continuous is True and previous_continuous is None
+            if previous == (chapter, offset, percent) and previous_half == half and not adopt_continuous:
                 return
             book.update(chapter=chapter, offset=offset, progress_percent=percent)
+            if half is not None:
+                book["document_scan_half"] = half
+            if adopt_continuous:
+                book["document_continuous"] = True
             try:
                 self.save()
             except _CommittedSaveError:
                 raise
             except Exception:
                 book.update(chapter=previous[0], offset=previous[1], progress_percent=previous[2])
+                if previous_half is None:
+                    book.pop("document_scan_half", None)
+                else:
+                    book["document_scan_half"] = previous_half
+                if adopt_continuous:
+                    book.pop("document_continuous", None)
                 raise
 
     def add_bookmark(
-        self, book_id: str, chapter: int, offset: int, label: str, *, note: str = "", page: int | None = None,
+        self, book_id: str, chapter: int, offset: int, label: str, *, note: str = "", page: int | None = None, scan_half=None,
     ) -> None:
         if not isinstance(note, str) or (page is not None and (type(page) is not int or page < 1)):
             raise ValueError(_("Invalid bookmark."))
@@ -1041,11 +1093,13 @@ class Library:
             bookmark["note"] = note.strip()
         if page is not None:
             bookmark["page"] = page
+        if type(scan_half) is int and scan_half in (0, 1):
+            bookmark["scan_half"] = scan_half
         with self._lock:
             book = self._require_book(book_id)
             bookmarks = book["bookmarks"]
             existing = next((mark for mark in bookmarks
-                             if (mark["chapter"], mark["offset"]) == (chapter, offset)), None)
+                             if (mark["chapter"], mark["offset"], mark.get("scan_half")) == (chapter, offset, bookmark.get("scan_half"))), None)
             if existing is not None:
                 previous = dict(existing)
                 existing.update(bookmark)

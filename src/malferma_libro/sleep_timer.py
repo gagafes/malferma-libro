@@ -100,7 +100,7 @@ class SleepTimerMixin:
         self.update_sleep_label()
         return GLib.SOURCE_CONTINUE
 
-    def sleep_due(self, *, end=False):
+    def sleep_due(self, *, end=False, pages=1):
         timer = self.sleep_timer
         if not timer or not self.book or self._closing:
             return False
@@ -109,7 +109,8 @@ class SleepTimerMixin:
         elif timer.mode == 2:
             due = end or timer.chapter != self.chapter_index
         elif end:
-            due = self._reading_progress_index.reference_pages[self.chapter_index+1] >= timer.last_page
+            end_index = min(self.chapter_index + pages, len(self.book.chapters))
+            due = self._reading_progress_index.reference_pages[end_index] >= timer.last_page
         else:
             due = not self._restoring and self._last_page == "reader" and self.timer_page() > timer.last_page
         if not due:
@@ -140,7 +141,7 @@ class SleepTimerMixin:
             self.sleep_window.present()
             return
         timer = self.sleep_timer
-        win, box = dialog(self, _("Sleep timer"), 380, 150)
+        win, box = dialog(self, _("Sleep timer"), "compact")
         self.sleep_window = win
 
         def closing(*args):
@@ -209,12 +210,11 @@ class SleepTimerMixin:
                      1, pages.get_value_as_int())[mode]
             self.arm_sleep_timer(mode, value, bookmark.get_active())
 
-        row = Gtk.Box(spacing=8)
+        row = Gtk.Box(spacing=8, halign=Gtk.Align.END)
         if timer:
             row.append(action(_("Cancel timer"), self.cancel_sleep_timer))
         submit = action(_("Apply"), apply)
         submit.add_css_class("suggested-action")
-        submit.set_hexpand(True)
         row.append(submit)
         box.append(row)
         win.present()

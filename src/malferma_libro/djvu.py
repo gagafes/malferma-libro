@@ -1,4 +1,4 @@
-"""Lazy DjVu pages, decoded by Debian's DjVuLibre command-line tools.
+"""Lazy DjVuLibre streaming decoder with a command-line compatibility path.
 
 Page indices are zero based. Only self-contained single-page or bundled DjVu
 files are accepted: indirect multi-file books need to be bundled before import.
@@ -9,6 +9,7 @@ files. Original page images are retained; text is optional and needs a text laye
 from __future__ import annotations
 
 from collections import OrderedDict
+import json
 import math
 import os
 from pathlib import Path
@@ -20,7 +21,9 @@ import tempfile
 import threading
 import zlib
 
+from .view_cache import raster_budget
 from .i18n import _
+from .decoder_session import Session
 from .native_process import find_native_tool, run_native_command
 
 
@@ -203,8 +206,8 @@ def _metadata_fields(data: bytes) -> dict[str, str]:
     return fields
 
 
-def _ppm_png(data: bytes) -> bytes:
-    """Convert DjVuLibre's bounded P6 RGB raster to a plain PNG using stdlib."""
+def _ppm_rgb(data: bytes):
+    """Validate the fallback decoder's P6 raster."""
     position = 0
 
     def token() -> bytes:
@@ -238,6 +241,10 @@ def _ppm_png(data: bytes) -> bytes:
     except (ValueError, OverflowError) as exc:
         raise DjvuError(_("The DjVu processor produced an invalid page image")) from exc
 
+    return width, height, data[position:]
+
+
+def _rgb_png(width, height, data):
     def chunk(kind: bytes, body: bytes) -> bytes:
         return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
 
@@ -245,7 +252,7 @@ def _ppm_png(data: bytes) -> bytes:
     compressed = bytearray()
     stride = width * 3
     for row in range(height):
-        at = position + row * stride
+        at = row * stride
         compressed += compressor.compress(b"\x00" + data[at:at + stride])
     compressed += compressor.flush()
     return (
@@ -262,26 +269,38 @@ class DjvuDocument:
     pixels across before applying ``scale``. Both options preserve aspect ratio.
     """
 
-    def __init__(self, path: Path | str):
+    def __init__(self, path: Path | str, *, session=None):
         self.path, details = _local_file(path)
         self._file_size = details.st_size
-        with self.path.open("rb") as stream:
-            _validate_container(stream.read(MAX_FILE_BYTES + 1))
         self._lock = threading.RLock()
         self._sizes: dict[int, tuple[float, float]] = {}
         self._text: OrderedDict[int, str] = OrderedDict()
         self._links = OrderedDict()
         self._page_ids = None
-        count = _run(self.path, "djvused", ["-u", "-e", "n"]).decode("ascii", errors="replace").strip()
-        try:
-            self.page_count = int(count)
-        except ValueError as exc:
-            raise DjvuError(_("Invalid DjVu page count")) from exc
-        if not 1 <= self.page_count <= MAX_PAGES:
-            raise DjvuError(_("The DjVu must contain between 1 and {max_pages} pages").format(max_pages=MAX_PAGES))
-        fields = _metadata_fields(
-            _run(self.path, "djvused", ["-u", "-e", "select 1; print-meta"])
-        )
+        self._session = session or Session()
+        self._screen = OrderedDict()
+        count = self._session.request(self, b'C', 0, 0)
+        if count is not None:
+            self.page_count = count
+            from .djvu_links import _forms, _string
+            fields = {}
+            for form in _forms(self._annotations(0)):
+                if form and form[0] == b"metadata":
+                    for pair in form[1:]:
+                        if (isinstance(pair, list) and len(pair) == 2
+                                and all(isinstance(part, bytes) for part in pair)):
+                            fields[pair[0].decode("utf-8", "replace").casefold()] = _string(pair[1]).strip()
+        else:
+            count = _run(self.path, "djvused", ["-u", "-e", "n"]).decode("ascii", errors="replace").strip()
+            try:
+                self.page_count = int(count)
+            except ValueError as exc:
+                raise DjvuError(_("Invalid DjVu page count")) from exc
+            if not 1 <= self.page_count <= MAX_PAGES:
+                raise DjvuError(_("The DjVu must contain between 1 and {max_pages} pages").format(max_pages=MAX_PAGES))
+            fields = _metadata_fields(
+                _run(self.path, "djvused", ["-u", "-e", "select 1; print-meta"])
+            )
         self.title = fields.get("title", "") or self.path.stem
         self.author = fields.get("author", "") or fields.get("authors", "")
 
@@ -300,6 +319,10 @@ class DjvuDocument:
             relocated._text = OrderedDict(self._text)
             relocated._links = OrderedDict(self._links)
             relocated._page_ids = self._page_ids
+        # with_path is called for the identical managed copy. Reuse the
+        # validated immutable stream, including DjVuLibre's shared dictionary.
+        relocated._session = self._session
+        relocated._screen = OrderedDict()
         relocated._lock = threading.RLock()
         return relocated
 
@@ -307,11 +330,28 @@ class DjvuDocument:
         if isinstance(index, bool) or not isinstance(index, int) or not 0 <= index < self.page_count:
             raise DjvuError(_("DjVu page number out of range"))
 
+    def prepare_page(self, index: int) -> None:
+        """Hint the opening page from the loader thread; never wait for pixels."""
+        if 0 <= index < self.page_count:
+            try:
+                self._session.request(self, b'P', index, 0)
+            except DjvuError:
+                # A failed hint must not prevent a regular render from retrying.
+                pass
+
     def page_size(self, index: int) -> tuple[float, float]:
         self._check_index(index)
         with self._lock:
             size = self._sizes.get(index)
         if size is None:
+            raw = self._session.request(self, b'S', index, 8)
+            if raw is not None:
+                size = struct.unpack("!II", raw)
+                if not all(0 < value <= 65535 for value in size):
+                    raise DjvuError(_("Could not determine the DjVu page dimensions"))
+                with self._lock:
+                    self._sizes[index] = size
+                return size
             result = _run(self.path, "djvused", ["-u", "-e", f"select {index + 1}; size"])
             match = re.search(rb"width\s*=\s*(\d+)\s+height\s*=\s*(\d+)", result)
             if not match or not all(0 < int(value) <= 65_535 for value in match.groups()):
@@ -324,6 +364,12 @@ class DjvuDocument:
                 self._sizes[index] = size
         return size
 
+    def _annotations(self, index):
+        data = self._session.request(self, b'A', index, MAX_INFO_BYTES)
+        if data is None:
+            return _run(self.path, "djvused", ["-u", "-e", f"select {index + 1}; print-merged-ant"])
+        return data
+
     def page_links(self, index: int):
         """Read merged page/link annotations in reader coordinates."""
         from .djvu_links import parse_links
@@ -333,7 +379,7 @@ class DjvuDocument:
             if index in self._links:
                 self._links.move_to_end(index)
                 return self._links[index]
-        data = _run(self.path, "djvused", ["-u", "-e", f"select {index + 1}; print-merged-ant"])
+        data = self._annotations(index)
         result = parse_links(data, index, self.page_count, self.page_size(index), self._page_index_for_id) if data.strip() else ()
         with self._lock:
             self._links[index] = result
@@ -345,17 +391,28 @@ class DjvuDocument:
         with self._lock:
             if self._page_ids is None:
                 try:
+                    raw = self._session.request(self, b'I', 0, 2 * 1024 * 1024)
+                    if raw is not None:
+                        mapping = json.loads(raw)
+                        if not isinstance(mapping, dict):
+                            return None
+                        self._page_ids = {name: n for name, n in mapping.items()
+                                          if type(n) is int and 0 <= n < self.page_count}
+                        return self._page_ids.get(identifier)
                     rows = _run(self.path, "djvused", ["-u", "-e", "ls"], limit=2 * 1024 * 1024)
-                except DjvuError:
+                except (ValueError, RecursionError):
                     # Named targets are optional; retain numeric and web links.
                     rows = b""
-                pages = {}
+                pages, titles = {}, {}
                 for line in rows.decode("utf-8", errors="replace").splitlines():
                     if match := re.match(r"^\s*([0-9]{1,5})\s+P\s+[0-9]+\s+(.*)$", line):
                         page = int(match[1]) - 1
                         if 0 <= page < self.page_count:
-                            pages[match[2].split(" T=", 1)[0].strip()] = page
-                self._page_ids = pages
+                            name, separator, title = match[2].partition(" T=")
+                            pages[name.strip()] = page
+                            if separator and title.strip():
+                                titles.setdefault(title.strip(), page)
+                self._page_ids = titles | pages
             return self._page_ids.get(identifier)
 
     def page_text(self, index: int) -> str:
@@ -364,9 +421,10 @@ class DjvuDocument:
             if index in self._text:
                 self._text.move_to_end(index)
                 return self._text[index]
-        text = _run(
-            self.path, "djvutxt", [f"--page={index + 1}"], limit=MAX_TEXT_BYTES,
-        ).decode("utf-8", errors="replace").strip()
+        data = self._session.request(self, b'T', index, MAX_TEXT_BYTES)
+        if data is None:
+            data = _run(self.path, "djvutxt", [f"--page={index + 1}"], limit=MAX_TEXT_BYTES)
+        text = data.decode("utf-8", errors="replace").strip()
         with self._lock:
             self._text[index] = text
             self._text.move_to_end(index)
@@ -374,9 +432,7 @@ class DjvuDocument:
                 self._text.popitem(last=False)
         return text
 
-    def render_page(
-        self, index: int, output: Path | str, *, scale: float = 1.0, fit_width: int | None = None,
-    ) -> Path:
+    def screen_rgb(self, index, *, scale=1.0, fit_width=None):
         self._check_index(index)
         try:
             scale = float(scale)
@@ -402,17 +458,38 @@ class DjvuDocument:
         dimension = max(1, min(capped, math.ceil(desired) if desired < capped else capped))
         pixel_width = max(1, math.ceil(dimension * width / longest))
         pixel_height = max(1, math.ceil(dimension * height / longest))
-        try:
-            target = Path(output).expanduser().resolve()
-            if target == self.path:
-                raise DjvuError(_("A page image cannot replace the book file"))
+        key = index, pixel_width, pixel_height
+        with self._lock:
+            if key in self._screen:
+                self._screen.move_to_end(key)
+                return self._screen[key]
+        length = pixel_width * pixel_height * 3
+        data = self._session.request(self, b'R', index, length, pixel_width, pixel_height)
+        if data is None:
             ppm = _run(
                 self.path, "ddjvu",
                 ["-format=ppm", f"-page={index + 1}", f"-size={pixel_width}x{pixel_height}",
                  "-aspect=yes", "-mode=color"],
                 limit=MAX_IMAGE_BYTES, output="page.ppm",
             )
-            png = _ppm_png(ppm)
+            return _ppm_rgb(ppm)
+        result = pixel_width, pixel_height, data
+        budget = raster_budget()
+        if length <= budget:
+            with self._lock:
+                self._screen[key] = result
+                while len(self._screen) > 6 or sum(len(entry[2]) for entry in self._screen.values()) > budget:
+                    self._screen.popitem(last=False)
+        return result
+
+    def render_page(
+        self, index: int, output: Path | str, *, scale: float = 1.0, fit_width: int | None = None,
+    ) -> Path:
+        try:
+            target = Path(output).expanduser().resolve()
+            if target == self.path:
+                raise DjvuError(_("A page image cannot replace the book file"))
+            png = _rgb_png(*self.screen_rgb(index, scale=scale, fit_width=fit_width))
             with tempfile.TemporaryDirectory(prefix=".djvu-render-", dir=target.parent) as temporary:
                 rendered = Path(temporary) / "page.png"
                 rendered.write_bytes(png)

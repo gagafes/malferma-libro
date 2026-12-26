@@ -151,9 +151,11 @@ Leseposition wieder her. Die Position wird beim Lesen, beim Wechseln und
 beim Schließen des Fensters automatisch gespeichert. EPUB, MOBI, FB2, TXT,
 HTML/XHTML und Markdown werden als Text gelesen; PDF, DjVu und CBZ werden
 nach Dokumentseiten durchblättert.
-Die Pfeilschaltflächen und Alt+← / Alt+→ wechseln zum vorherigen oder
+← / → und Alt+← / Alt+→ wechseln zum vorherigen oder
 nächsten Kapitel beziehungsweise zur vorherigen oder nächsten Seite.
 Über den Anfang oder das Ende des Buches hinaus wird nicht gewechselt.
+
+Wählen Sie zwischen Buchanfang und Buchende „Gehe zu Seite“. Geben Sie die Seitenzahl aus der unteren Leiste ein und drücken Sie die Eingabetaste. Die Taste zwischen − und + stellt die Schriftgröße 20 oder den Zoom von 100 % wieder her. Die Vorlesefunktion erscheint auf PDF- und DjVu-Seiten mit Text und bleibt bei CBZ ausgeblendet.
 
 Klicken Sie auf den Seitenschieber in der unteren Leiste oder ziehen Sie
 ihn, um zu einer Seite zu springen. Daneben zeigt die Seitenanzeige die
@@ -311,7 +313,7 @@ kurzer Rechtsklick das Menü zum Kopieren und Auswählen von Text. Wenn
 Gesten ausgeschaltet sind, bleibt das übliche Kontextmenü des Textwidgets
 erhalten.
 
-Sie können Gesten unter „Barrierefreiheit“ in den Einstellungen
+Sie können Gesten unter „Lesen“ in den Einstellungen
 abschalten. Die Navigationsschaltflächen und Alt+← / Alt+→ funktionieren
 unabhängig davon.
 
@@ -400,7 +402,7 @@ und Italienisch. Für Russisch und Portugiesisch muss derzeit ein lokales
 Modell hinzugefügt werden. Die Anwendung bestätigt nicht die Lizenz einer
 selbst ausgewählten Datei.
 
-Öffnen Sie „Einstellungen“ → „Vorlesen“ oder wählen Sie über ⏏ in der
+Öffnen Sie „Einstellungen“ → „Vorlesen“ oder wählen Sie über ⚙ in der
 unteren Leiste „Piper-Stimmen“. Wählen Sie Sprache und Stimme.
 Die Stimmenliste wird nach Sprache gefiltert. Die Auswahl einer bestimmten
 Stimme stellt deren Sprache ein; ein Wechsel zu einer unvereinbaren Sprache
@@ -417,7 +419,7 @@ Stimme vorgelesen. Laufendes Vorlesen eines Buchs wird pausiert und bleibt
 pausiert. Die Schaltfläche zur Piper-Installationsanleitung öffnet dieses
 Handbuch. Heruntergeladene Modelle liegen unter `voices/` im Datenverzeichnis.
 
-Öffnen Sie mit ⏏ in der unteren Leiste die Vorleseeinstellungen. Wählen Sie dort
+Öffnen Sie mit ⚙ in der unteren Leiste die Vorleseeinstellungen. Wählen Sie dort
 die Sprache und ein Sprechtempo von 44–250 %. Dieselben Einstellungen finden Sie auch im
 Einstellungsfenster. Die Auswahl
 „Anhand des Kapiteltexts erkennen“ versucht, eine dieser acht Sprachen zu
@@ -429,12 +431,12 @@ von Büchern ein.
 die relative Synthesegeschwindigkeit; die tatsächliche Wortzahl pro Minute
 hängt vom Modell und vom Text ab.
 
-Öffnen Sie ein Buch und drücken Sie ▶ in der unteren Leiste, um an der
+Öffnen Sie ein Buch und drücken Sie 🔊 in der unteren Leiste, um an der
 aktuellen Lesestelle mit dem Vorlesen zu beginnen. Während der Wiedergabe
 wechselt die Schaltfläche zu ⏸: Drücken Sie sie zum Pausieren und anschließend
-▶ zum Fortsetzen. Die benachbarte Schaltfläche ■ beendet das Vorlesen; sie
+🔊 zum Fortsetzen. Die benachbarte Schaltfläche ■ beendet das Vorlesen; sie
 ist nur während der Wiedergabe oder einer Pause aktiv. Beim Darüberfahren
-zeigt ein Hinweis die Aktion. Mit ⏏ öffnen Sie die Vorleseeinstellungen.
+zeigt ein Hinweis die Aktion. Mit ⚙ öffnen Sie die Vorleseeinstellungen.
 
 Fehlt Piper oder die benötigte Stimme, bleibt eine Meldung bis zum Schließen
 sichtbar. Ihre Schaltfläche führt zur Installationsanleitung oder Stimmenwahl.
@@ -483,9 +485,15 @@ Bibliothekskopie und ihre Lesezeichen erhalten.
 
 Wählen Sie eine Seite, zwei Seiten oder das automatische Layout. Die Automatik berücksichtigt die verfügbare Breite und Schriftgröße. Der untere Schieberegler springt innerhalb des Buches.
 
-Bei Textbüchern lassen sich Seitenränder, maximale Textbreite und Silbentrennung getrennt einstellen. Die Pfeiltasten und Navigationsschaltflächen blättern die sichtbare Ansicht um. Der gemeinsame Schieberegler springt zur gewählten Referenzseite. DRM-freie MOBI-Bücher werden mit libmobi-tools geöffnet.
+Bei Textbüchern lassen sich Seitenränder, maximale Textbreite und Silbentrennung getrennt einstellen. Die linke und rechte Pfeiltaste blättern die sichtbare Ansicht um; ↑ und ↓ scrollen manuell. Der gemeinsame Schieberegler springt zur gewählten Referenzseite. DRM-freie MOBI-Bücher werden mit libmobi-tools geöffnet.
 
 Bei PDF, DjVu und CBZ wählt der gemeinsame Schieberegler eine Seitenansicht. Im Menü **Buchseite** können Sie die Ansicht an die Breite anpassen, die ganze Seite einpassen und um 90° drehen. Die Schaltfläche in der oberen Leiste dreht das Dokument um 90°. In den Einstellungen für Seitendrehung lassen sich die Drehrichtung der Schaltfläche und der aktuelle Winkel einstellen. Die Seitenanpassung und Drehung werden pro Buch gespeichert. Einzelne Bedienelemente lassen sich in den Einstellungen ausblenden.
+
+Bei PDF, DjVu und CBZ ist fortlaufendes Scrollen im Einzelseitenmodus mit angepasster Breite standardmäßig aktiv. Halten Sie ↑ oder ↓ gedrückt, um fließend über Seitengrenzen hinweg zu scrollen. Die Einstellung finden Sie unter **Seitenlayout**. Die Seitenzahl steht in der unteren Leiste. Die Wahl wird pro Buch gespeichert und bei Doppelseiten oder ganzen Seiten ausgesetzt. Automatisches Scrollen funktioniert bei allen drei Formaten im Einzelseitenmodus. Beim Wechsel zur Doppelseite stoppt es und die Schaltfläche in der unteren Leiste wird ausgeblendet.
+
+Bei PDF, DjVu und CBZ startet oder pausiert die **Leertaste** im Lesebereich oder **F8** das automatische Scrollen. Ändern Sie die Geschwindigkeit in der unteren Leiste. Am Ende folgt die nächste Seite. Passt die Seite vollständig ins Fenster, ergibt sich die Wartezeit in Sekunden aus der Höhe des Lesebereichs in Pixeln geteilt durch die Geschwindigkeit. Beim manuellen Blättern bleibt der automatische Bildlauf aktiv. Das Mausrad blättert am unteren Rand weiter oder am oberen Rand zum Ende der vorherigen Seite zurück.
+
+Aktivieren Sie unter **Buchseite** den **Nachtmodus**, um hellen Text auf dunklem Hintergrund zu lesen. Die Einstellung gilt unabhängig vom App-Design für jede PDF-, DjVu- oder CBZ-Datei einzeln. Auch die Helligkeit der Bilder auf dem Bildschirm ändert sich. Die Originalfarben bleiben in der Datei, beim Drucken, Exportieren und Kopieren von Ausschnitten sowie bei der Texterkennung erhalten.
 
 In den Buchseiteneinstellungen lassen sich die Seite und ihr Umfeld getrennt einfärben. Die Schaltfläche zum Zurücksetzen stellt die Designfarbe wieder her.
 
@@ -598,24 +606,25 @@ Strg-Taste, Shift der Umschalttaste.
 | F11 | Vollbildmodus ein- oder ausschalten |
 | F10 | Ausgeblendete obere Leiste zeigen und ihre Schaltflächen fokussieren |
 | Escape | Menü schließen, Geste abbrechen oder Vollbildmodus verlassen |
-| Leertaste / F8 | Automatisches Scrollen im fortlaufenden Einzelseitenmodus starten oder pausieren |
+| Leertaste / F8 | Automatisches Scrollen im Einzelseitenmodus für Text, PDF, DjVu und CBZ starten oder pausieren |
 | Umschalt+Leertaste | Vorlesen / pausieren / fortsetzen bei Fokus im Lesebereich |
 | Ctrl+Shift+S | Vorlesen beenden |
 | F1 | Dieses Handbuch öffnen |
 | Ctrl+? (Ctrl+Shift+/) | Tastaturbefehle anzeigen |
 | Ctrl+Q | Hauptfenster schließen |
 
-Automatisches Scrollen beginnt mit 14 Pixeln pro Sekunde. Die Geschwindigkeit lässt sich währenddessen im Menü ändern.
+Stellen Sie vor dem Start, beim Scrollen oder in einer Pause mit dem Regler oder per Zahleneingabe 8 bis 160 Pixel pro Sekunde ein. Die Geschwindigkeit gilt für alle Bücher und bleibt nach einem Neustart erhalten.
 
-In der Leseansicht blättern die Pfeiltasten auch nach einem Klick auf eine
+In der Leseansicht funktionieren die Pfeiltasten auch nach einem Klick auf eine
 Schaltfläche, einen Eintrag im Inhaltsverzeichnis oder den Seitenregler.
 In Eingabefeldern, offenen Menüs und Dialogen funktionieren sie wie gewohnt.
 Für die übrigen Navigationstasten wählen Sie den Lesebereich aus.
 
 | Lesetasten | Aktion |
 | --- | --- |
-| ← / ↑ / Page Up | Zurück |
-| → / ↓ / Page Down | Weiter |
+| ← / Page Up | Zurück |
+| → / Page Down | Weiter |
+| ↑ / ↓ | Manuell nach oben / unten scrollen. In PDF, DjVu und CBZ wird am Seitenrand auf der Nachbarseite weitergescrollt, in Textbüchern im nächsten bzw. vorherigen Kapitel. |
 | Home / End (Pos1 / Ende) | Anfang / Ende des aktuellen Kapitels oder der aktuellen Dokumentseite |
 | Ctrl+Home / Ctrl+End (Strg+Pos1 / Strg+Ende) | Anfang / Ende des gesamten Buches |
 
@@ -837,10 +846,59 @@ Im fortlaufenden Textmodus lässt sich der automatische Bildlauf starten, anhalt
 
 Wählen Sie in der Seitenleiste der Bibliothek ein intelligentes Regal oder eine Sammlung. Mit dem Stern markieren Sie Favoriten. In der Onlinebibliothek können Sie häufig genutzte Kataloge oben anheften.
 
-Markieren Sie eine Passage und wählen Sie eine Farbe. In der Zitatliste können Sie Notizen suchen und zur Textstelle springen. PDF und DjVu benötigen dafür eine Textebene. Ziehen Sie in PDF, DjVu oder CBZ einen Rahmen, um den Ausschnitt als PNG zu speichern oder mit Tesseract und den passenden Sprachdaten Text zu erkennen.
+Markieren Sie eine Passage und wählen Sie eine Farbe. In der Zitatliste können Sie Notizen suchen und zur Textstelle springen. PDF und DjVu benötigen dafür eine Textebene. Den Seitentext für Zitate finden Sie in der Suche. Wenn das Kopieren erlaubt ist, markieren Sie verfügbaren Text direkt auf der PDF-Seite und drücken Sie **Strg+C**. Mit **Esc** heben Sie die Auswahl auf. Für einen Bildausschnitt halten Sie die **Umschalttaste** gedrückt oder aktivieren **Bereich auswählen** im Kontextmenü der PDF-Seite. Ziehen Sie in PDF, DjVu oder CBZ einen Rahmen, um den Ausschnitt als PNG zu speichern oder mit Tesseract und den passenden Sprachdaten Text zu erkennen.
 
 Legen Sie in der Statistik ein Tagesziel fest und wählen Sie im Kalender einen Tag aus, um die Lesezeit zu sehen. Der Einschlaftimer beendet Vorlesen und automatisches Scrollen nach einer Zeitspanne, einer Seitenzahl oder am Kapitelende. ZIP-Sicherungen enthalten Regale, Zitate, Statistik und Tagesziel.
 
 ## Drucken und PDF
 
 Mit Strg+P wählen Sie Seiten, Kapitel, Papier, Ränder, Schrift und Fußnoten aus. In der Vorschau können Sie dieses Layout als PDF speichern. Das Hauptmenü exportiert das gesamte Buch. Im Broschürenmodus stehen zwei Seiten auf jeder Blattseite. Prüfen Sie im Druckdialog den Duplexdruck an der kurzen Kante und vermeiden Sie eine zweite Broschürenanordnung. Textauswahl, Bilder, Seitenausschnitte und gefilterte Zitate lassen sich separat drucken.
+
+## Gescannte Bücher (PDF, DjVu, CBZ)
+
+Öffnen Sie „Gescannte Bücher“ im Seitenmenü. Wählen Sie originale,
+automatische oder manuelle Seitenränder. Bei Unsicherheit bleibt die
+volle Seite sichtbar; der manuelle Rahmen lässt sich an den Ecken oder über
+vier Prozentwerte einstellen. Er gilt für die aktuelle, alle, gerade oder
+ungerade Seiten. Teilen Sie eine gescannte Doppelseite, legen Sie Falz und
+Leserichtung fest und blättern Sie die Hälften einzeln, auch beim automatischen
+Scrollen. Die ursprünglichen Seitennummern bleiben erhalten. Die fortlaufende
+Ansicht unterstützt den Zuschnitt, ist beim Teilen aber vorübergehend
+deaktiviert. Die Schaltfläche daneben zeigt vorübergehend das Original.
+Kontrast und Helligkeit gelten nur für die Anzeige. Einstellungen, Zoom und
+Hälfte werden pro Buch gespeichert; Druck, Export und kopierte Bereiche
+verwenden die Originaldaten.
+
+## Aktionen für Zitate
+
+Ein Klick auf einen Eintrag unter „Meine Zitate“ öffnet ein Aktionsmenü,
+nicht das Buch. Wechseln Sie zur Textstelle, kopieren Sie das Zitat,
+bearbeiten Sie Notiz und Farbe oder drucken bzw. exportieren Sie das einzelne
+Zitat. Das Löschen erfordert eine Bestätigung. Beim Markieren von Text direkt
+auf einer PDF-Seite mit Textebene erscheint ein Menü zum Speichern des Zitats.
+Text und genaue Zeilenbereiche werden ohne OCR gespeichert; die Markierung
+bleibt beim Drehen, Zuschneiden und Teilen an der ursprünglichen Stelle.
+Strg+C und das Kontextmenü stehen weiterhin zur Verfügung. Bei Scans ohne
+Textebene können Sie weiterhin einen Bereich auswählen und OCR nutzen.
+
+## Links in PDF und DjVu
+
+Ein Klick auf einen eingebetteten Link öffnet das Ziel. Mit der rechten Maustaste und „Linkvorschau“ wird das Ziel angezeigt, ohne die Leseposition zu ändern. Weblinks können geöffnet oder kopiert werden. Zurück und Vorwärts stellen Position, Zoom und Seitenhälfte wieder her. Eine Textauswahl durch Ziehen aktiviert keinen Link. Linkdaten werden vor der Textgeometrie geladen. Befehle und lokale Dateiverweise werden nicht ausgeführt.
+
+## Aufbau der Oberfläche
+
+Die obere Leiste hebt den aktuellen Bereich hervor. Das Hauptmenü gliedert sich in Buchaktionen, Bibliotheksverwaltung, Einstellungen und Hilfe. Drehen ist nur bei seitenfesten Formaten sichtbar. Das Kontextmenü zeigt passende Aktionen für Links, Text und Seitenausschnitte.
+
+Die Einstellungen sind in Oberfläche, Lesen, Barrierefreiheit, Vorlesen und Tastenkürzel gegliedert. Unter Lesen befinden sich Seitengestaltung, Typografie, Layout, Gesten und Drehung. Helligkeit und Kontrast verwenden einheitliche Schieberegler. Zitate und Statistik stehen unterhalb der Regale.
+
+## In EPUB konvertieren
+
+Öffnen Sie in „Meine Bücher“ das Aktionsmenü eines Buches und wählen Sie **In EPUB konvertieren**. Im Hauptmenü unter Bibliothek steht die Stapelkonvertierung zur Verfügung. Der Konverter zeigt nur die Warteschlange. Wählen Sie **Aus der Bibliothek…**, suchen Sie nach Titel oder Autor und markieren Sie Bücher. Pro Seite werden zehn Treffer angezeigt; die Auswahl bleibt beim Blättern und Suchen erhalten. **Dateien hinzufügen…** öffnet die Dateiauswahl mit Mehrfachauswahl. Einträge können entfernt werden, ohne Originale zu löschen. Fertige EPUBs erscheinen in „Meine Bücher“; Originale, Lesezeichen und Lesefortschritt bleiben unverändert. Über **EPUB-Kopie speichern…** im Buchmenü lässt sich eine separate Datei speichern.
+
+Der integrierte Konverter arbeitet lokal ohne externen Konverter. Unterstützt werden FB2/FB2.ZIP, MOBI und AZW/AZW3 ohne DRM, TXT, HTML, Markdown, DOCX, ODT, PDF, DjVu und CBZ. Er erstellt EPUB 3 mit verfügbaren Überschriften, Inhaltsverzeichnissen, Fußnoten, internen Links, Bildern und Metadaten. Unterstützte semantische Formatierung, Listen und Tabellen bleiben in HTML-, Markdown- und Office-Dokumenten erhalten; lange Dokumente werden an Überschriften aufgeteilt. Bei HTML oder Markdown mit separaten Bildern wählen Sie die Originaldatei über Dateien hinzufügen…; lokale Bilder werden nur aus ihrem Verzeichnis und Unterverzeichnissen gelesen. Entfernte Ressourcen werden nicht geladen; eingebettete ausführbare Office-Objekte werden nicht unterstützt.
+
+Für PDF, DjVu und CBZ gibt es Automatik-, Textmodus (ohne Ersatz durch Bildseiten bei fehlendem Text) und Bildseitenmodus (EPUB mit festem Layout). Bei PDF-Dateien mit Textschicht werden Spaltenreihenfolge, Absätze und Zeilenumbrüche rekonstruiert und unterstützte semantische Schriftstile übernommen. Wiederholte Kopf- und Fußzeilen können entfernt werden. Bei aktivierter Bildübernahme werden Rasterbilder und erkennbare grafische Bereiche einschließlich Diagrammen und Tabellen extrahiert. Zuverlässig zugeordnete Textlinks, Lesezeichen und erkennbare gedruckte Fußnoten bleiben erhalten. Links zu ausdrücklich bezeichneten Anmerkungen werden Fußnoten, Literaturverweise bleiben Navigationslinks. Komplexe Grafiken, Tabellen und ungewöhnliche Fußnoten müssen ggf. geprüft werden. Bildseiten erhalten das genaue visuelle Layout. OCR verwendet installiertes Tesseract mit erhöhter Auflösung; bei unzuverlässiger Erkennung behält die Automatik die Originalseite als Bild.
+
+Die Konvertierung läuft im Hintergrund; die Schaltfläche für Hintergrundvorgänge füllt sich mit dem Fortschritt. Bereits fertige Bücher bleiben bei Abbruch erhalten. Identische EPUBs werden nicht erneut hinzugefügt und separat gezählt. Jedes EPUB wird erneut geöffnet und geprüft; Fehler einzelner Dateien stoppen die anderen nicht. Fehlende oder nicht unterstützte Quellbilder werden gemeldet. Große Scans können kleinere Seitenbereiche oder geringere Bildqualität erfordern: 64 MiB EPUB, 32 MiB eingebettete Rasterbilder. Eine zu große Datei wird nicht teilweise importiert.
+
+TXT behält den Ausgangstext und erzeugt bei eindeutigen Kapitelüberschriften ein Inhaltsverzeichnis. Eindeutige Metadaten oder Benutzereingaben liefern Titel und Autor. HTML übernimmt markierte Inhaltsverzeichnisse, unterstützte Links und Fußnoten, auch ältere Project-Gutenberg-Anmerkungen. MOBI behält unterstützte semantische Stile. DRM, RTF und CBR werden vom integrierten Konverter nicht unterstützt. Quelldateien bleiben unverändert.

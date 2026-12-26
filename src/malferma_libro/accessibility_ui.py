@@ -341,10 +341,19 @@ class AccessibilityMixin:
             self.accessibility_popover.remove_tick_callback(self._accessibility_resize_tick)
             self._accessibility_resize_tick = None
 
+    def narration_possible(self):
+        return bool(self.book and (not self.is_paged() or (
+            self._document_ready and self.book.chapters[self.chapter_index].text.strip()
+        )))
+
     def update_accessibility_state(self):
         if getattr(self, "_accessibility_closed", True) or not hasattr(self, "speech_play"):
             return
-        ready = self.book is not None and (not self.is_paged() or self._document_ready)
+        ready = self.narration_possible()
+        # Keep the footer stable during a page turn. Disable playback while
+        # loading, then show or hide the group once the new text is known.
+        if not (self.is_paged() and self._restoring and not self._document_ready and not self.document_retry.get_visible()):
+            self.speech_frame.set_visible(ready and "narration" not in self.library.settings["hidden_reader_elements"])
         self.speech_play.set_sensitive(ready)
         state = getattr(getattr(self, "speech", None), "state", "idle")
         self.speech_stop.set_sensitive(ready and state in {"speaking", "paused"})

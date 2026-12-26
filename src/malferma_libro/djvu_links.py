@@ -1,7 +1,7 @@
 """Read DjVuLibre's printed annotation data without executing it."""
 
 import re
-from urllib.parse import unquote
+from urllib.parse import unquote, parse_qsl
 
 from .document_links import DocumentLink, document_web_link
 
@@ -52,7 +52,7 @@ def _geometry(area, width, height):
     kind, *args = area
     if not all(isinstance(value, bytes) and _NUMBER.fullmatch(value) for value in args):
         return None
-    if not isinstance(kind, bytes) or kind not in {b"rect", b"text", b"oval", b"poly"}:
+    if not isinstance(kind, bytes) or kind not in {b"rect", b"text", b"oval", b"poly", b"line"}:
         return None
     vertices = ()
     if kind == b"poly":
@@ -62,6 +62,13 @@ def _geometry(area, width, height):
         x, y = min(values[::2]), min(values[1::2])
         right, top = max(values[::2]), max(values[1::2])
         vertices = tuple((px / width, 1 - py / height) for px, py in zip(values[::2], values[1::2]))
+    elif kind == b"line" and len(args) == 4:
+        a, b, c, d = map(int, args)
+        vertices = ((a / width, 1 - b / height), (c / width, 1 - d / height))
+        if vertices[0] == vertices[1]:
+            return None
+        x, right = min(a,c) - width * .008, max(a,c) + width * .008
+        y, top = min(b,d) - height * .008, max(b,d) + height * .008
     elif len(args) == 4:
         x, y, w, h = map(int, args)
         right, top = x + w, y + h
@@ -86,8 +93,19 @@ def parse_links(data, index, count, size, lookup_page):
         if not bounds or not target:
             continue
         box, shape, vertices = bounds
-        if target.startswith("#"):
-            key = unquote(target[1:])
+        if target.startswith(("#", "?")):
+            if target.startswith("?"):
+                # The DjVu viewer accepts CGI-style page destinations. Do
+                # not process settings, remote documents or other directives.
+                try:
+                    query = parse_qsl(target[1:], strict_parsing=True, max_num_fields=1)
+                except ValueError:
+                    continue
+                if len(query) != 1 or query[0][0] != "page":
+                    continue
+                key = query[0][1]
+            else:
+                key = unquote(target[1:])
             if re.fullmatch(r"[+-]?[0-9]{1,8}", key):
                 page = index + int(key) if key.startswith(("+", "-")) else int(key) - 1
             else:

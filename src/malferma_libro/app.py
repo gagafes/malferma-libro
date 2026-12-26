@@ -3,14 +3,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-# XML escaping serializes data and does not parse untrusted XML.
-from xml.sax.saxutils import escape  # nosemgrep: python.lang.security.use-defused-xml.use-defused-xml
 import logging
 import math
 import re
-import tempfile
 
-from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, GObject, Gtk, Pango
+from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, GObject, Gtk, Pango, Graphene
 
 from . import APP_ID, APP_NAME, __version__
 from .i18n import (
@@ -27,12 +24,15 @@ from .storage import (
 )
 from .gestures import GestureNavigation
 from .document_layout import page_layout
+from .scan_view import DEFAULT_BOX, normalize_scan, scan_box, crop_layout
+from .scan_ui import ScanViewMixin
 from .document_position import DocumentPosition
 from .document_links_ui import DocumentLinksMixin
 from .library_backup_ui import LibraryBackupMixin
 from .library_ui import LibraryMixin
 from .region_ui import PagePicture
 from .auto_scroll_ui import AutoScrollMixin
+from .continuous_ui import ContinuousMixin
 from .sleep_timer import SleepTimerMixin
 from .pdf_export import choose_pdf
 from .stats_ui import StatisticsMixin
@@ -51,22 +51,24 @@ from .illustrations import TextImageOffsets
 from .keybindings_ui import KeybindingsMixin
 from .narration_ui import NarrationMixin
 from .keyboard_ui import KeyboardNavigationMixin
-from .keyboard_navigation import FIXED_SHORTCUT_GROUPS, READING_NAVIGATION, available_navigation_shortcuts
 from .reading_state import ReadingProgressIndex
-from .tasks import OperationToken
+from .tasks import OperationToken, TaskCancelled
+from .native_process import native_process_cancellation
 from .tray import ReaderTray
 from .importing import import_books
+from .view_cache import Frames, raster_budget
 from .helptext import MANUAL_LANGUAGES, manual_language, manual_text
-from .shortcuts import BindingError, SHORTCUTS, effective_bindings, effective_binding, shortcut_for
+from .shortcuts import effective_binding, shortcut_for
 from .font_preferences import FontPreferencesMixin
 from .appearance import contrasting_text, font_css, reading_palette, reader_theme
 from .desktop import BOOK_EXTENSIONS, BOOK_FILTER_NAME, PortalFileChooser
 from .desktop_settings import DesktopAppearance
+from .dialog_ui import dialog_size, style_dialog
 from .speech import SpeechReader
 from .textlayout import document_is_rtl, heading_keep_ranges, paragraph_runs
-from .pdf import PdfError
+from .pdf import PdfDocument, PdfError
 from .djvu import DjvuError
-from .cbz import CbzError
+from .cbz import CbzDocument, CbzError
 
 
 LOG = logging.getLogger(__name__)
@@ -74,10 +76,10 @@ BRANDING_DIR = Path(__file__).resolve().parent / "assets" / "branding"
 
 BUTTON_ICONS = {
     "Open…": "document-open-symbolic",
-    "‹": "go-previous-symbolic", "›": "go-next-symbolic",
+    "‹": "pan-start-symbolic", "›": "pan-end-symbolic",
     "Search": "edit-find-symbolic", "＋ Bookmark": "bookmark-new-symbolic",
     "＋": "list-add-symbolic", "−": "list-remove-symbolic", "×": "window-close-symbolic",
-    "Read aloud": "media-playback-start-symbolic", "Resume": "media-playback-start-symbolic",
+    "Read aloud": "audio-volume-high-symbolic", "Resume": "audio-volume-high-symbolic",
     "Pause": "media-playback-pause-symbolic", "Stop": "media-playback-stop-symbolic",
     "Back": "go-previous-symbolic", "Next": "go-next-symbolic",
     "Connect": "network-server-symbolic", "Open section": "folder-open-symbolic",
@@ -164,6 +166,24 @@ def translated_menu(items):
     return _translations.bind_sequence(menu, "items", (title for title, _action in items), replace)
 
 
+def translated_sections(sections):
+    menu = Gio.Menu()
+    models = tuple(translated_menu(items) for _title, items in sections)
+
+    def replace(target, titles):
+        for index, (title, model) in enumerate(zip(titles, models)):
+            if index < target.get_n_items():
+                current = target.get_item_attribute_value(index, "label", None)
+                if (current is None and title is None) or (current is not None and current.unpack() == title):
+                    continue
+                target.insert_section(index, title, model)
+                target.remove(index + 1)
+            else:
+                target.append_section(title, model)
+
+    return _translations.bind_sequence(menu, "sections", (title for title, _items in sections), replace)
+
+
 def button_content(widget, text, compact=False, icon=None):
     # Icon lookup keeps stable source labels while UI text follows the locale.
     icon = icon or BUTTON_ICONS.get(text) or next(
@@ -213,10 +233,13 @@ def button(text, callback, tooltip=None, compact=False, icon=None):
 class DocumentPaintable(GObject.Object, Gdk.Paintable):
     """Keep the page's logical size independent of its HiDPI raster density."""
 
-    def __init__(self, texture, width, height):
+    def __init__(self, texture, width, height, layout=None):
         super().__init__()
         self.texture = texture
         self.width, self.height = width, height
+        self.source_box = getattr(layout, "source_box", DEFAULT_BOX)
+        self.contrast = getattr(layout, "contrast", 100)
+        self.brightness = getattr(layout, "brightness", 0)
 
     def do_get_intrinsic_width(self):
         return self.width
@@ -233,7 +256,25 @@ class DocumentPaintable(GObject.Object, Gdk.Paintable):
         return Gdk.PaintableFlags(3)
 
     def do_snapshot(self, snapshot, width, height):
-        self.texture.snapshot(snapshot, width, height)
+        if self.source_box == DEFAULT_BOX and self.contrast == 100 and not self.brightness:
+            self.texture.snapshot(snapshot, width, height)
+            return
+        a,b,c,d = self.source_box
+        w,h = width/(c-a), height/(d-b)
+        snapshot.push_clip(Graphene.Rect().init(0,0,width,height))
+        correction = self.contrast != 100 or bool(self.brightness)
+        if correction:
+            slope = self.contrast/100
+            bias = (1-slope)/2+self.brightness/100
+            matrix = Graphene.Matrix().init_from_float([slope,0,0,0,0,slope,0,0,0,0,slope,0,0,0,0,1])
+            snapshot.push_color_matrix(matrix,Graphene.Vec4().init(bias,bias,bias,0))
+        snapshot.save()
+        snapshot.translate(Graphene.Point().init(-a*w,-b*h))
+        self.texture.snapshot(snapshot,w,h)
+        snapshot.restore()
+        if correction:
+            snapshot.pop()
+        snapshot.pop()
 
 
 class ReaderApplication(Adw.Application):
@@ -283,6 +324,7 @@ class ReaderApplication(Adw.Application):
                     text=_("Could not open the library"),
                     secondary_text=str(error),
                 )
+                style_dialog(dialog, "compact")
                 dialog.connect("response", lambda item, _response: item.destroy())
                 dialog.present()
                 return
@@ -310,10 +352,10 @@ class _CatalogueView:
     trail: tuple = ()
 
 
-class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScrollMixin, LibraryBackupMixin, LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, BookmarkMixin,
+class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScrollMixin, ContinuousMixin, LibraryBackupMixin, LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, BookmarkMixin,
                    AccessibilityMixin, PageNumberMixin, OutlineMixin, CoverUIMixin, KeybindingsMixin, NarrationMixin,
                    KeyboardNavigationMixin, IllustrationUIMixin, ReaderPreferencesMixin, DocumentLinksMixin,
-                   FontPreferencesMixin, Adw.ApplicationWindow):
+                   FontPreferencesMixin, ScanViewMixin, Adw.ApplicationWindow):
     def __init__(self, application):
         library = Library()
         startup_language = library.settings.get("interface_language", "system")
@@ -372,6 +414,14 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self._catalog_search_scope_url = None
         self._catalog_scope_urls = (None,)
         self.page_document = None
+        self._frames = Frames()
+        self._page_prefetch = None
+        self._wheel_turn_after = 0
+        self._surface_last_scroll = 0
+        self._surface_direction = 0
+        self._surface_edge_distance = 0.
+        self._surface_turn_consumed = False
+        self._legacy_continuous_record = None
         self._document_serial = 0
         self._document_ready = False
         self._document_render_pending = False
@@ -439,20 +489,17 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         header.pack_start(self.header_start)
         header.pack_end(self.header_end)
         self.open_button = button(_("Open…"), self.choose_files, compact=True)
+        self.open_button.set_margin_end(4)
         self.file_controls.append(self.open_button)
         self.my_books_button = Gtk.Button(action_name="win.library")
-        button_content(self.my_books_button, _("My books"), compact=True, icon="user-home-symbolic")
+        button_content(self.my_books_button, _("My books"), compact=True, icon="libro-library-symbolic")
         self.file_controls.append(self.my_books_button)
         self.online_libraries_button = Gtk.Button(action_name="win.catalogs")
         button_content(self.online_libraries_button, _("Online libraries"),
-                       compact=True, icon="web-browser-symbolic")
+                       compact=True, icon="network-server-symbolic")
         self.file_controls.append(self.online_libraries_button)
         self.reading_button = Gtk.Button(action_name="win.reader")
-        button_content(self.reading_button, _("Reading"), compact=True, icon="accessories-ebook-reader-symbolic")
-        self.reading_button.get_child().set_from_gicon(Gio.ThemedIcon.new_from_names([
-            "accessories-ebook-reader-symbolic", "x-office-address-book-symbolic",
-        ]))
-        self.reading_button.add_css_class("suggested-action")
+        button_content(self.reading_button, _("Reading"), compact=True, icon="view-paged-symbolic")
         self.file_controls.append(self.reading_button)
         self.spinner = Gtk.Spinner()
         self.top_bars = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -512,6 +559,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.add_action(about_action)
         for name, callback in (("save-pdf", lambda *_: choose_pdf(self)),
                                ("print", self.show_print_preview), ("statistics", self.show_statistics), ("sleep-timer", self.show_sleep_timer), ("manual", self.show_manual), ("shortcuts", self.show_shortcuts),
+                               ("convert-epub", self.show_epub_converter),
                                ("backup-library", self.choose_backup_destination),
                                ("restore-library", self.choose_backup_source)):
             action = Gio.SimpleAction.new(name, None)
@@ -522,36 +570,37 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             action.connect("activate", lambda _action, _parameter, page=page:
                            self.navigate_section(page))
             self.add_action(action)
-        menu = Gio.Menu()
-        menu.append_section(None, translated_menu((
-            (_("My books"), "win.library"),
-            (_("Reading"), "win.reader"),
-            (_("Online libraries"), "win.catalogs"),
-        )))
-        menu.append_section(None, translated_menu((
-            (_("Back up library"), "win.backup-library"),
-            (_("Restore library from backup"), "win.restore-library"),
-        )))
-        menu.append_section(None, translated_menu((
-            (_("Save as PDF…"), "win.save-pdf"),
-            (_("Print"), "win.print"),
-            (_("My statistics"), "win.statistics"),
-            (_("Sleep timer"), "win.sleep-timer"),
-            (_("Settings"), "win.preferences"),
-            (_("User guide"), "win.manual"),
-            (_("Keyboard shortcuts"), "win.shortcuts"),
-            (_("About"), "win.about"),
-        )))
+        menu = translated_sections((
+            (_("Book"), (
+                (_("Print"), "win.print"),
+                (_("Save as PDF…"), "win.save-pdf"),
+                (_("Sleep timer"), "win.sleep-timer"),
+            )),
+            (_("Library"), (
+                (_("My statistics"), "win.statistics"),
+                (_("Convert to EPUB"), "win.convert-epub"),
+                (_("Back up library"), "win.backup-library"),
+                (_("Restore library from backup"), "win.restore-library"),
+            )),
+            (None, (
+                (_("Settings"), "win.preferences"),
+                (_("Keyboard shortcuts"), "win.shortcuts"),
+            )),
+            (_("Help"), (
+                (_("User guide"), "win.manual"),
+                (_("About"), "win.about"),
+            )),
+        ))
         self.main_menu_button = menu_button = translated(Gtk.MenuButton, icon_name="open-menu-symbolic", menu_model=menu, tooltip_text=_("Main menu"))
         accessible_label(menu_button, _("Main menu"))
         self.utility_controls.append(menu_button)
         self.header_buttons = (
             self.open_button, self.my_books_button, self.online_libraries_button, self.reading_button,
-            self.library_controls, self.toc_button, self.previous_button,
-            self.next_button, self.link_back, self.link_forward, self.document_retry, self.page_rotation_button, self.catalog_back,
+            self.library_controls, self.toc_button, self.book_start, self.page_jump,
+            self.book_end, self.link_back, self.link_forward, self.document_retry, self.page_rotation_button, self.catalog_back,
             self.catalog_next, self.search_button, self.reader_tools_button, self.bookmarks_button,
             self.day_night_button, self.fullscreen_button, self.accessibility_button, self.page_layout_button,
-            self.operation_button, self.main_menu_button, self.header_smaller, self.header_larger,
+            self.operation_button, self.main_menu_button, self.header_smaller, self.header_reset, self.header_larger,
         )
         for control in self.header_buttons:
             control.add_css_class("compact-toolbar-button")
@@ -660,14 +709,14 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
     def refresh_shortcut_hints(self):
         fullscreen = (_("Exit fullscreen mode") if self.is_fullscreen()
                       else _("Fullscreen mode"))
-        previous, following = self.reader_turn_titles()
         targets = (
             ("open_button", "open", _("Open books")),
             ("search_button", "search", _("Search")),
             ("toc_button", "contents", _("Contents")),
             ("auto_scroll_menu", "auto-scroll", _("Auto-scroll")),
-            ("previous_button", "previous", previous),
-            ("next_button", "next", following),
+            ("header_smaller", "smaller", _("Zoom out")),
+            ("header_reset", "reset-size", _("Standard size")),
+            ("header_larger", "larger", _("Zoom in")),
             ("fullscreen_button", "fullscreen", fullscreen),
             ("accessibility_button", "accessibility", _("Accessibility")),
             ("text_size_decrease", "smaller", _("Decrease text size")),
@@ -685,22 +734,96 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
     def shortcut_bindings_changed(self):
         self.refresh_shortcut_ui()
         self.refresh_shortcut_hints()
-        if hasattr(self, "_shortcut_widgets"):
-            shortcuts = effective_bindings(self.library.settings)
-            for shortcut in shortcuts:
-                widget = self._shortcut_widgets[shortcut.action]
-                try:
-                    accelerator = self._binding_accelerator(effective_binding(shortcut.action, self.library.settings))
-                except BindingError:
-                    accelerator = ""
-                widget.set_property("accelerator", accelerator)
-                widget.set_visible(bool(shortcut.combinations))
-            for group, widget in self._shortcut_groups.items():
-                widget.set_visible(group in self._fixed_shortcut_groups
-                                   or any(item.group == group and item.combinations for item in shortcuts))
-            available = available_navigation_shortcuts(self.library.settings)
-            for action, widget in self._navigation_shortcut_widgets.items():
-                widget.set_visible(action in available)
+        if self.shortcuts_window is not None:
+            self.shortcuts_window.refresh(self.library.settings)
+
+    @staticmethod
+    def _dialog_ancestry(window):
+        seen = set()
+        while isinstance(window, Gtk.Window) and id(window) not in seen:
+            seen.add(id(window))
+            yield window
+            window = window.get_transient_for()
+
+    def dialog_parent(self, source=None, *, exclude=None):
+        """Use the foreground member of this reader's transient window tree."""
+        root = source.get_root() if isinstance(source, Gtk.Widget) else None
+        if not isinstance(root, Gtk.Window) or self not in tuple(self._dialog_ancestry(root)):
+            root = self
+        if root is exclude or (root is not self and not root.get_visible()):
+            root = self
+        candidates = []
+        windows = Gtk.Window.get_toplevels()
+        for index in range(windows.get_n_items()):
+            window = windows.get_item(index)
+            if window is self or not window.get_visible():
+                continue
+            chain = tuple(self._dialog_ancestry(window))
+            if root in chain and exclude not in chain:
+                candidates.append((len(chain), bool(window.is_active()), index, window))
+        if not candidates:
+            return root
+        # Respect a modal child first. A standalone modeless guide must
+        # not become the parent of reader actions when the reader has focus.
+        modal = [item for item in candidates if item[3].get_modal()]
+        if modal:
+            return max(modal, key=lambda item: item[:3])[3]
+        active = [item for item in candidates if item[1]]
+        if active:
+            return max(active, key=lambda item: item[:3])[3]
+        if root.is_active():
+            return root
+        return max(candidates, key=lambda item: item[:3])[3]
+
+    @staticmethod
+    def _dismiss_dialog_popovers(window):
+        """Release GTK/X11 input grabs before mapping a different toplevel."""
+        pending = [window]
+        popovers = []
+        while pending:
+            widget = pending.pop()
+            if not widget.get_mapped():
+                continue
+            if isinstance(widget, Gtk.Popover):
+                popovers.append(widget)
+            child = widget.get_first_child()
+            while child is not None:
+                pending.append(child)
+                child = child.get_next_sibling()
+        for popover in reversed(popovers):
+            popover.popdown()
+            if popover.get_mapped():
+                popover.set_visible(False)
+
+    def _restore_dialog_parent_on_close(self, window):
+        parent = window.get_transient_for()
+
+        def restore():
+            if (not self._closing and parent is not None and parent.get_visible()
+                    and not window.get_visible()):
+                self.dialog_parent(parent).present()
+                self.sync_immersive()
+            return GLib.SOURCE_REMOVE
+
+        # The close-request signal precedes default hiding/destruction.
+        GLib.idle_add(restore)
+        return False
+
+    def present_owned_dialog(self, window, source=None, *, modeless_from_reader=False):
+        if self._closing:
+            return
+        if window.get_visible():
+            self.dialog_parent(window).present()
+            return
+        parent = self.dialog_parent(source, exclude=window)
+        for ancestor in self._dialog_ancestry(parent):
+            self._dismiss_dialog_popovers(ancestor)
+        window.set_transient_for(parent)
+        window.set_modal(not modeless_from_reader or parent is not self)
+        if not getattr(window, "_libro_restore_parent", False):
+            window.connect("close-request", self._restore_dialog_parent_on_close)
+            window._libro_restore_parent = True
+        window.present()
 
     def show_about(self, *_args):
         dialog = translated(Adw.AboutWindow,
@@ -713,15 +836,18 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             comments=_("An EPUB, DRM-free MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown, and CBZ reader with a local library and OPDS catalogs."),
             license_type=Gtk.License.GPL_3_0,
         )
-        dialog.present()
+        style_dialog(dialog, "compact")
+        dialog.add_link("GitHub", "https://github.com/gagafes/malferma-libro")
+        dialog.add_link("gagafes@gmail.com", "mailto:gagafes@gmail.com")
+        self.present_owned_dialog(dialog, _args[0] if _args else None)
 
     def show_manual(self, *_args):
         if self.manual_window is None:
             self.manual_window = translated(
-                Adw.Window, transient_for=self, modal=False, destroy_with_parent=True,
+                Adw.Window, transient_for=self, modal=True, destroy_with_parent=True,
                 hide_on_close=True, title=_("User guide"),
-                default_width=760, default_height=650,
             )
+            style_dialog(self.manual_window, "workspace")
             toolbar = Adw.ToolbarView()
             header = Adw.HeaderBar()
             self.manual_language_selector = translated_dropdown([
@@ -744,7 +870,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             toolbar.set_content(Gtk.ScrolledWindow(child=self.manual_text_view, vexpand=True))
             self.manual_window.set_content(toolbar)
         self.refresh_manual_content()
-        self.manual_window.present()
+        self.present_owned_dialog(self.manual_window, _args[0] if _args else None, modeless_from_reader=True)
 
     def manual_language_changed(self, *_args):
         if self._syncing_preferences:
@@ -769,62 +895,11 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
 
     def show_shortcuts(self, *_args):
         if self.shortcuts_window is None:
-            # GtkShortcutsWindow owns an internal stack; its public GtkBuildable
-            # interface routes sections into that stack on all supported GTK4s.
-            fixed = dict(FIXED_SHORTCUT_GROUPS)
-            groups = dict.fromkeys([*(item.group for item in SHORTCUTS), *fixed])
-            fragments = []
-            titles = []
-            navigation_ids = {}
-            for index, group in enumerate(groups):
-                fragments.append(f'<child><object class="GtkShortcutsGroup" id="group{index}">')
-                titles.append((f"group{index}", group))
-                for number, shortcut in enumerate(SHORTCUTS):
-                    if shortcut.group != group:
-                        continue
-                    fragments.append(
-                        f'<child><object class="GtkShortcutsShortcut" id="shortcut{number}">'
-                        f'<property name="accelerator">{escape(shortcut.accelerator)}</property>'
-                        '</object></child>'
-                    )
-                    titles.append((f"shortcut{number}", shortcut.title))
-                for number, shortcut in enumerate(fixed.get(group, ())):
-                    identifier = f"fixed{index}_{number}"
-                    fragments.append(
-                        f'<child><object class="GtkShortcutsShortcut" id="{identifier}">'
-                        f'<property name="accelerator">{escape(shortcut.accelerator)}</property>'
-                        '</object></child>'
-                    )
-                    titles.append((identifier, shortcut.title))
-                    if group == READING_NAVIGATION:
-                        navigation_ids[shortcut.action] = identifier
-                fragments.append('</object></child>')
-            builder = Gtk.Builder.new_from_string(
-                '<interface><object class="GtkShortcutsWindow" id="shortcuts">'
-                '<child><object class="GtkShortcutsSection">'
-                '<property name="section-name">reader</property>'
-                + ''.join(fragments) + '</object></child></object></interface>', -1,
-            )
-            self.shortcuts_window = bind(builder.get_object("shortcuts"), title=_("Keyboard shortcuts"))
-            self._shortcut_widgets = {
-                shortcut.action: builder.get_object(f"shortcut{number}")
-                for number, shortcut in enumerate(SHORTCUTS)
-            }
-            self._shortcut_groups = {
-                group: builder.get_object(f"group{index}") for index, group in enumerate(groups)
-            }
-            self._fixed_shortcut_groups = fixed
-            self._navigation_shortcut_widgets = {
-                action: builder.get_object(identifier) for action, identifier in navigation_ids.items()
-            }
-            for identifier, title in titles:
-                bind(builder.get_object(identifier), title=_(title))
-            self.shortcuts_window.set_transient_for(self)
-            self.shortcuts_window.set_modal(True)
-            self.shortcuts_window.set_hide_on_close(True)
-            self.shortcuts_window.set_destroy_with_parent(True)
+            from .shortcut_help import ShortcutHelp
+
+            self.shortcuts_window = ShortcutHelp(self)
         self.shortcut_bindings_changed()
-        self.shortcuts_window.present()
+        self.present_owned_dialog(self.shortcuts_window, _args[0] if _args else None)
 
     def set_status(self, message, announce=True):
         if not self._closing:
@@ -858,8 +933,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             text=title,
             secondary_text=str(error),
         )
+        style_dialog(dialog, "compact")
         dialog.connect("response", lambda item, _response: item.destroy())
-        dialog.present()
+        self.present_owned_dialog(dialog)
 
 
     def page_changed(self, _stack, _property):
@@ -869,13 +945,18 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         if not self._internal_navigation:
             self._navigation_serial += 1
         if self._last_page == "reader" and page != "reader":
+            self.stop_strip_scroll()
             self.meter.pause()
             self.flush_statistics()
             self.finish_page_transition()
+            self.cancel_page_prefetch()
+            self._frames = Frames()
             self.pause_auto_scroll()
             self._speech_intent += 1
             self.save_progress()
             self.speech.pause()
+        if page != "library":
+            self.clear_decoders()
         if page == "library":
             self.refresh_library()
         elif page == "catalogs":
@@ -886,6 +967,16 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
 
     def update_header(self):
         page = self.stack.get_visible_child_name() or "library"
+        for section, control in (("library", self.my_books_button), ("reader", self.reading_button),
+                                 ("catalogs", self.online_libraries_button)):
+            if section == page:
+                control.add_css_class("suggested-action")
+            else:
+                control.remove_css_class("suggested-action")
+        for name in ("print", "save-pdf", "sleep-timer"):
+            action = self.lookup_action(name)
+            if action is not None:
+                action.set_enabled(self.book is not None and (page == "reader" or name == "sleep-timer"))
         self.header_titles.set_visible_child_name(page)
         self.header_titles.set_visible(page == "library" or not self._compact_header)
         self._place_document_controls(page)
@@ -900,7 +991,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.reader_actions.set_visible(page == "reader")
         self.apply_reader_panels(page == "reader")
         self.reader_tools_button.set_visible(self.is_paged())
-        self.page_rotation_button.set_visible(page == "reader" and self.book is not None
+        self.document_area_selection.set_visible(isinstance(self.page_document, PdfDocument))
+        self.sync_continuous()
+        self.page_rotation_button.set_visible(page == "reader" and self.is_paged()
                                               and "rotation" not in self.library.settings["hidden_reader_elements"])
         self.sync_document_rotation()
         self.catalog_navigation.set_visible(page == "catalogs")
@@ -960,8 +1053,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self._accessibility_popup_tick = self.accessibility_button.add_tick_callback(popup)
 
     def complete_book(self, record, book, navigation, quote=None):
-        self.refresh_library()
+        # Returning to the library already refreshes rows. Rebuilding the shelf
+        # on the way out competes with the first page and restarts idle workers.
         if self.library.find(record["id"]) is not record:
+            self.refresh_library()
             return
         if navigation == self._navigation_serial:
             if quote is not None:
@@ -969,6 +1064,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             else:
                 self.show_book(record, book)
         else:
+            self.refresh_library()
             self.set_status(_("The book is ready to read in your library."))
 
 
@@ -1024,7 +1120,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         token, serial, navigation = self.begin_book_operation()
         def imported(result):
             books, errors = result
-            self.refresh_library()
+            if not books or serial != self._book_serial or books[-1][2]:
+                self.refresh_library()
             if books and serial == self._book_serial:
                 item, book, duplicate = books[-1]
                 if duplicate:
@@ -1049,16 +1146,19 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.toc_button = translated(Gtk.ToggleButton, icon_name="view-list-symbolic", tooltip_text=_("Contents"))
         accessible_label(self.toc_button, _("Contents"))
         self.reader_navigation.append(self.toc_button)
-        self.previous_button = button("‹", lambda _b: self.change_chapter(-1), _("Previous chapter"))
-        self.next_button = button("›", lambda _b: self.change_chapter(1), _("Next chapter"))
-        self.previous_button.set_focus_on_click(False)
-        self.next_button.set_focus_on_click(False)
-        self.reader_navigation.append(self.previous_button)
-        self.reader_navigation.append(self.next_button)
+        self.book_start = button(_("Start of book"), lambda _: self.go_book_edge(False),
+                                 compact=True, icon="go-first-symbolic")
+        self.page_jump = self.build_page_jump()
+        self.book_end = button(_("End of book"), lambda _: self.go_book_edge(True),
+                               compact=True, icon="go-last-symbolic")
+        for control in (self.book_start, self.page_jump, self.book_end):
+            control.set_focus_on_click(False)
+            self.reader_navigation.append(control)
         self.link_back = button(_("Back"), lambda _: self.visit_history(False), compact=True,
-                                icon="edit-undo-symbolic")
+                                icon="go-previous-symbolic")
         self.link_forward = button(_("Next"), lambda _: self.visit_history(True), compact=True,
-                                   icon="edit-redo-symbolic")
+                                   icon="go-next-symbolic")
+        self.link_back.set_margin_start(4)
         for control in (self.link_back, self.link_forward):
             control.set_focus_on_click(False)
             self.reader_navigation.append(control)
@@ -1068,29 +1168,80 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         bind(self.font_size, tooltip_text=_("Font size"))
         self.font_size.connect("value-changed", self.style_changed)
         self.font_size.connect("value-changed", lambda *_args: self.update_text_size_controls())
-        tools = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-        self.document_toolbar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.document_toolbar.append(label(_("Page zoom, %")))
+        tools = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        self.document_toolbar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+
+        def tool_row(title, control):
+            row = Gtk.Box(spacing=8)
+            caption = label(title, wrap=True)
+            caption.set_hexpand(True)
+            caption.set_max_width_chars(17)
+            row.append(caption)
+            row.append(control)
+            self.document_toolbar.append(row)
+
+        # A GtkDropDown inside this autohiding popover leaves a stale input
+        # grab on X11. Both choices must stay in the same popup surface.
+        fit = Gtk.Box(homogeneous=True, css_classes=["linked"])
+        accessible_label(fit, _("Page fit"))
+        self.document_fit_buttons = []
+        for mode, title, hint in (
+            ("width", _("Fit width"), _("Fit to width")),
+            ("page", _("Whole page"), _("Fit whole page")),
+        ):
+            option = translated(Gtk.ToggleButton, tooltip_text=hint, hexpand=True)
+            caption = label(title, wrap=True)
+            caption.set_max_width_chars(14)
+            caption.set_halign(Gtk.Align.CENTER)
+            caption.set_justify(Gtk.Justification.CENTER)
+            option.set_child(caption)
+            accessible_label(option, hint)
+            if self.document_fit_buttons:
+                option.set_group(self.document_fit_buttons[0])
+            option.connect("clicked", self.document_fit_changed, mode)
+            self.document_fit_buttons.append(option)
+            fit.append(option)
+        self.document_toolbar.append(fit)
         self.document_zoom = Gtk.SpinButton.new_with_range(25, 300, 25)
+        self.document_zoom.set_width_chars(3)
         self.document_zoom.set_value(100)
         bind(self.document_zoom, tooltip_text=_("100% uses the selected page fit"))
         accessible_label(self.document_zoom, _("Page zoom, %"))
         self.document_zoom_handler = self.document_zoom.connect("value-changed", self.document_zoom_changed)
         self.document_zoom.connect("value-changed", lambda *_args: self.update_text_size_controls())
-        self.document_toolbar.append(self.document_zoom)
-        self.document_fit = translated_dropdown([_("Fit to width"), _("Fit whole page")])
-        accessible_label(self.document_fit, _("Page fit"))
-        self.document_fit_handler = self.document_fit.connect("notify::selected", self.document_fit_changed)
-        self.document_toolbar.append(self.document_fit)
-        rotation_buttons = Gtk.Box(homogeneous=True, spacing=4)
+        tool_row(_("Zoom, %"), self.document_zoom)
+        rotation_buttons = Gtk.Box(homogeneous=True, css_classes=["linked"])
         for delta, caption, icon in (
             (-90, _("Rotate left"), "object-rotate-left-symbolic"),
             (90, _("Rotate right"), "object-rotate-right-symbolic"),
         ):
             rotation_buttons.append(button(caption, lambda _button, step=delta: self.rotate_document(step),
-                                           icon=icon))
-        self.document_toolbar.append(rotation_buttons)
-        self.document_toolbar.append(label(_("Drag to select a page region for a quote or OCR."), "dim-label", True))
+                                           compact=True, icon=icon))
+        tool_row(_("Rotation"), rotation_buttons)
+        self.document_toolbar.append(self.build_scan_controls())
+        self.document_toolbar.append(Gtk.Separator())
+        self.document_night = translated(
+            Gtk.Switch, valign=Gtk.Align.CENTER,
+            tooltip_text=_("Screen only. Printing and export keep the original colors."))
+        accessible_label(self.document_night, _("Night mode for this book"))
+        self.document_night_handler = self.document_night.connect("notify::active", self.document_night_changed)
+        # GtkPopover does not forward the window's Space activation to GtkSwitch.
+        night_keys = Gtk.ShortcutController()
+        night_keys.add_shortcut(Gtk.Shortcut.new(
+            Gtk.KeyvalTrigger.new(Gdk.KEY_space, Gdk.ModifierType(0)), Gtk.SignalAction.new("activate")))
+        self.document_night.add_controller(night_keys)
+        tool_row(_("Night mode"), self.document_night)
+        self.continuous_switch = translated(Gtk.Switch, valign=Gtk.Align.CENTER,
+                                            tooltip_text=_("Use one page and Fit width."))
+        accessible_label(self.continuous_switch, _("Continuous scrolling"))
+        self._continuous_handler = self.continuous_switch.connect("notify::active", self.continuous_changed)
+        self.document_area_selection = translated(
+            Gtk.ToggleButton,
+            tooltip_text=_("Drag to select a page region for a quote or OCR."))
+        button_content(self.document_area_selection, _("Select area"), icon="selection-mode-symbolic")
+        accessible_label(self.document_area_selection, _("Drag to select a page region for a quote or OCR."))
+        self.document_area_selection.connect("toggled", self.clear_fixed_text_selection)
+        self.document_area_selection.set_visible(False)
         self.document_retry = button(_("Retry"), lambda _b: self.render_document_page(self.current_offset()),
                                      compact=True, icon="view-refresh-symbolic")
         self.document_retry.set_visible(False)
@@ -1192,16 +1343,14 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.document_pages.set_direction(Gtk.TextDirection.LTR)
         self.document_pictures = [self.document_picture]
         self.document_pictures.append(PagePicture(can_shrink=False, valign=Gtk.Align.START, visible=False))
-        self.document_page_numbers = []
         for picture in self.document_pictures:
-            column, number = self.numbered_spread_page(picture)
-            column.reorder_child_after(number, None)
+            column = self.document_sheet(picture)
             column.set_visible(picture.get_visible())
             self.document_pages.append(column)
-            self.document_page_numbers.append(number)
         self.document_canvas.append(self.document_pages)
+        self.init_continuous()
         self.init_fixed_links()
-        for picture in self.document_pictures:
+        for picture in self.sheet_widgets:
             self.watch_region(picture)
         self.reader_scroll.add_tick_callback(self.document_view_tick)
         self.reader_scroll.add_tick_callback(self.reader_layout_tick)
@@ -1212,6 +1361,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         adjustment.connect("value-changed", self.scroll_changed)
         scroll_input = Gtk.EventControllerScroll(flags=Gtk.EventControllerScrollFlags.VERTICAL)
         scroll_input.connect("scroll", self.scroll_reader_surface)
+        scroll_input.connect("scroll-begin", self.begin_surface_scroll)
         scroll_input.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         self.reader_scroll.add_controller(scroll_input)
         click = Gtk.GestureClick()
@@ -1235,22 +1385,25 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         accessible_label(self.document_text_view, _("Page text · search and read aloud"))
         self.document_text_view.add_css_class("reader-text")
         self.watch_quotes(self.document_text_view)
-        text_scroll = Gtk.ScrolledWindow(min_content_height=120, max_content_height=240,
+        text_scroll = Gtk.ScrolledWindow(min_content_height=120, max_content_height=180,
                                          propagate_natural_height=True)
         text_scroll.set_child(self.document_text_view)
-        self.document_text_expander = translated(Gtk.Expander, label=_("Page text · search and read aloud"))
+        self.document_text_expander = translated(Gtk.Expander, label=_("Page text"),
+                                                 tooltip_text=_("Page text · search and read aloud"))
         self.document_text_expander.set_child(text_scroll)
         self.document_text_expander.set_visible(False)
-        tools.append(self.document_text_expander)
-        self.reader_tools_popover = Gtk.Popover(child=margins(tools, 12))
+        searchbox.append(self.document_text_expander)
+        self.document_text_expander.connect("notify::expanded", lambda expander, _prop:
+            self.book_search_scroll.set_max_content_height(160 if expander.get_expanded() else 300))
+        self.reader_tools_popover = Gtk.Popover(child=margins(tools, 6))
         self.reader_tools_popover.set_size_request(300, -1)
-        self.reader_tools_button = translated(Gtk.MenuButton, icon_name="view-more-symbolic", tooltip_text=_("Book page"))
+        self.reader_tools_button = translated(Gtk.MenuButton, icon_name="document-page-setup-symbolic", tooltip_text=_("Book page"))
         accessible_label(self.reader_tools_button, _("Book page"))
         self.reader_tools_button.set_popover(self.reader_tools_popover)
         self.speech_play = button(_("Read aloud"), self.toggle_speech, compact=True)
         self.speech_stop = button(_("Stop"), self.stop_speech, compact=True)
         self.speech_menu_button = button(_("Narration"), self.show_voice_settings,
-                                         compact=True, icon="media-eject-symbolic")
+                                         compact=True, icon="preferences-system-symbolic")
         self.speech_controls = margins(Gtk.Box(homogeneous=True), 1)
         self.speech_controls.add_css_class("linked")
         for control in (self.speech_play, self.speech_stop, self.speech_menu_button):
@@ -1258,8 +1411,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.speech_controls.append(control)
         self.speech_frame = Gtk.Frame(child=self.speech_controls, valign=Gtk.Align.CENTER)
         self.reader_footer.append(self.speech_frame)
-        self.build_auto_scroll()
         self.build_sleep_timer()
+        self.build_auto_scroll()
         self.reader_actions = Gtk.Box(spacing=2)
         self.text_size_actions = Gtk.Box()
         self.text_size_actions.add_css_class("linked")
@@ -1273,9 +1426,11 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.text_size_actions.append(control)
         self.header_smaller = button(_("Decrease text size"), lambda _: self.adjust_text_size(-1),
                                      compact=True, icon="zoom-out-symbolic")
+        self.header_reset = button(_("Standard size"), lambda _: self.adjust_text_size(0),
+                                   compact=True, icon="zoom-original-symbolic")
         self.header_larger = button(_("Increase text size"), lambda _: self.adjust_text_size(1),
                                     compact=True, icon="zoom-in-symbolic")
-        for control in (self.header_smaller, self.header_larger):
+        for control in (self.header_smaller, self.header_reset, self.header_larger):
             control.set_focus_on_click(False)
             self.reader_actions.append(control)
         self.reader_actions.append(self.reader_tools_button)
@@ -1333,16 +1488,30 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.header_smaller.set_sensitive(self.text_size_decrease.get_sensitive())
         self.header_larger.set_sensitive(self.text_size_increase.get_sensitive())
         self.text_size_reset.set_sensitive(opened and value != (100 if self.is_paged() else 20))
+        self.header_reset.set_sensitive(self.text_size_reset.get_sensitive())
 
     def install_mouse_gestures(self):
         menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        self.copy_context_button = button(_("Copy"), self.copy_reader_text)
-        self.select_context_button = button(_("Select all"), self.select_reader_text)
+        self.copy_context_button = button(_("Copy"), self.copy_reader_text, icon="edit-copy-symbolic")
+        self.select_context_button = button(_("Select all"), self.select_reader_text, icon="edit-select-all-symbolic")
         self.print_context_button = button(_("Print"), self.print_selected_text, icon="document-print-symbolic")
-        for item in (self.copy_context_button, self.select_context_button, self.print_context_button):
+        self.quote_context_button = button(_("Save quote"), self.save_selected_fixed_quote, icon="libro-quotes-symbolic")
+        self.quote_context_button.set_visible(False)
+        self._context_fixed_link = None
+        self.preview_link_button = button(_("Preview link"), self.preview_context_link, icon="view-reveal-symbolic")
+        self.open_link_button = button(_("Open"), self.open_context_link, icon="go-jump-symbolic")
+        self.copy_link_button = button(_("Copy link"), self.copy_context_link, icon="edit-copy-symbolic")
+        for item in (self.preview_link_button, self.open_link_button, self.copy_link_button):
+            item.add_css_class("flat")
+            item.set_visible(False)
+            menu.append(item)
+        for item in (self.copy_context_button, self.quote_context_button, self.select_context_button, self.print_context_button):
             item.add_css_class("flat")
             menu.append(item)
+        self.document_area_selection.add_css_class("flat")
+        menu.append(self.document_area_selection)
         self.reading_context_popover = Gtk.Popover(child=margins(menu, 4), has_arrow=False)
+        self.document_area_selection.connect("clicked", lambda *_args: self.reading_context_popover.popdown())
         self.reading_context_popover.set_parent(self.reader_scroll)
         # Delay the right-click menu until release: TextView's native popup on
         # press would grab the pointer before a right-drag can be recognized.
@@ -1385,6 +1554,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.mouse_navigation.update(self._mouse_origin[0] + dx, self._mouse_origin[1] + dy)
 
     def gesture_click_released(self, gesture, _count, x, y):
+        if not self.library.settings["mouse_gestures"] and self.is_paged():
+            self.show_reader_context_menu(x, y)
+            return
         self.gesture_end(gesture, x - self._mouse_origin[0], y - self._mouse_origin[1])
 
     def gesture_end(self, _gesture, dx, dy):
@@ -1414,21 +1586,61 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self._mouse_context = None
 
     def show_reader_context_menu(self, x, y):
-        self.copy_context_button.set_sensitive(bool(self.buffer.get_selection_bounds()))
-        self.print_context_button.set_sensitive(bool(self.buffer.get_selection_bounds()) and not self.is_paged())
-        self.select_context_button.set_sensitive(self.buffer.get_char_count() > 0)
+        self._context_fixed_link = context = self.fixed_context_link(x, y)
+        link = context[2] if context else None
+        self.preview_link_button.set_visible(bool(link and link.page is not None))
+        self.open_link_button.set_visible(link is not None)
+        self.copy_link_button.set_visible(bool(link and link.url))
+        fixed_selected = bool(self.selected_fixed_text())
+        selected = fixed_selected or bool(self.buffer.get_selection_bounds())
+        has_text = self.buffer.get_char_count() > 0
+        self.copy_context_button.set_visible(link is None and selected)
+        self.copy_context_button.set_sensitive(selected)
+        self.quote_context_button.set_visible(link is None and fixed_selected)
+        self.print_context_button.set_visible(link is None and selected and not self.is_paged())
+        self.print_context_button.set_sensitive(selected and not self.is_paged())
+        self.select_context_button.set_visible(link is None and has_text)
+        self.select_context_button.set_sensitive(has_text)
+        self.document_area_selection.set_visible(link is None and isinstance(self.page_document, PdfDocument))
+        if not any(control.get_visible() for control in (self.preview_link_button, self.open_link_button,
+                   self.copy_link_button, self.copy_context_button, self.quote_context_button,
+                   self.print_context_button, self.select_context_button, self.document_area_selection)):
+            return
         rectangle = Gdk.Rectangle()
         rectangle.x, rectangle.y, rectangle.width, rectangle.height = round(x), round(y), 1, 1
         self.reading_context_popover.set_pointing_to(rectangle)
         self.reading_context_popover.popup()
 
+    def preview_context_link(self, *_args):
+        context = self._context_fixed_link
+        self.reading_context_popover.popdown()
+        if context:
+            GLib.idle_add(self.show_fixed_link_preview, context)
+
+    def open_context_link(self, *_args):
+        context = self._context_fixed_link
+        self.reading_context_popover.popdown()
+        if context and context[0].sheet is context[1] and context[1][0] is self.record:
+            self.follow_fixed_link(context[2], context[1][1])
+
+    def copy_context_link(self, *_args):
+        context = self._context_fixed_link
+        self.reading_context_popover.popdown()
+        if context and context[0].sheet is context[1] and context[1][0] is self.record and context[2].url:
+            self.get_clipboard().set(context[2].url)
+
     def copy_reader_text(self, _button=None):
-        self.buffer.copy_clipboard(self.get_clipboard())
+        selected = self.selected_fixed_text()
+        if selected:
+            self.get_clipboard().set(selected)
+        else:
+            self.buffer.copy_clipboard(self.get_clipboard())
         self.reading_context_popover.popdown()
 
     def select_reader_text(self, _button=None):
         self.manual_scroll()
-        self.buffer.select_range(self.buffer.get_start_iter(), self.buffer.get_end_iter())
+        if not self.select_all_fixed_text():
+            self.buffer.select_range(self.buffer.get_start_iter(), self.buffer.get_end_iter())
         self.reading_context_popover.popdown()
 
     def print_selected_text(self, *_args):
@@ -1445,17 +1657,35 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.show_error(_("Print"), exc)
 
     def show_preferences(self, *_args):
-        self.preferences_window.set_visible_page(self.general_preferences_page)
-        self.preferences_window.present()
+        self.present_preferences(self.general_preferences_page)
+
+    def present_preferences(self, page, focus=None):
+        window = self.preferences_window
+        if window.get_visible():
+            foreground = self.dialog_parent(window)
+            if foreground is not window:
+                foreground.present()
+                return
+        # A standalone guide may be read beside the book. When opening
+        # Settings from the reader, hide that guide rather than attaching
+        # Settings beneath it and forming a reversed dialog hierarchy.
+        if (self.manual_window is not None and self.manual_window.get_visible()
+                and self.manual_window.get_transient_for() is self
+                and not self.manual_window.get_modal()):
+            self.manual_window.hide()
+        window.set_visible_page(page)
+        self.present_owned_dialog(window, self)
+        if focus is not None and window.get_visible():
+            focus.grab_focus()
 
     def build_preferences(self):
-        window = translated(Adw.PreferencesWindow, transient_for=self, title=_("Settings"), hide_on_close=True)
+        window = translated(Adw.PreferencesWindow, transient_for=self, modal=True, title=_("Settings"), hide_on_close=True)
         window.add_css_class("reader-preferences")
         window.set_direction(self.get_direction())
-        window.set_default_size(640, 660)
+        style_dialog(window, "workspace")
         window.set_size_request(460, 340)
         compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 520sp"))
-        page = translated(Adw.PreferencesPage, title=_("Settings"), icon_name="preferences-system-symbolic")
+        page = translated(Adw.PreferencesPage, title=_("Interface"), icon_name="preferences-desktop-appearance-symbolic")
         self.general_preferences_page = page
         window.add(page)
         interface = translated(Adw.PreferencesGroup, title=_("Interface"),
@@ -1509,9 +1739,17 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         row(interface, _("Interface language"), self.interface_language_selector)
         row(interface, _("Window appearance"), self.interface_selector)
         row(interface, _("Open the last book at startup"), self.reopen_last_book_switch)
-        reading = translated(Adw.PreferencesGroup, title=_("Book page"),
+        row(interface, _("Minimize to tray when closing the window"), self.close_to_tray_switch)
+
+        reading_page = translated(Adw.PreferencesPage, title=_("Reading"), icon_name="view-paged-symbolic")
+        self.reading_preferences_page = reading_page
+        window.add(reading_page)
+        appearance = translated(Adw.PreferencesGroup, title=_("Book page"),
             description=_("Page colors and fonts are configured separately from the interface."))
-        page.add(reading)
+        fonts = translated(Adw.PreferencesGroup, title=_("Typography"))
+        reading = translated(Adw.PreferencesGroup, title=_("Page layout"))
+        for group in (appearance, fonts, reading):
+            reading_page.add(group)
         self.theme_selector = translated_dropdown([_("Follow system"), _("Day"), _("Sepia"), _("Night")])
         themes = ("system", "light", "sepia", "dark")
         self.theme_selector.set_selected(themes.index(self.library.settings.get("theme", "system")))
@@ -1523,17 +1761,14 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.brightness.set_size_request(128, -1)
         self.brightness.set_hexpand(True)
         self.brightness.set_digits(0)
+        self.brightness.set_draw_value(True)
         self.brightness.set_value(self.library.settings.get("brightness", 1.0) * 100)
         bind(self.brightness, tooltip_text=_("Dims the page colors; does not change monitor brightness."))
         self.reader_width = Gtk.SpinButton.new_with_range(READER_WIDTH_MIN, READER_WIDTH_MAX, 40)
         self.reader_width.set_value(self.library.settings["reader_width"])
-        row(reading, _("Page background"), self.theme_selector)
-        self.add_background_preferences(reading, row)
-        row(reading, _("Auto-hide bars in windowed mode"), self.windowed_hide_switch)
-        row(reading, _("Keep top bar visible in fullscreen"), self.pin_header_switch)
-        row(reading, _("Keep bottom bar visible in fullscreen"), self.pin_footer_switch)
-        row(reading, _("Minimize to tray when closing the window"), self.close_to_tray_switch)
-        row(reading, _("Book font"), self.font_selector)
+        row(appearance, _("Page background"), self.theme_selector)
+        self.add_background_preferences(appearance, row)
+        row(fonts, _("Book font"), self.font_selector)
         font_actions = Gtk.Box(spacing=8)
         compact.add_setter(font_actions, "orientation", Gtk.Orientation.VERTICAL)
         font_actions.append(button(_("Add font…"), self.choose_reader_font))
@@ -1545,35 +1780,35 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             caption = content.get_last_child() if isinstance(content, Gtk.Box) else content
             caption.set_wrap(True)
             caption.set_justify(Gtk.Justification.CENTER)
-        row(reading, _("Custom fonts"), font_actions,
+        row(fonts, _("Custom fonts"), font_actions,
             _("TTF and OTF fonts are saved for this reader only."))
         self.font_preview = label(_("The quick brown fox jumps over the lazy dog."), wrap=True)
         self.font_preview.set_max_width_chars(36)
-        row(reading, _("Font preview"), self.font_preview)
+        row(fonts, _("Font preview"), self.font_preview)
         self.update_font_preview()
         self.font_selector.connect("notify::selected", self.update_font_preview)
-        row(reading, _("Text size"), self.font_size)
+        row(fonts, _("Text size"), self.font_size,
+            _("PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."))
         self.line_spacing = Gtk.SpinButton.new_with_range(LINE_SPACING_MIN, LINE_SPACING_MAX, 0.1)
         self.line_spacing.set_digits(1)
         self.line_spacing.set_value(self.library.settings["line_spacing"])
-        # Share the adjustment so both settings rows use one save handler.
-        self.page_line_spacing = Gtk.SpinButton(adjustment=self.line_spacing.get_adjustment(),
-                                               digits=1, climb_rate=0.1, numeric=True)
-        row(reading, _("Line spacing"), self.page_line_spacing)
+        # Keep a single setting; the accessibility popover mirrors this one.
+        self.page_line_spacing = self.line_spacing
+        row(fonts, _("Line spacing"), self.line_spacing)
         row(reading, _("Maximum text width"), self.reader_width,
             _("In pixels; text is centered in wide windows."))
-        row(reading, _("Page brightness, %"), self.brightness,
-            _("PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."))
+        row(appearance, _("Page brightness, %"), self.brightness,
+            _("Dims the page colors; does not change monitor brightness."))
         self.page_contrast = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 60, 150, 1)
         self.page_contrast.set_size_request(128, -1)
         self.page_contrast.set_hexpand(True)
         self.page_contrast.set_digits(0)
         self.page_contrast.set_draw_value(True)
         self.page_contrast.set_value(self.library.settings["page_contrast"])
-        row(reading, _("Text contrast, %"), self.page_contrast)
+        row(appearance, _("Text contrast, %"), self.page_contrast)
         self.add_reader_layout_preferences(page, reading, row)
         rotation = translated(Adw.PreferencesGroup, title=_("Page rotation"))
-        page.add(rotation)
+        reading_page.add(rotation)
         self.rotation_direction = translated_dropdown([_("Clockwise"), _("Counterclockwise")])
         self.rotation_direction.set_selected(self.library.settings["rotation_direction"] == "counterclockwise")
         row(rotation, _("Toolbar rotation direction"), self.rotation_direction)
@@ -1584,17 +1819,20 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         row(rotation, _("Current document angle"), self.document_rotation,
             _("Applies to PDF, DjVu, and CBZ. The angle is saved for each document."))
         self.document_rotation_handler = self.document_rotation.connect("notify::selected", self.document_rotation_changed)
+        accessibility_page = translated(Adw.PreferencesPage, title=_("Accessibility"),
+                                       icon_name="preferences-desktop-accessibility-symbolic")
+        self.accessibility_preferences_page = accessibility_page
+        window.add(accessibility_page)
         accessibility = translated(Adw.PreferencesGroup, title=_("Accessibility"))
-        page.add(accessibility)
+        accessibility_page.add(accessibility)
         self.high_contrast_switch = Gtk.Switch(active=self.library.settings["high_contrast"])
         self.bold_text_switch = Gtk.Switch(active=self.library.settings["bold_text"])
         self.mouse_gestures_switch = Gtk.Switch(active=self.library.settings["mouse_gestures"])
         bind(self.mouse_gestures_switch, tooltip_text=_("Hold the right mouse button and move the mouse left or right to switch between chapters or pages."))
         row(accessibility, _("High contrast"), self.high_contrast_switch)
         row(accessibility, _("Bold text"), self.bold_text_switch)
-        row(accessibility, _("Line spacing"), self.line_spacing)
         row(accessibility, _("Low vision mode"), button(_("Apply"), self.low_vision_preset))
-        row(accessibility, _("Mouse gestures"), self.mouse_gestures_switch)
+        row(reading, _("Mouse gestures"), self.mouse_gestures_switch)
         speech = translated(Adw.PreferencesGroup, title=_("Narration"))
         self.narration_page = translated(Adw.PreferencesPage, title=_("Narration"),
                                          icon_name="audio-volume-high-symbolic")
@@ -1627,6 +1865,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.pin_footer_switch.connect("notify::active", self.reading_preferences_changed)
         self.build_shortcut_preferences(window)
         self._wrap_preference_tabs(window)
+        self._move_preference_tabs_to_top(window)
         window.add_breakpoint(compact)
         return window
 
@@ -1650,6 +1889,32 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             while child is not None:
                 visit(child, in_switcher)
                 child = child.get_next_sibling()
+
+        visit(window)
+
+    @staticmethod
+    def _move_preference_tabs_to_top(window):
+        # Adwaita switches between its header and compact switcher according
+        # to available width. Relocate the compact bar, retaining its native
+        # stack binding, breakpoint behavior and search/focus handling.
+        def visit(widget):
+            if isinstance(widget, Adw.ViewSwitcherBar):
+                parent = widget.get_parent()
+                ancestor = parent
+                while ancestor is not None and not isinstance(ancestor, Adw.ToolbarView):
+                    ancestor = ancestor.get_parent()
+                if ancestor is not None:
+                    ancestor.remove(widget)
+                    ancestor.add_top_bar(widget)
+                elif isinstance(parent, Gtk.Box):
+                    parent.reorder_child_after(widget, None)
+                return True
+            child = widget.get_first_child()
+            while child is not None:
+                if visit(child):
+                    return True
+                child = child.get_next_sibling()
+            return False
 
         visit(window)
 
@@ -1735,7 +2000,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         offset = self.current_offset() if self.book else None
         selectors = (
             self.interface_language_selector, self.interface_selector, self.page_layout_selector,
-            self.turn_animation_selector, self.theme_selector, self.font_selector, self.document_fit, self.rotation_direction, self.document_rotation,
+            self.turn_animation_selector, self.theme_selector, self.font_selector, self.rotation_direction, self.document_rotation,
             self.speech_language, self.catalog_selector, self.catalog_search_scope,
             self.library_filter, self.library_sort,
             self.shortcut_mode_selector,
@@ -1881,7 +2146,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             # This provider belongs only to this process, including its dialogs.
             # rem follows the system font without compounding in nested menus;
             # the explicit reader-text rule below keeps book size independent.
-            "window, popover { font-size: 1.15rem; }\n" +
+            "window { font-size: 1.15rem; }\n"
+            "popover { font-size: 1rem; }\n" +
             "button.stats-day { padding: 2px; min-width: 24px; min-height: 28px; border-radius: 9px; }\n"
             "button.stats-day.read { background-color: alpha(@accent_bg_color, 0.20); }\n"
             "button.stats-day.read:hover { background-color: alpha(@accent_bg_color, 0.35); }\n"
@@ -1899,7 +2165,11 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             "window label.title, window label.heading, window headerbar label, "
             "window preferencesgroup label, window viewswitcher label { font-weight: 400; }\n"
             "window.shortcuts label:not(.keycap) { min-width: 4px; margin-left: 0; margin-right: 0; }\n"
-            "tooltip { padding: 4px 8px; border-radius: 6px; }\n"
+            "popover > contents, tooltip.background { background-color: @popover_bg_color; "
+            "color: @popover_fg_color; border-radius: 8px; }\n"
+            "tooltip { padding: 4px 8px; border-radius: 8px; }\n"
+            ".auto-scroll-panel button.auto-scroll-action { min-width: 24px; min-height: 24px; "
+            "padding: 2px; border-radius: 6px; }\n"
             "tooltip label { font-size: 0.94rem; }\n"
             ".reader-preferences preferencesgroup button { "
             "min-width: 18px; min-height: 22px; padding: 1px 7px; }\n"
@@ -1928,17 +2198,22 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             ".header-operation-activity > image, .header-operation-activity > spinner "
             f"{{ -gtk-icon-size: {max(8, top_icon - 4)}px; }}\n"
             f".reader-header-titles label.scalable-header-title {{ font-size: {header_title_size}px; }}\n"
-            ".libro-bar { min-height: 36px; }\n"
-            ".libro-bar > windowhandle > box { padding: 2px 6px; }\n"
-            ".libro-bar windowcontrols > button { padding: 0; min-height: 24px; min-width: 24px; }\n"
-            "window.libro-dialog .libro-bar label.title, window.libro-dialog label.heading, "
+            "window.libro-dialog headerbar, .libro-bar { min-height: 36px; "
+            "background-color: @headerbar_bg_color; color: @headerbar_fg_color; "
+            "box-shadow: inset 0 -1px alpha(currentColor, 0.1); }\n"
+            "window.libro-dialog headerbar > windowhandle > box, .libro-bar > windowhandle > box { padding: 2px 6px; }\n"
+            "window.libro-dialog headerbar windowcontrols > button, .libro-bar windowcontrols > button { padding: 0; min-height: 24px; min-width: 24px; }\n"
+            "window.libro-dialog headerbar label.title, window.libro-dialog label.heading, "
             ".reader-window label.shelf-title, .reader-window .library-book label.heading { font-weight: 600; }\n"
             ".reader-window label.shelf-title { margin: 10px 6px 3px; }\n"
             ".shelf-nav button { min-height: 32px; padding: 1px 8px; border-radius: 8px; }\n"
             ".shelf-nav label.shelf-count { min-width: 16px; }\n"
             ".reader-window button.book-star { min-width: 26px; min-height: 26px; padding: 0; }\n"
             ".libro-dialog .stats-panel { padding: 12px; }\n"
-            ".libro-dialog button, .libro-dialog spinbutton { border-radius: 8px; }\n"
+            ".libro-dialog button, .libro-dialog spinbutton, .libro-dialog entry { border-radius: 8px; }\n"
+            ".libro-dialog headerbar button { min-height: 24px; padding: 0 6px; }\n"
+            ".libro-dialog headerbar windowcontrols > button { padding: 0; }\n"
+            ".libro-dialog .dialog-action-area > button { min-width: 0; min-height: 24px; padding: 3px 8px; }\n"
             ".libro-dialog .card, .reader-window .library-book { border-radius: 12px; }\n"
             ".catalog-page .navigation-sidebar { padding: 6px; }\n"
             ".catalog-page .navigation-sidebar row { min-height: 34px; padding: 0 8px; margin: 1px 0; border-radius: 8px; }\n"
@@ -1971,7 +2246,6 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             "{ background: none; box-shadow: none; border: none; opacity: 0; }\n"
             f".spread-page-number {{ padding: 2px 6px; font-size: 0.8rem; color: {foreground}; "
             f"background-color: {background}; }}\n"
-            ".document-canvas .spread-page-number { color: #eeeeee; }\n"
             f"scale.reader-page-scale {{ padding: {footer_padding}px 8px; }}\n"
             "scale.reader-page-scale > trough, "
             f"scale.reader-page-scale > trough > highlight {{ min-height: {slider_track}px; }}\n"
@@ -1980,9 +2254,11 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             f".reader-footer .page-position label {{ font-size: {footer_font_size}px; }}\n"
             ".document-canvas { background-color: #000000; }\n"
             f".reader-spread .document-canvas {{ background-color: {surrounding}; }}\n"
-            f".reader-spread .document-canvas .spread-page-number {{ color: {foreground}; }}\n"
             f".reader-spread .document-canvas .document-notice {{ color: {notice_text}; }}\n"
             ".reader-spread .document-canvas picture { border: 1px solid #858585; }\n"
+            ".reader-surface.document-night, .document-night .document-canvas { background-color: #111214; }\n"
+            ".document-night .document-canvas .document-notice { color: #dedede; }\n"
+            ".document-night .document-canvas picture { border-color: #414246; }\n"
             ".document-notice { color: #ffffff; }").encode()
         )
         self._reader_style_key = style_key
@@ -1990,7 +2266,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         for tag in self.heading_tags:
             if tag.props.weight != heading_weight:
                 tag.props.weight = heading_weight
-        for picture in self.document_pictures:
+        for picture in self.sheet_widgets:
             picture.set_opacity(1.0 if high_contrast else self.library.settings.get("brightness", 1.0))
         for view in (self.text_view, self.document_text_view, *(view for _scroll, view in self.extra_text_columns)):
             view.set_pixels_inside_wrap(round(size * (self.library.settings["line_spacing"] - 1)))
@@ -2066,14 +2342,76 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             if running:
                 self.start_speech(offset)
 
-    def scroll_reader_surface(self, _controller, _dx, dy):
-        if self.book and not self.is_paged() and dy:
-            self.move_reading_spread(1 if dy > 0 else -1)
-            return True
-        return self.manual_scroll()
+    def begin_surface_scroll(self, _controller):
+        self._surface_last_scroll = 0
+        self._surface_edge_distance = 0.
+        self._surface_turn_consumed = False
 
-    def manual_scroll(self, *_args):
-        self.pause_auto_scroll()
+    def scroll_reader_surface(self, controller, dx, dy):
+        if not self.book or not (dx or dy):
+            return False
+        if not self.is_paged():
+            if dy:
+                self.move_reading_spread(1 if dy > 0 else -1)
+                return True
+            return False
+        now = GLib.get_monotonic_time()
+        surface = controller is not None and controller.get_unit() == Gdk.ScrollUnit.SURFACE
+        direction = 1 if dy > 0 else -1 if dy < 0 else 0
+        if surface and direction:
+            # Consecutive smooth events, including kinetic events arriving
+            # while the next page renders, belong to the same gesture.
+            if (now - self._surface_last_scroll > 300000
+                    or direction != self._surface_direction):
+                self._surface_edge_distance = 0.
+                self._surface_turn_consumed = False
+            self._surface_last_scroll = now
+            self._surface_direction = direction
+        if self._auto_scroll_tick is not None:
+            self._auto_manual_until = now + 250000
+        if self._restoring or self._document_render_pending:
+            return bool(dy)
+        if surface and self._surface_turn_consumed:
+            return True
+        if controller is not None and controller.get_current_event_state() & Gtk.accelerator_get_default_mod_mask():
+            return False
+        self.manual_scroll(keep_auto_scroll=True)
+        if not dy or not self._document_ready or controller is None:
+            return False
+        # Interpolate wheel input in the continuous strip; touchpad motion
+        # uses the actual pixel deltas. Both preserve the viewport on rebase.
+        if self._strip is not None:
+            self._surface_edge_distance = 0.
+            return self.scroll_strip(controller, dy)
+        # Classic pages use the same smooth wheel animation as the strip.
+        # Touchpad motion retains native pixel deltas and edge-gesture guards.
+        if not self.document_scroll_at_edge(direction):
+            self._surface_edge_distance = 0.
+            if controller.get_unit() == Gdk.ScrollUnit.WHEEL:
+                return self.scroll_strip(controller, dy)
+            self.stop_strip_scroll()
+            return False
+        self.stop_strip_scroll()
+        if surface:
+            self._surface_edge_distance += min(120., abs(dy))
+            if self._surface_edge_distance < 96.:
+                return True
+        elif controller.get_unit() != Gdk.ScrollUnit.WHEEL:
+            return False
+        if now >= self._wheel_turn_after and self.turn_document_scroll_edge(direction):
+            self._wheel_turn_after = now + 350000
+            self._surface_turn_consumed = surface
+            self._surface_edge_distance = 0.
+        return True
+
+    def manual_scroll(self, *_args, keep_auto_scroll=False):
+        if not keep_auto_scroll:
+            self.stop_strip_scroll()
+        self._strip_resume = None
+        if keep_auto_scroll and self._auto_scroll_tick is not None:
+            self.reset_auto_scroll_motion()
+        else:
+            self.pause_auto_scroll()
         self.cancel_page_seek()
         self._speech_intent += 1
         if hasattr(self, "speech"):
@@ -2182,10 +2520,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.buffer.remove_tag(self.speech_tag, self.buffer.get_start_iter(), self.buffer.get_end_iter())
         self.buffer.apply_tag(self.speech_tag, begin, finish)
         self.buffer.place_cursor(begin)
-        if self.is_paged():
-            self.document_text_expander.set_expanded(True)
         text_view = self.document_text_view if self.is_paged() else self.text_view
-        text_view.scroll_to_mark(self.buffer.get_insert(), 0.1, True, 0, 0.2)
+        if not self.is_paged() or text_view.get_mapped():
+            text_view.scroll_to_mark(self.buffer.get_insert(), 0.1, True, 0, 0.2)
         self.update_progress_label(self.current_offset())
         self.save_progress()
 
@@ -2258,7 +2595,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.flush_statistics()
         self.cancel_sleep_timer()
         self.cancel_pending_text_open()
+        self.clear_strip()
+        self._fixed_link_document = None
         self.record = self.book = self.page_document = None
+        self._legacy_continuous_record = None
         self.set_book_direction(False)
         self.reset_link_history()
         self.chapter_index = 0
@@ -2267,6 +2607,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.cancel_page_seek()
         self.cancel_restore()
         self.stop_speech()
+        self.cancel_page_prefetch()
+        self._frames = Frames()
         self._document_serial += 1
         self._document_ready = self._document_render_pending = False
         if self._document_future is not None:
@@ -2278,6 +2620,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.apply_reader_layout()
         self.document_retry.set_visible(False)
         self.document_toolbar.set_visible(False)
+        self.sync_document_night()
         self.document_text_expander.set_visible(False)
         self.set_reader_text("")
         self.reset_book_search()
@@ -2292,6 +2635,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.update_header()
 
     def show_book(self, record, book, quote=None):
+        self.document_area_selection.set_active(False)
         self.sleep_position = None
         self.meter.pause()
         self.cancel_sleep_timer()
@@ -2306,12 +2650,22 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.speech.stop()
         self._speech_offset = None
         self.cancel_restore()
+        self.cancel_page_prefetch()
+        self._frames = Frames()
         self._document_serial += 1
         if self._document_future is not None:
             self.cancel_task(self._document_future)
         self._document_ready = False
         was_paged = self.is_paged()
         self.record, self.book = record, book
+        self.speech_frame.set_visible(False)
+        # Older books without an explicit strip preference used a viewport
+        # scroll-range fraction. Convert their saved position exactly once
+        # when accepting the new default, rather than jumping into the page.
+        self._legacy_continuous_record = (record if document is not None and not quote
+            and record.get("offset", 0) > 0 and "document_continuous" not in record
+            and record.get("format", "").casefold() in {"pdf", "djvu", "cbz"} else None)
+        self._legacy_continuous_offset = int(record.get("offset", 0))
         self.set_book_direction(document_is_rtl(book))
         self.reset_link_history()
         self._reading_progress_index = ReadingProgressIndex.from_book(book)
@@ -2319,16 +2673,19 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.library.mark_opened(record["id"], self._reading_progress_index.reference_pages[-1])
         except (OSError, ValueError) as error:
             self.show_error(_("Could not save the library"), error)
+        self.clear_strip()
+        self._fixed_link_document = None
         self.page_document = document
+        self.load_scan_view(record)
+        self.sync_document_night()
         self._reader_visible_anchor = None
-        with self.document_fit.handler_block(self.document_fit_handler):
-            self.document_fit.set_selected(DOCUMENT_FIT_MODES.index(record.get("document_fit", "width")))
+        self.sync_document_fit()
         self.reset_book_search()
         self.document_toolbar.set_visible(self.is_paged())
         self.document_text_expander.set_visible(self.is_paged())
         self.document_text_expander.set_expanded(False)
         self.font_size.set_sensitive(not self.is_paged())
-        self.speech_play.set_sensitive(True)
+        self.update_accessibility_state()
         bind(self.reader_search, placeholder_text=_("Search the whole book"))
         # Reparent only after freezing progress notifications from the old viewport.
         self._restoring = True
@@ -2366,7 +2723,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             if quote:
                 return self.jump_quote(quote, save=False)
         def show_contents():
-            self.display_chapter(chapter, offset, save=False, layout_anchor=anchor)
+            self.display_chapter(chapter, offset, save=False, layout_anchor=anchor,
+                                 scan_half=record.get("document_scan_half") if self.is_paged() else None)
             self.refresh_bookmarks()
             self.update_header()
             self.focus_reading_surface()
@@ -2467,8 +2825,11 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.buffer.apply_tag(self.heading_keep_tag,
                                   self.buffer.get_iter_at_offset(start), self.buffer.get_iter_at_offset(end))
 
-    def display_chapter(self, index, offset=0, save=True, autoplay=False, *, layout_anchor=None, auto_scroll=False, document_link_view=None):
-        if not auto_scroll:
+    def display_chapter(self, index, offset=0, save=True, autoplay=False, *, layout_anchor=None, auto_scroll=False, document_link_view=None, scan_half=None):
+        self.close_fixed_link_preview()
+        if auto_scroll and self._auto_scroll_tick is not None:
+            self.reset_auto_scroll_motion()
+        else:
             self.pause_auto_scroll()
         if self.book is None:
             return
@@ -2486,6 +2847,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self._speech_offset = None
         self.chapter_index = max(0, min(index, len(self.book.chapters) - 1))
         self._layout_page_anchor = self.chapter_index if layout_anchor is None else layout_anchor
+        self.set_scan_destination(self._layout_page_anchor, scan_half, document_link_view)
         self._fixed_pending_view = document_link_view
         self._reader_visible_anchor = None
         self._chapter_switch = True
@@ -2530,13 +2892,17 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.jump_to_link(*stack.pop(), forward=forward)
         return True
 
-    def jump_to_link(self, chapter, offset, horizontal=0, *, forward=None, source_page=None, point=None):
+    def jump_to_link(self, chapter, offset, horizontal=0, scan_half=None, view_state=None, *, forward=None, source_page=None, point=None):
         self.meter.pause()
         history = self.link_future if forward is False else self.link_past
         origin = self.chapter_index, self.visible_offset()
         if self.is_paged():
-            origin = (self._layout_page_anchor if source_page is None else source_page, origin[1],
-                      self.fixed_horizontal_fraction())
+            # A link may be on the adjacent sheet of a continuous view or
+            # spread. The source viewport, not that clicked sheet, is what
+            # the reader expects Back to restore.
+            origin = (self._layout_page_anchor, self.current_offset(),
+                      self.fixed_horizontal_fraction(), self._scan_half if self.scan_split_active() else None,
+                      (self.document_zoom.get_value(), self._scan_original))
         history.append(origin)
         del history[:-128]
         if forward is None:
@@ -2544,9 +2910,17 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.update_link_buttons()
         self.start_page_transition(1 if (chapter, offset) > origin[:2] else -1)
         if self.is_paged():
+            if view_state is not None:
+                zoom, original = view_state
+                if self.save_scan_zoom(zoom):
+                    with self.document_zoom.handler_block(self.document_zoom_handler):
+                        self.document_zoom.set_value(zoom)
+                self._scan_original = original
+                with self.scan_original_button.handler_block(self._scan_original_handler):
+                    self.scan_original_button.set_active(original)
             size = self.reading_spread_size()
             self.display_chapter(chapter // size * size, offset, layout_anchor=chapter,
-                                 document_link_view=(horizontal, point))
+                                 document_link_view=(horizontal, point), scan_half=scan_half)
         elif chapter == self.chapter_index:
             self.manual_scroll()
             self.restore_position(offset)
@@ -2608,7 +2982,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         return True
 
     def show_footnote(self, value):
-        dialog = translated(Gtk.Dialog, title=_("Footnote"), transient_for=self, modal=True)
+        dialog = translated(Gtk.Dialog, title=_("Footnote"), transient_for=self, modal=True, use_header_bar=False)
+        style_dialog(dialog, "compact")
         translated_dialog_button(dialog, _("Close"), Gtk.ResponseType.CLOSE)
         dialog.set_default_response(Gtk.ResponseType.CLOSE)
         text = Gtk.TextView(editable=False, wrap_mode=Gtk.WrapMode.WORD_CHAR,
@@ -2620,9 +2995,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         # rather than making the window (or the sizing work) grow indefinitely.
         sample_limit = 4096
         layout = text.create_pango_layout(value[:sample_limit])
-        natural_width, _height = layout.get_pixel_size()
-        width_limit = max(200, min(620, self.get_width() - 48))
-        width = min(width_limit, max(200, natural_width + 40))
+        width, _height = dialog_size("compact", self)
         layout.set_width((width - 40) * Pango.SCALE)
         layout.set_wrap(Pango.WrapMode.WORD_CHAR)
         _width, wrapped_height = layout.get_pixel_size()
@@ -2664,6 +3037,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         return self.page_document is not None
 
     def clear_document_spread(self):
+        self.close_fixed_link_preview()
+        self.clear_fixed_text_selection()
         self.cancel_fixed_links()
         for index, picture in enumerate(self.document_pictures):
             picture.sheet = picture.draft = None
@@ -2671,9 +3046,57 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             picture.set_size_request(-1, -1)
             picture.set_visible(index == 0)
             picture.get_parent().set_visible(index == 0)
-            self.document_page_numbers[index].set_visible(False)
 
-    def render_document_page(self, offset=0, autoplay=False, image_only=False):
+    def cancel_page_prefetch(self):
+        if self._page_prefetch is not None:
+            self._page_prefetch.cancel()
+            self._page_prefetch = None
+
+    def prepare_spread(self, document, start, count, layout_for, page_texture, density):
+        if not 0 <= start < document.page_count or start in self._frames.items or self._closing:
+            return
+        token = self._page_prefetch = OperationToken()
+
+        def publish(result, budget):
+            if not token.cancelled and self._page_prefetch is token and not self._closing:
+                self._frames.remember(start, result, budget)
+            return GLib.SOURCE_REMOVE
+
+        def prepare():
+            try:
+                budget = raster_budget() // 2
+                if budget <= 4 * 1024 * 1024:
+                    return
+                with native_process_cancellation(token):
+                    pages = []
+                    remaining = budget
+                    for page in range(start, min(start + count, document.page_count)):
+                        token.check()
+                        layout = layout_for(page)
+                        a,b,c,d = getattr(layout, "source_box", DEFAULT_BOX)
+                        remaining -= layout.logical_width * layout.logical_height / ((c-a)*(d-b)) * density**2 * 4
+                        if remaining < 0:
+                            return
+                        token.check()
+                        texture = page_texture(page, layout)
+                        intrinsic = document.page_rotation(page) if hasattr(document, "page_rotation") else 0
+                        pages.append((texture, layout, intrinsic))
+                    token.check()
+                    text = document.page_text(start)
+                    token.check()
+                    GLib.idle_add(publish, (pages, text, ""), budget)
+            except (TaskCancelled, ValueError, OSError, GLib.Error):
+                # Foreground rendering will report errors if the page is visited.
+                return
+
+        def submit():
+            if not token.cancelled and not self._closing:
+                self.executor.submit(prepare)
+            return GLib.SOURCE_REMOVE
+
+        GLib.timeout_add(100, submit)
+
+    def render_document_page(self, offset=0, autoplay=False, image_only=False, *, wait_for_size=True):
         """Rasterize the visible pages off the GTK thread and discard stale work."""
         if self._document_resize_source is not None:
             GLib.source_remove(self._document_resize_source)
@@ -2695,9 +3118,11 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self._document_ready = False
             self.update_accessibility_state()
         speech_intent = self._speech_intent
+        self.cancel_page_prefetch()
         self._document_serial += 1
         serial = self._document_serial
         self._document_render_pending = True
+        self.sync_continuous()
         if self._document_future is not None:
             self.cancel_task(self._document_future)
         document = self.page_document
@@ -2708,6 +3133,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             # Keep only the selected page's text layer in memory.
             for item in self.book.chapters:
                 item.text = ""
+            self.clear_strip()
             self.clear_document_spread()
             bind(self.document_picture, alternative_text=_("Loading page {page}").format(page=index + 1))
             bind(self.document_notice, label=_("Loading page {page}…").format(page=index + 1))
@@ -2715,6 +3141,16 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.speech_play.set_sensitive(False)
         self.document_retry.set_visible(False)
         self._document_view_width, self._document_view_height, self._document_view_scale = self.document_geometry()
+        if wait_for_size and not (self._document_view_width and self._document_view_height):
+            # On the library -> reader transition GTK allocates the viewport
+            # during the next layout pass. Avoid rasterizing at a guessed size.
+            def after_layout():
+                if not self._closing and serial == self._document_serial and self.page_document is document:
+                    self.render_document_page(offset, autoplay, image_only, wait_for_size=False)
+                return GLib.SOURCE_REMOVE
+
+            GLib.idle_add(after_layout)
+            return
         monitor_scale = self._document_view_scale
         count = self.reading_spread_size()
         usable_width = (self._document_view_width or 700) - 2 * count
@@ -2725,49 +3161,88 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         rotation = self.record.get("document_rotation", 0)
         height = None
         if self.record.get("document_fit") == "page":
-            number_height = self.document_page_numbers[0].measure(Gtk.Orientation.VERTICAL, -1)[1]
-            height = max(1, (self._document_view_height or 700)
-                         - max(28, number_height) - 2)
+            # Only the one-pixel image border on each edge remains.
+            height = max(1, (self._document_view_height or 700) - 2)
 
         render_token = OperationToken()
+        direct_pdf = isinstance(document, PdfDocument)
+
+        scan = normalize_scan(self._scan_settings)
+        original, split, half = self._scan_original, self.scan_split_active(), self._scan_half
+        analysis = self._scan_analysis
+        geometry = (document, width, height, monitor_scale, scale, rotation, count, scan, original, split, half)
+        continuous = self.continuous_switch.get_active()
+        if continuous:
+            self._frames = Frames()
+        cached = None if continuous else self._frames.select(geometry, index)
+
+        def layout_for(page):
+            dimensions = document.page_size(page)
+            if original or (scan["mode"] == "original" and not split
+                            and scan["contrast"] == 100 and not scan["brightness"]):
+                return page_layout(*dimensions, fit_width=width, fit_height=height, rotation=rotation,
+                                   zoom=scale, device_scale=monitor_scale)
+            automatic = analysis.box(document,page) if scan["mode"] == "auto" else DEFAULT_BOX
+            box = scan_box(scan,page,half,automatic,split=split)
+            return crop_layout(*dimensions,box,fit_width=width,fit_height=height,rotation=rotation,
+                               zoom=scale,device_scale=monitor_scale,contrast=scan["contrast"],brightness=scan["brightness"])
+
+        def page_texture(page, layout):
+            raster = dict(fit_width=layout.raster_fit_width, scale=layout.raster_scale)
+            if isinstance(document, CbzDocument):
+                image = document.screen_pixbuf(page, **raster)
+            else:
+                if direct_pdf and getattr(layout, "source_box", DEFAULT_BOX) == DEFAULT_BOX:
+                    size = (layout.logical_width * monitor_scale, layout.logical_height * monitor_scale)
+                    raster["display_size"] = size[::-1] if rotation in (90, 270) else size
+                px, py, rgb = document.screen_rgb(page, **raster)
+                data = GLib.Bytes.new(rgb)
+                if not rotation:
+                    return Gdk.MemoryTexture.new(px, py, Gdk.MemoryFormat.R8G8B8, data, px * 3)
+                image = GdkPixbuf.Pixbuf.new_from_bytes(data, GdkPixbuf.Colorspace.RGB, False, 8, px, py, px * 3)
+            if rotation:
+                image = image.rotate_simple(GdkPixbuf.PixbufRotation(360 - rotation))
+                if image is None:
+                    raise ValueError(_("Could not rotate the page"))
+            return Gdk.Texture.new_for_pixbuf(image)
 
         def render():
+            nonlocal frame_budget
+            frame_budget = raster_budget() // 2
             pages = []
             warning = ""
-            with tempfile.TemporaryDirectory(prefix="reader-page-") as temporary:
-                for page in range(index, min(document.page_count, index + count)):
-                    render_token.check()
-                    try:
-                        layout = page_layout(*document.page_size(page), fit_width=width, fit_height=height, rotation=rotation,
-                                             zoom=scale, device_scale=monitor_scale)
-                        output = document.render_page(page, Path(temporary) / "page.png",
-                                                      fit_width=layout.raster_fit_width, scale=layout.raster_scale)
-                        # Only immutable textures cross back to the GTK thread.
-                        if rotation:
-                            image = GdkPixbuf.Pixbuf.new_from_file(str(output))
-                            flipped = image.rotate_simple(GdkPixbuf.PixbufRotation(360 - rotation))
-                            if flipped is None:
-                                raise ValueError(_("Could not rotate the page"))
-                            texture = Gdk.Texture.new_for_pixbuf(flipped)
-                        else:
-                            texture = Gdk.Texture.new_from_bytes(GLib.Bytes.new(output.read_bytes()))
-                    except (PdfError, DjvuError, CbzError, GLib.Error, ValueError) as error:
-                        if not pages:
-                            raise
-                        warning = str(error)
-                        break
-                    intrinsic = document.page_rotation(page) if hasattr(document, "page_rotation") else 0
-                    pages.append((texture, layout, intrinsic))
+            for page in range(index, min(document.page_count, index + count)):
+                render_token.check()
+                try:
+                    layout = layout_for(page)
+                    texture = page_texture(page, layout)
+                except (PdfError, DjvuError, CbzError, GLib.Error, ValueError) as error:
+                    if not pages:
+                        raise
+                    warning = str(error)
+                    break
+                intrinsic = document.page_rotation(page) if hasattr(document, "page_rotation") else 0
+                pages.append((texture, layout, intrinsic))
             render_token.check()
             if image_only:
                 return pages, None, warning
             try:
-                text = document.page_text(index)
+                text = text_job.result() if text_job is not None else document.page_text(index)
             except (PdfError, DjvuError, CbzError) as error:
                 # A missing/forbidden text layer must not prevent page viewing.
                 text, warning = "", warning or str(error)
             render_token.check()
             return pages, text, warning
+
+        def load_neighbour(page):
+            layout = layout_for(page)
+            texture = page_texture(page, layout)
+            try:
+                layer = document.page_text(page)
+            except ValueError:
+                layer = ""
+            intrinsic = document.page_rotation(page) if direct_pdf else 0
+            return texture, layout, intrinsic, layer
 
         def ready(result):
             pages, text, warning = result
@@ -2777,6 +3252,17 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                 # Protect their newer choice during paintable publication too.
                 self.document_position.hold(self.document_geometry(), restored_offset)
             self._document_render_pending = False
+            self.clear_strip()
+            if self.continuous_switch.get_active():
+                self.begin_strip(pages[0], chapter.text if image_only else text, load_neighbour)
+            elif not warning and self._last_page == "reader":
+                if cached is None:
+                    self._frames.remember(index, result, frame_budget)
+                start = index + count * self._frames.direction
+                if not 0 <= start < document.page_count:
+                    start = index - count * self._frames.direction
+                if not split:
+                    self.prepare_spread(document, start, count, layout_for, page_texture, monitor_scale)
             for picture in self.document_pictures[len(pages):]:
                 picture.set_paintable(None)
                 picture.set_size_request(-1, -1)
@@ -2785,15 +3271,25 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             for position, (picture, (texture, layout, _intrinsic)) in enumerate(zip(self.document_pictures, pages), index + 1):
                 picture.sheet = self.record, position-1, rotation
                 picture.draft = None
-                picture.set_paintable(DocumentPaintable(texture, layout.logical_width, layout.logical_height))
+                picture.set_paintable(DocumentPaintable(texture, layout.logical_width, layout.logical_height, layout))
                 picture.set_size_request(layout.logical_width, layout.logical_height)
                 picture.set_visible(True)
                 picture.get_parent().set_visible(True)
                 bind(picture, alternative_text=_("Page {page} of {pages}").format(page=position, pages=document.page_count))
+            if self._legacy_continuous_record is self.record and not image_only:
+                if self._strip is not None:
+                    # Classic page mode stored the fraction of scrollable
+                    # height, whereas the strip stores the top in the whole
+                    # source sheet. Both use the same normalized source box.
+                    previous_range = max(0, self.document_picture.get_parent().measure(
+                        Gtk.Orientation.VERTICAL, -1)[1] - self.reader_scroll.get_height())
+                    strip_range = self.strip_range()[1]
+                    if strip_range > 0:
+                        old_offset = self.scan_view_offset(self._pending_offset)
+                        self._pending_offset = self.scan_source_offset(round(old_offset * previous_range / strip_range))
+                        self.document_position.reset(self._pending_offset)
+                self._legacy_continuous_record = None
             self.load_fixed_links(document, index, len(pages), rotation, tuple(p[2] for p in pages))
-            # The physical folio is above the image. Allocate it before
-            # restoring any viewport coordinates, not on the first scroll.
-            self.update_spread_page_numbers(True)
             self.update_page_number()
             self.document_notice.set_visible(False)
             if image_only:
@@ -2806,43 +3302,72 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.set_reader_text(text)
             self.paint_quotes()
             self._document_ready = True
-            if isinstance(self._fixed_pending_view, dict) and "box" not in self._fixed_pending_view:
+            if (isinstance(self._fixed_pending_view, dict) and "box" not in self._fixed_pending_view
+                    and "text_boxes" not in self._fixed_pending_view):
                 self.reveal_text_quote(self._fixed_pending_view)
             self.update_accessibility_state()
-            self.speech_play.set_sensitive(True)
             self.restore_position(self._pending_offset)
             self.after_book_search_page_ready()
+            # Routine page navigation must not cover the page with help toasts.
+            # Keep the text/scan hint in status; only announce an actual warning.
             self.set_status(warning or (_("Search and read aloud are available for the page's text.") if text.strip()
-                                       else _("Drag to select a page region for a quote or OCR.")))
+                                       else _("Drag to select a page region for a quote or OCR.")),
+                            announce=bool(warning))
             if autoplay and speech_intent == self._speech_intent and self.stack.get_visible_child_name() == "reader":
                 self.start_speech(0)
 
         def failed(_error):
+            render_token.cancel()
+            self.pause_auto_scroll()
             self._document_render_pending = False
             if not image_only:
                 bind(self.document_picture, alternative_text=_("Could not load page {page}").format(page=index + 1))
                 bind(self.document_notice, label=_("Could not load the page. Select “Retry” or choose another page."))
-            self.speech_play.set_sensitive(True)
             self.document_retry.set_visible(True)
             self.update_accessibility_state()
 
+        # Submit text first so even a single-worker executor cannot wait
+        # on a job queued behind itself. Both helpers share cancellation.
+        def read_layer():
+            with native_process_cancellation(render_token):
+                return document.page_text(index)
+
+        if cached is not None:
+            self._document_future = None
+            def deliver():
+                if not self._closing and serial == self._document_serial and self.page_document is document:
+                    ready(cached)
+                return GLib.SOURCE_REMOVE
+            GLib.idle_add(deliver, priority=GLib.PRIORITY_DEFAULT)
+            return
+
+        frame_budget = 0
+        text_job = self.executor.submit(read_layer) if direct_pdf and not image_only else None
         self._document_future = self.run_task(
             render, ready, _("Loading page {page}…").format(page=index + 1),
             relevant=lambda: serial == self._document_serial and self.page_document is document,
             on_error=failed,
             on_cancel=lambda: failed(None) if serial == self._document_serial and self.page_document is document else None,
             token=render_token,
+            # Publish completed document frames even when continuous scrolling or
+            # a busy software renderer leaves no idle time between frames.
+            completion_priority=GLib.PRIORITY_DEFAULT,
             retry=lambda: self.render_document_page(self.current_offset()),
         )
 
     def document_zoom_changed(self, *_args):
         if self.is_paged() and self.book:
+            if not self.save_scan_zoom(self.document_zoom.get_value()):
+                return
             self.render_document_page(self.current_offset(), image_only=self._document_ready)
 
-    def document_fit_changed(self, control, _property):
-        selected = control.get_selected()
-        if self.is_paged() and not self._syncing_preferences and selected < len(DOCUMENT_FIT_MODES):
-            self.save_document_view(DOCUMENT_FIT_MODES[selected], self.record.get("document_rotation", 0))
+    def sync_document_fit(self):
+        fit = self.record.get("document_fit", "width") if self.is_paged() else "width"
+        self.document_fit_buttons[DOCUMENT_FIT_MODES.index(fit)].set_active(True)
+
+    def document_fit_changed(self, control, mode):
+        if self.is_paged() and control.get_active():
+            self.save_document_view(mode, self.record.get("document_rotation", 0))
 
     def rotate_document(self, delta):
         if self.is_paged():
@@ -2864,6 +3389,30 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         selected = control.get_selected()
         if self.is_paged() and not self._syncing_preferences and selected < len(DOCUMENT_ROTATIONS):
             self.save_document_view(self.record.get("document_fit", "width"), DOCUMENT_ROTATIONS[selected])
+
+    def document_night_changed(self, control, _property):
+        if self.is_paged() and self.record:
+            try:
+                self.library.save_feature(self.record["id"], "document_night", control.get_active())
+            except (OSError, KeyError, ValueError) as error:
+                self.show_error(_("Could not save the library"), error)
+        self.sync_document_night()
+
+    def sync_document_night(self):
+        active = bool(self.is_paged() and self.record and self.record.get("document_night") is True)
+        cache = getattr(self, "_night_pages", None)
+        if cache is not None and (not active or cache.book != self.record["id"]):
+            cache.clear()
+        with self.document_night.handler_block(self.document_night_handler):
+            self.document_night.set_active(active)
+        if active:
+            self.reader_surface.add_css_class("document-night")
+        else:
+            self.reader_surface.remove_css_class("document-night")
+        for picture in self.sheet_widgets:
+            if picture.night != active:
+                picture.night = active
+                picture.queue_draw()
 
     def sync_document_rotation(self):
         can_rotate = self.is_paged()
@@ -2892,14 +3441,14 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         except OSError as error:
             self.show_error(_("Could not save the library"), error)
             saved = self.record.get("document_fit", "width")
-            with self.document_fit.handler_block(self.document_fit_handler):
-                self.document_fit.set_selected(DOCUMENT_FIT_MODES.index(saved))
+            self.sync_document_fit()
             self.sync_document_rotation()
             if (saved, self.record.get("document_rotation", 0)) != (fit, rotation):
                 return
         if fit_changed:
             with self.document_zoom.handler_block(self.document_zoom_handler):
                 self.document_zoom.set_value(100)
+            self.save_scan_zoom(100)
         self.sync_document_rotation()
         self.render_document_page(self.current_offset(), image_only=self._document_ready)
 
@@ -2961,8 +3510,17 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                 if not widget.get_mapped() or not self._document_ready:
                     return GLib.SOURCE_CONTINUE
                 adjustment = self.reader_scroll.get_vadjustment()
-                distance = max(0, adjustment.get_upper() - adjustment.get_page_size())
-                adjustment.set_value(distance * self._pending_offset / 100000)
+                start, distance = self.strip_range()
+                target = start + distance * self.scan_view_offset(self._pending_offset) / 100000
+                if (self._strip is not None and self.chapter_index + 1 < self.page_document.page_count
+                        and self.chapter_index + 1 not in self._strip
+                        and (self._fixed_pending_view is None or (isinstance(self._fixed_pending_view, tuple)
+                             and self._fixed_pending_view[1] is None))
+                        and target > adjustment.get_upper() - adjustment.get_page_size()):
+                    # The bottom of this sheet becomes reachable only when
+                    # the following sheet has been appended to the viewport.
+                    self._strip_resume = self._pending_offset
+                adjustment.set_value(target)
                 self.apply_fixed_view()
                 frames += 1
                 if self._fixed_pending_view is not None:
@@ -3048,6 +3606,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         if self._restoring:
             return self._pending_offset
         if self.is_paged():
+            if self._strip_resume is not None:
+                return self._strip_resume
             return self.document_position.current(self.document_geometry(), self.visible_offset())
         if self._text_realign_pending and self._reader_visible_anchor is not None:
             return self._reader_visible_anchor
@@ -3062,8 +3622,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             return 0
         if self.is_paged():
             adjustment = self.reader_scroll.get_vadjustment()
-            distance = max(0, adjustment.get_upper() - adjustment.get_page_size())
-            return max(0, min(100000, round(100000 * adjustment.get_value() / distance))) if distance else 0
+            start, distance = self.strip_range()
+            local = max(0, min(100000, round(100000 * (adjustment.get_value() - start) / distance))) if distance else 0
+            return self.scan_source_offset(local)
         return self.text_view_start_offset(self.text_view)
 
     def reader_layout_tick(self, _widget, _clock):
@@ -3119,7 +3680,20 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             return
         if not self.is_paged() and (self._text_realign_pending or self._text_geometry != self.text_geometry()):
             return
-        self.update_progress_label(self.current_offset())
+        if self.is_paged():
+            if self._rebasing:
+                return
+            if self._auto_scroll_tick is not None and GLib.get_monotonic_time() < self._auto_manual_until:
+                self._auto_manual_until = GLib.get_monotonic_time() + 250000
+            self.follow_strip()
+            # Physical page numbers and outline selection stay fixed while
+            # scrolling a raster. Only the integer percentage may change.
+            offset = self.current_offset()
+            percent = int(self._reading_progress_index.percent(self.chapter_index, offset))
+            if self.reading_progress.get_label() != f"{percent}%":
+                self.refresh_reading_progress(offset)
+        elif self._auto_scroll_tick is None:
+            self.update_progress_label(self.current_offset())
         self.queue_progress_save()
 
     def queue_progress_save(self):
@@ -3134,11 +3708,17 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         # page_changed saves on leaving the reader. A hidden text view may
         # subsequently lose its allocation and report a spurious offset of 0.
         if self.record and self.book and (self._last_page == "reader" or self._speech_offset is not None):
+            if self._legacy_continuous_record is self.record and self._restoring:
+                return GLib.SOURCE_REMOVE
             try:
                 offset = self.current_offset()
                 chapter = self._layout_page_anchor if self.is_paged() else self.chapter_index
                 self.library.update_reading_progress(self.record["id"], chapter, offset,
-                                                     self._reading_progress_index.percent(chapter, offset))
+                                                     self._reading_progress_index.percent(chapter, offset),
+                                                     scan_half=self._scan_half if self.is_paged() else None,
+                                                     continuous=True if (self._document_ready and self._strip is not None
+                                                         and "document_continuous" not in self.record
+                                                         and self._legacy_continuous_record is not self.record) else None)
             except OSError as error:
                 self.show_error(_("Could not save the reading position"), error)
         return GLib.SOURCE_REMOVE
@@ -3241,12 +3821,13 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         controls.append(self.catalog_source_count)
         controls.append(Gtk.Box(hexpand=True))
         self.init_catalog_tools(controls)
+        controls.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, margin_top=4, margin_bottom=4))
         self.catalog_add_button = button(_("Add catalog"), self.add_catalog_dialog,
                                          compact=True, icon="list-add-symbolic")
         self.catalog_remove_button = button(_("Remove catalogue…"), self.remove_catalog,
                                             compact=True, icon="list-remove-symbolic")
         self.gutenberg_button = button(_("Add Project Gutenberg"), self.add_gutenberg,
-                                       compact=True, icon="bookmark-new-symbolic")
+                                       compact=True, icon="folder-remote-symbolic")
         for control in (self.catalog_add_button, self.catalog_remove_button, self.gutenberg_button):
             control.add_css_class("catalog-icon-button")
             controls.append(control)
@@ -3381,12 +3962,12 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         accessible_label(self.catalog_search_button, hint)
 
     def add_catalog_dialog(self, _button):
-        dialog = translated(Gtk.Dialog, title=_("Add an OPDS catalog"), transient_for=self, modal=True)
+        dialog = translated(Gtk.Dialog, title=_("Add an OPDS catalog"), transient_for=self, modal=True, use_header_bar=False)
+        style_dialog(dialog, "compact")
         translated_dialog_button(dialog, _("Cancel"), Gtk.ResponseType.CANCEL)
         translated_dialog_button(dialog, _("Add"), Gtk.ResponseType.ACCEPT)
         box = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8))
         dialog.set_default_response(Gtk.ResponseType.ACCEPT)
-        box.set_size_request(380, -1)
         box.append(label(_("Name")))
         name = translated(Gtk.Entry, placeholder_text=_("My library"))
         box.append(name)
@@ -3417,7 +3998,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         catalogs = tuple(self.library.catalogs)
         if not catalogs:
             return
-        dialog = translated(Gtk.Dialog, title=_("Remove catalogue…"), transient_for=self, modal=True)
+        dialog = translated(Gtk.Dialog, title=_("Remove catalogue…"), transient_for=self, modal=True, use_header_bar=False)
+        style_dialog(dialog, "compact")
         translated_dialog_button(dialog, _("Cancel"), Gtk.ResponseType.CANCEL)
         remove = translated_dialog_button(dialog, _("Remove catalogue"), Gtk.ResponseType.ACCEPT)
         remove.add_css_class("destructive-action")
@@ -3678,8 +4260,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                 self.acquire_book(acquisitions[index], getattr(entry, "cover_url", None), read=read,
                                   alternatives=acquisitions)
 
-        add = button(_("Add to My Books"), lambda _button: select(False), compact=grid, icon="document-save-symbolic")
-        read = button(_("Download and read"), lambda _button: select(True), compact=grid, icon="document-open-symbolic")
+        add = button(_("Add to My Books"), lambda _button: select(False), compact=grid, icon="folder-download-symbolic")
+        read = button(_("Download and read"), lambda _button: select(True), compact=grid, icon="view-paged-symbolic")
         if chooser is None:
             bind(add, tooltip_text=_("Download {format}").format(format=formats[0]))
         actions.append(add)
@@ -3888,10 +4470,14 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
 
     def clear_held_auto_scroll_key(self, *_args):
         self._auto_scroll_space_held = False
+        if getattr(self, "_scroll_key", None) and not self.is_active():
+            self.stop_strip_scroll()
 
     def on_key_released(self, _controller, key, _code, _state):
         if key == Gdk.KEY_space:
             self.clear_held_auto_scroll_key()
+        elif self._scroll_key and Gdk.keyval_name(key) == self._scroll_key:
+            self._scroll_key = None
 
     def on_key(self, _controller, key, _code, state):
         modifiers = frozenset(
@@ -3904,6 +4490,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                 ("meta", Gdk.ModifierType.META_MASK),
             ) if state & flag
         )
+        if (key in (Gdk.KEY_c, Gdk.KEY_C) and modifiers == {"control"}
+                and self.reading_navigation_has_focus() and self.selected_fixed_text()):
+            self.copy_reader_text()
+            return True
         if key == Gdk.KEY_Escape and not modifiers:
             if self._accessibility_popup_tick is not None:
                 self.accessibility_button.remove_tick_callback(self._accessibility_popup_tick)
@@ -3931,13 +4521,15 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                     and self.reader_split.get_collapsed() and self.reader_split.get_show_sidebar()):
                 self.reader_split.set_show_sidebar(False)
                 return True
+            if self.clear_fixed_text_selection():
+                return True
             if self.is_fullscreen():
                 self.unfullscreen()
                 return True
         reading = self.stack.get_visible_child_name() == "reader"
         focus = self.get_focus()
         reading_focus = focus in (self.text_view, self.document_text_view, self.reader_scroll,
-                                  self.document_picture, self.document_canvas,
+                                  self.document_picture, self.document_canvas, self.text_columns,
                                   *(view for _scroll, view in self.extra_text_columns))
         action = shortcut_for(Gdk.keyval_name(key), modifiers, reading=reading,
                               has_book=self.book is not None, reading_focus=reading_focus,
@@ -4010,6 +4602,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.flush_statistics()
         self.meter.pause()
         self.pause_auto_scroll()
+        self.flush_scroll_speed()
         self.flush_speech_rate_change()
         if not self._exiting_tray and self._tray is not None and self._tray.ready:
             self.save_progress()
@@ -4029,6 +4622,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         GLib.source_remove(self.stats_source)
         self.cancel_sleep_timer()
         self._closing = True
+        self.clear_strip()
+        self.cancel_page_prefetch()
+        self._frames = Frames()
         self.cancel_pending_text_open()
         self.unwatch_text_layout(self.text_view)
         self.close_narration_ui()
@@ -4055,10 +4651,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         if self.desktop_appearance is not None:
             self.desktop_appearance.close()
         self.close_bookmark_dialogs()
-        self.preferences_window.destroy()
         for window in (self.manual_window, self.shortcuts_window):
             if window is not None:
                 window.destroy()
+        self.preferences_window.destroy()
         if self._document_resize_source is not None:
             GLib.source_remove(self._document_resize_source)
             self._document_resize_source = None
@@ -4072,5 +4668,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.style_manager.disconnect(self._style_contrast_handler)
         Gtk.StyleContext.remove_provider_for_display(self.get_display(), self.css)
         self._search_executor.shutdown(wait=False, cancel_futures=True)
+        if getattr(self, "_converter_executor", None) is not None:
+            self._converter_executor.shutdown(wait=False, cancel_futures=True)
         self.executor.shutdown(wait=False, cancel_futures=True)
         return False

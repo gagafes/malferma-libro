@@ -39,9 +39,9 @@ _BOOK_NAME = re.compile(r"[0-9a-f]{64}\.(?:epub|mobi|fb2(?:\.zip)?|txt|pdf|djvu?
 _BOOK_FIELDS = (
     "favorite", "quotes", "collections", "pages",
     "id", "title", "author", "format", "added_at", "chapter", "offset", "bookmarks",
-    "reading_status", "last_opened_at", "progress_percent", "document_fit", "document_rotation", "source_name",
+    "reading_status", "last_opened_at", "progress_percent", "document_fit", "document_rotation", "document_night", "document_continuous", "document_scan", "document_scan_half", "source_name",
 )
-_MARK_FIELDS = ("chapter", "offset", "label", "note", "page")
+_MARK_FIELDS = ("chapter", "offset", "label", "note", "page", "scan_half")
 
 
 

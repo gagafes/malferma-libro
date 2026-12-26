@@ -2,13 +2,13 @@
 # Translations of the English source messages.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.8.0\nLanguage: am\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
+msgstr "Project-Id-Version: Malferma Libro 0.9.0\nLanguage: am\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/malferma_libro/library_ui.py:134
+#: src/malferma_libro/library_ui.py:203 src/malferma_libro/library_ui.py:323
 msgid " · Found: {count}"
 msgstr " · የተገኙ: {count}"
 
-#: src/malferma_libro/app.py:1076
+#: src/malferma_libro/app.py:1208
 msgid "100% uses the selected page fit"
 msgstr "በ100% የተመረጠው የገጽ ማስተካከያ ይተገበራል"
 
@@ -20,31 +20,47 @@ msgstr "ለተመረጠው ቋንቋ የPiper ድምፅ አይገኝም።"
 msgid "A Piper voice for “{language}” is not installed. Download the voice in settings."
 msgstr "ለ«{language}» ቋንቋ የPiper ድምፅ አልተጫነም። ድምፁን ከቅንብሮች ያውርዱ።"
 
-#: src/malferma_libro/books.py:831 src/malferma_libro/books.py:848
+#: src/malferma_libro/epub_converter.py:274
+msgid "A book image could not be decoded."
+msgstr ""
+
+#: src/malferma_libro/epub_converter.py:1036 src/malferma_libro/epub_converter.py:270 src/malferma_libro/epub_converter.py:278 src/malferma_libro/epub_converter.py:785
+msgid "A book image is invalid or too large."
+msgstr ""
+
+#: src/malferma_libro/epub_converter.py:411
+msgid "A chapter has too many paragraphs."
+msgstr ""
+
+#: src/malferma_libro/books.py:897 src/malferma_libro/books.py:917
 msgid "A file inside the book exceeds the size limit"
 msgstr "በመጽሐፉ ውስጥ ያለ ፋይል ከተፈቀደው መጠን በልጧል"
 
-#: src/malferma_libro/cbz.py:467 src/malferma_libro/djvu.py:408 src/malferma_libro/pdf.py:317
+#: src/malferma_libro/epub_converter.py:1123
+msgid "A page contains no text. Enable OCR or choose image pages."
+msgstr ""
+
+#: src/malferma_libro/cbz.py:484 src/malferma_libro/djvu.py:491 src/malferma_libro/pdf.py:452
 msgid "A page image cannot replace the book file"
 msgstr "የመጽሐፉን ፋይል በገጽ ምስል መተካት አይቻልም"
 
-#: src/malferma_libro/app.py:543
+#: src/malferma_libro/app.py:591
 msgid "About"
 msgstr "ስለ መተግበሪያው"
 
-#: src/malferma_libro/task_ui.py:210
+#: src/malferma_libro/task_ui.py:268
 msgid "Access denied. Check file permissions or choose another folder."
 msgstr "መዳረሻ ተከልክሏል። የፋይሉን ፈቃዶች ያረጋግጡ ወይም ሌላ አቃፊ ይምረጡ።"
 
-#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1587 src/malferma_libro/app.py:672 src/malferma_libro/shortcuts.py:36
+#: src/malferma_libro/accessibility_ui.py:243 src/malferma_libro/accessibility_ui.py:291 src/malferma_libro/accessibility_ui.py:292 src/malferma_libro/app.py:1822 src/malferma_libro/app.py:1826 src/malferma_libro/app.py:721 src/malferma_libro/shortcuts.py:36
 msgid "Accessibility"
 msgstr "ተደራሽነት"
 
-#: src/malferma_libro/task_ui.py:135
+#: src/malferma_libro/task_ui.py:193
 msgid "Action cancelled: {action}. Changes already made are preserved."
 msgstr "ተግባሩ ተሰርዟል፦ {action}። ቀድሞ የተደረጉ ለውጦች ይቀመጣሉ።"
 
-#: src/malferma_libro/app.py:3386 src/malferma_libro/app.py:996 src/malferma_libro/desktop.py:252
+#: src/malferma_libro/app.py:1092 src/malferma_libro/app.py:3968 src/malferma_libro/converter_ui.py:421 src/malferma_libro/converter_ui.py:490 src/malferma_libro/desktop.py:252
 msgid "Add"
 msgstr "አክል"
 
@@ -52,35 +68,43 @@ msgstr "አክል"
 msgid "Add Piper model"
 msgstr "የPiper ሞዴል ጨምር"
 
-#: src/malferma_libro/app.py:3248
+#: src/malferma_libro/app.py:3829
 msgid "Add Project Gutenberg"
 msgstr "Project Gutenberg ጨምር"
 
-#: src/malferma_libro/app.py:496
+#: src/malferma_libro/app.py:543
 msgid "Add a book or connect to an OPDS catalog."
 msgstr "መጽሐፍ ያክሉ ወይም ከOPDS ካታሎግ ጋር ይገናኙ።"
 
-#: src/malferma_libro/app.py:3173 src/malferma_libro/app.py:3362
+#: src/malferma_libro/app.py:3753 src/malferma_libro/app.py:3943
 msgid "Add a catalog"
 msgstr "ካታሎግ ያክሉ"
 
-#: src/malferma_libro/app.py:3384
+#: src/malferma_libro/app.py:3965
 msgid "Add an OPDS catalog"
 msgstr "የOPDS ካታሎግ አክል"
 
-#: src/malferma_libro/sleep_timer.py:199
+#: src/malferma_libro/sleep_timer.py:200
 msgid "Add bookmark"
 msgstr "ዕልባት ጨምር"
 
-#: src/malferma_libro/app.py:3244
+#: src/malferma_libro/app.py:3825
 msgid "Add catalog"
 msgstr "ካታሎግ አክል"
 
-#: src/malferma_libro/app.py:1539 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
+#: src/malferma_libro/converter_ui.py:486 src/malferma_libro/converter_ui.py:84
+msgid "Add files…"
+msgstr ""
+
+#: src/malferma_libro/app.py:1774 src/malferma_libro/font_preferences.py:67 src/malferma_libro/font_preferences.py:69
 msgid "Add font…"
 msgstr "ቅርጸ ቁምፊ ጨምር…"
 
-#: src/malferma_libro/app.py:3681
+#: src/malferma_libro/converter_ui.py:78
+msgid "Add from library…"
+msgstr ""
+
+#: src/malferma_libro/app.py:4263
 msgid "Add to My Books"
 msgstr "ወደ መጻሕፍቴ አክል"
 
@@ -92,7 +116,7 @@ msgstr "ድምፅ ጨምር…"
 msgid "Add your own Piper model for this language."
 msgstr "ለዚህ ቋንቋ የራስዎን የPiper ሞዴል ይጨምሩ።"
 
-#: src/malferma_libro/app.py:1042
+#: src/malferma_libro/app.py:1139
 msgid "Adding books: {count}…"
 msgstr "መጻሕፍት በመጨመር ላይ: {count}…"
 
@@ -104,31 +128,39 @@ msgstr "ድምፅ በመጨመር ላይ…"
 msgid "Addresses containing a username or password are not supported."
 msgstr "የተጠቃሚ ስም ወይም የይለፍ ቃል የያዙ አድራሻዎች አይደገፉም።"
 
-#: src/malferma_libro/library_ui.py:55 src/malferma_libro/shelf_ui.py:87
+#: src/malferma_libro/library_ui.py:69 src/malferma_libro/shelf_ui.py:102
 msgid "All books"
 msgstr "ሁሉም መጻሕፍት"
 
-#: src/malferma_libro/app.py:3800 src/malferma_libro/app.py:3807
+#: src/malferma_libro/app.py:4382 src/malferma_libro/app.py:4389
 msgid "All catalogue results"
 msgstr "ሁሉም የካታሎግ ውጤቶች"
 
-#: src/malferma_libro/app.py:3197 src/malferma_libro/app.py:3371
+#: src/malferma_libro/app.py:3777 src/malferma_libro/app.py:3952
 msgid "All catalogues"
 msgstr "ሁሉም ካታሎጎች"
 
-#: src/malferma_libro/quote_ui.py:152
+#: src/malferma_libro/quote_ui.py:292
 msgid "All colors"
 msgstr "ሁሉም ቀለሞች"
 
-#: src/malferma_libro/shelf_ui.py:157
+#: src/malferma_libro/shelf_ui.py:198
 msgid "All conditions"
 msgstr "ሁሉም መስፈርቶች"
 
-#: src/malferma_libro/app.py:713
+#: src/malferma_libro/scan_ui.py:164
+msgid "All pages"
+msgstr "ሁሉም ገጾች"
+
+#: src/malferma_libro/converter_ui.py:540
+msgid "Already in library: {count}"
+msgstr ""
+
+#: src/malferma_libro/app.py:836
 msgid "An EPUB, DRM-free MOBI, FB2, TXT, PDF, DjVu, HTML, Markdown, and CBZ reader with a local library and OPDS catalogs."
 msgstr "የአካባቢ ቤተ መጻሕፍትና የOPDS ካታሎጎች ያሉት የEPUB, MOBI፣ FB2፣ TXT፣ PDF፣ DjVu፣ HTML፣ Markdown እና CBZ አንባቢ።"
 
-#: src/malferma_libro/books.py:1507
+#: src/malferma_libro/books.py:1626
 msgid "An FB2 archive must contain exactly one .fb2 file"
 msgstr "የFB2 ማህደር በትክክል አንድ .fb2 ፋይል መያዝ አለበት"
 
@@ -136,63 +168,79 @@ msgstr "የFB2 ማህደር በትክክል አንድ .fb2 ፋይል መያዝ �
 msgid "An OPDS catalog in Atom format was expected."
 msgstr "በAtom ቅርጸት ያለ የOPDS ካታሎግ ይጠበቅ ነበር።"
 
-#: src/malferma_libro/storage.py:502 src/malferma_libro/storage.py:522
+#: src/malferma_libro/converter_office.py:481 src/malferma_libro/converter_office.py:94
+msgid "An Office document image is unsupported or invalid."
+msgstr ""
+
+#: src/malferma_libro/storage.py:512 src/malferma_libro/storage.py:532
 msgid "An empty library was created. Book files remain in the books folder and can be imported again."
 msgstr "ባዶ ቤተ መጻሕፍት ተፈጥሯል። የመጻሕፍቱ ፋይሎች በbooks አቃፊ ውስጥ ተጠብቀዋል፤ እንደገና ማስመጣት ይቻላል።"
 
-#: src/malferma_libro/books.py:868
+#: src/malferma_libro/books.py:937
 msgid "An internal EPUB link points outside the archive"
 msgstr "የEPUB ውስጣዊ አገናኝ ከማህደሩ ውጭ ይጠቁማል"
 
-#: src/malferma_libro/books.py:860
+#: src/malferma_libro/books.py:929
 msgid "An internal EPUB link points outside the book"
 msgstr "የEPUB ውስጣዊ አገናኝ ከመጽሐፉ ውጭ ይጠቁማል"
 
-#: src/malferma_libro/shelf_ui.py:157
+#: src/malferma_libro/shelf_ui.py:198
 msgid "Any condition"
 msgstr "ማንኛውም መስፈርት"
 
-#: src/malferma_libro/app.py:1585 src/malferma_libro/app.py:2879
+#: src/malferma_libro/app.py:1820 src/malferma_libro/app.py:3428
 msgid "Applies to PDF, DjVu, and CBZ. The angle is saved for each document."
 msgstr "ለPDF፣ DjVu እና CBZ ፋይሎች ይሠራል። የመዞሪያ ማዕዘኑ ለእያንዳንዱ ሰነድ ለየብቻ ይቀመጣል።"
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1596 src/malferma_libro/sleep_timer.py:215
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1834 src/malferma_libro/scan_ui.py:334 src/malferma_libro/sleep_timer.py:216
 msgid "Apply"
 msgstr "ተግብር"
 
-#: src/malferma_libro/sleep_timer.py:154
+#: src/malferma_libro/scan_ui.py:166
+msgid "Apply to"
+msgstr "ተግብር"
+
+#: src/malferma_libro/sleep_timer.py:155
 msgid "At time"
 msgstr "በተወሰነ ሰዓት"
 
-#: src/malferma_libro/shelf_ui.py:165
+#: src/malferma_libro/converter_ui.py:303
+msgid "Author"
+msgstr ""
+
+#: src/malferma_libro/shelf_ui.py:206
 msgid "Author contains"
 msgstr "የደራሲው ስም የያዘው"
 
-#: src/malferma_libro/app.py:1532
+#: src/malferma_libro/reader_preferences.py:135
 msgid "Auto-hide bars in windowed mode"
 msgstr "በመስኮት ሁነታ አሞሌዎችን በራስ ሰር ደብቅ"
 
-#: src/malferma_libro/app.py:668 src/malferma_libro/auto_scroll_ui.py:19 src/malferma_libro/auto_scroll_ui.py:20 src/malferma_libro/shortcuts.py:62
+#: src/malferma_libro/app.py:716 src/malferma_libro/auto_scroll_ui.py:19 src/malferma_libro/auto_scroll_ui.py:20 src/malferma_libro/shortcuts.py:62
 msgid "Auto-scroll"
 msgstr "ራስ-ሰር ማሸብለል"
 
-#: src/malferma_libro/auto_scroll_ui.py:32
+#: src/malferma_libro/auto_scroll_ui.py:46
 msgid "Auto-scroll is available in continuous text mode."
 msgstr "ራስ-ሰር ማሸብለል በተከታታይ ጽሑፍ ሁነታ ይገኛል።"
 
-#: src/malferma_libro/narration_ui.py:114
+#: src/malferma_libro/converter_ui.py:225 src/malferma_libro/narration_ui.py:114 src/malferma_libro/scan_ui.py:161
 msgid "Automatic"
 msgstr "በራስ-ሰር"
 
-#: src/malferma_libro/reader_preferences.py:75
+#: src/malferma_libro/reader_preferences.py:83
 msgid "Automatic mode adjusts the page count to the reading area."
 msgstr "ራስ-ሰር ሁነታ የገጾችን ብዛት ከንባብ ቦታው ጋር ያስተካክላል።"
+
+#: src/malferma_libro/converter_ui.py:229
+msgid "Automatic mode falls back to images on unreadable pages; text mode requires readable text on each page."
+msgstr ""
 
 #: src/malferma_libro/reader_preferences.py:23
 msgid "Automatic page layout"
 msgstr "ራስ-ሰር የገጽ አቀማመጥ"
 
-#: src/malferma_libro/reader_preferences.py:81
+#: src/malferma_libro/reader_preferences.py:89
 msgid "Automatic page margins"
 msgstr "ራስ-ሰር የገጽ ህዳጎች"
 
@@ -200,71 +248,71 @@ msgstr "ራስ-ሰር የገጽ ህዳጎች"
 msgid "Average speed, words/min"
 msgstr "አማካይ ፍጥነት፣ ቃላት በደቂቃ"
 
-#: src/malferma_libro/app.py:1058 src/malferma_libro/app.py:3175
+#: src/malferma_libro/app.py:1157 src/malferma_libro/app.py:3755
 msgid "Back"
 msgstr "ተመለስ"
 
-#: src/malferma_libro/app.py:532 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
+#: src/malferma_libro/app.py:582 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Back up library"
 msgstr "ቤተ መጻሕፍትን ምትኬ አስቀምጥ"
 
-#: src/malferma_libro/reader_preferences.py:166
+#: src/malferma_libro/reader_preferences.py:179
 msgid "Background around the page"
 msgstr "በገጹ ዙሪያ ያለው ዳራ"
 
-#: src/malferma_libro/task_ui.py:53 src/malferma_libro/task_ui.py:73 src/malferma_libro/task_ui.py:74
+#: src/malferma_libro/task_ui.py:157 src/malferma_libro/task_ui.py:54 src/malferma_libro/task_ui.py:75 src/malferma_libro/task_ui.py:76
 msgid "Background operations"
 msgstr "በሂደት ላይ ያሉ ተግባራት"
 
-#: src/malferma_libro/print_ui.py:225
+#: src/malferma_libro/print_ui.py:236
 msgid "Binding, mm"
 msgstr "ማሰሪያ፣ ሚሜ"
 
-#: src/malferma_libro/quote_ui.py:13
+#: src/malferma_libro/quote_ui.py:14
 msgid "Blue"
 msgstr "ሰማያዊ"
 
-#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1594
+#: src/malferma_libro/accessibility_ui.py:253 src/malferma_libro/app.py:1833
 msgid "Bold text"
 msgstr "ጎላ ያለ ጽሑፍ"
 
-#: src/malferma_libro/opds.py:908 src/malferma_libro/opds.py:924 src/malferma_libro/opds.py:930 src/malferma_libro/print_ui.py:202
+#: src/malferma_libro/app.py:574 src/malferma_libro/opds.py:908 src/malferma_libro/opds.py:924 src/malferma_libro/opds.py:930 src/malferma_libro/print_ui.py:213
 msgid "Book"
 msgstr "መጽሐፍ"
 
-#: src/malferma_libro/library_ui.py:230 src/malferma_libro/library_ui.py:232
+#: src/malferma_libro/library_ui.py:487 src/malferma_libro/library_ui.py:489
 msgid "Book actions"
 msgstr "የመጽሐፍ እርምጃዎች"
 
-#: src/malferma_libro/app.py:1536 src/malferma_libro/print_ui.py:243
+#: src/malferma_libro/app.py:1771 src/malferma_libro/print_ui.py:254
 msgid "Book font"
 msgstr "የመጽሐፍ ቅርጸ ቁምፊ"
 
-#: src/malferma_libro/storage.py:978
+#: src/malferma_libro/storage.py:1016
 msgid "Book not found: {book_id}"
 msgstr "መጽሐፉ አልተገኘም: {book_id}"
 
-#: src/malferma_libro/app.py:2374
+#: src/malferma_libro/app.py:2732
 msgid "Book opened. Your reading position is saved automatically."
 msgstr "መጽሐፉ ተከፍቷል። የሚያነቡበት ቦታ በራስ-ሰር ይቀመጣል።"
 
-#: src/malferma_libro/app.py:1144 src/malferma_libro/app.py:1247 src/malferma_libro/app.py:1248 src/malferma_libro/app.py:1512 src/malferma_libro/reader_preferences.py:321
+#: src/malferma_libro/app.py:1295 src/malferma_libro/app.py:1400 src/malferma_libro/app.py:1401 src/malferma_libro/app.py:1747 src/malferma_libro/reader_preferences.py:327 src/malferma_libro/reader_preferences.py:336
 msgid "Book page"
 msgstr "የመጽሐፍ ገጽ"
 
-#: src/malferma_libro/app.py:3809
+#: src/malferma_libro/app.py:4391
 msgid "Book search"
 msgstr "የመጻሕፍት ፍለጋ"
 
-#: src/malferma_libro/reader_preferences.py:103
+#: src/malferma_libro/reader_preferences.py:111
 msgid "Book title"
 msgstr "የመጽሐፍ ርዕስ"
 
-#: src/malferma_libro/quote_ui.py:149
+#: src/malferma_libro/quote_ui.py:289
 msgid "Book, author, quote, note"
 msgstr "መጽሐፍ፣ ደራሲ፣ ጥቅስ፣ ማስታወሻ"
 
-#: src/malferma_libro/print_ui.py:222
+#: src/malferma_libro/print_ui.py:233
 msgid "Booklet"
 msgstr "ቡክሌት"
 
@@ -272,15 +320,15 @@ msgstr "ቡክሌት"
 msgid "Bookmark"
 msgstr "ዕልባት"
 
-#: src/malferma_libro/bookmarks_ui.py:60
+#: src/malferma_libro/bookmarks_ui.py:61
 msgid "Bookmark added."
 msgstr "ዕልባት ታክሏል።"
 
-#: src/malferma_libro/bookmarks_ui.py:135 src/malferma_libro/bookmarks_ui.py:176 src/malferma_libro/bookmarks_ui.py:190
+#: src/malferma_libro/bookmarks_ui.py:136 src/malferma_libro/bookmarks_ui.py:177 src/malferma_libro/bookmarks_ui.py:193
 msgid "Bookmark note"
 msgstr "የዕልባት ማስታወሻ"
 
-#: src/malferma_libro/app.py:1109 src/malferma_libro/app.py:1110 src/malferma_libro/reader_preferences.py:105
+#: src/malferma_libro/app.py:1260 src/malferma_libro/app.py:1261 src/malferma_libro/reader_preferences.py:113
 msgid "Bookmarks"
 msgstr "ዕልባቶች"
 
@@ -292,27 +340,35 @@ msgstr "መጻሕፍት (EPUB፣ FB2፣ FB2.ZIP፣ TXT፣ PDF፣ DjVu፣ HTML፣
 msgid "Books finished"
 msgstr "ያነበብኳቸው መጻሕፍት"
 
-#: src/malferma_libro/library_ui.py:133
+#: src/malferma_libro/library_ui.py:202 src/malferma_libro/library_ui.py:322
 msgid "Books: {count}"
 msgstr "መጻሕፍት: {count}"
 
-#: src/malferma_libro/reader_preferences.py:116
+#: src/malferma_libro/scan_ui.py:171
+msgid "Bottom"
+msgstr "ታች"
+
+#: src/malferma_libro/reader_preferences.py:124
 msgid "Bottom bar height, px"
 msgstr "የታችኛው አሞሌ ቁመት በፒክስል"
 
-#: src/malferma_libro/library_ui.py:19
+#: src/malferma_libro/scan_ui.py:184
+msgid "Brightness adjustment, %"
+msgstr "የብሩህነት ማስተካከያ፣ %"
+
+#: src/malferma_libro/library_ui.py:26
 msgid "By author"
 msgstr "በደራሲ"
 
-#: src/malferma_libro/library_ui.py:20
+#: src/malferma_libro/library_ui.py:27
 msgid "By title"
 msgstr "በርዕስ"
 
-#: src/malferma_libro/app.py:3385 src/malferma_libro/app.py:3421 src/malferma_libro/app.py:997 src/malferma_libro/bookmarks_ui.py:178 src/malferma_libro/bookmarks_ui.py:178 src/malferma_libro/font_preferences.py:68 src/malferma_libro/illustration_ui.py:519 src/malferma_libro/keybindings_ui.py:251 src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:271 src/malferma_libro/library_ui.py:369 src/malferma_libro/narration_ui.py:199 src/malferma_libro/pdf_export.py:95 src/malferma_libro/print_ui.py:147
+#: src/malferma_libro/app.py:1093 src/malferma_libro/app.py:3967 src/malferma_libro/app.py:4003 src/malferma_libro/bookmarks_ui.py:181 src/malferma_libro/bookmarks_ui.py:181 src/malferma_libro/converter_ui.py:325 src/malferma_libro/converter_ui.py:420 src/malferma_libro/converter_ui.py:491 src/malferma_libro/converter_ui.py:602 src/malferma_libro/font_preferences.py:68 src/malferma_libro/illustration_ui.py:522 src/malferma_libro/keybindings_ui.py:252 src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:537 src/malferma_libro/library_ui.py:662 src/malferma_libro/narration_ui.py:199 src/malferma_libro/pdf_export.py:95 src/malferma_libro/print_ui.py:158 src/malferma_libro/quote_ui.py:428 src/malferma_libro/quote_ui.py:439 src/malferma_libro/scan_ui.py:333
 msgid "Cancel"
 msgstr "ሰርዝ"
 
-#: src/malferma_libro/task_ui.py:100 src/malferma_libro/task_ui.py:99
+#: src/malferma_libro/task_ui.py:116 src/malferma_libro/task_ui.py:117
 msgid "Cancel operation"
 msgstr "ሰርዝ"
 
@@ -320,11 +376,11 @@ msgstr "ሰርዝ"
 msgid "Cancel search"
 msgstr "ፍለጋን ሰርዝ"
 
-#: src/malferma_libro/sleep_timer.py:214
+#: src/malferma_libro/sleep_timer.py:215
 msgid "Cancel timer"
 msgstr "ሰዓት ቆጣሪውን ሰርዝ"
 
-#: src/malferma_libro/task_ui.py:132
+#: src/malferma_libro/task_ui.py:156 src/malferma_libro/task_ui.py:190
 msgid "Cancellation requested"
 msgstr "ስረዛ ተጠይቋል"
 
@@ -332,11 +388,11 @@ msgstr "ስረዛ ተጠይቋል"
 msgid "Catalog"
 msgstr "ካታሎግ"
 
-#: src/malferma_libro/app.py:3532
+#: src/malferma_libro/app.py:4114
 msgid "Catalog loaded. Entries: {count}."
 msgstr "ካታሎጉ ተጭኗል። ግቤቶች: {count}."
 
-#: src/malferma_libro/app.py:3473
+#: src/malferma_libro/app.py:4055
 msgid "Catalog removed from the list."
 msgstr "ካታሎጉ ከዝርዝሩ ተወግዷል።"
 
@@ -348,15 +404,15 @@ msgstr "ካታሎግ: {exc}."
 msgid "Catalogs with DTDs or XML entities are not supported."
 msgstr "DTD ወይም የXML አካላት ያላቸው ካታሎጎች አይደገፉም።"
 
-#: src/malferma_libro/app.py:3426
+#: src/malferma_libro/app.py:4008
 msgid "Catalogue to remove"
 msgstr "የሚወገድ ካታሎግ"
 
-#: src/malferma_libro/app.py:3199
+#: src/malferma_libro/app.py:3779
 msgid "Catalogue to search"
 msgstr "ፍለጋ የሚካሄድበት ካታሎግ"
 
-#: src/malferma_libro/library_ui.py:234
+#: src/malferma_libro/library_ui.py:491
 msgid "Change reading status"
 msgstr "የንባብ ሁኔታን ቀይር"
 
@@ -364,27 +420,27 @@ msgstr "የንባብ ሁኔታን ቀይር"
 msgid "Change shortcut"
 msgstr "አቋራጭ ቀይር"
 
-#: src/malferma_libro/books.py:1022 src/malferma_libro/outline_ui.py:139 src/malferma_libro/print_ui.py:260
+#: src/malferma_libro/books.py:1118 src/malferma_libro/outline_ui.py:139 src/malferma_libro/print_ui.py:271
 msgid "Chapter {number}"
 msgstr "ምዕራፍ {number}"
 
-#: src/malferma_libro/outline_ui.py:86 src/malferma_libro/print_ui.py:204 src/malferma_libro/print_ui.py:282
+#: src/malferma_libro/outline_ui.py:86 src/malferma_libro/print_ui.py:215 src/malferma_libro/print_ui.py:293
 msgid "Chapters"
 msgstr "ምዕራፎች"
 
-#: src/malferma_libro/pdf_export.py:111 src/malferma_libro/task_ui.py:214
+#: src/malferma_libro/pdf_export.py:111 src/malferma_libro/task_ui.py:272
 msgid "Check access to the file or folder and try again."
 msgstr "ወደ ፋይሉ ወይም አቃፊው መድረስ እንደሚችሉ ያረጋግጡና እንደገና ይሞክሩ።"
 
-#: src/malferma_libro/shelf_ui.py:220
+#: src/malferma_libro/shelf_ui.py:261
 msgid "Check name and conditions"
 msgstr "ስሙንና መስፈርቶቹን ያረጋግጡ"
 
-#: src/malferma_libro/task_ui.py:239 src/malferma_libro/task_ui.py:239
+#: src/malferma_libro/task_ui.py:298 src/malferma_libro/task_ui.py:298
 msgid "Choose a book…"
 msgstr "መጽሐፍ ይምረጡ…"
 
-#: src/malferma_libro/app.py:3227
+#: src/malferma_libro/app.py:3807
 msgid "Choose a catalogue or add your own network library."
 msgstr "ካታሎግ ይምረጡ ወይም የራስዎን የመረብ ቤተ መጻሕፍት ያክሉ።"
 
@@ -396,7 +452,23 @@ msgstr "ሌላ የፋይል ስም ይምረጡ።"
 msgid "Choose a local TTF or OTF file."
 msgstr "በመሣሪያዎ ላይ ያለ የTTF ወይም የOTF ፋይል ይምረጡ።"
 
-#: src/malferma_libro/shelf_ui.py:210
+#: src/malferma_libro/converter_batch.py:126
+msgid "Choose an EPUB book."
+msgstr ""
+
+#: src/malferma_libro/epub_converter.py:1629
+msgid "Choose an EPUB output filename different from the source."
+msgstr ""
+
+#: src/malferma_libro/epub_converter.py:642
+msgid "Choose an EPUB output filename."
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:381
+msgid "Choose books"
+msgstr ""
+
+#: src/malferma_libro/shelf_ui.py:251
 msgid "Choose valid conditions"
 msgstr "ትክክለኛ መስፈርቶችን ይምረጡ"
 
@@ -404,11 +476,15 @@ msgstr "ትክክለኛ መስፈርቶችን ይምረጡ"
 msgid "Clear history"
 msgstr "ታሪክ አጽዳ"
 
-#: src/malferma_libro/app.py:1577
+#: src/malferma_libro/converter_ui.py:89
+msgid "Clear queue"
+msgstr ""
+
+#: src/malferma_libro/app.py:1812
 msgid "Clockwise"
 msgstr "በሰዓት አቅጣጫ"
 
-#: src/malferma_libro/app.py:2612 src/malferma_libro/illustration_ui.py:534 src/malferma_libro/task_ui.py:219 src/malferma_libro/task_ui.py:219
+#: src/malferma_libro/app.py:2987 src/malferma_libro/converter_ui.py:566 src/malferma_libro/document_links_ui.py:254 src/malferma_libro/illustration_ui.py:539 src/malferma_libro/illustration_ui.py:539 src/malferma_libro/task_ui.py:278 src/malferma_libro/task_ui.py:278
 msgid "Close"
 msgstr "ዝጋ"
 
@@ -420,67 +496,103 @@ msgstr "ምናሌ ዝጋ፣ የእጅ እንቅስቃሴን ሰርዝ ወይም 
 msgid "Close main window"
 msgstr "ዋናውን መስኮት ዝጋ"
 
-#: src/malferma_libro/shelf_ui.py:165
+#: src/malferma_libro/shelf_ui.py:206
 msgid "Collection"
 msgstr "ስብስብ"
 
-#: src/malferma_libro/shelf_ui.py:260
+#: src/malferma_libro/shelf_ui.py:302
 msgid "Collection names, separated by commas"
 msgstr "የስብስብ ስሞችን በነጠላ ሰረዝ (,) ይለዩ"
 
-#: src/malferma_libro/library_ui.py:239 src/malferma_libro/shelf_ui.py:124 src/malferma_libro/shelf_ui.py:259
+#: src/malferma_libro/library_ui.py:496 src/malferma_libro/shelf_ui.py:160 src/malferma_libro/shelf_ui.py:301
 msgid "Collections"
 msgstr "ስብስቦች"
 
-#: src/malferma_libro/books.py:1384
+#: src/malferma_libro/books.py:1502
 msgid "Comments"
 msgstr "አስተያየቶች"
 
-#: src/malferma_libro/task_ui.py:149
+#: src/malferma_libro/task_ui.py:152 src/malferma_libro/task_ui.py:207
 msgid "Completed: {percent}%"
 msgstr "የተጠናቀቀው፦ {percent}%"
 
-#: src/malferma_libro/app.py:1049 src/malferma_libro/app.py:1050 src/malferma_libro/app.py:2583 src/malferma_libro/app.py:667 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:63
+#: src/malferma_libro/app.py:1146 src/malferma_libro/app.py:1147 src/malferma_libro/app.py:2957 src/malferma_libro/app.py:715 src/malferma_libro/outline_ui.py:48 src/malferma_libro/outline_ui.py:62 src/malferma_libro/shortcuts.py:63
 msgid "Contents"
 msgstr "ይዘቶች"
 
-#: src/malferma_libro/reader_preferences.py:101
+#: src/malferma_libro/reader_preferences.py:109
 msgid "Contents button"
 msgstr "የማውጫ አዝራር"
 
-#: src/malferma_libro/reader_preferences.py:112
+#: src/malferma_libro/reader_preferences.py:120
 msgid "Contents heading"
 msgstr "የማውጫ ርዕስ"
 
-#: src/malferma_libro/reader_preferences.py:111
+#: src/malferma_libro/reader_preferences.py:119
 msgid "Contents sidebar"
 msgstr "የማውጫ የጎን አሞሌ"
 
-#: src/malferma_libro/library_ui.py:145 src/malferma_libro/library_ui.py:79
+#: src/malferma_libro/library_ui.py:334 src/malferma_libro/library_ui.py:93
 msgid "Continue reading"
 msgstr "ንባብ ቀጥል"
 
-#: src/malferma_libro/app.py:1339 src/malferma_libro/quote_ui.py:129
+#: src/malferma_libro/app.py:1236 src/malferma_libro/reader_preferences.py:49
+msgid "Continuous scrolling"
+msgstr "ቀጣይ ማሸብለል"
+
+#: src/malferma_libro/converter_ui.py:43 src/malferma_libro/converter_ui.py:525
+msgid "Conversion is already running."
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:547
+msgid "Conversion results"
+msgstr ""
+
+#: src/malferma_libro/converter_process.py:56
+msgid "Conversion timed out. Use a smaller page range."
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:326
+msgid "Convert"
+msgstr ""
+
+#: src/malferma_libro/app.py:581 src/malferma_libro/converter_ui.py:362 src/malferma_libro/converter_ui.py:49 src/malferma_libro/converter_ui.py:532 src/malferma_libro/library_ui.py:498
+msgid "Convert to EPUB"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:65
+msgid "Converted EPUBs are added to My books. Originals are kept."
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:536
+msgid "Converted books: {count}"
+msgstr ""
+
+#: src/malferma_libro/app.py:1495 src/malferma_libro/quote_ui.py:130 src/malferma_libro/quote_ui.py:251 src/malferma_libro/quote_ui.py:395
 msgid "Copy"
 msgstr "ቅዳ"
 
-#: src/malferma_libro/region_ui.py:222
+#: src/malferma_libro/region_ui.py:488
 msgid "Copy image"
 msgstr "ምስሉን ቅዳ"
+
+#: src/malferma_libro/app.py:1503
+msgid "Copy link"
+msgstr "አገናኝ ቅዳ"
 
 #: src/malferma_libro/font_preferences.py:88
 msgid "Could not add font"
 msgstr "ቅርጸ ቁምፊውን ማከል አልተቻለም"
 
-#: src/malferma_libro/app.py:3319 src/malferma_libro/app.py:3409
+#: src/malferma_libro/app.py:3900 src/malferma_libro/app.py:3990
 msgid "Could not add the catalog"
 msgstr "ካታሎጉን ማከል አልተቻለም"
 
-#: src/malferma_libro/app.py:765
+#: src/malferma_libro/app.py:891
 msgid "Could not complete the action"
 msgstr "እርምጃውን መፈጸም አልተቻለም"
 
-#: src/malferma_libro/library_ui.py:284
+#: src/malferma_libro/library_ui.py:550
 msgid "Could not delete the book"
 msgstr "መጽሐፉን መሰረዝ አልተቻለም"
 
@@ -488,11 +600,11 @@ msgstr "መጽሐፉን መሰረዝ አልተቻለም"
 msgid "Could not determine a supported read-aloud language. Select Russian, Ukrainian, English, German, French, Spanish, Italian or Portuguese in settings."
 msgstr "የሚደገፍ የድምፅ ንባብ ቋንቋ መለየት አልተቻለም። በቅንብሮች ውስጥ ሩሲያኛ፣ ዩክሬንኛ፣ እንግሊዝኛ፣ ጀርመንኛ፣ ፈረንሳይኛ፣ ስፓንኛ፣ ጣሊያንኛ ወይም ፖርቱጋልኛ ይምረጡ።"
 
-#: src/malferma_libro/djvu.py:318
+#: src/malferma_libro/djvu.py:351 src/malferma_libro/djvu.py:358
 msgid "Could not determine the DjVu page dimensions"
 msgstr "የDjVu ገጽ ልኬቶችን መወሰን አልተቻለም"
 
-#: src/malferma_libro/pdf.py:124
+#: src/malferma_libro/pdf.py:127
 msgid "Could not determine the PDF page dimensions"
 msgstr "የPDF ገጽ ልኬቶችን መወሰን አልተቻለም"
 
@@ -500,7 +612,7 @@ msgstr "የPDF ገጽ ልኬቶችን መወሰን አልተቻለም"
 msgid "Could not download the Piper voice."
 msgstr "የPiper ድምፅን ማውረድ አልተቻለም።"
 
-#: src/malferma_libro/books.py:846
+#: src/malferma_libro/books.py:915
 msgid "Could not extract a file from the book: {name}"
 msgstr "ከመጽሐፉ ፋይል ማውጣት አልተቻለም: {name}"
 
@@ -508,7 +620,7 @@ msgstr "ከመጽሐፉ ፋይል ማውጣት አልተቻለም: {name}"
 msgid "Could not find an available filename."
 msgstr "ያልተያዘ የፋይል ስም ማግኘት አልተቻለም።"
 
-#: src/malferma_libro/app.py:2823
+#: src/malferma_libro/app.py:3324 src/malferma_libro/document_links_ui.py:308
 msgid "Could not load page {page}"
 msgstr "ገጽ {page}ን መጫን አልተቻለም"
 
@@ -520,19 +632,19 @@ msgstr "የአንባቢውን ቅርጸ ቁምፊዎች መጫን አልተቻ�
 msgid "Could not load the Piper voice."
 msgstr "የPiper ድምፅን መጫን አልተቻለም።"
 
-#: src/malferma_libro/app.py:2824
+#: src/malferma_libro/app.py:3325
 msgid "Could not load the page. Select “Retry” or choose another page."
 msgstr "ገጹን መጫን አልተቻለም። «እንደገና ሞክር»ን ይጫኑ ወይም ሌላ ገጽ ይምረጡ።"
 
-#: src/malferma_libro/djvu.py:50
+#: src/malferma_libro/djvu.py:53
 msgid "Could not open the DjVu file"
 msgstr "የDjVu ፋይሉን መክፈት አልተቻለም"
 
-#: src/malferma_libro/pdf.py:70
+#: src/malferma_libro/pdf.py:73
 msgid "Could not open the PDF file"
 msgstr "የPDF ፋይሉን መክፈት አልተቻለም"
 
-#: src/malferma_libro/app.py:283
+#: src/malferma_libro/app.py:324
 msgid "Could not open the library"
 msgstr "ቤተ መጻሕፍቱን መክፈት አልተቻለም"
 
@@ -548,15 +660,19 @@ msgstr "ፍለጋውን ማከናወን አልተቻለም።"
 msgid "Could not play the read-aloud audio."
 msgstr "የድምፅ ንባቡን ማጫወት አልተቻለም።"
 
-#: src/malferma_libro/cbz.py:364 src/malferma_libro/cbz.py:447
+#: src/malferma_libro/epub_converter.py:1010 src/malferma_libro/epub_converter.py:1030
+msgid "Could not preserve PDF illustrations. Choose image pages or disable illustration extraction."
+msgstr ""
+
+#: src/malferma_libro/cbz.py:366 src/malferma_libro/cbz.py:462
 msgid "Could not process the CBZ page image."
 msgstr "የCBZ ገጽ ምስልን ማቀናበር አልተቻለም።"
 
-#: src/malferma_libro/djvu.py:185
+#: src/malferma_libro/djvu.py:188
 msgid "Could not process the DjVu. "
 msgstr "DjVuን ማቀናበር አልተቻለም። "
 
-#: src/malferma_libro/cbz.py:53
+#: src/malferma_libro/cbz.py:55
 msgid "Could not read CBZ: the archive is damaged, unsupported, or exceeds the permitted limits."
 msgstr "CBZ ማንበብ አልተቻለም፦ ማህደሩ ተበላሽቷል፣ አይደገፍም ወይም ከተፈቀዱ ገደቦች በላይ ነው።"
 
@@ -564,15 +680,15 @@ msgstr "CBZ ማንበብ አልተቻለም፦ ማህደሩ ተበላሽቷል�
 msgid "Could not read text on pages: {count}."
 msgstr "ጽሑፋቸው ያልተነበበ ገጾች ብዛት: {count}።"
 
-#: src/malferma_libro/djvu.py:173
+#: src/malferma_libro/decoder_session.py:124 src/malferma_libro/djvu.py:176
 msgid "Could not read the DjVu: the file is damaged or has an unsupported structure"
 msgstr "DjVuን ማንበብ አልተቻለም: ፋይሉ ተበላሽቷል ወይም የማይደገፍ መዋቅር አለው"
 
-#: src/malferma_libro/pdf.py:114
+#: src/malferma_libro/pdf.py:117
 msgid "Could not read the PDF: the file is damaged or has an unsupported structure"
 msgstr "PDFን ማንበብ አልተቻለም: ፋይሉ ተበላሽቷል ወይም የማይደገፍ መዋቅር አለው"
 
-#: src/malferma_libro/books.py:1541 src/malferma_libro/markup.py:82
+#: src/malferma_libro/books.py:1660 src/malferma_libro/markup.py:82
 msgid "Could not read the book: {exc}"
 msgstr "መጽሐፉን ማንበብ አልተቻለም: {exc}"
 
@@ -584,11 +700,11 @@ msgstr "ጽሑፉን በድምፅ ማንበብ አልተቻለም: {error}"
 msgid "Could not remove font"
 msgstr "ቅርጸ ቁምፊውን ማስወገድ አልተቻለም"
 
-#: src/malferma_libro/bookmarks_ui.py:86
+#: src/malferma_libro/bookmarks_ui.py:87
 msgid "Could not remove the bookmark"
 msgstr "ዕልባቱን ማስወገድ አልተቻለም"
 
-#: src/malferma_libro/task_ui.py:212
+#: src/malferma_libro/task_ui.py:270
 msgid "Could not retrieve data. Check the connection and catalog address, then try again."
 msgstr "ውሂብ ማግኘት አልተቻለም። ግንኙነቱን እና የካታሎጉን አድራሻ ያረጋግጡ፣ ከዚያም እንደገና ይሞክሩ።"
 
@@ -596,19 +712,19 @@ msgstr "ውሂብ ማግኘት አልተቻለም። ግንኙነቱን እና �
 msgid "Could not retrieve data: {exc}"
 msgstr "ውሂብ ማግኘት አልተቻለም: {exc}"
 
-#: src/malferma_libro/app.py:2750
+#: src/malferma_libro/app.py:3206
 msgid "Could not rotate the page"
 msgstr "ገጹን ማዞር አልተቻለም"
 
-#: src/malferma_libro/cbz.py:478
+#: src/malferma_libro/cbz.py:495
 msgid "Could not save the CBZ page image."
 msgstr "የCBZ ገጽ ምስልን ማስቀመጥ አልተቻለም።"
 
-#: src/malferma_libro/djvu.py:423
+#: src/malferma_libro/djvu.py:500
 msgid "Could not save the DjVu page image"
 msgstr "የDjVu ገጽ ምስልን ማስቀመጥ አልተቻለም"
 
-#: src/malferma_libro/pdf.py:345
+#: src/malferma_libro/pdf.py:480
 msgid "Could not save the PDF page image"
 msgstr "የPDF ገጽ ምስልን ማስቀመጥ አልተቻለም"
 
@@ -616,27 +732,27 @@ msgstr "የPDF ገጽ ምስልን ማስቀመጥ አልተቻለም"
 msgid "Could not save the Piper voice."
 msgstr "የPiper ድምፅን ማስቀመጥ አልተቻለም።"
 
-#: src/malferma_libro/bookmarks_ui.py:57
+#: src/malferma_libro/bookmarks_ui.py:58
 msgid "Could not save the bookmark"
 msgstr "ዕልባቱን ማስቀመጥ አልተቻለም"
 
-#: src/malferma_libro/app.py:3447
+#: src/malferma_libro/app.py:4029
 msgid "Could not save the catalog list"
 msgstr "የካታሎጎችን ዝርዝር ማስቀመጥ አልተቻለም"
 
-#: src/malferma_libro/illustration_ui.py:530 src/malferma_libro/region_ui.py:180
+#: src/malferma_libro/illustration_ui.py:534 src/malferma_libro/region_ui.py:446
 msgid "Could not save the illustration."
 msgstr "ምስሉን ማስቀመጥ አልተቻለም።"
 
-#: src/malferma_libro/app.py:2216 src/malferma_libro/app.py:2252 src/malferma_libro/app.py:2321 src/malferma_libro/app.py:2893 src/malferma_libro/keybindings_ui.py:316 src/malferma_libro/library_ui.py:258 src/malferma_libro/shelf_ui.py:58 src/malferma_libro/stats_ui.py:61 src/malferma_libro/stats_ui.py:64
+#: src/malferma_libro/app.py:2553 src/malferma_libro/app.py:2589 src/malferma_libro/app.py:2675 src/malferma_libro/app.py:3398 src/malferma_libro/app.py:3442 src/malferma_libro/keybindings_ui.py:317 src/malferma_libro/library_ui.py:522 src/malferma_libro/scan_ui.py:106 src/malferma_libro/shelf_ui.py:65 src/malferma_libro/stats_ui.py:61 src/malferma_libro/stats_ui.py:64
 msgid "Could not save the library"
 msgstr "ቤተ መጻሕፍቱን ማስቀመጥ አልተቻለም"
 
-#: src/malferma_libro/bookmarks_ui.py:230
+#: src/malferma_libro/bookmarks_ui.py:233
 msgid "Could not save the note"
 msgstr "ማስታወሻውን ማስቀመጥ አልተቻለም"
 
-#: src/malferma_libro/app.py:3143
+#: src/malferma_libro/app.py:3723
 msgid "Could not save the reading position"
 msgstr "የንባብ ቦታውን ማስቀመጥ አልተቻለም"
 
@@ -644,7 +760,7 @@ msgstr "የንባብ ቦታውን ማስቀመጥ አልተቻለም"
 msgid "Could not start Piper."
 msgstr "Piper ማስጀመር አልተቻለም።"
 
-#: src/malferma_libro/pdf.py:104
+#: src/malferma_libro/pdf.py:107
 msgid "Could not start the PDF processor. "
 msgstr "የPDF ማቀናበሪያውን ማስጀመር አልተቻለም። "
 
@@ -652,7 +768,7 @@ msgstr "የPDF ማቀናበሪያውን ማስጀመር አልተቻለም። "
 msgid "Could not synthesize speech with Piper."
 msgstr "በPiper ንግግር ማመንጨት አልተቻለም።"
 
-#: src/malferma_libro/app.py:1577
+#: src/malferma_libro/app.py:1812
 msgid "Counterclockwise"
 msgstr "ከሰዓት አቅጣጫ በተቃራኒ"
 
@@ -668,15 +784,15 @@ msgstr "የ«{title}» መጽሐፍ ሽፋን"
 msgid "Cover unavailable"
 msgstr "የመጽሐፍ ሽፋን አይገኝም"
 
-#: src/malferma_libro/print_ui.py:204
+#: src/malferma_libro/print_ui.py:215
 msgid "Current chapter"
 msgstr "የአሁኑ ምዕራፍ"
 
-#: src/malferma_libro/app.py:1584
+#: src/malferma_libro/app.py:1819
 msgid "Current document angle"
 msgstr "የሰነዱ የአሁኑ የመዞሪያ ማዕዘን"
 
-#: src/malferma_libro/print_ui.py:202
+#: src/malferma_libro/print_ui.py:213 src/malferma_libro/scan_ui.py:164
 msgid "Current page"
 msgstr "የአሁኑ ገጽ"
 
@@ -684,11 +800,11 @@ msgstr "የአሁኑ ገጽ"
 msgid "Custom"
 msgstr "ብጁ"
 
-#: src/malferma_libro/app.py:1548
+#: src/malferma_libro/app.py:1783
 msgid "Custom fonts"
 msgstr "ብጁ ቅርጸ ቁምፊዎች"
 
-#: src/malferma_libro/reader_preferences.py:165
+#: src/malferma_libro/reader_preferences.py:178
 msgid "Custom page color"
 msgstr "ብጁ የገጽ ቀለም"
 
@@ -696,23 +812,23 @@ msgstr "ብጁ የገጽ ቀለም"
 msgid "Daily goal"
 msgstr "ዕለታዊ ግብ"
 
-#: src/malferma_libro/books.py:806 src/malferma_libro/books.py:827
+#: src/malferma_libro/books.py:858 src/malferma_libro/books.py:893
 msgid "Damaged ZIP book archive"
 msgstr "የተበላሸ የመጽሐፍ ZIP ማህደር"
 
-#: src/malferma_libro/app.py:1464
+#: src/malferma_libro/app.py:1694
 msgid "Dark"
 msgstr "ጨለማ"
 
-#: src/malferma_libro/app.py:1515
+#: src/malferma_libro/app.py:1753
 msgid "Day"
 msgstr "የቀን"
 
-#: src/malferma_libro/reader_preferences.py:108 src/malferma_libro/shortcuts.py:48
+#: src/malferma_libro/reader_preferences.py:116 src/malferma_libro/shortcuts.py:48
 msgid "Day / night mode"
 msgstr "የቀን / የሌሊት ሁነታ"
 
-#: src/malferma_libro/app.py:1266 src/malferma_libro/app.py:1274 src/malferma_libro/app.py:673
+#: src/malferma_libro/app.py:1419 src/malferma_libro/app.py:1427 src/malferma_libro/app.py:722
 msgid "Decrease text size"
 msgstr "ጽሑፍ አሳንስ"
 
@@ -720,67 +836,67 @@ msgstr "ጽሑፍ አሳንስ"
 msgid "Decrease text size or page zoom"
 msgstr "የጽሑፍ መጠንን ወይም የገጽ ማጉላትን ቀንስ"
 
-#: src/malferma_libro/keybindings_ui.py:248 src/malferma_libro/keybindings_ui.py:51
+#: src/malferma_libro/keybindings_ui.py:249 src/malferma_libro/keybindings_ui.py:51
 msgid "Default"
 msgstr "ነባሪ"
 
-#: src/malferma_libro/app.py:1268 src/malferma_libro/app.py:674
+#: src/malferma_libro/app.py:1421 src/malferma_libro/app.py:723
 msgid "Default text size"
 msgstr "ነባሪ የጽሑፍ መጠን"
 
-#: src/malferma_libro/library_ui.py:246 src/malferma_libro/library_ui.py:268 src/malferma_libro/library_ui.py:272
+#: src/malferma_libro/library_ui.py:510 src/malferma_libro/library_ui.py:533 src/malferma_libro/library_ui.py:538
 msgid "Delete book"
 msgstr "መጽሐፉን ሰርዝ"
 
-#: src/malferma_libro/library_ui.py:269
+#: src/malferma_libro/library_ui.py:534
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "የ«{title}» የቤተ መጻሕፍት ቅጂ፣ ዕልባቶቹ እና የንባብ ቦታው ይሰረዙ?"
 
-#: src/malferma_libro/app.py:1604
+#: src/malferma_libro/app.py:1842
 msgid "Detect from chapter text"
 msgstr "ከምዕራፉ ጽሑፍ ለይ"
 
-#: src/malferma_libro/app.py:1527
+#: src/malferma_libro/app.py:1766 src/malferma_libro/app.py:1801
 msgid "Dims the page colors; does not change monitor brightness."
 msgstr "የገጹን ቀለሞች ያደበዝዛል፤ የማያ ገጹን ብሩህነት አይቀይርም።"
 
-#: src/malferma_libro/keybindings_ui.py:250
+#: src/malferma_libro/keybindings_ui.py:251
 msgid "Disable"
 msgstr "አቦዝን"
 
-#: src/malferma_libro/keybindings_ui.py:232 src/malferma_libro/keybindings_ui.py:70 src/malferma_libro/reader_preferences.py:77
+#: src/malferma_libro/converter_ui.py:259 src/malferma_libro/keybindings_ui.py:233 src/malferma_libro/keybindings_ui.py:70 src/malferma_libro/reader_preferences.py:85
 msgid "Disabled"
 msgstr "ቦዝኗል"
 
-#: src/malferma_libro/djvu.py:292
+#: src/malferma_libro/djvu.py:311
 msgid "DjVu copying was not completed: the book's size changed"
 msgstr "DjVu መቅዳት አልተጠናቀቀም: የመጽሐፉ መጠን ተቀይሯል"
 
-#: src/malferma_libro/djvu.py:125
+#: src/malferma_libro/djvu.py:128
 msgid "DjVu documents with external files are not supported"
 msgstr "ውጫዊ ፋይሎች ያሏቸው የDjVu ሰነዶች አይደገፉም"
 
-#: src/malferma_libro/djvu.py:308
+#: src/malferma_libro/djvu.py:331
 msgid "DjVu page number out of range"
 msgstr "የDjVu ገጽ ቁጥር ከተፈቀደው ክልል ውጭ ነው"
 
-#: src/malferma_libro/djvu.py:169
+#: src/malferma_libro/decoder_session.py:120 src/malferma_libro/djvu.py:172
 msgid "DjVu processing timed out"
 msgstr "DjVuን ለማቀናበር የተሰጠው ጊዜ አልቋል"
 
-#: src/malferma_libro/djvu.py:386
+#: src/malferma_libro/djvu.py:442
 msgid "DjVu zoom must be a positive number"
 msgstr "የDjVu ማጉላት አዎንታዊ ቁጥር መሆን አለበት"
 
-#: src/malferma_libro/app.py:1183 src/malferma_libro/app.py:1186
+#: src/malferma_libro/app.py:1334 src/malferma_libro/app.py:1337
 msgid "Document page"
 msgstr "የሰነድ ገጽ"
 
-#: src/malferma_libro/print_ui.py:223
+#: src/malferma_libro/print_ui.py:234
 msgid "Double-sided"
 msgstr "ባለሁለት ጎን"
 
-#: src/malferma_libro/app.py:3682
+#: src/malferma_libro/app.py:4264
 msgid "Download and read"
 msgstr "አውርድና አንብብ"
 
@@ -788,11 +904,11 @@ msgstr "አውርድና አንብብ"
 msgid "Download voice"
 msgstr "ድምፅ አውርድ"
 
-#: src/malferma_libro/app.py:3684
+#: src/malferma_libro/app.py:4266
 msgid "Download {format}"
 msgstr "{format} አውርድ"
 
-#: src/malferma_libro/app.py:3826
+#: src/malferma_libro/app.py:4408
 msgid "Downloading book…"
 msgstr "መጽሐፍ በማውረድ ላይ…"
 
@@ -800,123 +916,159 @@ msgstr "መጽሐፍ በማውረድ ላይ…"
 msgid "Downloading voice: {voice}"
 msgstr "ድምፅ በማውረድ ላይ፦ {voice}"
 
-#: src/malferma_libro/app.py:1093 src/malferma_libro/app.py:2107 src/malferma_libro/app.py:2802 src/malferma_libro/app.py:2816
+#: src/malferma_libro/app.py:1240 src/malferma_libro/app.py:1242 src/malferma_libro/app.py:2445 src/malferma_libro/app.py:3298 src/malferma_libro/app.py:3314
 msgid "Drag to select a page region for a quote or OCR."
 msgstr "ለጥቅስ ወይም ለጽሑፍ መለያ የገጹን ክፍል ጎትተው ይምረጡ።"
 
-#: src/malferma_libro/books.py:974
+#: src/malferma_libro/books.py:1043
 msgid "Duplicate ID in the EPUB file manifest"
 msgstr "በEPUB የፋይል ዝርዝር ውስጥ የተደጋገመ መለያ አለ"
 
-#: src/malferma_libro/books.py:822
+#: src/malferma_libro/books.py:887
 msgid "Duplicate filenames in the book archive"
 msgstr "በመጽሐፉ ማህደር ውስጥ የተደጋገሙ የፋይል ስሞች አሉ"
 
-#: src/malferma_libro/library_ui.py:97
+#: src/malferma_libro/converter_ui.py:496
+msgid "EPUB conversion"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:623
+msgid "EPUB copy saved."
+msgstr ""
+
+#: src/malferma_libro/library_ui.py:111
 msgid "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Books are copied to the local library."
 msgstr "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. መጻሕፍት ወደ አካባቢው ቤተ መጻሕፍት ይቀዳሉ።"
 
-#: src/malferma_libro/print_ui.py:239
+#: src/malferma_libro/print_ui.py:250
 msgid "Economy mode"
 msgstr "የቁጠባ ሁነታ"
 
-#: src/malferma_libro/app.py:621
+#: src/malferma_libro/quote_ui.py:396
+msgid "Edit note and color"
+msgstr "ማስታወሻና ቀለም አርትዕ"
+
+#: src/malferma_libro/converter_office.py:244 src/malferma_libro/converter_office.py:375 src/malferma_libro/converter_office.py:492
+msgid "Embedded Office document objects are not supported."
+msgstr ""
+
+#: src/malferma_libro/app.py:670
 msgid "Enable day mode"
 msgstr "የቀን ሁነታ አንቃ"
 
-#: src/malferma_libro/app.py:621
+#: src/malferma_libro/app.py:670
 msgid "Enable night mode"
 msgstr "የሌሊት ሁነታ አንቃ"
 
-#: src/malferma_libro/books.py:825
+#: src/malferma_libro/books.py:891
 msgid "Encrypted book archives are not supported"
 msgstr "የተመሰጠሩ የመጻሕፍት ማህደሮች አይደገፉም"
 
-#: src/malferma_libro/keyboard_navigation.py:33
+#: src/malferma_libro/app.py:1152 src/malferma_libro/keyboard_navigation.py:33
 msgid "End of book"
 msgstr "የመጽሐፉ መጨረሻ"
 
-#: src/malferma_libro/keyboard_navigation.py:30 src/malferma_libro/sleep_timer.py:154 src/malferma_libro/sleep_timer.py:88
+#: src/malferma_libro/keyboard_navigation.py:30 src/malferma_libro/sleep_timer.py:155 src/malferma_libro/sleep_timer.py:88
 msgid "End of chapter or page"
 msgstr "የምዕራፉ ወይም የገጹ መጨረሻ"
 
-#: src/malferma_libro/storage.py:1110
+#: src/malferma_libro/storage.py:1164
 msgid "Enter a catalog name."
 msgstr "የካታሎጉን ስም ያስገቡ።"
 
-#: src/malferma_libro/storage.py:310
+#: src/malferma_libro/storage.py:318
 msgid "Enter the full OPDS catalog address: https://example.org/opds."
 msgstr "ሙሉውን የOPDS ካታሎግ አድራሻ ያስገቡ: https://example.org/opds."
+
+#: src/malferma_libro/scan_ui.py:164
+msgid "Even pages"
+msgstr "ጥንድ ቁጥር ገጾች"
 
 #: src/malferma_libro/speech.py:471
 msgid "Exit code {code}"
 msgstr "የመውጫ ኮድ {code}"
 
-#: src/malferma_libro/app.py:602 src/malferma_libro/app.py:661
+#: src/malferma_libro/app.py:651 src/malferma_libro/app.py:710
 msgid "Exit fullscreen mode"
 msgstr "ከሙሉ ማያ ገጽ ሁነታ ውጣ"
 
-#: src/malferma_libro/quote_ui.py:218 src/malferma_libro/quote_ui.py:232 src/malferma_libro/quote_ui.py:237
+#: src/malferma_libro/quote_ui.py:400 src/malferma_libro/quote_ui.py:554 src/malferma_libro/quote_ui.py:568 src/malferma_libro/quote_ui.py:573
 msgid "Export"
 msgstr "ወደ ውጭ ላክ"
 
-#: src/malferma_libro/reader_preferences.py:77
+#: src/malferma_libro/converter_office.py:132 src/malferma_libro/converter_office.py:488
+msgid "External Office document resources are not supported."
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:252
+msgid "Extract images and charts. Choose image pages for exact original layout."
+msgstr ""
+
+#: src/malferma_libro/reader_preferences.py:85
 msgid "Fast"
 msgstr "ፈጣን"
 
-#: src/malferma_libro/library_ui.py:222 src/malferma_libro/shelf_ui.py:170 src/malferma_libro/shelf_ui.py:91
+#: src/malferma_libro/library_ui.py:479 src/malferma_libro/shelf_ui.py:106 src/malferma_libro/shelf_ui.py:211
 msgid "Favorites"
 msgstr "ተወዳጆች"
 
-#: src/malferma_libro/app.py:3665 src/malferma_libro/task_ui.py:232
+#: src/malferma_libro/app.py:4247 src/malferma_libro/task_ui.py:291
 msgid "File format"
 msgstr "የፋይል ቅርጸት"
 
-#: src/malferma_libro/task_ui.py:208
+#: src/malferma_libro/task_ui.py:266
 msgid "File not found. Choose the book again or check whether the drive is available."
 msgstr "ፋይሉ አልተገኘም። መጽሐፉን እንደገና ይምረጡ ወይም ዲስኩ ተደራሽ መሆኑን ያረጋግጡ።"
 
-#: src/malferma_libro/library_ui.py:16 src/malferma_libro/shelf_ui.py:177 src/malferma_libro/shelf_ui.py:90
+#: src/malferma_libro/library_ui.py:23 src/malferma_libro/shelf_ui.py:105 src/malferma_libro/shelf_ui.py:218
 msgid "Finished"
 msgstr "ተነብቧል"
 
-#: src/malferma_libro/app.py:2210
+#: src/malferma_libro/app.py:2547
 msgid "Finished reading the book aloud."
 msgstr "መጽሐፉን በድምፅ ማንበብ ተጠናቋል።"
 
-#: src/malferma_libro/reader_preferences.py:86
+#: src/malferma_libro/reader_preferences.py:94
 msgid "First-line indent, px"
 msgstr "የመጀመሪያ መስመር ገባ፣ ፒክስል"
 
-#: src/malferma_libro/app.py:1081
+#: src/malferma_libro/app.py:1189
 msgid "Fit to width"
 msgstr "ከስፋቱ ጋር አስተካክል"
 
-#: src/malferma_libro/illustration_ui.py:471
+#: src/malferma_libro/illustration_ui.py:473
 msgid "Fit to window"
 msgstr "ከመስኮቱ ጋር አስማማ"
 
-#: src/malferma_libro/app.py:1081 src/malferma_libro/print_ui.py:131
+#: src/malferma_libro/app.py:1190 src/malferma_libro/print_ui.py:142
 msgid "Fit whole page"
 msgstr "ሙሉውን ገጽ አሳይ"
 
-#: src/malferma_libro/app.py:1464 src/malferma_libro/app.py:1515
+#: src/malferma_libro/app.py:1189
+msgid "Fit width"
+msgstr "በስፋት አስገጥም"
+
+#: src/malferma_libro/scan_ui.py:178
+msgid "Fold position, %"
+msgstr "የእጥፋት ቦታ፣ %"
+
+#: src/malferma_libro/app.py:1694 src/malferma_libro/app.py:1753
 msgid "Follow system"
 msgstr "የስርዓቱን ተከተል"
 
-#: src/malferma_libro/app.py:1552
+#: src/malferma_libro/app.py:1787
 msgid "Font preview"
 msgstr "የቅርጸ ቁምፊ ቅድመ ዕይታ"
 
-#: src/malferma_libro/app.py:1068 src/malferma_libro/print_ui.py:249
+#: src/malferma_libro/app.py:1168 src/malferma_libro/print_ui.py:260
 msgid "Font size"
 msgstr "የቅርጸ ቁምፊ መጠን"
 
-#: src/malferma_libro/app.py:2585 src/malferma_libro/app.py:2611
+#: src/malferma_libro/app.py:2959 src/malferma_libro/app.py:2985
 msgid "Footnote"
 msgstr "የግርጌ ማስታወሻ"
 
-#: src/malferma_libro/print_ui.py:241
+#: src/malferma_libro/print_ui.py:252
 msgid "Footnotes"
 msgstr "የግርጌ ማስታወሻዎች"
 
@@ -924,27 +1076,27 @@ msgstr "የግርጌ ማስታወሻዎች"
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "ለራስዎ ድምፅ፣ ተዛማጁ .onnx.json ፋይል በተመሳሳይ አቃፊ ውስጥ ያለውን .onnx ፋይል ይምረጡ። የአጠቃቀም ውሎችን የሚወስነው የሞዴሉ ደራሲ ነው።"
 
-#: src/malferma_libro/app.py:3399
+#: src/malferma_libro/app.py:3980
 msgid "For a local Calibre server: http://hostname:8080/opds"
 msgstr "ለአካባቢው Calibre: http://адрес:8080/opds"
 
-#: src/malferma_libro/shelf_ui.py:166
+#: src/malferma_libro/shelf_ui.py:207
 msgid "Format"
 msgstr "ቅርጸት"
 
-#: src/malferma_libro/search_ui.py:367
+#: src/malferma_libro/search_ui.py:368
 msgid "Found in the page's text: {query}"
 msgstr "በገጹ ጽሑፍ ውስጥ ተገኝቷል: {query}"
 
-#: src/malferma_libro/search_ui.py:368
+#: src/malferma_libro/search_ui.py:369
 msgid "Found: {query}"
 msgstr "ተገኝቷል: {query}"
 
-#: src/malferma_libro/reader_preferences.py:109
+#: src/malferma_libro/reader_preferences.py:117
 msgid "Fullscreen button"
 msgstr "የሙሉ ማያ ገጽ አዝራር"
 
-#: src/malferma_libro/app.py:491 src/malferma_libro/app.py:602 src/malferma_libro/app.py:662 src/malferma_libro/shortcuts.py:41
+#: src/malferma_libro/app.py:538 src/malferma_libro/app.py:651 src/malferma_libro/app.py:711 src/malferma_libro/shortcuts.py:41
 msgid "Fullscreen mode"
 msgstr "ሙሉ ማያ ገጽ ሁነታ"
 
@@ -952,23 +1104,35 @@ msgstr "ሙሉ ማያ ገጽ ሁነታ"
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "መተግበሪያውን ለማስኬድ GTK 4፣ libadwaita እና PyGObject ያስፈልጋሉ። በDebian 13 ላይ ይህን ያስኪዱ:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nመተግበሪያውን በ/usr/bin/python3 ያስጀምሩ።\nዝርዝሮች: {error}"
 
-#: src/malferma_libro/quote_ui.py:13
+#: src/malferma_libro/pagination.py:344
+msgid "Go to page"
+msgstr "ወደ ገጽ ሂድ"
+
+#: src/malferma_libro/quote_ui.py:393
+msgid "Go to quote"
+msgstr "ወደ ጥቅሱ ሂድ"
+
+#: src/malferma_libro/quote_ui.py:14
 msgid "Green"
 msgstr "አረንጓዴ"
 
-#: src/malferma_libro/print_ui.py:230
+#: src/malferma_libro/print_ui.py:241
 msgid "Header"
 msgstr "ራስጌ"
 
-#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1593
+#: src/malferma_libro/app.py:589
+msgid "Help"
+msgstr "እገዛ"
+
+#: src/malferma_libro/accessibility_ui.py:252 src/malferma_libro/app.py:1832
 msgid "High contrast"
 msgstr "ከፍተኛ የቀለም ንፅፅር"
 
-#: src/malferma_libro/app.py:1592
+#: src/malferma_libro/app.py:1831
 msgid "Hold the right mouse button and move the mouse left or right to switch between chapters or pages."
 msgstr "በምዕራፎች ወይም በገጾች መካከል ለመዘዋወር የመዳፊቱን ቀኝ አዝራር ተጭነው ይያዙና መዳፊቱን ወደ ግራ ወይም ወደ ቀኝ ያንቀሳቅሱ።"
 
-#: src/malferma_libro/reader_preferences.py:90
+#: src/malferma_libro/reader_preferences.py:98
 msgid "Hyphenate long words"
 msgstr "ረጅም ቃላትን በአገናኝ ሰረዝ ክፈል"
 
@@ -976,31 +1140,47 @@ msgstr "ረጅም ቃላትን በአገናኝ ሰረዝ ክፈል"
 msgid "Ignore diacritics"
 msgstr "የድምፅ ምልክቶችን ችላ በል"
 
-#: src/malferma_libro/illustration_ui.py:147 src/malferma_libro/illustration_ui.py:426 src/malferma_libro/illustration_ui.py:432
+#: src/malferma_libro/illustration_ui.py:147 src/malferma_libro/illustration_ui.py:428 src/malferma_libro/illustration_ui.py:434
 msgid "Illustration"
 msgstr "ሥዕል"
 
-#: src/malferma_libro/illustration_ui.py:541 src/malferma_libro/region_ui.py:187
+#: src/malferma_libro/illustration_ui.py:545 src/malferma_libro/region_ui.py:453
 msgid "Illustration saved."
 msgstr "ምስሉ ተቀምጧል።"
 
-#: src/malferma_libro/illustration_ui.py:177 src/malferma_libro/illustration_ui.py:178 src/malferma_libro/illustration_ui.py:394 src/malferma_libro/print_ui.py:66 src/malferma_libro/printing.py:242
+#: src/malferma_libro/illustration_ui.py:177 src/malferma_libro/illustration_ui.py:178 src/malferma_libro/illustration_ui.py:394 src/malferma_libro/print_ui.py:70 src/malferma_libro/print_ui.py:77 src/malferma_libro/printing.py:242
 msgid "Illustration unavailable"
 msgstr "ሥዕሉ አይገኝም"
+
+#: src/malferma_libro/books.py:1247 src/malferma_libro/books.py:1556 src/malferma_libro/epub_converter.py:757
+msgid "Illustrations not preserved: {count}"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:225
+msgid "Image pages"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:237
+msgid "Image quality"
+msgstr ""
+
+#: src/malferma_libro/epub_markup.py:982
+msgid "Image unavailable: {name}"
+msgstr ""
 
 #: src/malferma_libro/catalog_tools.py:205
 msgid "In library"
 msgstr "በቤተ መጻሕፍት ውስጥ"
 
-#: src/malferma_libro/app.py:1564
+#: src/malferma_libro/app.py:1799
 msgid "In pixels; text is centered in wide windows."
 msgstr "በፒክስል፤ በሰፊ መስኮቶች ላይ ጽሑፉ መሃል ላይ ይቀመጣል።"
 
-#: src/malferma_libro/library_ui.py:15 src/malferma_libro/shelf_ui.py:177 src/malferma_libro/shelf_ui.py:88
+#: src/malferma_libro/library_ui.py:22 src/malferma_libro/shelf_ui.py:103 src/malferma_libro/shelf_ui.py:218
 msgid "In progress"
 msgstr "በማንበብ ላይ"
 
-#: src/malferma_libro/app.py:1270 src/malferma_libro/app.py:1276 src/malferma_libro/app.py:675
+#: src/malferma_libro/app.py:1423 src/malferma_libro/app.py:1431 src/malferma_libro/app.py:724
 msgid "Increase text size"
 msgstr "ጽሑፍ አሳድግ"
 
@@ -1008,85 +1188,105 @@ msgstr "ጽሑፍ አሳድግ"
 msgid "Increase text size or page zoom"
 msgstr "የጽሑፍ መጠንን ወይም የገጽ ማጉላትን ጨምር"
 
-#: src/malferma_libro/region_ui.py:196
+#: src/malferma_libro/region_ui.py:462
 msgid "Install Tesseract and language packs for OCR."
 msgstr "ጽሑፍን ለመለየት Tesseract እና የቋንቋ ጥቅሎችን ይጫኑ።"
 
-#: src/malferma_libro/app.py:1461
+#: src/malferma_libro/epub_converter.py:826
+msgid "Install Tesseract to recognize scanned pages."
+msgstr ""
+
+#: src/malferma_libro/app.py:1688 src/malferma_libro/app.py:1691
 msgid "Interface"
 msgstr "በይነገጽ"
 
-#: src/malferma_libro/app.py:1509 src/malferma_libro/app.py:728
+#: src/malferma_libro/app.py:1739 src/malferma_libro/app.py:854
 msgid "Interface language"
 msgstr "የበይነገጽ ቋንቋ"
 
-#: src/malferma_libro/cbz.py:334 src/malferma_libro/cbz.py:433
+#: src/malferma_libro/cbz.py:336 src/malferma_libro/cbz.py:437
 msgid "Invalid CBZ page parameters."
 msgstr "የCBZ ገጽ መለኪያዎች ልክ ያልሆኑ ናቸው።"
 
-#: src/malferma_libro/djvu.py:279
+#: src/malferma_libro/djvu.py:298
 msgid "Invalid DjVu page count"
 msgstr "የDjVu ገጾች ብዛት ልክ አይደለም"
 
-#: src/malferma_libro/djvu.py:117
+#: src/malferma_libro/djvu.py:120
 msgid "Invalid DjVu page dimensions"
 msgstr "የDjVu ገጽ ልኬቶች ልክ አይደሉም"
 
-#: src/malferma_libro/djvu.py:384
+#: src/malferma_libro/djvu.py:440
 msgid "Invalid DjVu zoom"
 msgstr "የDjVu ማጉላት ልክ አይደለም"
 
-#: src/malferma_libro/pdf.py:171
+#: src/malferma_libro/epub_converter.py:120
+msgid "Invalid OCR language."
+msgstr ""
+
+#: src/malferma_libro/pdf.py:177
 msgid "Invalid PDF page count"
 msgstr "የPDF ገጾች ብዛት ልክ አይደለም"
 
-#: src/malferma_libro/pdf.py:128 src/malferma_libro/pdf.py:130
+#: src/malferma_libro/pdf.py:131 src/malferma_libro/pdf.py:133
 msgid "Invalid PDF page dimensions"
 msgstr "የPDF ገጽ ልኬቶች ልክ አይደሉም"
 
-#: src/malferma_libro/pdf.py:155
+#: src/malferma_libro/pdf.py:158
 msgid "Invalid PDF password"
 msgstr "የPDF ይለፍ ቃል ልክ አይደለም"
 
-#: src/malferma_libro/pdf.py:291
+#: src/malferma_libro/pdf.py:359
 msgid "Invalid PDF zoom"
 msgstr "የPDF ማጉላት ልክ አይደለም"
 
-#: src/malferma_libro/storage.py:352
+#: src/malferma_libro/storage.py:360
 msgid "Invalid book ID."
 msgstr "የመጽሐፉ መለያ ልክ አይደለም።"
 
-#: src/malferma_libro/storage.py:349
+#: src/malferma_libro/storage.py:357
 msgid "Invalid book entry."
 msgstr "የመጽሐፉ ግቤት ልክ አይደለም።"
 
-#: src/malferma_libro/storage.py:338
+#: src/malferma_libro/epub_converter.py:124
+msgid "Invalid book language."
+msgstr ""
+
+#: src/malferma_libro/storage.py:346
 msgid "Invalid book list."
 msgstr "የመጻሕፍት ዝርዝር ልክ አይደለም።"
 
-#: src/malferma_libro/storage.py:249 src/malferma_libro/storage.py:355 src/malferma_libro/storage.py:375 src/malferma_libro/storage.py:643 src/malferma_libro/storage.py:645 src/malferma_libro/storage.py:742
+#: src/malferma_libro/storage.py:249 src/malferma_libro/storage.py:363 src/malferma_libro/storage.py:385 src/malferma_libro/storage.py:653 src/malferma_libro/storage.py:655 src/malferma_libro/storage.py:755
 msgid "Invalid book metadata."
 msgstr "የመጽሐፉ ዲበ ውሂብ ልክ አይደለም።"
 
-#: src/malferma_libro/storage.py:357
+#: src/malferma_libro/storage.py:365
 msgid "Invalid book path."
 msgstr "የመጽሐፉ ዱካ ልክ አይደለም።"
 
-#: src/malferma_libro/storage.py:361
+#: src/malferma_libro/storage.py:369
 msgid "Invalid bookmark list."
 msgstr "የዕልባቶች ዝርዝር ልክ አይደለም።"
 
-#: src/malferma_libro/storage.py:1038 src/malferma_libro/storage.py:1074 src/malferma_libro/storage.py:365
+#: src/malferma_libro/storage.py:1090 src/malferma_libro/storage.py:1128 src/malferma_libro/storage.py:373
 msgid "Invalid bookmark."
 msgstr "ዕልባቱ ልክ አይደለም።"
 
-#: src/malferma_libro/storage.py:384
+#: src/malferma_libro/storage.py:394
 msgid "Invalid catalog list."
 msgstr "የካታሎጎች ዝርዝር ልክ አይደለም።"
 
-#: src/malferma_libro/opds.py:571 src/malferma_libro/opds.py:574 src/malferma_libro/storage.py:387
+#: src/malferma_libro/opds.py:571 src/malferma_libro/opds.py:574 src/malferma_libro/storage.py:397
 msgid "Invalid catalog."
 msgstr "ካታሎጉ ልክ አይደለም።"
+
+#: src/malferma_libro/epub_converter.py:101 src/malferma_libro/epub_converter.py:115 src/malferma_libro/epub_converter.py:694 src/malferma_libro/epub_converter.py:99
+msgid "Invalid conversion options."
+msgstr ""
+
+#: src/malferma_libro/storage.py:831
+msgid "Invalid converted EPUB metadata."
+msgstr ""
 
 #: src/malferma_libro/storage.py:133
 msgid "Invalid font size."
@@ -1096,15 +1296,15 @@ msgstr "የቅርጸ ቁምፊ መጠኑ ልክ አይደለም።"
 msgid "Invalid keyboard shortcut."
 msgstr "ልክ ያልሆነ የቁልፍ ሰሌዳ አቋራጭ።"
 
-#: src/malferma_libro/library_backup.py:49 src/malferma_libro/library_backup_ui.py:52 src/malferma_libro/storage.py:331 src/malferma_libro/storage.py:341 src/malferma_libro/storage.py:344 src/malferma_libro/storage.py:403
+#: src/malferma_libro/library_backup.py:49 src/malferma_libro/library_backup_ui.py:52 src/malferma_libro/storage.py:339 src/malferma_libro/storage.py:349 src/malferma_libro/storage.py:352 src/malferma_libro/storage.py:413
 msgid "Invalid library file."
 msgstr "የቤተ መጻሕፍቱ ፋይል ልክ አይደለም።"
 
-#: src/malferma_libro/storage.py:381
+#: src/malferma_libro/storage.py:391
 msgid "Invalid library settings."
 msgstr "የቤተ መጻሕፍቱ ቅንብሮች ልክ አይደሉም።"
 
-#: src/malferma_libro/printing.py:83
+#: src/malferma_libro/printing.py:83 src/malferma_libro/scan_ui.py:318
 msgid "Invalid margins"
 msgstr "ልክ ያልሆኑ ህዳጎች"
 
@@ -1112,11 +1312,15 @@ msgstr "ልክ ያልሆኑ ህዳጎች"
 msgid "Invalid page range"
 msgstr "ልክ ያልሆነ የገጽ ክልል"
 
-#: src/malferma_libro/books.py:865
+#: src/malferma_libro/epub_converter.py:1045
+msgid "Invalid page range."
+msgstr ""
+
+#: src/malferma_libro/books.py:934
 msgid "Invalid path in an internal EPUB link"
 msgstr "በEPUB ውስጣዊ አገናኝ ውስጥ ያለው ዱካ ልክ አይደለም"
 
-#: src/malferma_libro/books.py:820
+#: src/malferma_libro/books.py:881
 msgid "Invalid path in the book archive"
 msgstr "በመጽሐፉ ማህደር ውስጥ ያለው ዱካ ልክ አይደለም"
 
@@ -1128,31 +1332,35 @@ msgstr "የአገልጋዩ አድራሻ ልክ አይደለም።"
 msgid "January February March April May June July August September October November December"
 msgstr "ጃንዋሪ ፌብሩዋሪ ማርች ኤፕሪል ሜይ ጁን ጁላይ ኦገስት ሴፕቴምበር ኦክቶበር ኖቬምበር ዲሴምበር"
 
-#: src/malferma_libro/print_ui.py:251 src/malferma_libro/reader_preferences.py:87
+#: src/malferma_libro/print_ui.py:262 src/malferma_libro/reader_preferences.py:95
 msgid "Justify text"
 msgstr "ጽሑፍን በሁለቱም ጎን አሰልፍ"
 
-#: src/malferma_libro/app.py:1534
+#: src/malferma_libro/reader_preferences.py:138
 msgid "Keep bottom bar visible in fullscreen"
 msgstr "በሙሉ ማያ ገጽ ላይ የታችኛውን አሞሌ ሁልጊዜ አሳይ"
 
-#: src/malferma_libro/app.py:1533
+#: src/malferma_libro/reader_preferences.py:136
 msgid "Keep top bar visible in fullscreen"
 msgstr "በሙሉ ማያ ገጽ ላይ የላይኛውን አሞሌ ሁልጊዜ አሳይ"
 
-#: src/malferma_libro/app.py:542 src/malferma_libro/app.py:808 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcuts.py:44
+#: src/malferma_libro/app.py:587 src/malferma_libro/keybindings_ui.py:41 src/malferma_libro/keybindings_ui.py:48 src/malferma_libro/shortcut_help.py:20 src/malferma_libro/shortcuts.py:44
 msgid "Keyboard shortcuts"
 msgstr "የቁልፍ ሰሌዳ አቋራጮች"
 
-#: src/malferma_libro/print_ui.py:221
+#: src/malferma_libro/print_ui.py:232
 msgid "Landscape"
 msgstr "አግድም"
 
-#: src/malferma_libro/app.py:1608 src/malferma_libro/app.py:730 src/malferma_libro/app.py:731
+#: src/malferma_libro/app.py:1846 src/malferma_libro/app.py:856 src/malferma_libro/app.py:857
 msgid "Language"
 msgstr "ቋንቋ"
 
-#: src/malferma_libro/shelf_ui.py:126
+#: src/malferma_libro/scan_ui.py:171
+msgid "Left"
+msgstr "ግራ"
+
+#: src/malferma_libro/app.py:579 src/malferma_libro/shelf_ui.py:162
 msgid "Library"
 msgstr "ቤተ መጻሕፍት"
 
@@ -1160,7 +1368,7 @@ msgstr "ቤተ መጻሕፍት"
 msgid "Library backup saved."
 msgstr "የቤተ መጻሕፍት ምትኬ ተቀምጧል።"
 
-#: src/malferma_libro/library_ui.py:57 src/malferma_libro/library_ui.py:59 src/malferma_libro/library_ui.py:66 src/malferma_libro/library_ui.py:68
+#: src/malferma_libro/library_ui.py:71 src/malferma_libro/library_ui.py:73 src/malferma_libro/library_ui.py:80 src/malferma_libro/library_ui.py:82
 msgid "Library filter"
 msgstr "የቤተ መጻሕፍት ማጣሪያ"
 
@@ -1168,15 +1376,15 @@ msgstr "የቤተ መጻሕፍት ማጣሪያ"
 msgid "Library restored."
 msgstr "ቤተ መጻሕፍቱ ተመልሷል።"
 
-#: src/malferma_libro/library_ui.py:58 src/malferma_libro/library_ui.py:60
+#: src/malferma_libro/library_ui.py:72 src/malferma_libro/library_ui.py:74
 msgid "Library sort order"
 msgstr "የቤተ መጻሕፍት ቅደም ተከተል"
 
-#: src/malferma_libro/app.py:1464
+#: src/malferma_libro/app.py:1694
 msgid "Light"
 msgstr "ብርሃን"
 
-#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1562 src/malferma_libro/app.py:1595 src/malferma_libro/print_ui.py:250
+#: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1797 src/malferma_libro/print_ui.py:261
 msgid "Line spacing"
 msgstr "የመስመር ክፍተት"
 
@@ -1188,23 +1396,23 @@ msgstr "የዝርዝር እይታ"
 msgid "Listen to sample"
 msgstr "ናሙና አዳምጥ"
 
-#: src/malferma_libro/app.py:3511
+#: src/malferma_libro/app.py:4093
 msgid "Loading catalog…"
 msgstr "ካታሎግ በመጫን ላይ…"
 
-#: src/malferma_libro/app.py:2712
+#: src/malferma_libro/app.py:3138
 msgid "Loading page {page}"
 msgstr "ገጽ {page} በመጫን ላይ"
 
-#: src/malferma_libro/app.py:2713 src/malferma_libro/app.py:2830
+#: src/malferma_libro/app.py:3139 src/malferma_libro/app.py:3347 src/malferma_libro/document_links_ui.py:247
 msgid "Loading page {page}…"
 msgstr "ገጽ {page} በመጫን ላይ…"
 
-#: src/malferma_libro/app.py:1188 src/malferma_libro/print_ui.py:335
+#: src/malferma_libro/app.py:1339 src/malferma_libro/print_ui.py:346
 msgid "Loading page…"
 msgstr "ገጽ በመጫን ላይ…"
 
-#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1596
+#: src/malferma_libro/accessibility_ui.py:264 src/malferma_libro/app.py:1834
 msgid "Low vision mode"
 msgstr "ለደካማ እይታ ሁነታ"
 
@@ -1216,15 +1424,19 @@ msgstr "MOBI ለማንበብ libmobi-tools ያስፈልጋል።"
 msgid "Magnifier zoom"
 msgstr "የማጉያው ማጉላት"
 
-#: src/malferma_libro/app.py:545 src/malferma_libro/app.py:546 src/malferma_libro/shortcuts.py:26
+#: src/malferma_libro/app.py:594 src/malferma_libro/app.py:595 src/malferma_libro/shortcuts.py:26
 msgid "Main menu"
 msgstr "ዋና ምናሌ"
 
-#: src/malferma_libro/books.py:863 src/malferma_libro/books.py:886
+#: src/malferma_libro/books.py:932 src/malferma_libro/books.py:955
 msgid "Malformed internal EPUB link"
 msgstr "የተበላሸ የEPUB ውስጣዊ አገናኝ"
 
-#: src/malferma_libro/print_ui.py:224
+#: src/malferma_libro/scan_ui.py:161
+msgid "Manual"
+msgstr "በእጅ"
+
+#: src/malferma_libro/print_ui.py:235
 msgid "Margins, mm"
 msgstr "ህዳጎች፣ ሚሜ"
 
@@ -1232,31 +1444,35 @@ msgstr "ህዳጎች፣ ሚሜ"
 msgid "Matches: {count}"
 msgstr "ተዛማጆች: {count}"
 
-#: src/malferma_libro/shelf_ui.py:208
+#: src/malferma_libro/shelf_ui.py:249
 msgid "Matching books"
 msgstr "ተዛማጅ መጻሕፍት"
 
-#: src/malferma_libro/shelf_ui.py:167
+#: src/malferma_libro/shelf_ui.py:208
 msgid "Max. pages"
 msgstr "ከፍተኛ የገጽ ብዛት"
 
-#: src/malferma_libro/app.py:1563
+#: src/malferma_libro/app.py:1798
 msgid "Maximum text width"
 msgstr "ከፍተኛው የጽሑፍ ወርድ"
 
-#: src/malferma_libro/shelf_ui.py:169
+#: src/malferma_libro/converter_ui.py:298
+msgid "Metadata (single book)"
+msgstr ""
+
+#: src/malferma_libro/shelf_ui.py:210
 msgid "Min. quotes"
 msgstr "ዝቅተኛ የጥቅስ ብዛት"
 
-#: src/malferma_libro/app.py:1535
+#: src/malferma_libro/app.py:1742
 msgid "Minimize to tray when closing the window"
 msgstr "መስኮቱ ሲዘጋ ወደ ማሳወቂያ አካባቢ አሳንስ"
 
-#: src/malferma_libro/sleep_timer.py:154 src/malferma_libro/stats_ui.py:186
+#: src/malferma_libro/sleep_timer.py:155 src/malferma_libro/stats_ui.py:186
 msgid "Minutes"
 msgstr "ደቂቃዎች"
 
-#: src/malferma_libro/print_ui.py:226
+#: src/malferma_libro/print_ui.py:237
 msgid "Mirror margins"
 msgstr "ተንጸባራቂ ህዳጎች"
 
@@ -1268,73 +1484,69 @@ msgstr "ሰኞ ማክ ረቡ ሐሙ ዓር ቅዳ እሑ"
 msgid "Mode"
 msgstr "ሁነታ"
 
-#: src/malferma_libro/quote_ui.py:197
+#: src/malferma_libro/quote_ui.py:497
 msgid "More"
 msgstr "ተጨማሪ"
 
-#: src/malferma_libro/app.py:1597
+#: src/malferma_libro/app.py:1835
 msgid "Mouse gestures"
 msgstr "የመዳፊት ምልክቶች"
 
-#: src/malferma_libro/djvu.py:101
+#: src/malferma_libro/djvu.py:104
 msgid "Multi-file DjVu documents are not supported. First combine the book into one file using djvmcvt -b."
 msgstr "ባለብዙ ፋይል DjVu አይደገፍም። መጀመሪያ djvmcvt -b በመጠቀም መጽሐፉን ወደ አንድ ፋይል ያዋህዱ።"
 
-#: src/malferma_libro/app.py:3231 src/malferma_libro/app.py:3232 src/malferma_libro/app.py:3236
+#: src/malferma_libro/app.py:3811 src/malferma_libro/app.py:3812 src/malferma_libro/app.py:3816
 msgid "My OPDS catalogues"
 msgstr "የእኔ OPDS ካታሎጎች"
 
-#: src/malferma_libro/app.py:444 src/malferma_libro/app.py:466 src/malferma_libro/app.py:527 src/malferma_libro/shortcuts.py:38
+#: src/malferma_libro/app.py:495 src/malferma_libro/app.py:513 src/malferma_libro/shortcuts.py:38
 msgid "My books"
 msgstr "መጻሕፍቴ"
 
-#: src/malferma_libro/app.py:3391
+#: src/malferma_libro/app.py:3972
 msgid "My library"
 msgstr "ቤተ መጻሕፍቴ"
 
-#: src/malferma_libro/bookmarks_ui.py:101 src/malferma_libro/print_ui.py:69 src/malferma_libro/print_ui.py:80 src/malferma_libro/quote_ui.py:136 src/malferma_libro/quote_ui.py:148
+#: src/malferma_libro/bookmarks_ui.py:102 src/malferma_libro/print_ui.py:80 src/malferma_libro/print_ui.py:91 src/malferma_libro/quote_ui.py:137 src/malferma_libro/quote_ui.py:255 src/malferma_libro/quote_ui.py:288
 msgid "My quotes"
 msgstr "የእኔ ጥቅሶች"
 
-#: src/malferma_libro/shelf_ui.py:127
+#: src/malferma_libro/shelf_ui.py:163
 msgid "My shelves"
 msgstr "የእኔ መደርደሪያዎች"
 
-#: src/malferma_libro/app.py:538 src/malferma_libro/shelf_ui.py:108 src/malferma_libro/stats_ui.py:80
+#: src/malferma_libro/app.py:580 src/malferma_libro/shelf_ui.py:189 src/malferma_libro/stats_ui.py:80
 msgid "My statistics"
 msgstr "የእኔ ስታቲስቲክስ"
 
-#: src/malferma_libro/app.py:3390 src/malferma_libro/shelf_ui.py:155
+#: src/malferma_libro/app.py:3971 src/malferma_libro/shelf_ui.py:196
 msgid "Name"
 msgstr "ስም"
 
-#: src/malferma_libro/app.py:1252 src/malferma_libro/app.py:1598 src/malferma_libro/app.py:1599 src/malferma_libro/reader_preferences.py:120
+#: src/malferma_libro/app.py:1405 src/malferma_libro/app.py:1836 src/malferma_libro/app.py:1837 src/malferma_libro/reader_preferences.py:128
 msgid "Narration"
 msgstr "የድምፅ ንባብ"
 
-#: src/malferma_libro/shelf_ui.py:92
+#: src/malferma_libro/shelf_ui.py:107
 msgid "Nearly finished"
 msgstr "ሊያልቁ የተቃረቡ"
 
-#: src/malferma_libro/print_ui.py:240
+#: src/malferma_libro/print_ui.py:251
 msgid "New page per chapter"
 msgstr "ለእያንዳንዱ ምዕራፍ አዲስ ገጽ"
 
-#: src/malferma_libro/shelf_ui.py:147
+#: src/malferma_libro/shelf_ui.py:186
 msgid "New shelf"
 msgstr "አዲስ መደርደሪያ"
 
-#: src/malferma_libro/shelf_ui.py:93
+#: src/malferma_libro/shelf_ui.py:108
 msgid "New · 14 days"
 msgstr "አዲስ · 14 ቀናት"
 
-#: src/malferma_libro/app.py:1060 src/malferma_libro/app.py:3184
+#: src/malferma_libro/app.py:1159 src/malferma_libro/app.py:3764
 msgid "Next"
 msgstr "ቀጣይ"
-
-#: src/malferma_libro/app.py:1053
-msgid "Next chapter"
-msgstr "ቀጣዩ ምዕራፍ"
 
 #: src/malferma_libro/shortcuts.py:60
 msgid "Next chapter, page or spread"
@@ -1344,11 +1556,11 @@ msgstr "ቀጣዩ ምዕራፍ፣ ገጽ ወይም ጥንድ ገጾች"
 msgid "Next match"
 msgstr "ቀጣዩ ተዛማጅ"
 
-#: src/malferma_libro/print_ui.py:127 src/malferma_libro/reader_preferences.py:343
+#: src/malferma_libro/converter_ui.py:405 src/malferma_libro/print_ui.py:138
 msgid "Next page"
 msgstr "ቀጣዩ ገጽ"
 
-#: src/malferma_libro/keyboard_navigation.py:24 src/malferma_libro/keyboard_navigation.py:28
+#: src/malferma_libro/keyboard_navigation.py:28
 msgid "Next page or spread"
 msgstr "ቀጣዩ ገጽ ወይም ጥንድ ገጾች"
 
@@ -1356,19 +1568,23 @@ msgstr "ቀጣዩ ገጽ ወይም ጥንድ ገጾች"
 msgid "Next search result"
 msgstr "ቀጣዩ የፍለጋ ውጤት"
 
-#: src/malferma_libro/reader_preferences.py:342
-msgid "Next spread"
-msgstr "ቀጣዮቹ ጥንድ ገጾች"
-
-#: src/malferma_libro/app.py:1515
+#: src/malferma_libro/app.py:1753
 msgid "Night"
 msgstr "የሌሊት"
+
+#: src/malferma_libro/app.py:1233
+msgid "Night mode"
+msgstr "የሌሊት ሁነታ"
+
+#: src/malferma_libro/app.py:1226
+msgid "Night mode for this book"
+msgstr "ለዚህ መጽሐፍ የሌሊት ሁነታ"
 
 #: src/malferma_libro/outline_ui.py:63
 msgid "No book open"
 msgstr "ክፍት መጽሐፍ የለም"
 
-#: src/malferma_libro/bookmarks_ui.py:108
+#: src/malferma_libro/bookmarks_ui.py:109
 msgid "No bookmarks yet."
 msgstr "ገና ዕልባቶች የሉም።"
 
@@ -1376,59 +1592,83 @@ msgstr "ገና ዕልባቶች የሉም።"
 msgid "No catalog address was provided."
 msgstr "የካታሎጉ አድራሻ አልተገለጸም።"
 
-#: src/malferma_libro/books.py:1068
+#: src/malferma_libro/books.py:1165
 msgid "No chapters with text were found in the EPUB file"
 msgstr "EPUB ሊነበቡ የሚችሉ የጽሑፍ ምዕራፎችን አልያዘም"
 
-#: src/malferma_libro/app.py:3786 src/malferma_libro/library_ui.py:103 src/malferma_libro/quote_ui.py:214 src/malferma_libro/search_ui.py:264
+#: src/malferma_libro/converter_ui.py:450
+msgid "No matching books."
+msgstr ""
+
+#: src/malferma_libro/app.py:4368 src/malferma_libro/library_ui.py:135 src/malferma_libro/quote_ui.py:492 src/malferma_libro/search_ui.py:264
 msgid "No results found."
 msgstr "ምንም አልተገኘም።"
 
-#: src/malferma_libro/app.py:3645
+#: src/malferma_libro/app.py:4227
 msgid "No supported direct download"
 msgstr "የሚደገፍ ቀጥታ ማውረድ የለም"
 
-#: src/malferma_libro/region_ui.py:210
+#: src/malferma_libro/region_ui.py:476
 msgid "No text found"
 msgstr "ጽሑፍ አልተገኘም"
 
-#: src/malferma_libro/djvu.py:132
+#: src/malferma_libro/djvu.py:135
 msgid "No valid page directory was found in the DjVu"
 msgstr "በDjVu ውስጥ ልክ የሆነ የገጾች ማውጫ አልተገኘም"
 
-#: src/malferma_libro/library_ui.py:15 src/malferma_libro/shelf_ui.py:177 src/malferma_libro/shelf_ui.py:89
+#: src/malferma_libro/epub_converter.py:670
+msgid "Not all images survived EPUB validation."
+msgstr ""
+
+#: src/malferma_libro/library_ui.py:22 src/malferma_libro/shelf_ui.py:104 src/malferma_libro/shelf_ui.py:218
 msgid "Not started"
 msgstr "አልተጀመረም"
 
-#: src/malferma_libro/quote_ui.py:124 src/malferma_libro/region_ui.py:127
+#: src/malferma_libro/quote_ui.py:125 src/malferma_libro/quote_ui.py:213 src/malferma_libro/quote_ui.py:418 src/malferma_libro/region_ui.py:393
 msgid "Note"
 msgstr "ማስታወሻ"
 
-#: src/malferma_libro/books.py:1405
+#: src/malferma_libro/books.py:1523
 msgid "Note {number}"
 msgstr "ማስታወሻ {number}"
 
-#: src/malferma_libro/books.py:1384 src/malferma_libro/outline_ui.py:137 src/malferma_libro/outline_ui.py:82 src/malferma_libro/reader_preferences.py:114
+#: src/malferma_libro/books.py:1502 src/malferma_libro/outline_ui.py:137 src/malferma_libro/outline_ui.py:82 src/malferma_libro/reader_preferences.py:122
 msgid "Notes"
 msgstr "ማስታወሻዎች"
 
-#: src/malferma_libro/app.py:3520 src/malferma_libro/app.py:3521
+#: src/malferma_libro/epub_converter.py:1136
+msgid "OCR found no reliable text. Choose automatic or image mode."
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:269
+msgid "OCR language (optional)"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:281
+msgid "OCR requires the selected Tesseract language data."
+msgstr ""
+
+#: src/malferma_libro/app.py:4102 src/malferma_libro/app.py:4103
 msgid "OPDS catalog"
 msgstr "የOPDS ካታሎግ"
 
-#: src/malferma_libro/app.py:3393
+#: src/malferma_libro/app.py:3974
 msgid "OPDS catalog address"
 msgstr "የOPDS ካታሎግ አድራሻ"
+
+#: src/malferma_libro/scan_ui.py:164
+msgid "Odd pages"
+msgstr "ነጠላ ቁጥር ገጾች"
 
 #: src/malferma_libro/reader_preferences.py:23
 msgid "One page"
 msgstr "አንድ ገጽ"
 
-#: src/malferma_libro/app.py:3226
+#: src/malferma_libro/app.py:3806
 msgid "Online OPDS libraries"
 msgstr "የመስመር ላይ የOPDS ቤተ መጻሕፍት"
 
-#: src/malferma_libro/app.py:3178 src/malferma_libro/app.py:3462 src/malferma_libro/app.py:447 src/malferma_libro/app.py:468 src/malferma_libro/app.py:529 src/malferma_libro/shortcuts.py:40
+#: src/malferma_libro/app.py:3758 src/malferma_libro/app.py:4044 src/malferma_libro/app.py:498 src/malferma_libro/app.py:515 src/malferma_libro/shortcuts.py:40
 msgid "Online libraries"
 msgstr "የመስመር ላይ ቤተ መጻሕፍት"
 
@@ -1436,59 +1676,71 @@ msgstr "የመስመር ላይ ቤተ መጻሕፍት"
 msgid "Only HTTP and HTTPS addresses are allowed."
 msgstr "የHTTP እና HTTPS አድራሻዎች ብቻ ይፈቀዳሉ።"
 
-#: src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:370
+#: src/malferma_libro/app.py:1502 src/malferma_libro/document_links_ui.py:255 src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/library_ui.py:663
 msgid "Open"
 msgstr "ክፈት"
 
-#: src/malferma_libro/app.py:2094 src/malferma_libro/bookmarks_ui.py:41 src/malferma_libro/pdf_export.py:84 src/malferma_libro/print_ui.py:88 src/malferma_libro/sleep_timer.py:137
+#: src/malferma_libro/app.py:2432 src/malferma_libro/bookmarks_ui.py:41 src/malferma_libro/pdf_export.py:84 src/malferma_libro/print_ui.py:99 src/malferma_libro/sleep_timer.py:138
 msgid "Open a book first."
 msgstr "መጀመሪያ መጽሐፍ ይክፈቱ።"
 
-#: src/malferma_libro/app.py:1111 src/malferma_libro/app.py:2288 src/malferma_libro/library_ui.py:320
+#: src/malferma_libro/app.py:1262 src/malferma_libro/app.py:2631 src/malferma_libro/library_ui.py:586
 msgid "Open a book from the library."
 msgstr "ከቤተ መጻሕፍቱ መጽሐፍ ይክፈቱ።"
 
-#: src/malferma_libro/library_ui.py:96
+#: src/malferma_libro/library_ui.py:110
 msgid "Open a book or connect to an OPDS catalog in the “Online libraries” tab."
 msgstr "መጽሐፍ ይክፈቱ ወይም በ«የመስመር ላይ ቤተ መጻሕፍት» ትር ውስጥ ከOPDS ካታሎግ ጋር ይገናኙ።"
 
-#: src/malferma_libro/bookmarks_ui.py:127
+#: src/malferma_libro/bookmarks_ui.py:128
 msgid "Open bookmark: {chapter}. {excerpt}"
 msgstr "ዕልባት ክፈት: {chapter}. {excerpt}"
 
-#: src/malferma_libro/app.py:665 src/malferma_libro/app.py:992 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
+#: src/malferma_libro/app.py:1088 src/malferma_libro/app.py:713 src/malferma_libro/desktop.py:257 src/malferma_libro/shortcuts.py:30
 msgid "Open books"
 msgstr "መጻሕፍትን ክፈት"
 
-#: src/malferma_libro/reader_preferences.py:100
+#: src/malferma_libro/reader_preferences.py:108
 msgid "Open file button"
 msgstr "ፋይል መክፈቻ አዝራር"
 
-#: src/malferma_libro/app.py:3627 src/malferma_libro/app.py:3638
+#: src/malferma_libro/app.py:4209 src/malferma_libro/app.py:4220
 msgid "Open section"
 msgstr "ክፍል ክፈት"
 
-#: src/malferma_libro/app.py:1511
+#: src/malferma_libro/app.py:1741
 msgid "Open the last book at startup"
 msgstr "ሲጀመር የመጨረሻውን መጽሐፍ ክፈት"
 
-#: src/malferma_libro/library_ui.py:358
+#: src/malferma_libro/library_ui.py:647
 msgid "Opening book…"
 msgstr "መጽሐፍ በመክፈት ላይ…"
 
-#: src/malferma_libro/app.py:3996 src/malferma_libro/app.py:441 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
+#: src/malferma_libro/app.py:4588 src/malferma_libro/app.py:491 src/malferma_libro/font_preferences.py:68 src/malferma_libro/narration_ui.py:199
 msgid "Open…"
 msgstr "ክፈት…"
 
-#: src/malferma_libro/pdf.py:191
+#: src/malferma_libro/scan_ui.py:161
+msgid "Original"
+msgstr "ዋና"
+
+#: src/malferma_libro/converter_ui.py:266
+msgid "Other languages…"
+msgstr ""
+
+#: src/malferma_libro/pdf.py:197
 msgid "PDF copying was not completed: the book's size changed"
 msgstr "PDF መቅዳት አልተጠናቀቀም: የመጽሐፉ መጠን ተቀይሯል"
 
-#: src/malferma_libro/pdf.py:219
+#: src/malferma_libro/pdf.py:231
 msgid "PDF page number out of range"
 msgstr "የPDF ገጽ ቁጥር ከተፈቀደው ክልል ውጭ ነው"
 
-#: src/malferma_libro/pdf.py:100
+#: src/malferma_libro/epub_converter.py:1225
+msgid "PDF pages with unavailable structure: {count}. Image-page mode preserves the original appearance."
+msgstr ""
+
+#: src/malferma_libro/decoder_session.py:120 src/malferma_libro/pdf.py:103
 msgid "PDF processing timed out"
 msgstr "PDFን ለማቀናበር የተሰጠው ጊዜ አልቋል"
 
@@ -1496,27 +1748,35 @@ msgstr "PDFን ለማቀናበር የተሰጠው ጊዜ አልቋል"
 msgid "PDF saved."
 msgstr "PDF ተቀምጧል።"
 
-#: src/malferma_libro/pdf.py:293
+#: src/malferma_libro/pdf.py:361
 msgid "PDF zoom must be a positive number"
 msgstr "የPDF ማጉላት አዎንታዊ ቁጥር መሆን አለበት"
 
-#: src/malferma_libro/app.py:1566
+#: src/malferma_libro/converter_ui.py:217
+msgid "PDF, DjVu and CBZ options"
+msgstr ""
+
+#: src/malferma_libro/app.py:1791
 msgid "PDF, DjVu and CBZ retain their original fonts and colors; use zoom to change their size."
 msgstr "PDF፣ DjVu እና CBZ የመጀመሪያ ቅርጸ ቁምፊዎቻቸውንና ቀለሞቻቸውን ይጠብቃሉ፤ መጠናቸውን ለመቀየር ማጉላትን ይጠቀሙ።"
 
-#: src/malferma_libro/app.py:1530
+#: src/malferma_libro/app.py:1769
 msgid "Page background"
 msgstr "የገጽ ጀርባ"
 
-#: src/malferma_libro/app.py:1565
+#: src/malferma_libro/app.py:1800
 msgid "Page brightness, %"
 msgstr "የገጽ ብሩህነት፣ %"
 
-#: src/malferma_libro/app.py:1513
+#: src/malferma_libro/app.py:1748
 msgid "Page colors and fonts are configured separately from the interface."
 msgstr "የገጹ ቀለሞችና ቅርጸ ቁምፊዎች ከበይነገጹ በተለየ ይዋቀራሉ።"
 
-#: src/malferma_libro/reader_preferences.py:118
+#: src/malferma_libro/converter_ui.py:227
+msgid "Page conversion mode"
+msgstr ""
+
+#: src/malferma_libro/reader_preferences.py:126
 msgid "Page counter"
 msgstr "የገጽ ቆጣሪ"
 
@@ -1524,39 +1784,59 @@ msgstr "የገጽ ቆጣሪ"
 msgid "Page down"
 msgstr "አንድ ማያ ገጽ ወደ ታች"
 
-#: src/malferma_libro/app.py:1082
+#: src/malferma_libro/app.py:1186
 msgid "Page fit"
 msgstr "የገጽ ማስተካከያ"
 
-#: src/malferma_libro/reader_preferences.py:82
+#: src/malferma_libro/app.py:1750 src/malferma_libro/reader_preferences.py:32
+msgid "Page layout"
+msgstr "የገጽ አቀማመጥ"
+
+#: src/malferma_libro/scan_ui.py:163
+msgid "Page margins"
+msgstr "የገጽ ህዳጎች"
+
+#: src/malferma_libro/reader_preferences.py:90
 msgid "Page margins, px"
 msgstr "የገጽ ህዳጎች በፒክስል"
 
-#: src/malferma_libro/print_ui.py:229
+#: src/malferma_libro/print_ui.py:240
 msgid "Page numbers"
 msgstr "የገጽ ቁጥሮች"
 
-#: src/malferma_libro/print_ui.py:202
+#: src/malferma_libro/print_ui.py:213
 msgid "Page range"
 msgstr "የገጽ ክልል"
 
-#: src/malferma_libro/app.py:1575
+#: src/malferma_libro/converter_ui.py:297
+msgid "Page range (0 = last page)"
+msgstr ""
+
+#: src/malferma_libro/epub_converter.py:1574
+msgid "Page ranges are available for PDF, DjVu and CBZ."
+msgstr ""
+
+#: src/malferma_libro/app.py:1810
 msgid "Page rotation"
 msgstr "ገጽ ማዞር"
 
-#: src/malferma_libro/reader_preferences.py:107
+#: src/malferma_libro/reader_preferences.py:115
 msgid "Page rotation button"
 msgstr "የገጽ ማዞሪያ አዝራር"
 
-#: src/malferma_libro/reader_preferences.py:117
+#: src/malferma_libro/reader_preferences.py:125
 msgid "Page slider"
 msgstr "የገጽ ማንሸራተቻ"
 
-#: src/malferma_libro/app.py:1235 src/malferma_libro/app.py:1241
+#: src/malferma_libro/app.py:1391
+msgid "Page text"
+msgstr "የገጽ ጽሑፍ"
+
+#: src/malferma_libro/app.py:1385 src/malferma_libro/app.py:1392
 msgid "Page text · search and read aloud"
 msgstr "የገጽ ጽሑፍ · ፍለጋና የድምፅ ንባብ"
 
-#: src/malferma_libro/reader_preferences.py:79
+#: src/malferma_libro/reader_preferences.py:87
 msgid "Page turn animation"
 msgstr "የገጽ መገልበጫ እንቅስቃሴ"
 
@@ -1564,51 +1844,47 @@ msgstr "የገጽ መገልበጫ እንቅስቃሴ"
 msgid "Page up"
 msgstr "አንድ ማያ ገጽ ወደ ላይ"
 
-#: src/malferma_libro/app.py:1073 src/malferma_libro/app.py:1077
+#: src/malferma_libro/app.py:1209
 msgid "Page zoom, %"
 msgstr "የገጽ ማጉላት፣ %"
 
-#: src/malferma_libro/books.py:1467 src/malferma_libro/books.py:1481 src/malferma_libro/cbz.py:508 src/malferma_libro/outline_ui.py:104 src/malferma_libro/outline_ui.py:138
+#: src/malferma_libro/books.py:1586 src/malferma_libro/books.py:1600 src/malferma_libro/cbz.py:525 src/malferma_libro/epub_converter.py:1153 src/malferma_libro/outline_ui.py:104 src/malferma_libro/outline_ui.py:138
 msgid "Page {number}"
 msgstr "ገጽ {number}"
 
-#: src/malferma_libro/bookmarks_ui.py:34 src/malferma_libro/bookmarks_ui.py:52 src/malferma_libro/quote_ui.py:183 src/malferma_libro/region_ui.py:106 src/malferma_libro/sleep_timer.py:90
+#: src/malferma_libro/bookmarks_ui.py:34 src/malferma_libro/bookmarks_ui.py:52 src/malferma_libro/quote_ui.py:465 src/malferma_libro/region_ui.py:372 src/malferma_libro/sleep_timer.py:90
 msgid "Page {page}"
 msgstr "ገጽ {page}"
 
-#: src/malferma_libro/app.py:2792 src/malferma_libro/pagination.py:543 src/malferma_libro/print_ui.py:410
+#: src/malferma_libro/app.py:3278 src/malferma_libro/continuous_ui.py:280 src/malferma_libro/document_links_ui.py:236 src/malferma_libro/pagination.py:598 src/malferma_libro/print_ui.py:421
 msgid "Page {page} of {pages}"
 msgstr "ከ{pages} ገጾች ገጽ {page}"
 
-#: src/malferma_libro/app.py:3159
+#: src/malferma_libro/app.py:3739
 msgid "Page {page} of {pages}  ·  {percent}% of the book"
 msgstr "ከ{pages} ገጾች ገጽ {page}  ·  ከመጽሐፉ {percent}%"
 
-#: src/malferma_libro/outline_ui.py:84 src/malferma_libro/pagination.py:121 src/malferma_libro/pagination.py:122 src/malferma_libro/print_ui.py:201 src/malferma_libro/sleep_timer.py:154
+#: src/malferma_libro/outline_ui.py:84 src/malferma_libro/pagination.py:121 src/malferma_libro/pagination.py:122 src/malferma_libro/print_ui.py:212 src/malferma_libro/sleep_timer.py:155
 msgid "Pages"
 msgstr "ገጾች"
 
-#: src/malferma_libro/reader_preferences.py:106 src/malferma_libro/reader_preferences.py:32 src/malferma_libro/reader_preferences.py:74
+#: src/malferma_libro/reader_preferences.py:114 src/malferma_libro/reader_preferences.py:82
 msgid "Pages side by side"
 msgstr "ገጾች ጎን ለጎን"
 
-#: src/malferma_libro/pagination.py:544
+#: src/malferma_libro/pagination.py:599
 msgid "Pages {first}–{last} of {pages}"
 msgstr "ገጾች {first}–{last} ከ{pages}"
 
-#: src/malferma_libro/print_ui.py:220
+#: src/malferma_libro/print_ui.py:231
 msgid "Paper"
 msgstr "ወረቀት"
 
-#: src/malferma_libro/app.py:2139
+#: src/malferma_libro/app.py:2477
 msgid "Pause"
 msgstr "ለጊዜው አቁም"
 
-#: src/malferma_libro/auto_scroll_ui.py:67
-msgid "Pause auto-scroll"
-msgstr "ራስ-ሰር ማሸብለልን ለአፍታ አቁም"
-
-#: src/malferma_libro/shelf_ui.py:94
+#: src/malferma_libro/shelf_ui.py:109
 msgid "Paused · 30 days"
 msgstr "የቆሙ · 30 ቀናት"
 
@@ -1616,11 +1892,11 @@ msgstr "የቆሙ · 30 ቀናት"
 msgid "Pin catalogue"
 msgstr "ካታሎግ አያይዝ"
 
-#: src/malferma_libro/quote_ui.py:13
+#: src/malferma_libro/quote_ui.py:14
 msgid "Pink"
 msgstr "ሮዝ"
 
-#: src/malferma_libro/app.py:2159 src/malferma_libro/narration_ui.py:62
+#: src/malferma_libro/app.py:2497 src/malferma_libro/narration_ui.py:62
 msgid "Piper installation"
 msgstr "Piper መጫን"
 
@@ -1628,21 +1904,21 @@ msgstr "Piper መጫን"
 msgid "Piper model (*.onnx)"
 msgstr "የPiper ሞዴል (*.onnx)"
 
-#: src/malferma_libro/app.py:2159
+#: src/malferma_libro/app.py:2497
 msgid "Piper voices"
 msgstr "የPiper ድምፆች"
 
-#: src/malferma_libro/keybindings_ui.py:229 src/malferma_libro/keybindings_ui.py:242
+#: src/malferma_libro/converter_ui.py:249
+msgid "Preserve PDF illustrations"
+msgstr ""
+
+#: src/malferma_libro/keybindings_ui.py:230 src/malferma_libro/keybindings_ui.py:243
 msgid "Press the new keyboard shortcut."
 msgstr "አዲሱን የቁልፍ ሰሌዳ አቋራጭ ይጫኑ።"
 
-#: src/malferma_libro/reader_preferences.py:102
-msgid "Previous and next buttons"
-msgstr "የቀድሞና የቀጣይ አዝራሮች"
-
-#: src/malferma_libro/app.py:1052
-msgid "Previous chapter"
-msgstr "ያለፈው ምዕራፍ"
+#: src/malferma_libro/app.py:1501
+msgid "Preview link"
+msgstr "አገናኝ ቅድመ ዕይታ"
 
 #: src/malferma_libro/shortcuts.py:58
 msgid "Previous chapter, page or spread"
@@ -1652,11 +1928,11 @@ msgstr "ያለፈው ምዕራፍ፣ ገጽ ወይም ጥንድ ገጾች"
 msgid "Previous match"
 msgstr "ያለፈው ተዛማጅ"
 
-#: src/malferma_libro/print_ui.py:126 src/malferma_libro/reader_preferences.py:343
+#: src/malferma_libro/converter_ui.py:398 src/malferma_libro/print_ui.py:137
 msgid "Previous page"
 msgstr "ያለፈው ገጽ"
 
-#: src/malferma_libro/keyboard_navigation.py:23 src/malferma_libro/keyboard_navigation.py:27
+#: src/malferma_libro/keyboard_navigation.py:27
 msgid "Previous page or spread"
 msgstr "ያለፈው ገጽ ወይም ጥንድ ገጾች"
 
@@ -1664,47 +1940,43 @@ msgstr "ያለፈው ገጽ ወይም ጥንድ ገጾች"
 msgid "Previous search result"
 msgstr "ያለፈው የፍለጋ ውጤት"
 
-#: src/malferma_libro/reader_preferences.py:342
-msgid "Previous spread"
-msgstr "ያለፉት ጥንድ ገጾች"
-
-#: src/malferma_libro/app.py:1341 src/malferma_libro/app.py:1445 src/malferma_libro/app.py:537 src/malferma_libro/illustration_ui.py:457 src/malferma_libro/print_ui.py:148 src/malferma_libro/print_ui.py:92 src/malferma_libro/quote_ui.py:132 src/malferma_libro/quote_ui.py:241 src/malferma_libro/region_ui.py:226 src/malferma_libro/shortcuts.py:50
+#: src/malferma_libro/app.py:1497 src/malferma_libro/app.py:1657 src/malferma_libro/app.py:575 src/malferma_libro/illustration_ui.py:459 src/malferma_libro/print_ui.py:103 src/malferma_libro/print_ui.py:159 src/malferma_libro/quote_ui.py:133 src/malferma_libro/quote_ui.py:399 src/malferma_libro/quote_ui.py:577 src/malferma_libro/region_ui.py:492 src/malferma_libro/shortcuts.py:50
 msgid "Print"
 msgstr "አትም"
 
-#: src/malferma_libro/print_ui.py:109 src/malferma_libro/print_ui.py:350
+#: src/malferma_libro/print_ui.py:120 src/malferma_libro/print_ui.py:361
 msgid "Print preview"
 msgstr "የህትመት ቅድመ እይታ"
 
-#: src/malferma_libro/print_ui.py:57 src/malferma_libro/print_ui.py:92 src/malferma_libro/printing.py:269 src/malferma_libro/printing.py:91
+#: src/malferma_libro/print_ui.py:103 src/malferma_libro/print_ui.py:57 src/malferma_libro/printing.py:269 src/malferma_libro/printing.py:91
 msgid "Printing is not allowed for this document."
 msgstr "ይህን ሰነድ ማተም አይፈቀድም።"
 
-#: src/malferma_libro/app.py:3996
+#: src/malferma_libro/app.py:4588
 msgid "Quit application"
 msgstr "መተግበሪያውን ዝጋ"
 
-#: src/malferma_libro/shelf_ui.py:170
+#: src/malferma_libro/quote_ui.py:406 src/malferma_libro/shelf_ui.py:211
 msgid "Quote color"
 msgstr "የጥቅስ ቀለም"
 
-#: src/malferma_libro/region_ui.py:265 src/malferma_libro/shelf_ui.py:148 src/malferma_libro/shelf_ui.py:85
+#: src/malferma_libro/region_ui.py:530 src/malferma_libro/shelf_ui.py:188 src/malferma_libro/shelf_ui.py:91
 msgid "Quotes"
 msgstr "ጥቅሶች"
 
-#: src/malferma_libro/app.py:1250 src/malferma_libro/app.py:2140
+#: src/malferma_libro/app.py:1403 src/malferma_libro/app.py:2478
 msgid "Read aloud"
 msgstr "በድምፅ አንብብ"
 
-#: src/malferma_libro/shelf_ui.py:168
+#: src/malferma_libro/shelf_ui.py:209
 msgid "Read from %"
 msgstr "የተነበበ ከ %"
 
-#: src/malferma_libro/shelf_ui.py:169
+#: src/malferma_libro/shelf_ui.py:210
 msgid "Read up to %"
 msgstr "የተነበበ እስከ %"
 
-#: src/malferma_libro/app.py:451 src/malferma_libro/app.py:467 src/malferma_libro/app.py:528 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
+#: src/malferma_libro/app.py:1744 src/malferma_libro/app.py:502 src/malferma_libro/app.py:514 src/malferma_libro/shortcuts.py:27 src/malferma_libro/shortcuts.py:39
 msgid "Reading"
 msgstr "ንባብ"
 
@@ -1712,15 +1984,15 @@ msgstr "ንባብ"
 msgid "Reading area magnifier"
 msgstr "የንባብ ክፍል ማጉያ"
 
-#: src/malferma_libro/reader_preferences.py:116
+#: src/malferma_libro/reader_preferences.py:124
 msgid "Reading bottom bar"
 msgstr "የንባብ ታችኛው አሞሌ"
 
-#: src/malferma_libro/keyboard_navigation.py:37
+#: src/malferma_libro/keyboard_navigation.py:37 src/malferma_libro/reader_preferences.py:110
 msgid "Reading navigation"
 msgstr "በንባብ ጊዜ ማሰሻ"
 
-#: src/malferma_libro/reader_preferences.py:119
+#: src/malferma_libro/reader_preferences.py:127
 msgid "Reading percentage"
 msgstr "የተነበበው መቶኛ"
 
@@ -1732,7 +2004,7 @@ msgstr "ተከታታይ የንባብ ቀናት"
 msgid "Reading the MOBI book timed out."
 msgstr "የMOBI መጽሐፉን ለማንበብ የተመደበው ጊዜ አልቋል።"
 
-#: src/malferma_libro/reader_preferences.py:99
+#: src/malferma_libro/reader_preferences.py:107
 msgid "Reading toolbar"
 msgstr "የንባብ መሣሪያ አሞሌ"
 
@@ -1740,41 +2012,77 @@ msgstr "የንባብ መሣሪያ አሞሌ"
 msgid "Recent sections"
 msgstr "የቅርብ ጊዜ ክፍሎች"
 
-#: src/malferma_libro/library_ui.py:21
+#: src/malferma_libro/library_ui.py:28
 msgid "Recently added"
 msgstr "በቅርቡ የተጨመሩ"
 
-#: src/malferma_libro/library_ui.py:18
+#: src/malferma_libro/library_ui.py:25
 msgid "Recently opened"
 msgstr "በቅርቡ የተከፈቱ"
 
-#: src/malferma_libro/pagination.py:526 src/malferma_libro/pagination.py:595
+#: src/malferma_libro/epub_converter.py:841 src/malferma_libro/epub_converter.py:844
+msgid "Recognized page text is too large."
+msgstr ""
+
+#: src/malferma_libro/pagination.py:581 src/malferma_libro/pagination.py:660
 msgid "Reference pages for the whole book"
 msgstr "የመላው መጽሐፍ ማጣቀሻ ገጾች"
 
-#: src/malferma_libro/quote_ui.py:134 src/malferma_libro/region_ui.py:237
+#: src/malferma_libro/converter_ui.py:239
+msgid "Reflow document text"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:225
+msgid "Reflowable text"
+msgstr ""
+
+#: src/malferma_libro/quote_ui.py:135 src/malferma_libro/quote_ui.py:253 src/malferma_libro/region_ui.py:503
 msgid "Remove"
 msgstr "አስወግድ"
 
-#: src/malferma_libro/app.py:1540
+#: src/malferma_libro/app.py:1775
 msgid "Remove added font"
 msgstr "የተጨመረውን ቅርጸ ቁምፊ አስወግድ"
 
-#: src/malferma_libro/bookmarks_ui.py:138
+#: src/malferma_libro/bookmarks_ui.py:139
 msgid "Remove bookmark"
 msgstr "ዕልባት አስወግድ"
 
-#: src/malferma_libro/app.py:3422
+#: src/malferma_libro/app.py:4004
 msgid "Remove catalogue"
 msgstr "ካታሎግ አስወግድ"
 
-#: src/malferma_libro/app.py:3246 src/malferma_libro/app.py:3420
+#: src/malferma_libro/app.py:3827 src/malferma_libro/app.py:4001
 msgid "Remove catalogue…"
 msgstr "ካታሎግ አስወግድ…"
 
-#: src/malferma_libro/shelf_ui.py:251
+#: src/malferma_libro/converter_ui.py:106
+msgid "Remove from queue"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:245
+msgid "Remove only recurring margin labels and page numbers."
+msgstr ""
+
+#: src/malferma_libro/quote_ui.py:401 src/malferma_libro/quote_ui.py:440
+msgid "Remove quote"
+msgstr "ጥቅሱን አስወግድ"
+
+#: src/malferma_libro/quote_ui.py:437
+msgid "Remove quote?"
+msgstr "ጥቅሱን ማስወገድ?"
+
+#: src/malferma_libro/converter_ui.py:242
+msgid "Remove repeated headers and footers"
+msgstr ""
+
+#: src/malferma_libro/shelf_ui.py:292
 msgid "Remove shelf"
 msgstr "መደርደሪያውን አስወግድ"
+
+#: src/malferma_libro/scan_ui.py:332
+msgid "Reset"
+msgstr "ዳግም አስጀምር"
 
 #: src/malferma_libro/keybindings_ui.py:57
 msgid "Reset all shortcuts"
@@ -1788,19 +2096,19 @@ msgstr "የጽሑፍ መጠንን ወይም የገጽ ማጉላትን ወደ ነ
 msgid "Restore is only available in an empty library."
 msgstr "ምትኬ ማስመለስ የሚቻለው ባዶ ቤተ መጻሕፍት ውስጥ ብቻ ነው።"
 
-#: src/malferma_libro/app.py:533 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
+#: src/malferma_libro/app.py:583 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Restore library from backup"
 msgstr "ቤተ መጻሕፍትን ከምትኬ መልስ"
 
-#: src/malferma_libro/search_ui.py:365
+#: src/malferma_libro/search_ui.py:366
 msgid "Result {number} of {count}"
 msgstr "ከ{count} ውጤቶች ውጤት {number}"
 
-#: src/malferma_libro/app.py:2139
+#: src/malferma_libro/app.py:2477
 msgid "Resume"
 msgstr "ቀጥል"
 
-#: src/malferma_libro/app.py:1094 src/malferma_libro/task_ui.py:221 src/malferma_libro/task_ui.py:221
+#: src/malferma_libro/app.py:1245 src/malferma_libro/task_ui.py:280 src/malferma_libro/task_ui.py:280
 msgid "Retry"
 msgstr "እንደገና ሞክር"
 
@@ -1808,59 +2116,95 @@ msgstr "እንደገና ሞክር"
 msgid "Return to the position before searching"
 msgstr "ከፍለጋው በፊት ወደነበሩበት ቦታ ተመለስ"
 
-#: src/malferma_libro/app.py:1087 src/malferma_libro/app.py:2876
+#: src/malferma_libro/scan_ui.py:171
+msgid "Right"
+msgstr "ቀኝ"
+
+#: src/malferma_libro/scan_ui.py:180
+msgid "Right to left"
+msgstr "ከቀኝ ወደ ግራ"
+
+#: src/malferma_libro/app.py:1215 src/malferma_libro/app.py:3425
 msgid "Rotate left"
 msgstr "ወደ ግራ አዙር"
 
-#: src/malferma_libro/app.py:483
+#: src/malferma_libro/app.py:530
 msgid "Rotate page"
 msgstr "ገጹን አዙር"
 
-#: src/malferma_libro/app.py:1088 src/malferma_libro/app.py:2876
+#: src/malferma_libro/app.py:1216 src/malferma_libro/app.py:3425
 msgid "Rotate right"
 msgstr "ወደ ቀኝ አዙር"
 
-#: src/malferma_libro/bookmarks_ui.py:179 src/malferma_libro/bookmarks_ui.py:179 src/malferma_libro/illustration_ui.py:452 src/malferma_libro/illustration_ui.py:519 src/malferma_libro/keybindings_ui.py:252 src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/pdf_export.py:95 src/malferma_libro/quote_ui.py:128 src/malferma_libro/region_ui.py:238 src/malferma_libro/shelf_ui.py:253 src/malferma_libro/shelf_ui.py:270 src/malferma_libro/stats_ui.py:202
+#: src/malferma_libro/app.py:1220
+msgid "Rotation"
+msgstr "ማዞር"
+
+#: src/malferma_libro/bookmarks_ui.py:182 src/malferma_libro/bookmarks_ui.py:182 src/malferma_libro/converter_ui.py:601 src/malferma_libro/illustration_ui.py:454 src/malferma_libro/illustration_ui.py:522 src/malferma_libro/keybindings_ui.py:253 src/malferma_libro/library_backup_ui.py:32 src/malferma_libro/pdf_export.py:95 src/malferma_libro/quote_ui.py:129 src/malferma_libro/quote_ui.py:429 src/malferma_libro/region_ui.py:504 src/malferma_libro/shelf_ui.py:294 src/malferma_libro/shelf_ui.py:312 src/malferma_libro/stats_ui.py:202
 msgid "Save"
 msgstr "አስቀምጥ"
 
-#: src/malferma_libro/app.py:536 src/malferma_libro/pdf_export.py:92 src/malferma_libro/print_ui.py:144
+#: src/malferma_libro/converter_ui.py:593 src/malferma_libro/library_ui.py:501
+msgid "Save EPUB copy…"
+msgstr ""
+
+#: src/malferma_libro/app.py:576 src/malferma_libro/pdf_export.py:92 src/malferma_libro/print_ui.py:155
 msgid "Save as PDF…"
 msgstr "እንደ PDF አስቀምጥ…"
 
-#: src/malferma_libro/illustration_ui.py:453 src/malferma_libro/illustration_ui.py:517 src/malferma_libro/region_ui.py:167 src/malferma_libro/region_ui.py:188
+#: src/malferma_libro/illustration_ui.py:455 src/malferma_libro/illustration_ui.py:520 src/malferma_libro/region_ui.py:433 src/malferma_libro/region_ui.py:454
 msgid "Save illustration…"
 msgstr "ምስሉን አስቀምጥ…"
 
-#: src/malferma_libro/app.py:1104 src/malferma_libro/app.py:3192 src/malferma_libro/app.py:475 src/malferma_libro/app.py:476 src/malferma_libro/app.py:666 src/malferma_libro/shortcuts.py:32
+#: src/malferma_libro/app.py:1498 src/malferma_libro/quote_ui.py:248
+msgid "Save quote"
+msgstr "ጥቅሱን አስቀምጥ"
+
+#: src/malferma_libro/scan_ui.py:142 src/malferma_libro/scan_ui.py:20
+msgid "Scanned books"
+msgstr "የተቃኙ መጻሕፍት"
+
+#: src/malferma_libro/app.py:1225
+msgid "Screen only. Printing and export keep the original colors."
+msgstr "በማያ ገጹ ላይ ብቻ። ሲታተም ወይም ወደ ውጭ ሲላክ የመጀመሪያዎቹ ቀለሞች ይቀመጣሉ።"
+
+#: src/malferma_libro/keyboard_navigation.py:24
+msgid "Scroll down"
+msgstr "ወደ ታች ማሸብለል"
+
+#: src/malferma_libro/keyboard_navigation.py:23
+msgid "Scroll up"
+msgstr "ወደ ላይ ማሸብለል"
+
+#: src/malferma_libro/app.py:1255 src/malferma_libro/app.py:3772 src/malferma_libro/app.py:522 src/malferma_libro/app.py:523 src/malferma_libro/app.py:714 src/malferma_libro/shortcut_help.py:25 src/malferma_libro/shortcuts.py:32
 msgid "Search"
 msgstr "ፈልግ"
 
-#: src/malferma_libro/app.py:3379
+#: src/malferma_libro/app.py:3960
 msgid "Search all catalogues"
 msgstr "በሁሉም ካታሎጎች ውስጥ ፈልግ"
 
-#: src/malferma_libro/app.py:2801 src/malferma_libro/app.py:2815
+#: src/malferma_libro/app.py:3297 src/malferma_libro/app.py:3313
 msgid "Search and read aloud are available for the page's text."
 msgstr "በገጹ ጽሑፍ ውስጥ ፍለጋና የድምፅ ንባብ ይገኛሉ።"
 
-#: src/malferma_libro/app.py:3188
+#: src/malferma_libro/app.py:3768
 msgid "Search books"
 msgstr "መጻሕፍት ፈልግ"
 
-#: src/malferma_libro/reader_preferences.py:104
+#: src/malferma_libro/reader_preferences.py:112
 msgid "Search button"
 msgstr "የፍለጋ አዝራር"
 
-#: src/malferma_libro/app.py:3812 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:190
+#: src/malferma_libro/app.py:4394 src/malferma_libro/search_ui.py:121 src/malferma_libro/search_ui.py:190
 msgid "Search cancelled."
 msgstr "ፍለጋው ተሰርዟል።"
 
-#: src/malferma_libro/app.py:3379
+#: src/malferma_libro/app.py:3960
 msgid "Search one catalogue"
 msgstr "በአንድ ካታሎግ ውስጥ ፈልግ"
 
-#: src/malferma_libro/app.py:1102 src/malferma_libro/app.py:2332 src/malferma_libro/search_ui.py:45
+#: src/malferma_libro/app.py:1253 src/malferma_libro/app.py:2689 src/malferma_libro/search_ui.py:45
 msgid "Search the whole book"
 msgstr "በመላው መጽሐፍ ውስጥ ፈልግ"
 
@@ -1872,23 +2216,23 @@ msgstr "በመጽሐፉ ውስጥ ፈልግ"
 msgid "Searching the book…"
 msgstr "በመጽሐፉ ውስጥ በመፈለግ ላይ…"
 
-#: src/malferma_libro/app.py:3768
+#: src/malferma_libro/app.py:4350
 msgid "Searching…"
 msgstr "በመፈለግ ላይ…"
 
-#: src/malferma_libro/reader_preferences.py:113
+#: src/malferma_libro/reader_preferences.py:121
 msgid "Section headings"
 msgstr "የክፍል ርዕሶች"
 
-#: src/malferma_libro/books.py:1371
+#: src/malferma_libro/books.py:1489
 msgid "Section {number}"
 msgstr "ክፍል {number}"
 
-#: src/malferma_libro/app.py:3212
+#: src/malferma_libro/app.py:3792
 msgid "Sections"
 msgstr "ክፍሎች"
 
-#: src/malferma_libro/storage.py:850 src/malferma_libro/storage.py:872
+#: src/malferma_libro/storage.py:886 src/malferma_libro/storage.py:908
 msgid "Select a book file."
 msgstr "የመጽሐፍ ፋይል ይምረጡ።"
 
@@ -1896,35 +2240,47 @@ msgstr "የመጽሐፍ ፋይል ይምረጡ።"
 msgid "Select a language or voice."
 msgstr "ቋንቋ ወይም ድምፅ ይምረጡ።"
 
-#: src/malferma_libro/djvu.py:52
+#: src/malferma_libro/djvu.py:55
 msgid "Select a regular DjVu file"
 msgstr "መደበኛ የDjVu ፋይል ይምረጡ"
 
-#: src/malferma_libro/pdf.py:72
+#: src/malferma_libro/pdf.py:75
 msgid "Select a regular PDF file"
 msgstr "መደበኛ የPDF ፋይል ይምረጡ"
 
-#: src/malferma_libro/app.py:1340
+#: src/malferma_libro/app.py:1496
 msgid "Select all"
 msgstr "ሁሉንም ምረጥ"
 
-#: src/malferma_libro/quote_ui.py:93 src/malferma_libro/region_ui.py:153
+#: src/malferma_libro/app.py:1241
+msgid "Select area"
+msgstr "ቦታ ምረጥ"
+
+#: src/malferma_libro/epub_markup.py:971
+msgid "Select the original HTML or Markdown file with its illustration folder."
+msgstr ""
+
+#: src/malferma_libro/quote_ui.py:156 src/malferma_libro/quote_ui.py:94 src/malferma_libro/region_ui.py:419
 msgid "Select up to 16,000 characters"
 msgstr "እስከ 16,000 ቁምፊዎች ይምረጡ"
 
-#: src/malferma_libro/quote_ui.py:89
+#: src/malferma_libro/converter_ui.py:320 src/malferma_libro/converter_ui.py:416
+msgid "Selected books:"
+msgstr ""
+
+#: src/malferma_libro/quote_ui.py:163 src/malferma_libro/quote_ui.py:90
 msgid "Selection overlaps a quote"
 msgstr "የተመረጠው ጽሑፍ ከጥቅስ ጋር ይደራረባል"
 
-#: src/malferma_libro/app.py:1515
+#: src/malferma_libro/app.py:1753
 msgid "Sepia"
 msgstr "ሴፒያ"
 
-#: src/malferma_libro/app.py:1452 src/malferma_libro/app.py:1458 src/malferma_libro/app.py:540 src/malferma_libro/print_ui.py:228 src/malferma_libro/shortcuts.py:34
+#: src/malferma_libro/app.py:1682 src/malferma_libro/app.py:586 src/malferma_libro/print_ui.py:239 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "ቅንብሮች"
 
-#: src/malferma_libro/shelf_ui.py:95
+#: src/malferma_libro/shelf_ui.py:110
 msgid "Short · ≤ 150 pp."
 msgstr "እስከ 150 ገጾች"
 
@@ -1936,7 +2292,11 @@ msgstr "አቋራጩ አስቀድሞ ተመድቧል፦ {action}"
 msgid "Show and focus the top bar"
 msgstr "የላይኛውን አሞሌ አሳይና ትኩረቱን ወደዚያ አዛውር"
 
-#: src/malferma_libro/shelf_ui.py:84
+#: src/malferma_libro/scan_ui.py:24 src/malferma_libro/scan_ui.py:25
+msgid "Show original page"
+msgstr "ዋናውን ገጽ አሳይ"
+
+#: src/malferma_libro/shelf_ui.py:100
 msgid "Show shelves"
 msgstr "መደርደሪያዎችን አሳይ"
 
@@ -1944,51 +2304,59 @@ msgstr "መደርደሪያዎችን አሳይ"
 msgid "Showing the first {count} matches. Refine your search."
 msgstr "የመጀመሪያዎቹ {count} ተዛማጆች ታይተዋል። ፍለጋዎን ያጥሩ።"
 
-#: src/malferma_libro/reader_preferences.py:111
+#: src/malferma_libro/reader_preferences.py:119
 msgid "Sidebar width, px"
 msgstr "የጎን አሞሌ ስፋት በፒክስል"
 
-#: src/malferma_libro/app.py:539 src/malferma_libro/reader_preferences.py:121 src/malferma_libro/sleep_timer.py:143 src/malferma_libro/sleep_timer.py:43 src/malferma_libro/sleep_timer.py:61 src/malferma_libro/sleep_timer.py:91
+#: src/malferma_libro/app.py:577 src/malferma_libro/reader_preferences.py:129 src/malferma_libro/sleep_timer.py:144 src/malferma_libro/sleep_timer.py:43 src/malferma_libro/sleep_timer.py:61 src/malferma_libro/sleep_timer.py:91
 msgid "Sleep timer"
 msgstr "የእንቅልፍ ሰዓት ቆጣሪ"
 
-#: src/malferma_libro/sleep_timer.py:132
+#: src/malferma_libro/sleep_timer.py:133
 msgid "Sleep timer finished"
 msgstr "ጊዜው አልቋል"
 
-#: src/malferma_libro/reader_preferences.py:77
+#: src/malferma_libro/reader_preferences.py:85
 msgid "Slow"
 msgstr "ዝግተኛ"
 
-#: src/malferma_libro/shelf_ui.py:154
+#: src/malferma_libro/shelf_ui.py:195
 msgid "Smart shelf"
 msgstr "ብልህ መደርደሪያ"
 
-#: src/malferma_libro/shelf_ui.py:126
+#: src/malferma_libro/shelf_ui.py:162
 msgid "Smart shelves"
 msgstr "ብልህ መደርደሪያዎች"
 
-#: src/malferma_libro/reader_preferences.py:77
+#: src/malferma_libro/reader_preferences.py:85
 msgid "Smooth"
 msgstr "ለስላሳ"
 
-#: src/malferma_libro/app.py:1038
+#: src/malferma_libro/app.py:1135
 msgid "Some books could not be opened"
 msgstr "አንዳንድ መጻሕፍትን መክፈት አልተቻለም"
 
-#: src/malferma_libro/app.py:1609
+#: src/malferma_libro/app.py:1847
 msgid "Speed, %"
 msgstr "ፍጥነት፣ %"
 
-#: src/malferma_libro/auto_scroll_ui.py:24
+#: src/malferma_libro/auto_scroll_ui.py:25
 msgid "Speed, px/s"
 msgstr "ፍጥነት በፒክስል በሰከንድ"
 
-#: src/malferma_libro/auto_scroll_ui.py:35 src/malferma_libro/auto_scroll_ui.py:88
+#: src/malferma_libro/scan_ui.py:176
+msgid "Split scanned spread"
+msgstr "የተቃኘ ድርብ ገጽ ክፈል"
+
+#: src/malferma_libro/app.py:1429 src/malferma_libro/app.py:718
+msgid "Standard size"
+msgstr "መደበኛ መጠን"
+
+#: src/malferma_libro/auto_scroll_ui.py:140 src/malferma_libro/auto_scroll_ui.py:51 src/malferma_libro/auto_scroll_ui.py:52
 msgid "Start auto-scroll"
 msgstr "ራስ-ሰር ማሸብለልን ጀምር"
 
-#: src/malferma_libro/keyboard_navigation.py:31
+#: src/malferma_libro/app.py:1149 src/malferma_libro/keyboard_navigation.py:31
 msgid "Start of book"
 msgstr "የመጽሐፉ መጀመሪያ"
 
@@ -2000,11 +2368,11 @@ msgstr "የምዕራፉ ወይም የገጹ መጀመሪያ"
 msgid "Start, pause or resume narration"
 msgstr "ድምፅ አውጥቶ ማንበብን ጀምር፣ ለአፍታ አቁም ወይም ቀጥል"
 
-#: src/malferma_libro/shelf_ui.py:168
+#: src/malferma_libro/shelf_ui.py:209
 msgid "Status"
 msgstr "ሁኔታ"
 
-#: src/malferma_libro/app.py:1251 src/malferma_libro/narration_ui.py:262
+#: src/malferma_libro/app.py:1404 src/malferma_libro/auto_scroll_ui.py:140 src/malferma_libro/narration_ui.py:262
 msgid "Stop"
 msgstr "አቁም"
 
@@ -2012,35 +2380,43 @@ msgstr "አቁም"
 msgid "Stop narration"
 msgstr "ድምፅ አውጥቶ ማንበብን አቁም"
 
-#: src/malferma_libro/sleep_timer.py:201
+#: src/malferma_libro/sleep_timer.py:202
 msgid "Stops narration and auto-scroll."
 msgstr "በድምፅ ማንበብን እና ራስ ሰር ማሸብለልን ያቆማል።"
 
-#: src/malferma_libro/books.py:1512
+#: src/malferma_libro/books.py:1631
 msgid "Supported formats: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, and CBZ"
 msgstr "የሚደገፉ ቅርጸቶች: EPUB፣ FB2፣ FB2.ZIP፣ TXT፣ PDF፣ DjVu፣ HTML፣ Markdown እና CBZ"
 
-#: src/malferma_libro/books.py:829
+#: src/malferma_libro/books.py:895
 msgid "Symbolic links are not allowed in book archives"
 msgstr "በመጽሐፍ ማህደሮች ውስጥ ምልክታዊ አገናኞች አይፈቀዱም"
 
-#: src/malferma_libro/app.py:1467 src/malferma_libro/appearance.py:21
+#: src/malferma_libro/app.py:1697 src/malferma_libro/appearance.py:21
 msgid "System"
 msgstr "የስርዓቱ"
 
-#: src/malferma_libro/app.py:1549
+#: src/malferma_libro/app.py:1784
 msgid "TTF and OTF fonts are saved for this reader only."
 msgstr "የTTF እና የOTF ቅርጸ ቁምፊዎች ለዚህ አንባቢ ብቻ ይቀመጣሉ።"
 
-#: src/malferma_libro/books.py:1531
+#: src/malferma_libro/books.py:1650
 msgid "TXT files must use UTF-8 or Windows-1251 encoding"
 msgstr "TXT ፋይሎች የUTF-8 ወይም Windows-1251 ኢንኮዲንግ ሊጠቀሙ ይገባል"
 
-#: src/malferma_libro/app.py:1573
+#: src/malferma_libro/converter_ui.py:283
+msgid "Tesseract is not installed."
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:272
+msgid "Tesseract language codes"
+msgstr ""
+
+#: src/malferma_libro/app.py:1808 src/malferma_libro/scan_ui.py:182
 msgid "Text contrast, %"
 msgstr "የጽሑፍ ንፅፅር፣ %"
 
-#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1555
+#: src/malferma_libro/accessibility_ui.py:249 src/malferma_libro/app.py:1790
 msgid "Text size"
 msgstr "የጽሑፍ መጠን"
 
@@ -2048,111 +2424,127 @@ msgstr "የጽሑፍ መጠን"
 msgid "Text to read aloud must be a string."
 msgstr "በድምፅ የሚነበበው ጽሑፍ ሕብረቁምፊ መሆን አለበት።"
 
-#: src/malferma_libro/cbz.py:405
+#: src/malferma_libro/cbz.py:408
 msgid "The CBZ archive contains no supported images."
 msgstr "የCBZ ማህደሩ የሚደገፉ ምስሎችን አልያዘም።"
 
-#: src/malferma_libro/books.py:198
+#: src/malferma_libro/books.py:201
 msgid "The CBZ archive exceeds the permitted size (512 MiB)"
 msgstr "የCBZ ማህደሩ ከተፈቀደው መጠን ይበልጣል (512 MiB)"
 
-#: src/malferma_libro/djvu.py:76
+#: src/malferma_libro/djvu.py:79
 msgid "The DjVu document structure is too complex"
 msgstr "የDjVu ሰነድ መዋቅር በጣም ውስብስብ ነው"
 
-#: src/malferma_libro/djvu.py:151
+#: src/malferma_libro/djvu.py:154
 msgid "The DjVu file exceeds the 64 MiB size limit"
 msgstr "የDjVu ፋይሉ ከተፈቀደው 64 MiB መጠን በልጧል"
 
-#: src/malferma_libro/djvu.py:54
+#: src/malferma_libro/djvu.py:57
 msgid "The DjVu file is empty or exceeds the 64 MiB size limit"
 msgstr "የDjVu ፋይሉ ባዶ ነው ወይም ከተፈቀደው 64 MiB መጠን በልጧል"
 
-#: src/malferma_libro/djvu.py:64 src/malferma_libro/djvu.py:86 src/malferma_libro/djvu.py:92
+#: src/malferma_libro/djvu.py:67 src/malferma_libro/djvu.py:89 src/malferma_libro/djvu.py:95
 msgid "The DjVu file structure is damaged"
 msgstr "የDjVu ፋይል መዋቅር ተበላሽቷል"
 
-#: src/malferma_libro/djvu.py:281
+#: src/malferma_libro/djvu.py:300
 msgid "The DjVu must contain between 1 and {max_pages} pages"
 msgstr "DjVu ከ1 እስከ {max_pages} ገጾች መያዝ አለበት"
 
-#: src/malferma_libro/djvu.py:81
+#: src/malferma_libro/djvu.py:84
 msgid "The DjVu must contain no more than {max_pages} pages"
 msgstr "DjVu ከ{max_pages} በላይ ገጾች መያዝ የለበትም"
 
-#: src/malferma_libro/djvu.py:179
+#: src/malferma_libro/djvu.py:182
 msgid "The DjVu page data exceeds the size limit"
 msgstr "የDjVu ገጽ ውሂብ ከተፈቀደው መጠን በልጧል"
 
-#: src/malferma_libro/djvu.py:109 src/malferma_libro/djvu.py:114
+#: src/malferma_libro/djvu.py:112 src/malferma_libro/djvu.py:117
 msgid "The DjVu page directory is damaged"
 msgstr "የDjVu ገጾች ማውጫ ተበላሽቷል"
 
-#: src/malferma_libro/djvu.py:176
+#: src/malferma_libro/djvu.py:179
 msgid "The DjVu page image exceeds the size limit"
 msgstr "የDjVu ገጽ ምስል ከተፈቀደው መጠን በልጧል"
 
-#: src/malferma_libro/djvu.py:128
+#: src/malferma_libro/djvu.py:131
 msgid "The DjVu page structure is damaged"
 msgstr "የDjVu ገጽ መዋቅር ተበላሽቷል"
 
-#: src/malferma_libro/djvu.py:390
+#: src/malferma_libro/djvu.py:446
 msgid "The DjVu page width must be a positive integer"
 msgstr "የDjVu ገጽ ወርድ አዎንታዊ ሙሉ ቁጥር መሆን አለበት"
 
-#: src/malferma_libro/djvu.py:239
+#: src/malferma_libro/djvu.py:242
 msgid "The DjVu processor produced an invalid page image"
 msgstr "የDjVu ማቀናበሪያው ልክ ያልሆነ የገጽ ምስል ፈጥሯል"
 
-#: src/malferma_libro/books.py:1042
+#: src/malferma_libro/books.py:1139
 msgid "The EPUB chapter order refers to a missing file"
 msgstr "የEPUB ምዕራፎች ቅደም ተከተል የሌለ ፋይል ይጠቁማል"
 
-#: src/malferma_libro/books.py:958
+#: src/malferma_libro/books.py:1027
 msgid "The EPUB contains no book description"
 msgstr "EPUB የመጽሐፉን መግለጫ አልያዘም"
 
-#: src/malferma_libro/books.py:963
+#: src/malferma_libro/books.py:1032
 msgid "The EPUB is missing metadata, a file manifest, or the chapter order"
 msgstr "በEPUB ውስጥ ዲበ ውሂብ፣ የፋይሎች ዝርዝር ወይም የምዕራፎች ቅደም ተከተል የለም"
 
-#: src/malferma_libro/books.py:1429
+#: src/malferma_libro/books.py:1547
 msgid "The FB2 contains no readable text"
 msgstr "FB2 ሊነበብ የሚችል ጽሑፍ አልያዘም"
 
-#: src/malferma_libro/pdf.py:113
+#: src/malferma_libro/converter_office.py:591
+msgid "The ODT document has no text body."
+msgstr ""
+
+#: src/malferma_libro/converter_office.py:100 src/malferma_libro/converter_office.py:476
+msgid "The Office document exceeds the image limit."
+msgstr ""
+
+#: src/malferma_libro/converter_office.py:579
+msgid "The Office document exceeds the structure limit."
+msgstr ""
+
+#: src/malferma_libro/converter_office.py:607
+msgid "The Office document has no readable content."
+msgstr ""
+
+#: src/malferma_libro/pdf.py:116
 msgid "The PDF author has disabled text extraction for this document"
 msgstr "የPDF ደራሲው ከዚህ ሰነድ ጽሑፍ ማውጣትን ከልክሏል"
 
-#: src/malferma_libro/pdf.py:74
+#: src/malferma_libro/pdf.py:77
 msgid "The PDF file is empty or exceeds the 64 MiB size limit"
 msgstr "የPDF ፋይሉ ባዶ ነው ወይም ከተፈቀደው 64 MiB መጠን በልጧል"
 
-#: src/malferma_libro/pdf.py:110
+#: src/malferma_libro/pdf.py:113
 msgid "The PDF is password protected. Open an unencrypted copy of the book."
 msgstr "PDF በይለፍ ቃል የተጠበቀ ነው። ያልተመሰጠረ የመጽሐፉን ቅጂ ይክፈቱ።"
 
-#: src/malferma_libro/pdf.py:173
+#: src/malferma_libro/pdf.py:179
 msgid "The PDF must contain between 1 and {max_pages} pages"
 msgstr "PDF ከ1 እስከ {max_pages} ገጾች መያዝ አለበት"
 
-#: src/malferma_libro/pdf.py:116
+#: src/malferma_libro/pdf.py:119
 msgid "The PDF page data exceeds the size limit"
 msgstr "የPDF ገጽ ውሂብ ከተፈቀደው መጠን በልጧል"
 
-#: src/malferma_libro/pdf.py:340
+#: src/malferma_libro/pdf.py:475
 msgid "The PDF page image exceeds the size limit"
 msgstr "የPDF ገጽ ምስል ከተፈቀደው መጠን በልጧል"
 
-#: src/malferma_libro/pdf.py:297
+#: src/malferma_libro/pdf.py:365
 msgid "The PDF page width must be a positive integer"
 msgstr "የPDF ገጽ ወርድ አዎንታዊ ሙሉ ቁጥር መሆን አለበት"
 
-#: src/malferma_libro/pdf.py:329
+#: src/malferma_libro/pdf.py:464
 msgid "The PDF processor did not produce a page image"
 msgstr "የPDF ማቀናበሪያው የገጽ ምስል አልፈጠረም"
 
-#: src/malferma_libro/pdf.py:333
+#: src/malferma_libro/decoder_session.py:123 src/malferma_libro/pdf.py:436 src/malferma_libro/pdf.py:441 src/malferma_libro/pdf.py:468
 msgid "The PDF processor produced an invalid image"
 msgstr "የPDF ማቀናበሪያው ልክ ያልሆነ ምስል ፈጥሯል"
 
@@ -2160,7 +2552,7 @@ msgstr "የPDF ማቀናበሪያው ልክ ያልሆነ ምስል ፈጥሯል"
 msgid "The Piper voice files failed verification."
 msgstr "የPiper ድምፅ ፋይሎች የማረጋገጫ ፍተሻውን አላለፉም።"
 
-#: src/malferma_libro/books.py:1533
+#: src/malferma_libro/books.py:1652
 msgid "The TXT file contains binary data"
 msgstr "የTXT ፋይሉ ሁለትዮሽ ውሂብ ይዟል"
 
@@ -2168,7 +2560,7 @@ msgstr "የTXT ፋይሉ ሁለትዮሽ ውሂብ ይዟል"
 msgid "The address contains invalid characters."
 msgstr "አድራሻው ያልተፈቀዱ ቁምፊዎችን ይዟል።"
 
-#: src/malferma_libro/books.py:1522 src/malferma_libro/books.py:199 src/malferma_libro/markup.py:75 src/malferma_libro/markup.py:79
+#: src/malferma_libro/books.py:1641 src/malferma_libro/books.py:202 src/malferma_libro/markup.py:75 src/malferma_libro/markup.py:79
 msgid "The book exceeds the size limit (64 MiB)"
 msgstr "መጽሐፉ ከተፈቀደው መጠን (64 MiB) በልጧል"
 
@@ -2176,35 +2568,35 @@ msgstr "መጽሐፉ ከተፈቀደው መጠን (64 MiB) በልጧል"
 msgid "The book exceeds the size limit."
 msgstr "መጽሐፉ ከተፈቀደው መጠን በልጧል።"
 
-#: src/malferma_libro/library_ui.py:367
+#: src/malferma_libro/library_ui.py:659
 msgid "The book is already in the library"
 msgstr "መጽሐፉ አስቀድሞ በቤተ መጻሕፍት ውስጥ አለ"
 
-#: src/malferma_libro/books.py:841
+#: src/malferma_libro/books.py:910
 msgid "The book is missing a file: {name}"
 msgstr "በመጽሐፉ ውስጥ ፋይል ይጎድላል: {name}"
 
-#: src/malferma_libro/app.py:3879 src/malferma_libro/app.py:972
+#: src/malferma_libro/app.py:1068 src/malferma_libro/app.py:4461
 msgid "The book is ready to read in your library."
 msgstr "መጽሐፉ በቤተ መጻሕፍትዎ ለማንበብ ዝግጁ ነው።"
 
-#: src/malferma_libro/storage.py:504 src/malferma_libro/storage.py:524
+#: src/malferma_libro/storage.py:514 src/malferma_libro/storage.py:534
 msgid "The book list and settings were restored from the latest backup."
 msgstr "የመጻሕፍት ዝርዝሩና ቅንብሮቹ ከመጨረሻው ምትኬ ተመልሰዋል።"
 
-#: src/malferma_libro/books.py:1021 src/malferma_libro/books.py:1330 src/malferma_libro/markup.py:122 src/malferma_libro/markup.py:251 src/malferma_libro/markup.py:580 src/malferma_libro/markup.py:657 src/malferma_libro/printing.py:160
+#: src/malferma_libro/books.py:1117 src/malferma_libro/books.py:1445 src/malferma_libro/epub_converter.py:1152 src/malferma_libro/epub_converter.py:690 src/malferma_libro/markup.py:122 src/malferma_libro/markup.py:251 src/malferma_libro/markup.py:580 src/malferma_libro/markup.py:657 src/malferma_libro/printing.py:160
 msgid "The book text exceeds the size limit"
 msgstr "የመጽሐፉ ጽሑፍ ከተፈቀደው መጠን በልጧል"
 
-#: src/malferma_libro/library_ui.py:368
+#: src/malferma_libro/library_ui.py:660
 msgid "The book “{title}” has already been added. Your saved bookmarks and reading position will be used."
 msgstr "«{title}» መጽሐፍ አስቀድሞ ተጨምሯል። የተቀመጡ ዕልባቶችና የንባብ ቦታ ጥቅም ላይ ይውላሉ።"
 
-#: src/malferma_libro/bookmarks_ui.py:64
+#: src/malferma_libro/bookmarks_ui.py:65
 msgid "The bookmark is no longer available."
 msgstr "ዕልባቱ ከእንግዲህ አይገኝም።"
 
-#: src/malferma_libro/storage.py:325
+#: src/malferma_libro/storage.py:333
 msgid "The catalog address must begin with http:// or https:// and contain no password."
 msgstr "የካታሎጉ አድራሻ በhttp:// ወይም https:// መጀመር አለበት፤ የይለፍ ቃልም መያዝ የለበትም።"
 
@@ -2220,23 +2612,47 @@ msgstr "ካታሎጉ ተጨማሪ የፍለጋ መለኪያዎችን ይፈል�
 msgid "The chunk size must be positive."
 msgstr "የቁራጩ መጠን አዎንታዊ መሆን አለበት።"
 
+#: src/malferma_libro/converter_process.py:100 src/malferma_libro/converter_process.py:95 src/malferma_libro/converter_process.py:97
+msgid "The conversion process could not finish."
+msgstr ""
+
+#: src/malferma_libro/storage.py:926
+msgid "The converted EPUB changed before import."
+msgstr ""
+
+#: src/malferma_libro/epub_converter.py:1330 src/malferma_libro/epub_converter.py:1366 src/malferma_libro/epub_converter.py:1377 src/malferma_libro/epub_converter.py:1383 src/malferma_libro/epub_converter.py:1403 src/malferma_libro/epub_converter.py:1412 src/malferma_libro/epub_converter.py:1418 src/malferma_libro/epub_converter.py:1424
+msgid "The converted EPUB contains active or remote content."
+msgstr ""
+
+#: src/malferma_libro/epub_converter.py:1307 src/malferma_libro/epub_converter.py:1314 src/malferma_libro/epub_converter.py:663
+msgid "The converted EPUB contains no readable chapters."
+msgstr ""
+
+#: src/malferma_libro/epub_converter.py:1146 src/malferma_libro/epub_converter.py:1342 src/malferma_libro/epub_converter.py:287
+msgid "The converted EPUB exceeds the image limit. Use a smaller page range or lower image quality."
+msgstr ""
+
+#: src/malferma_libro/epub_converter.py:241 src/malferma_libro/epub_converter.py:654
+msgid "The converted EPUB exceeds the reader's archive limits."
+msgstr ""
+
 #: src/malferma_libro/markup.py:484
 msgid "The file contains no readable text."
 msgstr "ፋይሉ ሊነበብ የሚችል ጽሑፍ አልያዘም።"
 
-#: src/malferma_libro/djvu.py:61
+#: src/malferma_libro/djvu.py:64
 msgid "The file is not a DjVu document"
 msgstr "ፋይሉ የDjVu ሰነድ አይደለም"
 
-#: src/malferma_libro/books.py:1276
+#: src/malferma_libro/books.py:1389
 msgid "The file is not an FB2 book"
 msgstr "ፋይሉ የFB2 መጽሐፍ አይደለም"
 
-#: src/malferma_libro/storage.py:501 src/malferma_libro/storage.py:516
+#: src/malferma_libro/storage.py:511 src/malferma_libro/storage.py:526
 msgid "The library file is damaged. The original file was preserved: {preserved}"
 msgstr "የቤተ መጻሕፍቱ ፋይል ተበላሽቷል። የመጀመሪያው ፋይል ተጠብቋል: {preserved}"
 
-#: src/malferma_libro/storage.py:334
+#: src/malferma_libro/storage.py:342
 msgid "The library was created with a newer version of the application. Please update the application."
 msgstr "ቤተ መጻሕፍቱ በአዲስ የመተግበሪያው ስሪት ተፈጥሯል። መተግበሪያውን ያዘምኑ።"
 
@@ -2244,11 +2660,11 @@ msgstr "ቤተ መጻሕፍቱ በአዲስ የመተግበሪያው ስሪት �
 msgid "The markup file contains binary data."
 msgstr "የማርክአፕ ፋይሉ ሁለትዮሽ ውሂብ ይዟል።"
 
-#: src/malferma_libro/books.py:495 src/malferma_libro/markup.py:44
+#: src/malferma_libro/books.py:517 src/malferma_libro/epub_markup.py:183 src/malferma_libro/markup.py:44
 msgid "The markup file is too complex."
 msgstr "የማርክአፕ ፋይሉ እጅግ ውስብስብ ነው።"
 
-#: src/malferma_libro/bookmarks_ui.py:225
+#: src/malferma_libro/bookmarks_ui.py:228
 msgid "The note is too long: maximum {limit} characters."
 msgstr "ማስታወሻው በጣም ረጅም ነው፤ እስከ {limit} ቁምፊዎች ብቻ ይፈቀዳሉ።"
 
@@ -2256,11 +2672,15 @@ msgstr "ማስታወሻው በጣም ረጅም ነው፤ እስከ {limit} ቁ�
 msgid "The position in the book must be a nonnegative integer."
 msgstr "በመጽሐፉ ውስጥ ያለው ቦታ አሉታዊ ያልሆነ ሙሉ ቁጥር መሆን አለበት።"
 
-#: src/malferma_libro/app.py:1550
+#: src/malferma_libro/converter_ui.py:130
+msgid "The queue is empty. Add books or files."
+msgstr ""
+
+#: src/malferma_libro/app.py:1785
 msgid "The quick brown fox jumps over the lazy dog."
 msgstr "ፈጣኑ ቡናማ ቀበሮ ሰነፉን ውሻ ዘሎ ያልፋል።"
 
-#: src/malferma_libro/storage.py:410
+#: src/malferma_libro/storage.py:420
 msgid "The read-aloud language “{language}” is no longer supported. Automatic language detection has been selected."
 msgstr "የድምፅ ንባብ ቋንቋ «{language}» ከእንግዲህ አይደገፍም። ራስ-ሰር የቋንቋ መለየት ተመርጧል።"
 
@@ -2292,19 +2712,27 @@ msgstr "አገልጋዩ የማይደገፍ ዓይነት ፋይል መልሷል�
 msgid "The server sent an incomplete file."
 msgstr "አገልጋዩ ያልተሟላ ፋይል ልኳል።"
 
-#: src/malferma_libro/books.py:1453 src/malferma_libro/books.py:1517 src/malferma_libro/mobi.py:39
+#: src/malferma_libro/epub_converter.py:1450
+msgid "The source book changed during conversion."
+msgstr ""
+
+#: src/malferma_libro/converter_batch.py:133 src/malferma_libro/converter_batch.py:139 src/malferma_libro/epub_converter.py:1436 src/malferma_libro/epub_converter.py:1442 src/malferma_libro/epub_converter.py:1637
+msgid "The source book is empty or too large."
+msgstr ""
+
+#: src/malferma_libro/books.py:1572 src/malferma_libro/books.py:1636 src/malferma_libro/mobi.py:39
 msgid "The specified path is not a file"
 msgstr "የተገለጸው ዱካ ፋይል አይደለም"
 
-#: src/malferma_libro/books.py:1536
+#: src/malferma_libro/books.py:1655
 msgid "The text file is empty"
 msgstr "የጽሑፍ ፋይሉ ባዶ ነው"
 
-#: src/malferma_libro/books.py:834
+#: src/malferma_libro/books.py:900
 msgid "The uncompressed book exceeds the size limit"
 msgstr "ያልታመቀው የመጽሐፉ መጠን ከተፈቀደው ወሰን በልጧል"
 
-#: src/malferma_libro/app.py:3531
+#: src/malferma_libro/app.py:4113
 msgid "There are no books in this section."
 msgstr "በዚህ ክፍል ውስጥ መጻሕፍት የሉም።"
 
@@ -2316,7 +2744,7 @@ msgstr "ይህ የMOBI መጽሐፍ በDRM የተጠበቀ ነው።"
 msgid "This book format is not supported."
 msgstr "ይህ የመጽሐፍ ቅርጸት አይደገፍም።"
 
-#: src/malferma_libro/storage.py:1113
+#: src/malferma_libro/storage.py:1167
 msgid "This catalog has already been added."
 msgstr "ይህ ካታሎግ አስቀድሞ ታክሏል።"
 
@@ -2344,11 +2772,15 @@ msgstr "በዚህ ሳምንት"
 msgid "This year"
 msgstr "በዚህ ዓመት"
 
-#: src/malferma_libro/shelf_ui.py:166
+#: src/malferma_libro/converter_ui.py:302
+msgid "Title"
+msgstr ""
+
+#: src/malferma_libro/shelf_ui.py:207
 msgid "Title contains"
 msgstr "ርዕሱ የያዘው"
 
-#: src/malferma_libro/library_ui.py:50
+#: src/malferma_libro/converter_ui.py:382 src/malferma_libro/library_ui.py:64
 msgid "Title or author"
 msgstr "ርዕስ ወይም ደራሲ"
 
@@ -2356,7 +2788,7 @@ msgstr "ርዕስ ወይም ደራሲ"
 msgid "To play the read-aloud audio, install paplay or aplay."
 msgstr "የድምፅ ንባቡን ለማጫወት paplay ወይም aplay ይጫኑ።"
 
-#: src/malferma_libro/djvu.py:38
+#: src/malferma_libro/djvu.py:41
 msgid "To read DjVu, install the djvulibre-bin package: sudo apt install djvulibre-bin."
 msgstr "DjVu ለማንበብ የdjvulibre-bin ጥቅልን ይጫኑ: sudo apt install djvulibre-bin."
 
@@ -2364,7 +2796,7 @@ msgstr "DjVu ለማንበብ የdjvulibre-bin ጥቅልን ይጫኑ: sudo apt i
 msgid "To read Markdown, install the python3-markdown-it package."
 msgstr "Markdown ለማንበብ የpython3-markdown-it ጥቅል ይጫኑ።"
 
-#: src/malferma_libro/pdf.py:47
+#: src/malferma_libro/pdf.py:50
 msgid "To read PDF, install the poppler-utils package: sudo apt install poppler-utils."
 msgstr "PDF ለማንበብ የpoppler-utils ጥቅልን ይጫኑ: sudo apt install poppler-utils."
 
@@ -2376,23 +2808,35 @@ msgstr "በድምፅ ለማንበብ፣ በተጠቃሚ መመሪያው ውስ�
 msgid "Today"
 msgstr "ዛሬ"
 
-#: src/malferma_libro/books.py:811
+#: src/malferma_libro/books.py:864
 msgid "Too many files in the book archive"
 msgstr "በመጽሐፉ ማህደር ውስጥ በጣም ብዙ ፋይሎች አሉ"
 
-#: src/malferma_libro/app.py:1579
+#: src/malferma_libro/epub_converter.py:266
+msgid "Too many images for one EPUB. Convert a smaller selection."
+msgstr ""
+
+#: src/malferma_libro/scan_ui.py:320
+msgid "Too many individual page settings"
+msgstr "በጣም ብዙ የተናጠል ገጽ ቅንብሮች"
+
+#: src/malferma_libro/app.py:1814
 msgid "Toolbar rotation direction"
 msgstr "በመሣሪያ አሞሌው አዝራር የማዞሪያ አቅጣጫ"
 
-#: src/malferma_libro/reader_preferences.py:99
+#: src/malferma_libro/scan_ui.py:171
+msgid "Top"
+msgstr "ላይ"
+
+#: src/malferma_libro/reader_preferences.py:107
 msgid "Top bar height, px"
 msgstr "የላይኛው አሞሌ ቁመት በፒክስል"
 
-#: src/malferma_libro/task_ui.py:234
+#: src/malferma_libro/task_ui.py:293
 msgid "Try another format"
 msgstr "ሌላ ቅርጸት ይሞክሩ"
 
-#: src/malferma_libro/app.py:2104
+#: src/malferma_libro/app.py:2442 src/malferma_libro/auto_scroll_ui.py:103
 msgid "Try loading the page again."
 msgstr "ገጹን እንደገና ለመጫን ይሞክሩ።"
 
@@ -2400,11 +2844,15 @@ msgstr "ገጹን እንደገና ለመጫን ይሞክሩ።"
 msgid "Two pages"
 msgstr "ሁለት ገጾች"
 
-#: src/malferma_libro/library_ui.py:207
+#: src/malferma_libro/app.py:1749
+msgid "Typography"
+msgstr "የጽሑፍ አቀማመጥ"
+
+#: src/malferma_libro/library_ui.py:464
 msgid "Unknown author"
 msgstr "ደራሲው አልተገለጸም"
 
-#: src/malferma_libro/library_backup.py:180 src/malferma_libro/storage.py:336
+#: src/malferma_libro/library_backup.py:180 src/malferma_libro/storage.py:344
 msgid "Unknown library file version."
 msgstr "የቤተ መጻሕፍቱ ፋይል ስሪት አይታወቅም።"
 
@@ -2416,21 +2864,25 @@ msgstr "የድምፅ ንባብ ቋንቋው አይታወቅም: {language}."
 msgid "Unpin catalogue"
 msgstr "ካታሎግ ለይ"
 
-#: src/malferma_libro/djvu.py:106
+#: src/malferma_libro/djvu.py:109
 msgid "Unsupported DjVu directory version"
 msgstr "የDjVu ማውጫ ስሪት አይደገፍም"
 
-#: src/malferma_libro/djvu.py:95
+#: src/malferma_libro/djvu.py:98
 msgid "Unsupported DjVu document structure"
 msgstr "የDjVu ሰነድ መዋቅር አይደገፍም"
 
-#: src/malferma_libro/djvu.py:67
+#: src/malferma_libro/djvu.py:70
 msgid "Unsupported DjVu document type"
 msgstr "የDjVu ሰነድ ዓይነት አይደገፍም"
 
-#: src/malferma_libro/books.py:1045
+#: src/malferma_libro/books.py:1142
 msgid "Unsupported EPUB chapter format: {media}"
 msgstr "የEPUB ምዕራፍ ቅርጸት አይደገፍም: {media}"
+
+#: src/malferma_libro/epub_converter.py:1641
+msgid "Unsupported conversion format."
+msgstr ""
 
 #: src/malferma_libro/opds.py:529 src/malferma_libro/opds.py:681 src/malferma_libro/opds.py:721
 msgid "Untitled"
@@ -2440,19 +2892,23 @@ msgstr "ርዕስ የሌለው"
 msgid "Use Ctrl, Alt or a function key."
 msgstr "Ctrl፣ Alt ወይም የተግባር ቁልፍ ይጠቀሙ።"
 
-#: src/malferma_libro/reader_preferences.py:169
+#: src/malferma_libro/app.py:1235
+msgid "Use one page and Fit width."
+msgstr "አንድ ገጽ ይምረጡና ከስፋቱ ጋር ያስተካክሉ።"
+
+#: src/malferma_libro/reader_preferences.py:182
 msgid "Use theme background"
 msgstr "የገጽታውን ዳራ ተጠቀም"
 
-#: src/malferma_libro/app.py:541 src/malferma_libro/app.py:722 src/malferma_libro/app.py:743 src/malferma_libro/shortcuts.py:43
+#: src/malferma_libro/app.py:590 src/malferma_libro/app.py:848 src/malferma_libro/app.py:869 src/malferma_libro/shortcuts.py:43
 msgid "User guide"
 msgstr "የተጠቃሚ መመሪያ"
 
-#: src/malferma_libro/print_ui.py:236
+#: src/malferma_libro/print_ui.py:247
 msgid "Vector"
 msgstr "ቬክተር"
 
-#: src/malferma_libro/quote_ui.py:13
+#: src/malferma_libro/quote_ui.py:14
 msgid "Violet"
 msgstr "ሐምራዊ"
 
@@ -2472,23 +2928,27 @@ msgstr "የድምፅ ሞዴሉ አልተጫነም"
 msgid "Voice ready: {voice}"
 msgstr "ድምፁ ዝግጁ ነው፦ {voice}"
 
-#: src/malferma_libro/app.py:2104
+#: src/malferma_libro/app.py:2442 src/malferma_libro/auto_scroll_ui.py:104
 msgid "Wait for the page to load."
 msgstr "ገጹ እስኪጫን ይጠብቁ።"
 
-#: src/malferma_libro/task_ui.py:111 src/malferma_libro/task_ui.py:152
+#: src/malferma_libro/task_ui.py:128 src/malferma_libro/task_ui.py:154 src/malferma_libro/task_ui.py:210
 msgid "Waiting for data…"
 msgstr "ውሂብ በመጠበቅ ላይ…"
 
-#: src/malferma_libro/app.py:1510
+#: src/malferma_libro/app.py:1190
+msgid "Whole page"
+msgstr "ሙሉ ገጽ"
+
+#: src/malferma_libro/app.py:1740
 msgid "Window appearance"
 msgstr "የመስኮት ገጽታ"
 
-#: src/malferma_libro/shelf_ui.py:171 src/malferma_libro/shelf_ui.py:97
+#: src/malferma_libro/shelf_ui.py:112 src/malferma_libro/shelf_ui.py:212
 msgid "With notes"
 msgstr "ማስታወሻ ያላቸው"
 
-#: src/malferma_libro/shelf_ui.py:96
+#: src/malferma_libro/shelf_ui.py:111
 msgid "With quotes"
 msgstr "ጥቅስ ያላቸው"
 
@@ -2496,31 +2956,35 @@ msgstr "ጥቅስ ያላቸው"
 msgid "XML nesting is too deep"
 msgstr "የXML መደራረብ በጣም ጥልቅ ነው"
 
-#: src/malferma_libro/quote_ui.py:13
+#: src/malferma_libro/quote_ui.py:14
 msgid "Yellow"
 msgstr "ቢጫ"
 
-#: src/malferma_libro/app.py:1462
+#: src/malferma_libro/app.py:1692
 msgid "Your desktop environment controls system fonts, scaling, and window buttons. Widgets use libadwaita."
 msgstr "የስርዓት ቅርጸ ቁምፊዎችን፣ ልኬትንና የመስኮት አዝራሮችን የዴስክቶፕ አካባቢዎ ይቆጣጠራል። መግብሮች libadwaita ይጠቀማሉ።"
 
-#: src/malferma_libro/library_ui.py:38
+#: src/malferma_libro/library_ui.py:52
 msgid "Your library"
 msgstr "የእርስዎ ቤተ መጻሕፍት"
 
-#: src/malferma_libro/illustration_ui.py:470 src/malferma_libro/print_ui.py:132
+#: src/malferma_libro/app.py:719 src/malferma_libro/illustration_ui.py:472 src/malferma_libro/print_ui.py:143
 msgid "Zoom in"
 msgstr "አጉላ"
 
-#: src/malferma_libro/illustration_ui.py:469 src/malferma_libro/print_ui.py:130
+#: src/malferma_libro/app.py:717 src/malferma_libro/illustration_ui.py:471 src/malferma_libro/print_ui.py:141
 msgid "Zoom out"
 msgstr "አሳንስ"
+
+#: src/malferma_libro/app.py:1212
+msgid "Zoom, %"
+msgstr "ማጉላት፣ %"
 
 #: src/malferma_libro/xmlutil.py:28
 msgid "too many XML elements"
 msgstr "በጣም ብዙ የXML ክፍሎች አሉ"
 
-#: src/malferma_libro/books.py:1045
+#: src/malferma_libro/books.py:1142
 msgid "unspecified"
 msgstr "አልተገለጸም"
 
@@ -2528,19 +2992,19 @@ msgstr "አልተገለጸም"
 msgid "{APP_NAME} {__version__} — EPUB, MOBI, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ reader\n\nUsage: malferma-libro [OPTIONS] [--] [FILE ...]\n\n  -h, --help       Show this help without starting the graphical interface\n      --manual     Print the full manual for the locale (English fallback)\n      --manual=CODE Manual language: ru, en, de or uk\n      --license    Print the full GNU GPL v3 license text in the terminal\n      --version    Print application name and version\n      --           Treat all following arguments as filenames\n\nExamples:\n  malferma-libro \"Book with spaces.epub\" \"Another book.fb2\"\n  malferma-libro -- -book.txt\n  malferma-libro --manual\n  malferma-libro --manual=en\n\nThe manual is also available in the application menu, with F1 by default,\nand in man malferma-libro.\n"
 msgstr "{APP_NAME} {__version__} — EPUB, MOBI, FB2, TXT, HTML/XHTML, Markdown, PDF, DjVu and CBZ reader\n\nUsage: malferma-libro [OPTIONS] [--] [FILE ...]\n\n  -h, --help       Show this help without starting the graphical interface\n      --manual     Print the full manual for the locale (English fallback)\n      --manual=CODE Manual language: ru, en, de or uk\n      --license    Print the full GNU GPL v3 license text in the terminal\n      --version    Print application name and version\n      --           Treat all following arguments as filenames\n\nExamples:\n  malferma-libro \"Book with spaces.epub\" \"Another book.fb2\"\n  malferma-libro -- -book.txt\n  malferma-libro --manual\n  malferma-libro --manual=en\n\nThe manual is also available in the application menu, with F1 by default,\nand in man malferma-libro.\n"
 
-#: src/malferma_libro/bookmarks_ui.py:198
+#: src/malferma_libro/bookmarks_ui.py:201
 msgid "{count} of {limit} characters"
 msgstr "ከ{limit} ቁምፊዎች {count}"
 
-#: src/malferma_libro/books.py:251 src/malferma_libro/books.py:257 src/malferma_libro/markup.py:139
+#: src/malferma_libro/books.py:254 src/malferma_libro/books.py:260 src/malferma_libro/markup.py:139
 msgid "{label}: DTD and XML entity declarations are not allowed"
 msgstr "{label}: የDTD እና የXML አካላት መግለጫዎች አይፈቀዱም"
 
-#: src/malferma_libro/books.py:700
+#: src/malferma_libro/books.py:750
 msgid "{label}: DTD declarations are not allowed"
 msgstr "{label}: የDTD መግለጫዎች አይፈቀዱም"
 
-#: src/malferma_libro/books.py:711
+#: src/malferma_libro/books.py:761
 msgid "{label}: could not read the EPUB text"
 msgstr "{label}: የEPUB ጽሑፍን ማንበብ አልተቻለም"
 
@@ -2548,28 +3012,52 @@ msgstr "{label}: የEPUB ጽሑፍን ማንበብ አልተቻለም"
 msgid "{label}: could not read the text."
 msgstr "{label}: ጽሑፉን ማንበብ አልተቻለም።"
 
-#: src/malferma_libro/books.py:697
+#: src/malferma_libro/books.py:747
 msgid "{label}: entity declarations are not allowed"
 msgstr "{label}: የአካላት መግለጫዎች አይፈቀዱም"
 
-#: src/malferma_libro/books.py:263
+#: src/malferma_libro/books.py:266
 msgid "{label}: malformed XML"
 msgstr "{label}: የተበላሸ XML"
 
-#: src/malferma_libro/books.py:245
+#: src/malferma_libro/books.py:248
 msgid "{label}: the XML exceeds the size limit"
 msgstr "{label}: XML ከተፈቀደው መጠን በልጧል"
 
-#: src/malferma_libro/app.py:3163 src/malferma_libro/library_ui.py:143 src/malferma_libro/library_ui.py:215
+#: src/malferma_libro/app.py:3743 src/malferma_libro/library_ui.py:332 src/malferma_libro/library_ui.py:472
 msgid "{percent}% read"
 msgstr "{percent}% ተነብቧል"
 
-#: src/malferma_libro/bookmarks_ui.py:99 src/malferma_libro/shortcuts.py:64
+#: src/malferma_libro/bookmarks_ui.py:100 src/malferma_libro/shortcuts.py:64
 msgid "＋ Bookmark"
 msgstr "＋ ዕልባት"
 
+#~ msgid "Next chapter"
+#~ msgstr "ቀጣዩ ምዕራፍ"
+
+#~ msgid "Next spread"
+#~ msgstr "ቀጣዮቹ ጥንድ ገጾች"
+
+#~ msgid "Pause auto-scroll"
+#~ msgstr "ራስ-ሰር ማሸብለልን ለአፍታ አቁም"
+
+#~ msgid "Previous and next buttons"
+#~ msgstr "የቀድሞና የቀጣይ አዝራሮች"
+
+#~ msgid "Previous chapter"
+#~ msgstr "ያለፈው ምዕራፍ"
+
+#~ msgid "Previous spread"
+#~ msgstr "ያለፉት ጥንድ ገጾች"
+
 #~ msgid "Recent"
 #~ msgstr "የቅርብ ጊዜ"
+
+#~ msgid "Scroll down (PDF/DjVu/CBZ); next page otherwise"
+#~ msgstr "ወደ ታች ማሸብለል (PDF/DjVu/CBZ)፤ ካልሆነ ቀጣይ ገጽ"
+
+#~ msgid "Scroll up (PDF/DjVu/CBZ); previous page otherwise"
+#~ msgstr "ወደ ላይ ማሸብለል (PDF/DjVu/CBZ)፤ ካልሆነ ቀዳሚ ገጽ"
 
 #~ msgid "This page has no readable text to read aloud. Text recognition for scans is not yet supported."
 #~ msgstr "ይህ ገጽ በድምፅ ሊነበብ የሚችል ጽሑፍ የለውም። ከስካን ጽሑፍ መለየት ገና አይደገፍም።"

@@ -287,7 +287,7 @@ def _archive_read(archive, name, limit):
     try:
         native = getattr(archive, "zip", archive)
         if hasattr(native, "getinfo") and hasattr(native, "open"):
-            entry = native.getinfo(name)
+            entry = archive.getinfo(name) if isinstance(archive, _Archive) else native.getinfo(name)
             if not 0 < entry.file_size <= limit or entry.flag_bits & 1:
                 return None
             if isinstance(archive, _Archive):
@@ -459,7 +459,7 @@ def extract_cover(path: Path | str) -> CoverData | None:
             package_path = _reference("", rootfile.get("full-path"))
             data = _archive_read(archive, package_path, MAX_COVER_XML_BYTES)
             if data is not None:
-                return epub_cover(archive, _xml(data, package_path), posixpath.dirname(package_path))
+                return epub_cover(archive, _xml(data, package_path, allow_doctype=True), posixpath.dirname(package_path))
         elif suffix == ".fb2":
             source_path = path.resolve(strict=True)
             with os.fdopen(os.open(source_path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb") as stream:
