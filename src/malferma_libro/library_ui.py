@@ -9,7 +9,8 @@ from .i18n import N_
 from .live_i18n import localized as _, localized_join
 from .tasks import OperationToken
 from .books import load_book
-from .importing import preparing_view
+from .importing import import_books, preparing_view
+from .desktop import file_drop_target
 from .decoder_session import Session
 from .native_process import native_process_cancellation
 from .view_cache import raster_budget, MIB
@@ -107,7 +108,8 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
                                         row_spacing=6, column_spacing=8, valign=Gtk.Align.START)
         self.library_list.connect("child-activated", self.activate_book)
         empty = translated(Adw.StatusPage, icon_name=APP_ID, title=APP_NAME,
-            description=_("Open a book or connect to an OPDS catalog in the “Online libraries” tab.") + "\n\n"
+            description=_("Drop books here or drop a single library backup to restore it.") + "\n"
+                        + _("Open a book or connect to an OPDS catalog in the “Online libraries” tab.") + "\n\n"
                         + _("EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Books are copied to the local library."))
         shelf = Adw.Clamp(child=self.library_list, maximum_size=1000, tightening_threshold=820)
         self.library_scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER, child=shelf)
@@ -135,7 +137,53 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         self.library_content.add_named(translated(Gtk.Label, label=_("No results found."), wrap=True,
                                                   justify=Gtk.Justification.CENTER), "no-results")
         page.append(self.library_content)
-        return self.shelf_layout(page, controls)
+        layout = self.shelf_layout(page, controls)
+        self.library_drop_target = file_drop_target(layout, self.drop_library_files)
+        return layout
+
+    def reveal_library_books(self):
+        self.active_shelf = 0
+        self.library_search.set_text("")
+        self.library_filter.set_selected(0)
+        self.refresh_library()
+
+    def drop_library_files(self, paths):
+        if self._closing:
+            return False
+        backups = [p for p in paths if p.suffix.lower() in {".zip", ".tar"}
+                   and not p.name.lower().endswith(".fb2.zip")]
+        if backups:
+            if len(paths) != 1:
+                self.show_error(_("Restore library from backup"),
+                                _("Drop one backup at a time, separately from books."))
+                return False
+            self.confirm_library_restore(backups[0])
+            return True
+        self.add_dropped_books(paths)
+        return True
+
+    def add_dropped_books(self, paths):
+        token = OperationToken()
+
+        def done(result):
+            books, errors = result
+            if books:
+                self.reveal_library_books()
+                added = sum(not duplicate for _, _, duplicate in books)
+                message = _("Books added: {count}").format(count=added)
+                if added < len(books):
+                    message = localized_join(" · ", (message,
+                        _("Already in library: {count}").format(count=len(books) - added)))
+                self.set_status(message)
+            if errors:
+                failed = [path for path, _error in errors]
+                detail = "\n".join(f"{path.name}: {error}" for path, error in errors)
+                self._show_task_error(_("Some books could not be opened"), ValueError(detail),
+                                      retry=lambda: self.add_dropped_books(failed))
+
+        return self.run_task(lambda: import_books(self.library, paths, token, open_after=False),
+                             done, _("Adding books: {count}…").format(count=len(paths)),
+                             token=token, on_cancel=self.refresh_library)
 
     def _library_selection(self):
         query = self.library_search.get_text().strip()

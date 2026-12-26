@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from gi.repository import Gio, GObject, Gtk
+from gi.repository import Adw, Gio, GObject, Gtk, Pango
 
 from .converter_batch import ConversionSource, convert_into_library
 from .converter_selection import (
@@ -13,6 +13,7 @@ from .converter_selection import (
     source_from_record,
     source_key,
 )
+from .desktop import file_drop_target
 from .epub_converter import (
     FIXED_SUFFIXES,
     NATIVE_SUFFIXES,
@@ -26,15 +27,18 @@ from .tasks import OperationToken
 
 
 class _SourceRow(GObject.Object):
-    def __init__(self, key, description):
+    def __init__(self, source):
         super().__init__()
-        self.key = key
-        self.description = description
+        self.key = source_key(source.path)
+        self.title = source.title or source.path.name
+        self.detail = source.author or source.source_name or ""
+        self.format = source_suffix(source.path).lstrip(".").upper()
+        self.description = source_description(source)
 
 
 class ConverterMixin:
     def show_epub_converter(self, *_args, book_id=None):
-        from .app import button, label, margins, translated, translated_dropdown
+        from .app import accessible_label, button, label, margins, translated, translated_dropdown
 
         if self._closing:
             return
@@ -46,19 +50,25 @@ class ConverterMixin:
         if existing is not None and existing.get_visible():
             existing.present()
             return
-        window, box = dialog(self, _("Convert to EPUB"), "editor")
+        window, box = dialog(self, _("Convert to EPUB"), "converter")
         self._converter_window = window
         window.connect(
             "close-request",
             lambda *_: setattr(self, "_converter_window", None) or False,
         )
-        box.set_spacing(8)
+        window.add_css_class("epub-converter")
+        window.set_child(None)
+        layout = Adw.BreakpointBin(child=box, width_request=300, height_request=290)
+        compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 470sp"))
+        layout.add_breakpoint(compact)
+        window.set_child(layout)
+        box.set_spacing(12)
         outer = Gtk.ScrolledWindow(
             vexpand=True,
             hscrollbar_policy=Gtk.PolicyType.NEVER,
             propagate_natural_height=True,
         )
-        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, vexpand=True)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, vexpand=True, margin_bottom=4, margin_start=2, margin_end=2)
         outer.set_child(content)
 
         intro = label(
@@ -66,53 +76,62 @@ class ConverterMixin:
             "dim-label",
             True,
         )
-        box.append(intro)
+        intro.set_justify(Gtk.Justification.CENTER)
+        intro.set_halign(Gtk.Align.CENTER)
         queue = ConversionQueue()
         store = Gio.ListStore(item_type=_SourceRow)
 
         # The converter shows only jobs explicitly added by the user. Browsing
         # and searching the entire library is a separate, bounded dialog.
         controls = Gtk.Box(spacing=8)
-        controls.append(
-            button(
-                _("Add from library…"),
-                lambda _: self._choose_conversion_books(window, queue, add_sources),
-            )
-        )
-        controls.append(
-            button(
-                _("Add files…"),
-                lambda _: self._choose_conversion_files(window, add_sources),
-            )
-        )
-        clear = button(
-            _("Clear queue"),
-            lambda _: clear_queue(),
-            compact=True,
-            icon="edit-clear-all-symbolic",
-        )
+
+        def add_button(text, icon, callback):
+            control = button(text, callback, tooltip=text, icon=icon)
+            caption = control.get_child().get_last_child()
+            compact.add_setter(caption.get_prev_sibling(), "visible", False)
+            caption.set_ellipsize(Pango.EllipsizeMode.END)
+            control.set_hexpand(True)
+            controls.append(control)
+
+        add_button(_("Add from library…"), "libro-library-symbolic",
+                   lambda _: self._choose_conversion_books(window, queue, add_sources))
+        add_button(_("Add files…"), "document-open-symbolic",
+                   lambda _: self._choose_conversion_files(window, add_sources))
+        clear = button(_("Clear queue"), lambda _: clear_queue(), compact=True, icon="edit-clear-all-symbolic")
+        clear.add_css_class("flat")
         controls.append(clear)
         box.append(controls)
 
         factory = Gtk.SignalListItemFactory()
 
         def setup(_factory, item):
-            row = margins(Gtk.Box(spacing=8), 6)
-            description = label("", wrap=True)
-            description.set_hexpand(True)
-            description.set_max_width_chars(55)
-            row.append(description)
-            remove = button(
-                _("Remove from queue"),
-                lambda _: remove_source(item),
-                compact=True,
-                icon="list-remove-symbolic",
-            )
+            row = margins(Gtk.Box(spacing=12), 8)
+            row.badge = Gtk.Label(valign=Gtk.Align.CENTER, css_classes=["format-badge"])
+            row.append(row.badge)
+            details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2,
+                              hexpand=True, valign=Gtk.Align.CENTER)
+            row.title = label("", "heading")
+            row.detail = label("", "dim-label")
+            for line in (row.title, row.detail):
+                line.set_ellipsize(Pango.EllipsizeMode.END)
+                line.set_single_line_mode(True)
+                details.append(line)
+            row.append(details)
+            remove = button(_("Remove from queue"), lambda _: remove_source(item),
+                            compact=True, icon="window-close-symbolic")
+            remove.set_valign(Gtk.Align.CENTER)
+            remove.add_css_class("flat")
+            remove.add_css_class("circular")
             row.append(remove)
             item.set_child(row)
 
         def bind_item(_factory, item):
-            item.get_child().get_first_child().set_text(item.get_item().description)
+            row, source = item.get_child(), item.get_item()
+            row.badge.set_label(source.format)
+            row.title.set_text(source.title)
+            row.detail.set_text(source.detail)
+            row.detail.set_visible(bool(source.detail))
+            row.set_tooltip_text(source.description)
 
         factory.connect("setup", setup)
         factory.connect("bind", bind_item)
@@ -126,15 +145,27 @@ class ConverterMixin:
             hscrollbar_policy=Gtk.PolicyType.NEVER,
             child=list_box,
         )
-        empty = margins(
-            label(_("The queue is empty. Add books or files."), "dim-label", True), 16
-        )
-        empty.set_halign(Gtk.Align.CENTER)
-        empty.set_valign(Gtk.Align.CENTER)
-        empty.set_vexpand(True)
+        empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True,
+                        css_classes=["epub-drop-zone"])
+        welcome = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10,
+                          valign=Gtk.Align.CENTER, vexpand=True, margin_start=14, margin_end=14)
+        symbol = Gtk.Image(icon_name="view-paged-symbolic", pixel_size=40,
+                           halign=Gtk.Align.CENTER, css_classes=["epub-symbol"])
+        welcome.append(symbol)
+        call = label(_("Drop books here"), "title-2", True)
+        call.set_halign(Gtk.Align.CENTER)
+        call.set_justify(Gtk.Justification.CENTER)
+        welcome.append(call)
+        formats = Gtk.Label(label="PDF · DjVu · CBZ · FB2 · MOBI · DOCX · ODT\nTXT · HTML · Markdown · AZW · AZW3",
+                            justify=Gtk.Justification.CENTER, wrap=True,
+                            css_classes=["dim-label", "caption"])
+        welcome.append(formats)
+        empty.append(welcome)
+        accessible_label(empty, _("The queue is empty. Add books or files."))
         box.append(empty)
         box.append(listing)
         box.append(outer)
+        box.append(intro)
 
         def selected_sources():
             return queue.sources()
@@ -147,43 +178,62 @@ class ConverterMixin:
             number = len(chosen)
             count.set_text(str(number))
             start.set_sensitive(bool(number))
-            clear.set_sensitive(bool(number))
+            clear.set_visible(bool(number))
+            footer.set_visible(bool(number))
+            separator.set_visible(bool(number))
+            intro.set_visible(not number)
             empty.set_visible(not number)
             listing.set_visible(bool(number))
-            listing.set_min_content_height(44 if number == 1 else 88)
+            listing.set_min_content_height(62 if number == 1 else 88)
             listing.set_max_content_height(88 if number == 1 else 185)
             expander.set_visible(number == 1)
             key = source_key(chosen[0].path) if number == 1 else None
             if key != metadata_key:
-                # A title/author override belongs to exactly one chosen book.
+                # Metadata overrides belong to exactly one chosen book.
                 # Never carry unsaved overrides over to a different source.
                 for field in (title, author, language):
                     field.set_text("")
+                set_cover("")
                 metadata_key = key
-            if number != 1:
-                expander.set_expanded(False)
             fixed = any(
                 source_suffix(source.path) in FIXED_SUFFIXES for source in chosen
             )
+            if not number or number > 1:
+                expander.set_expanded(False)
+            elif not fixed:
+                expander.set_expanded(True)
             if fixed and not document_options.get_visible():
                 document_options.set_expanded(True)
             document_options.set_visible(fixed)
             outer.set_visible(fixed or number == 1)
-            listing.set_vexpand(not fixed and number > 0)
-            outer.set_vexpand(fixed)
+            listing.set_vexpand(not fixed and number > 1)
+            outer.set_vexpand(True)
             has_pdf = any(source_suffix(source.path) == ".pdf" for source in chosen)
             margins_row.set_visible(has_pdf)
             images_row.set_visible(has_pdf)
 
         def add_sources(sources):
             items = [
-                _SourceRow(source_key(source.path), source_description(source))
+                _SourceRow(source)
                 for source in sources
                 if queue.add(source)
             ]
             if items:
                 store.splice(store.get_n_items(), 0, items)
                 sync()
+
+        def dropped(paths):
+            if self._closing:
+                return False
+            sources = [ConversionSource(p) for p in paths if source_suffix(p) in NATIVE_SUFFIXES]
+            if len(sources) != len(paths):
+                self.show_error(_("Convert to EPUB"), _("Unsupported files: {files}").format(
+                    files=", ".join(p.name for p in paths if source_suffix(p) not in NATIVE_SUFFIXES)))
+            if sources:
+                add_sources(sources)
+            return bool(sources)
+
+        window.file_drop_target = file_drop_target(box, dropped)
 
         def remove_source(item):
             source = item.get_item()
@@ -196,34 +246,39 @@ class ConverterMixin:
             store.remove_all()
             sync()
 
-        options = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=5)
-        options.add_css_class("card")
-        options.set_margin_bottom(4)
-        content.append(options)
+        def section(title, icon):
+            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["card", "epub-card"])
+            panel = Gtk.Expander()
+            header = Gtk.Box(spacing=9, margin_start=5)
+            header.append(Gtk.Image(icon_name=icon, css_classes=["accent"]))
+            header.append(label(title, "heading", True))
+            panel.set_label_widget(header)
+            fields = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=12)
+            fields.append(Gtk.Separator())
+            panel.set_child(fields)
+            card.append(panel)
+            panel.bind_property("visible", card, "visible", GObject.BindingFlags.SYNC_CREATE)
+            content.append(card)
+            return panel, fields
 
-        def row(title, widget, parent=options):
-            pair = margins(Gtk.Box(spacing=12), 6)
-            pair.set_margin_top(1)
-            pair.set_margin_bottom(1)
+        def row(title, widget, parent):
+            pair = Gtk.Box(spacing=12)
             caption = label(title, wrap=True)
             caption.set_hexpand(True)
+            caption.set_mnemonic_widget(widget)
             widget.set_valign(Gtk.Align.CENTER)
             pair.append(caption)
             pair.append(widget)
             parent.append(pair)
             return pair
 
-        document_options = translated(
-            Gtk.Expander, label=_("PDF, DjVu and CBZ options"), visible=False
-        )
-        options.append(document_options)
-        document_fields = margins(
-            Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2), 3
-        )
-        document_options.set_child(document_fields)
+        document_options, document_fields = section(_("PDF, DjVu and CBZ options"),
+                                                    "preferences-system-symbolic")
+        document_options.set_visible(False)
         mode = translated_dropdown(
             [_("Automatic"), _("Reflowable text"), _("Image pages")]
         )
+        self._fit_preference_dropdown(mode)
         row(_("Page conversion mode"), mode, document_fields)
         mode.set_tooltip_text(
             _(
@@ -266,6 +321,7 @@ class ConverterMixin:
                 _("Other languages…"),
             ]
         )
+        self._fit_preference_dropdown(ocr_choice)
         row(_("OCR language (optional)"), ocr_choice, document_fields)
         ocr = Gtk.Entry(placeholder_text="rus+eng")
         ocr.set_width_chars(16)
@@ -295,15 +351,56 @@ class ConverterMixin:
         page_range.append(Gtk.Label(label="–"))
         page_range.append(last)
         row(_("Page range (0 = last page)"), page_range, document_fields)
-        expander = translated(Gtk.Expander, label=_("Metadata (single book)"))
-        options.append(expander)
-        meta = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6), 8)
-        expander.set_child(meta)
-        title = translated(Gtk.Entry, placeholder_text=_("Title"))
-        author = translated(Gtk.Entry, placeholder_text=_("Author"))
+        expander, meta = section(_("Metadata (single book)"), "document-edit-symbolic")
+        title = Gtk.Entry()
+        author = Gtk.Entry()
         language = Gtk.Entry(placeholder_text="ru / en / de / uk")
-        for entry in (title, author, language):
-            meta.append(entry)
+        captions = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
+        for text, entry in ((_("Title"), title), (_("Author"), author), (_("Language"), language)):
+            entry.set_hexpand(True)
+            entry.set_width_chars(8)
+            line = row(text, entry, meta)
+            field = line.get_first_child()
+            field.set_hexpand(False)
+            field.set_width_chars(9)
+            captions.add_widget(field)
+
+        cover_path = ""
+
+        def set_cover(path):
+            nonlocal cover_path
+            cover_path = path
+            cover_name.set_text(Path(path).name if path else _("Automatic"))
+            cover_name.set_tooltip_text(path or None)
+            reset_cover.set_sensitive(bool(path))
+
+        def choose_cover(_button):
+            key = metadata_key
+
+            def selected(paths):
+                if key is not None and key == metadata_key:
+                    set_cover(paths[0])
+
+            images = Gtk.FileFilter()
+            images.set_name("PNG / JPEG")
+            for suffix in ("png", "jpg", "jpeg"):
+                images.add_suffix(suffix)
+            self._choose_local_files(
+                window, _("Choose cover…"), _("Open"), images, selected, multiple=False
+            )
+
+        cover_row = Gtk.Box(spacing=6)
+        cover_row.append(button(_("Choose cover…"), choose_cover))
+        cover_name = label("", "dim-label")
+        cover_name.set_hexpand(True)
+        cover_name.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+        cover_row.append(cover_name)
+        reset_cover = button(
+            _("Reset"), lambda _: set_cover(""), compact=True, icon="edit-undo-symbolic"
+        )
+        cover_row.append(reset_cover)
+        set_cover("")
+        meta.append(cover_row)
 
         def mode_changed(*_):
             text_mode = mode.get_selected() != 2
@@ -316,9 +413,14 @@ class ConverterMixin:
         reflow.connect("notify::active", mode_changed)
         mode_changed()
 
+        separator = Gtk.Separator()
+        box.append(separator)
         footer = Gtk.Box(spacing=8)
-        footer.append(label(_("Selected books:"), "dim-label"))
-        count = Gtk.Label(label="0")
+        selected_label = label(_("Selected books:"), "dim-label")
+        compact.add_setter(selected_label, "visible", False)
+        footer.append(selected_label)
+        count = Gtk.Label(label="0", valign=Gtk.Align.CENTER, css_classes=["format-badge"])
+        count.set_tooltip_text(_("Selected books:"))
         footer.append(count)
         spacer = Gtk.Box(hexpand=True)
         footer.append(spacer)
@@ -357,6 +459,7 @@ class ConverterMixin:
                     title=title.get_text().strip() if len(chosen) == 1 else "",
                     author=author.get_text().strip() if len(chosen) == 1 else "",
                     language=language.get_text().strip() if len(chosen) == 1 else "",
+                    cover_path=cover_path if len(chosen) == 1 else "",
                 )
             except ValueError as error:
                 self.show_error(_("Convert to EPUB"), error)
@@ -477,26 +580,33 @@ class ConverterMixin:
         search.grab_focus()
 
     def _choose_conversion_files(self, parent, add_sources):
+        file_filter = Gtk.FileFilter()
+        file_filter.set_name(_("EPUB conversion"))
+        for suffix in sorted(NATIVE_SUFFIXES):
+            file_filter.add_pattern("*" + suffix)
+            file_filter.add_pattern("*" + suffix.upper())
+        self._choose_local_files(
+            parent, _("Add files…"), _("Add"), file_filter,
+            lambda paths: add_sources([ConversionSource(Path(path)) for path in paths]),
+            multiple=True,
+        )
+
+    def _choose_local_files(self, parent, title, accept, file_filter, callback, *, multiple):
         from .app import translated
 
         if self._closing or self._native_chooser is not None:
             return
         chooser = translated(
             Gtk.FileChooserNative,
-            title=_("Add files…"),
+            title=title,
             transient_for=parent,
             modal=True,
             action=Gtk.FileChooserAction.OPEN,
-            accept_label=_("Add"),
+            accept_label=accept,
             cancel_label=_("Cancel"),
         )
         self._native_chooser = chooser
-        chooser.set_select_multiple(True)
-        file_filter = Gtk.FileFilter()
-        file_filter.set_name(_("EPUB conversion"))
-        for suffix in sorted(NATIVE_SUFFIXES):
-            file_filter.add_pattern("*" + suffix)
-            file_filter.add_pattern("*" + suffix.upper())
+        chooser.set_select_multiple(multiple)
         chooser.add_filter(file_filter)
 
         def selected(widget, response):
@@ -510,11 +620,11 @@ class ConverterMixin:
                 for index in range(files.get_n_items()):
                     path = files.get_item(index).get_path()
                     if path:
-                        chosen.append(ConversionSource(Path(path)))
+                        chosen.append(path)
             self._native_chooser = None
             widget.destroy()
             if chosen:
-                add_sources(chosen)
+                callback(chosen)
 
         chooser.connect("response", selected)
         chooser.show()

@@ -32,6 +32,10 @@ msgstr ""
 msgid "A chapter has too many paragraphs."
 msgstr ""
 
+#: src/malferma_libro/library_backup.py:363
+msgid "A different file already exists in the library: {name}. Nothing was overwritten."
+msgstr "En annan fil med namnet {name} finns redan i biblioteket. Inget skrevs över."
+
 #: src/malferma_libro/books.py:897 src/malferma_libro/books.py:917
 msgid "A file inside the book exceeds the size limit"
 msgstr "En fil i boken överskrider storleksgränsen"
@@ -104,6 +108,14 @@ msgstr "Lägg till typsnitt…"
 msgid "Add from library…"
 msgstr ""
 
+#: src/malferma_libro/library_backup_ui.py:71
+msgid "Add missing books"
+msgstr "Lägg till saknade böcker"
+
+#: src/malferma_libro/library_backup_ui.py:64
+msgid "Add missing books from this backup? Existing books, bookmarks, reading positions and statistics will be kept."
+msgstr "Lägg till böcker som saknas från säkerhetskopian? Befintliga böcker, bokmärken, läspositioner och statistik behålls."
+
 #: src/malferma_libro/app.py:4263
 msgid "Add to My Books"
 msgstr "Lägg till i mina böcker"
@@ -131,6 +143,10 @@ msgstr "Adresser med användarnamn eller lösenord stöds inte."
 #: src/malferma_libro/library_ui.py:69 src/malferma_libro/shelf_ui.py:102
 msgid "All books"
 msgstr "Alla böcker"
+
+#: src/malferma_libro/library_backup_ui.py:105
+msgid "All books from this backup are already in the library."
+msgstr "Alla böcker i säkerhetskopian finns redan i biblioteket."
 
 #: src/malferma_libro/app.py:4382 src/malferma_libro/app.py:4389
 msgid "All catalogue results"
@@ -219,10 +235,6 @@ msgstr "Dölj verktygsfält automatiskt i fönsterläge"
 #: src/malferma_libro/app.py:716 src/malferma_libro/auto_scroll_ui.py:19 src/malferma_libro/auto_scroll_ui.py:20 src/malferma_libro/shortcuts.py:62
 msgid "Auto-scroll"
 msgstr "Automatisk rullning"
-
-#: src/malferma_libro/auto_scroll_ui.py:46
-msgid "Auto-scroll is available in continuous text mode."
-msgstr "Automatisk rullning är tillgänglig i läget för löpande text."
 
 #: src/malferma_libro/converter_ui.py:225 src/malferma_libro/narration_ui.py:114 src/malferma_libro/scan_ui.py:161
 msgid "Automatic"
@@ -336,9 +348,17 @@ msgstr "Bokmärken"
 msgid "Books (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 msgstr "Böcker (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 
+#: src/malferma_libro/library_ui.py:173
+msgid "Books added: {count}"
+msgstr "Tillagda böcker: {count}"
+
 #: src/malferma_libro/stats_ui.py:109
 msgid "Books finished"
 msgstr "Utlästa böcker"
+
+#: src/malferma_libro/library_backup_ui.py:104
+msgid "Books restored: {count}"
+msgstr "Återställda böcker: {count}"
 
 #: src/malferma_libro/library_ui.py:202 src/malferma_libro/library_ui.py:322
 msgid "Books: {count}"
@@ -452,6 +472,10 @@ msgstr "Välj ett annat filnamn."
 msgid "Choose a local TTF or OTF file."
 msgstr "Välj en lokal TTF- eller OTF-fil."
 
+#: src/malferma_libro/epub_converter.py:1573
+msgid "Choose a valid PNG or JPEG cover (up to 4 MiB and 4 megapixels)."
+msgstr "Välj en giltig omslagsbild i PNG- eller JPEG-format (högst 4 MiB och 4 megapixlar)."
+
 #: src/malferma_libro/converter_batch.py:126
 msgid "Choose an EPUB book."
 msgstr ""
@@ -467,6 +491,10 @@ msgstr ""
 #: src/malferma_libro/converter_ui.py:381
 msgid "Choose books"
 msgstr ""
+
+#: src/malferma_libro/converter_ui.py:330 src/malferma_libro/converter_ui.py:334
+msgid "Choose cover…"
+msgstr "Välj omslag…"
 
 #: src/malferma_libro/shelf_ui.py:251
 msgid "Choose valid conditions"
@@ -919,6 +947,18 @@ msgstr "Hämtar röst: {voice}"
 #: src/malferma_libro/app.py:1240 src/malferma_libro/app.py:1242 src/malferma_libro/app.py:2445 src/malferma_libro/app.py:3298 src/malferma_libro/app.py:3314
 msgid "Drag to select a page region for a quote or OCR."
 msgstr "Dra för att markera ett område på sidan för citat eller OCR."
+
+#: src/malferma_libro/converter_ui.py:149
+msgid "Drop books here"
+msgstr "Släpp böcker här"
+
+#: src/malferma_libro/library_ui.py:111
+msgid "Drop books here or drop a single library backup to restore it."
+msgstr "Släpp böcker här eller en enda säkerhetskopia att återställa."
+
+#: src/malferma_libro/library_ui.py:158
+msgid "Drop one backup at a time, separately from books."
+msgstr "Släpp en säkerhetskopia i taget, separat från böcker."
 
 #: src/malferma_libro/books.py:1043
 msgid "Duplicate ID in the EPUB file manifest"
@@ -2092,6 +2132,18 @@ msgstr "Återställ alla kortkommandon"
 msgid "Reset text size or page zoom"
 msgstr "Återställ textstorlek eller sidzoom"
 
+#: src/malferma_libro/library_backup_ui.py:71
+msgid "Restore"
+msgstr "Återställ"
+
+#: src/malferma_libro/library_backup_ui.py:65
+msgid "Restore books, bookmarks, shelves and reading statistics from this backup?"
+msgstr "Återställ böcker, bokmärken, bokhyllor och lässtatistik från säkerhetskopian?"
+
+#: src/malferma_libro/reader_preferences.py:191
+msgid "Restore default colors"
+msgstr "Återställ standardfärger"
+
 #: src/malferma_libro/library_backup.py:202 src/malferma_libro/library_backup_ui.py:28
 msgid "Restore is only available in an empty library."
 msgstr "Det går bara att återställa till ett tomt bibliotek."
@@ -2375,6 +2427,10 @@ msgstr "Status"
 #: src/malferma_libro/app.py:1404 src/malferma_libro/auto_scroll_ui.py:140 src/malferma_libro/narration_ui.py:262
 msgid "Stop"
 msgstr "Stoppa"
+
+#: src/malferma_libro/auto_scroll_ui.py:156
+msgid "Stop auto-scroll"
+msgstr "Stoppa automatisk rullning"
 
 #: src/malferma_libro/shortcuts.py:67
 msgid "Stop narration"
@@ -2883,6 +2939,10 @@ msgstr "EPUB-kapitlets format stöds inte: {media}"
 #: src/malferma_libro/epub_converter.py:1641
 msgid "Unsupported conversion format."
 msgstr ""
+
+#: src/malferma_libro/converter_ui.py:224
+msgid "Unsupported files: {files}"
+msgstr "Filer som inte stöds: {files}"
 
 #: src/malferma_libro/opds.py:529 src/malferma_libro/opds.py:681 src/malferma_libro/opds.py:721
 msgid "Untitled"

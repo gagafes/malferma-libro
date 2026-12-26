@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+  <path fill="none" stroke="#232629" stroke-linejoin="round" d="M8 4Q5 2 1.5 2.5v10Q5 12 8 14q3-2 6.5-1.5v-10Q11 2 8 4v10"/>
+  <path fill="#232629" d="M3 5l3 .5v1L3 6zm0 3 3 .5v1L3 9zm10-3-3 .5v1l3-.5zm0 3-3 .5v1l3-.5z"/>
+</svg>

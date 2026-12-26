@@ -51,6 +51,7 @@ class _InlineWidget:
     picture: object
     placeholder: object
     target: tuple = (0, 0)
+    rendered_target: tuple = (0, 0)
     failed: bool = False
     copies: list = field(default_factory=list)
 
@@ -58,7 +59,8 @@ class _InlineWidget:
 class IllustrationUIMixin:
     _ILLUSTRATION_WORKERS = 2
     _ILLUSTRATION_MEMORY_PIXELS = 12_000_000
-    _ILLUSTRATION_RESIDENT_LIMIT = 8
+    _ILLUSTRATION_RESIDENT_LIMIT = 64
+    _ILLUSTRATION_PREFETCH_LIMIT = 8
 
     def init_illustration_ui(self):
         from gi.repository import Gtk, Pango
@@ -88,6 +90,7 @@ class IllustrationUIMixin:
         self._illustration_executor = ThreadPoolExecutor(
             max_workers=self._ILLUSTRATION_WORKERS, thread_name_prefix="illustration")
         adjustment = self.reader_scroll.get_vadjustment()
+        self.text_view.connect("map", self.schedule_illustration_scan)
         self._illustration_adjustment_handlers = [adjustment.connect(
             signal, self.schedule_illustration_scan) for signal in ("changed", "value-changed")]
 
@@ -258,18 +261,19 @@ class IllustrationUIMixin:
 
     def update_illustration_layout(self):
         from gi.repository import Gtk
+        from .page_text_view import display_scale
 
         if self._illustrations_closed or not self._illustration_items:
             return
         width = max(24, self.text_view.get_width() - self.text_view.get_left_margin()
                     - self.text_view.get_right_margin() - 24)
-        scale = max(1, self.text_view.get_scale_factor())
+        scale = max(1, display_scale(self.text_view))
         height = self.text_view.get_height() if self._has_metadata_captions else 0
         key = width, scale, height, self.library.settings["font_size"] if height else 0
         if key == self._illustration_layout_key:
             return
         self._illustration_layout_key = key
-        for index, item in enumerate(self._illustration_items):
+        for item in self._illustration_items:
             image = item.reference.image
             widgets = ((item.button, item.picture, item.placeholder), *item.copies)
             if item.reference.caption_text:
@@ -288,18 +292,18 @@ class IllustrationUIMixin:
                 picture.get_parent().set_size_request(logical_width, logical_height)
             # Each thumbnail is at most 4 MP; the cache also has a total budget.
             pixel_factor = min(scale, 2048 / logical_width, 2048 / logical_height)
-            target = (max(1, round(logical_width * pixel_factor)),
-                      max(1, round(logical_height * pixel_factor)))
-            if target != item.target:
-                item.target = target
-                self._illustration_resident.pop(index, None)
-                self.paint_inline_illustration(item, None)
+            # Keep the last successful raster visible and charged to the cache
+            # until a replacement at this size is ready on the GTK thread.
+            item.target = (min(image.width, max(1, round(logical_width * pixel_factor))),
+                           min(image.height, max(1, round(logical_height * pixel_factor))))
         self.schedule_illustration_scan()
 
     def schedule_illustration_scan(self, *_args):
         from gi.repository import GLib
 
         if self._illustrations_closed or self._illustration_scan_source is not None:
+            return
+        if not self._illustration_items and self._illustration_viewer_state is None:
             return
         self._illustration_scan_source = GLib.timeout_add(50, self._scan_illustrations)
 
@@ -316,13 +320,24 @@ class IllustrationUIMixin:
         first = max(0, bisect_left(self._illustration_anchor_offsets, positions[0]) - 1)
         last = min(len(self._illustration_items),
                    bisect_right(self._illustration_anchor_offsets, positions[1]) + 1)
-        # Prefer the viewport's middle when tiny inline icons outnumber slots.
+        # Reserve space for visible illustrations before prefetching offscreen
+        # ones. Many small images may fit on a single display line.
+        top = self.text_view.display_line_start(rectangle.x, rectangle.y)
+        bottom = self.text_view.display_line_start(
+            rectangle.x, rectangle.y + max(0, rectangle.height * columns - 1))
+        if not self.text_view.forward_display_line(bottom):
+            bottom = self.buffer.get_end_iter()
+        lo = bisect_left(self._illustration_anchor_offsets, top.get_offset())
+        hi = bisect_left(self._illustration_anchor_offsets, bottom.get_offset())
         _found, middle, _trailing = self.text_view.get_iter_at_position(
             rectangle.x, rectangle.y + rectangle.height * columns // 2)
-        candidates = sorted(range(first, last), key=lambda index:
-                            abs(self._illustration_anchor_offsets[index] - middle.get_offset()))
+        candidates = sorted(range(min(first, lo), max(last, hi)), key=lambda index:
+                            (not lo <= index < hi,
+                             abs(self._illustration_anchor_offsets[index] - middle.get_offset())))
         result, pixels = [], 0
         for index in candidates:
+            if not lo <= index < hi and len(result) >= self._ILLUSTRATION_PREFETCH_LIMIT:
+                break
             width, height = self._illustration_items[index].target
             cost = width * height
             if pixels + cost <= self._ILLUSTRATION_MEMORY_PIXELS:
@@ -338,9 +353,12 @@ class IllustrationUIMixin:
             return False
         nearby = self._nearby_illustrations()
         keep = set(nearby)
-        for index in tuple(self._illustration_resident):
-            if index not in keep:
-                self._evict_illustration(index)
+        # During reparenting the view can briefly have no viewport. The map
+        # signal resumes work, and changing chapters clears the cache itself.
+        if nearby:
+            for index in tuple(self._illustration_resident):
+                if index not in keep:
+                    self._evict_illustration(index)
         state = self._illustration_viewer_state
         if state is not None and not state["requested"]:
             if len(self._illustration_running) < self._ILLUSTRATION_WORKERS:
@@ -352,7 +370,7 @@ class IllustrationUIMixin:
                 break
             item = self._illustration_items[index]
             request = ("inline", self._illustration_generation, index, item.target)
-            if (item.failed or index in self._illustration_resident
+            if (item.failed or (index in self._illustration_resident and item.rendered_target == item.target)
                     or request in self._illustration_running.values()):
                 continue
             self._decode_illustration(request, item.reference.image, *item.target)
@@ -396,16 +414,21 @@ class IllustrationUIMixin:
             index, target = request[2:]
             item = self._illustration_items[index]
             if item.target == target:
-                if pixbuf is None:
+                if pixbuf is None and index in self._illustration_resident:
+                    # Preserve a usable fallback if a resize decode failed.
+                    item.rendered_target = target
+                elif pixbuf is None:
                     item.failed = True
                     self.paint_inline_illustration(item, None)
                 elif index in self._nearby_illustrations():
                     pixels = pixbuf.get_width() * pixbuf.get_height()
+                    self._illustration_resident.pop(index, None)
                     while self._illustration_resident and (
                             sum(self._illustration_resident.values()) + pixels
                             > self._ILLUSTRATION_MEMORY_PIXELS):
                         self._evict_illustration(next(iter(self._illustration_resident)))
                     self.paint_inline_illustration(item, Gdk.Texture.new_for_pixbuf(pixbuf))
+                    item.rendered_target = target
                     self._illustration_resident[index] = pixels
         self.schedule_illustration_scan()
         return False

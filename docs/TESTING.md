@@ -20,6 +20,13 @@ Record the package version or commit, distribution, desktop, display server, sca
 | S12 | Toggle high contrast and bold text, and change line spacing. |
 | S13 | Enable the reading magnifier and move the pointer over the book. |
 | S14 | Check legibility and clipping at 200% or on another monitor, if available. |
+| S15 | On Plasma, launch the pinned reader and check that its window groups under the same icon. Switch between Breeze and Breeze Dark. Check the tray, settings tabs, area selection, quotes and statistics. Repeat on XFCE with the system theme. |
+| S16 | At 125% and 150% on Wayland, turn pages in both directions in EPUB and PDF. Check that letters stay still away from the fold. Zoom and slowly scroll a PDF in day and night modes. |
+| S17 | On KDE with both X11 and Wayland, import and reopen EPUB, FB2, FB2.ZIP, MOBI, TXT, HTML, XHTML, Markdown, PDF, DjVu and CBZ. Check that every supported illustration and the surrounding text remain visible without flicker through zoom, page turns, window resizing and display scale changes. Compare with XFCE and Cairo. |
+| S18 | Include ten small illustrations on one page. Drag the scrollbar to the end of a long illustrated chapter while images are loading. Check for missing pictures, placeholders during resize, jumps back and idle frame activity. |
+| S19 | Convert with PNG and JPEG covers, reset the cover, and check a chapter larger than 260 KiB. Compare NCX with the EPUB 3 outline and follow original page numbers after reflow or range selection. Check RTL order and validate with EPUBCheck. |
+| S20 | Drop several files including FB2.ZIP and a duplicate into My books on X11 and Wayland. Move the originals, restart and open the copies. Drop a ZIP or TAR separately. Check cancellation, restore after removing the last book and adding missing books twice without losing local progress. |
+| S21 | Drop a text file and a PDF into the converter. Remove one, clear the queue and switch sources. Check metadata isolation and narrow layouts in light and dark themes. |
 | F01 | Try other available formats. For PDF/DjVu/CBZ, check navigation and zoom. |
 | P01 | With [Piper](MANUAL.en.md#narration) installed, open the speech menu and try play, pause, resume and stop. |
 | A01 | If using Orca or another screen reader, check spoken labels and keyboard access. |

@@ -24,9 +24,6 @@ class LibraryBackupMixin:
                 or (self._portal_chooser is not None and self._portal_chooser.active)):
             return
         title = _("Restore library from backup") if restore else _("Back up library")
-        if restore and self.library.books:
-            self.show_error(title, _("Restore is only available in an empty library."))
-            return
         chooser = translated(Gtk.FileChooserNative, title=title, transient_for=self, modal=True,
                              action=Gtk.FileChooserAction.OPEN if restore else Gtk.FileChooserAction.SAVE,
                              accept_label=_("Open") if restore else _("Save"), cancel_label=_("Cancel"))
@@ -51,15 +48,48 @@ class LibraryBackupMixin:
             if not path:
                 self.show_error(title, _("Invalid library file."))
                 return
-            self.transfer_library_backup(Path(path), restore=restore)
+            if restore:
+                self.confirm_library_restore(Path(path))
+            else:
+                self.transfer_library_backup(Path(path), restore=False)
 
         chooser.connect("response", selected)
         chooser.show()
 
-    def transfer_library_backup(self, path, *, restore):
+    def confirm_library_restore(self, path):
+        from .app import translated, translated_dialog_button
+        from .dialog_ui import style_dialog
+
+        merge = bool(self.library.books)
+        detail = (_("Add missing books from this backup? Existing books, bookmarks, reading positions and statistics will be kept.")
+                  if merge else _("Restore books, bookmarks, shelves and reading statistics from this backup?"))
+        prompt = translated(Gtk.MessageDialog, transient_for=self, modal=True, destroy_with_parent=True,
+                            message_type=Gtk.MessageType.QUESTION, text=_("Restore library from backup"),
+                            secondary_text=f"{path.name}\n\n{detail}")
+        style_dialog(prompt, "compact")
+        translated_dialog_button(prompt, _("Cancel"), Gtk.ResponseType.CANCEL)
+        accept = translated_dialog_button(prompt, _("Add missing books") if merge else _("Restore"),
+                                          Gtk.ResponseType.ACCEPT)
+        accept.add_css_class("suggested-action")
+        prompt.set_default_response(Gtk.ResponseType.CANCEL)
+
+        def respond(dialog, response):
+            dialog.destroy()
+            if response == Gtk.ResponseType.ACCEPT and not self._closing:
+                self.transfer_library_backup(path, restore=True, merge=merge)
+
+        prompt.connect("response", respond)
+        self.present_owned_dialog(prompt)
+
+    def transfer_library_backup(self, path, *, restore, merge=False):
         token = OperationToken()
         title = _("Restore library from backup") if restore else _("Back up library")
-        operation = restore_library if restore else export_library
+
+        def operation():
+            if restore:
+                return restore_library(self.library, path, cancel=token, merge=merge)
+            return export_library(self.library, path, cancel=token)
+
         if not restore:
             if not self.flush_statistics():
                 return
@@ -67,13 +97,17 @@ class LibraryBackupMixin:
             if path.suffix.casefold() != ".zip":
                 path = path.with_name(path.name + ".zip")
 
-        def done(_count):
+        def done(count):
             if restore:
-                self.refresh_library()
+                self.reveal_library_books()
                 self.navigate_section("library")
-                self.set_status(_("Library restored."))
+                message = _("Library restored.")
+                if merge:
+                    message = (_("Books restored: {count}").format(count=count) if count
+                               else _("All books from this backup are already in the library."))
+                self.set_status(message)
             else:
                 self.set_status(_("Library backup saved."))
 
-        return self.run_task(lambda: operation(self.library, path, cancel=token), done, title,
+        return self.run_task(operation, done, title,
                              token=token, on_stale=self.refresh_library if restore else None)

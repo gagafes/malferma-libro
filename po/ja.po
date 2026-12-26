@@ -32,6 +32,10 @@ msgstr ""
 msgid "A chapter has too many paragraphs."
 msgstr ""
 
+#: src/malferma_libro/library_backup.py:363
+msgid "A different file already exists in the library: {name}. Nothing was overwritten."
+msgstr "ライブラリに同名の別のファイル {name} があります。上書きはしていません。"
+
 #: src/malferma_libro/books.py:897 src/malferma_libro/books.py:917
 msgid "A file inside the book exceeds the size limit"
 msgstr "書籍内のファイルがサイズ制限を超えています"
@@ -104,6 +108,14 @@ msgstr "フォントを追加…"
 msgid "Add from library…"
 msgstr ""
 
+#: src/malferma_libro/library_backup_ui.py:71
+msgid "Add missing books"
+msgstr "不足している本を追加"
+
+#: src/malferma_libro/library_backup_ui.py:64
+msgid "Add missing books from this backup? Existing books, bookmarks, reading positions and statistics will be kept."
+msgstr "このバックアップから不足している本を追加しますか？現在の本、しおり、読書位置、統計は保持されます。"
+
 #: src/malferma_libro/app.py:4263
 msgid "Add to My Books"
 msgstr "マイブックに追加"
@@ -131,6 +143,10 @@ msgstr "ユーザー名やパスワードを含むアドレスは使用できま
 #: src/malferma_libro/library_ui.py:69 src/malferma_libro/shelf_ui.py:102
 msgid "All books"
 msgstr "すべての書籍"
+
+#: src/malferma_libro/library_backup_ui.py:105
+msgid "All books from this backup are already in the library."
+msgstr "このバックアップの本はすべてライブラリにあります。"
 
 #: src/malferma_libro/app.py:4382 src/malferma_libro/app.py:4389
 msgid "All catalogue results"
@@ -219,10 +235,6 @@ msgstr "ウィンドウモードでバーを自動的に隠す"
 #: src/malferma_libro/app.py:716 src/malferma_libro/auto_scroll_ui.py:19 src/malferma_libro/auto_scroll_ui.py:20 src/malferma_libro/shortcuts.py:62
 msgid "Auto-scroll"
 msgstr "自動スクロール"
-
-#: src/malferma_libro/auto_scroll_ui.py:46
-msgid "Auto-scroll is available in continuous text mode."
-msgstr "自動スクロールは連続テキスト表示で使用できます。"
 
 #: src/malferma_libro/converter_ui.py:225 src/malferma_libro/narration_ui.py:114 src/malferma_libro/scan_ui.py:161
 msgid "Automatic"
@@ -336,9 +348,17 @@ msgstr "しおり"
 msgid "Books (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 msgstr "書籍 (EPUB、MOBI、FB2、FB2.ZIP、TXT、PDF、DjVu、HTML、Markdown、CBZ)"
 
+#: src/malferma_libro/library_ui.py:173
+msgid "Books added: {count}"
+msgstr "追加した本の数：{count}"
+
 #: src/malferma_libro/stats_ui.py:109
 msgid "Books finished"
 msgstr "読了した本"
+
+#: src/malferma_libro/library_backup_ui.py:104
+msgid "Books restored: {count}"
+msgstr "復元した本の数：{count}"
 
 #: src/malferma_libro/library_ui.py:202 src/malferma_libro/library_ui.py:322
 msgid "Books: {count}"
@@ -452,6 +472,10 @@ msgstr "別のファイル名を選択してください。"
 msgid "Choose a local TTF or OTF file."
 msgstr "ローカルのTTFまたはOTFファイルを選択してください。"
 
+#: src/malferma_libro/epub_converter.py:1573
+msgid "Choose a valid PNG or JPEG cover (up to 4 MiB and 4 megapixels)."
+msgstr "有効な PNG または JPEG 形式の表紙画像を選択してください（4 MiB 以下、400 万画素以下）。"
+
 #: src/malferma_libro/converter_batch.py:126
 msgid "Choose an EPUB book."
 msgstr ""
@@ -467,6 +491,10 @@ msgstr ""
 #: src/malferma_libro/converter_ui.py:381
 msgid "Choose books"
 msgstr ""
+
+#: src/malferma_libro/converter_ui.py:330 src/malferma_libro/converter_ui.py:334
+msgid "Choose cover…"
+msgstr "表紙を選択…"
 
 #: src/malferma_libro/shelf_ui.py:251
 msgid "Choose valid conditions"
@@ -919,6 +947,18 @@ msgstr "音声をダウンロード中: {voice}"
 #: src/malferma_libro/app.py:1240 src/malferma_libro/app.py:1242 src/malferma_libro/app.py:2445 src/malferma_libro/app.py:3298 src/malferma_libro/app.py:3314
 msgid "Drag to select a page region for a quote or OCR."
 msgstr "ページ上をドラッグして引用または文字認識の範囲を選択します。"
+
+#: src/malferma_libro/converter_ui.py:149
+msgid "Drop books here"
+msgstr "ここに本をドロップ"
+
+#: src/malferma_libro/library_ui.py:111
+msgid "Drop books here or drop a single library backup to restore it."
+msgstr "ここに本をドロップするか、復元するバックアップを1つドロップしてください。"
+
+#: src/malferma_libro/library_ui.py:158
+msgid "Drop one backup at a time, separately from books."
+msgstr "バックアップは本と分けて、1つずつドロップしてください。"
 
 #: src/malferma_libro/books.py:1043
 msgid "Duplicate ID in the EPUB file manifest"
@@ -2092,6 +2132,18 @@ msgstr "すべてのショートカットをリセット"
 msgid "Reset text size or page zoom"
 msgstr "文字サイズまたはページ倍率をリセット"
 
+#: src/malferma_libro/library_backup_ui.py:71
+msgid "Restore"
+msgstr "復元"
+
+#: src/malferma_libro/library_backup_ui.py:65
+msgid "Restore books, bookmarks, shelves and reading statistics from this backup?"
+msgstr "このバックアップから本、しおり、本棚、読書統計を復元しますか？"
+
+#: src/malferma_libro/reader_preferences.py:191
+msgid "Restore default colors"
+msgstr "既定の色に戻す"
+
 #: src/malferma_libro/library_backup.py:202 src/malferma_libro/library_backup_ui.py:28
 msgid "Restore is only available in an empty library."
 msgstr "復元できるのは空のライブラリのみです。"
@@ -2375,6 +2427,10 @@ msgstr "状態"
 #: src/malferma_libro/app.py:1404 src/malferma_libro/auto_scroll_ui.py:140 src/malferma_libro/narration_ui.py:262
 msgid "Stop"
 msgstr "停止"
+
+#: src/malferma_libro/auto_scroll_ui.py:156
+msgid "Stop auto-scroll"
+msgstr "自動スクロールを停止"
 
 #: src/malferma_libro/shortcuts.py:67
 msgid "Stop narration"
@@ -2883,6 +2939,10 @@ msgstr "未対応のEPUBの章形式: {media}"
 #: src/malferma_libro/epub_converter.py:1641
 msgid "Unsupported conversion format."
 msgstr ""
+
+#: src/malferma_libro/converter_ui.py:224
+msgid "Unsupported files: {files}"
+msgstr "未対応のファイル：{files}"
 
 #: src/malferma_libro/opds.py:529 src/malferma_libro/opds.py:681 src/malferma_libro/opds.py:721
 msgid "Untitled"

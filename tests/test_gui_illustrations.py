@@ -402,7 +402,7 @@ class IllustrationInterfaceTests(unittest.TestCase):
                 self.pump()
 
     def test_failed_illustration_save_keeps_viewer_available(self):
-        from gi.repository import Adw, Gio
+        from gi.repository import Gio
 
         from malferma_libro.illustrations import InlineImage
 
@@ -420,11 +420,12 @@ class IllustrationInterfaceTests(unittest.TestCase):
         self.wait_for(lambda: state["save_cancel"] is None)
         self.assertTrue(state["save_button"].get_sensitive())
         dialogs = [widget for widget in self.Gtk.Window.get_toplevels()
-                   if isinstance(widget, Adw.MessageDialog)
+                   if isinstance(widget, self.Gtk.MessageDialog)
                    and widget.get_transient_for() is window._illustration_viewer]
         self.assertEqual(len(dialogs), 1)
         self.assertFalse((self.root / "missing").exists())
-        dialogs[0].response("close")
+        self.assertEqual(dialogs[0].props.message_type, self.Gtk.MessageType.ERROR)
+        dialogs[0].response(self.Gtk.ResponseType.CLOSE)
         self.assertIs(window._illustration_viewer_state, state)
 
     def test_viewer_waits_for_a_usable_allocation_before_fitting(self):
@@ -469,6 +470,33 @@ class IllustrationInterfaceTests(unittest.TestCase):
         self.assertEqual(self.window._illustration_items, [])
         self.assertEqual(self.window._illustration_resident, {})
         self.assertEqual(self.window.buffer.get_char_count(), len("New chapter without images"))
+
+    def test_resize_keeps_previous_illustration_until_replacement_is_ready(self):
+        from malferma_libro.illustrations import InlineImage
+        window = self.window
+        window.page_layout_selector.set_selected(0)
+        self.open_book("Before\n\nAfter", [InlineImage(8, self.image(1800, 360))])
+        self.wait_for(lambda: bool(window._illustration_resident))
+        item = window._illustration_items[0]
+        initial = item.picture.get_paintable()
+        target = item.target
+        changes = []
+        item.picture.connect("notify::paintable", lambda p, _spec: changes.append(p.get_paintable()))
+        window.set_default_size(580, 520)
+        self.wait_for(lambda: item.target != target and item.picture.get_paintable() != initial)
+        self.assertNotIn(None, changes)
+        self.assertIsNotNone(item.picture.get_paintable())
+        self.assertEqual(len(window._illustration_resident), 1)
+
+    def test_small_visible_illustrations_are_not_limited_to_eight(self):
+        from malferma_libro.illustrations import InlineImage
+        window = self.window
+        window.set_default_size(900, 850)
+        window.page_layout_selector.set_selected(0)
+        image = self.image(28, 24)
+        self.open_book("Reading", [InlineImage(0, image) for _ in range(10)])
+        self.wait_for(lambda: len(window._illustration_resident) == 10)
+        self.assertTrue(all(i.picture.get_paintable() for i in window._illustration_items))
 
     def test_scrolling_keeps_the_queue_and_texture_memory_bounded(self):
         from malferma_libro.illustrations import InlineImage

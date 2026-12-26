@@ -9,6 +9,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 from __future__ import annotations
 
+import base64
+import binascii
+import re
 from bisect import bisect_left, bisect_right
 from collections import Counter
 from dataclasses import dataclass
@@ -39,6 +42,23 @@ class InlineImage:
     alt: str = ""
     caption: tuple[int, int] | None = None
     caption_text: str = ""  # FB2 block image title, outside canonical text.
+
+
+def embedded_image_bytes(reference: str) -> bytes | None:
+    """Decode bounded raster data URIs without resolving external references."""
+    if len(reference) > MAX_IMAGE_BYTES * 4 // 3 + 192:
+        return None
+    match = re.fullmatch(
+        r"data:image/(?:png|jpeg|webp);base64,([A-Za-z0-9+/=\s]+)",
+        reference,
+        re.IGNORECASE,
+    )
+    if match and len(match[1]) <= MAX_IMAGE_BYTES * 4 // 3 + 128:
+        try:
+            return base64.b64decode(re.sub(r"\s+", "", match[1]), validate=True)
+        except (ValueError, binascii.Error):
+            return None
+    return None
 
 
 def validate_illustration(data: bytes) -> ImageData | None:

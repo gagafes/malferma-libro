@@ -114,6 +114,8 @@ und die Vorlesesteuerung. Statusmeldungen erscheinen kurz über dem Fensterinhal
 
 ## Weiterlesen und Ordnung in der Bibliothek
 
+Ziehen Sie ein oder mehrere Bücher aus dem Dateimanager in „Meine Bücher“. Die Anwendung speichert eigene Kopien und lässt die Bibliothek geöffnet. Dieselbe Datei wird nur einmal hinzugefügt. FB2.ZIP gilt als Buch.
+
 „Meine Bücher“ zeigt in einem breiten Fenster zwei Spalten und in einem
 schmalen Fenster eine. Öffnen Sie ein Buch, um an der gespeicherten Stelle
 weiterzulesen. Die Karte „Weiterlesen“ erscheint in der ungefilterten
@@ -253,10 +255,9 @@ Standardwert ist 100 %, der verfügbare Bereich reicht von 25 bis 300 %.
 Öffnen Sie „Einstellungen“ im Hauptmenü oder drücken Sie Ctrl+,.
 Fensterdarstellung und Buchseite lassen sich getrennt anpassen:
 
-- Das Fenster kann der Systemeinstellung folgen oder ausdrücklich hell
-  beziehungsweise dunkel dargestellt werden.
+- Das Fenster folgt standardmäßig dem Systemthema. In den Einstellungen können Sie eine helle oder dunkle Darstellung wählen.
 - Symbolische Icons folgen dem Systemthema.
-- Seitenhintergrund: wie im System, „Tag“, „Sepia“ oder „Nacht“.
+- Eine neue Bibliothek zeigt weiße Seiten mit einem Hintergrund in Ceratopsian. Beide Farben sind unter „Lesen“ einzeln einstellbar. Mit **Standardfarben wiederherstellen** setzen Sie beide Farben zurück. Die Farbschemata „Wie im System“, „Tag“, „Sepia“ und „Nacht“ stehen ebenfalls zur Verfügung.
 - Buchschriftart: Systemschrift, Noto Serif, Noto Sans oder Liberation Serif.
   Mitgelieferte ergänzende Schriftarten helfen bei anderen Schriftsystemen.
 - Maximale Textbreite: 480–2400 logische Pixel, standardmäßig 760.
@@ -681,8 +682,11 @@ Informationsmodi gewählt werden.
 Wählen Sie im Hauptmenü **Bibliothek sichern**. Eine `.zip`-Datei enthält
 die importierten Bücher, Lesezeichen, Notizen und Lesepositionen. Wählen
 Sie auf dem anderen Rechner **Bibliothek aus Sicherung wiederherstellen**
-und öffnen Sie diese Datei. Ältere TAR-Sicherungen lassen sich ebenfalls öffnen. Die Wiederherstellung ist nur in einer leeren
-Bibliothek möglich. Einstellungen, hinzugefügte Schriften und Piper-Stimmen
+und öffnen Sie diese Datei. Ältere TAR-Sicherungen lassen sich ebenfalls öffnen. Sie können auch eine einzelne ZIP- oder TAR-Sicherung getrennt von Büchern in „Meine Bücher“ ziehen.
+
+Wählen Sie in einer leeren Bibliothek **Wiederherstellen**, um Bücher, Notizen, Lesezeichen, Lesepositionen, Regale und Statistiken wiederherzustellen. Andernfalls wählen Sie **Fehlende Bücher hinzufügen**. Neue Bücher erhalten ihre gesicherten Notizen und Lesezeichen. Bei vorhandenen Büchern bleiben die lokalen Daten erhalten, ebenso die aktuellen Statistiken und gleichnamige Regale.
+
+Einstellungen, hinzugefügte Schriften und Piper-Stimmen
 sind nicht enthalten.
 
 Neue Installationen speichern Daten unter `~/.local/share/malferma-libro/`
@@ -745,8 +749,7 @@ gesondert aufbereitet.
 TXT, HTML/XHTML und Markdown werden als Text dargestellt; das ursprüngliche
 Webseitenlayout und CSS werden nicht nachgebildet. Markdown wird nach
 CommonMark eingelesen. Pipe-Tabellen werden zeilenweise angezeigt; Fußnoten wie `[^1]` öffnen sich in einem passenden Fenster ohne Rücksprunglink.
-In Markdown enthaltenes rohes HTML bleibt wörtlicher Text. Bilder liefern
-nur ihren Alternativtext. Unterstützte Links sind anklickbar. Ein alleinstehender `[TOC]`-Absatz öffnet das Inhaltsverzeichnis. Eingerückte und mit Codezäunen markierte Codeblöcke bleiben als Text erhalten. JavaScript,
+In Markdown enthaltenes rohes HTML bleibt wörtlicher Text. HTML und Markdown zeigen eingebettete PNG-, JPEG- und WebP-Bilder aus Daten-URIs an. Der Alternativtext bleibt erhalten. Unterstützte Links sind anklickbar. Ein alleinstehender `[TOC]`-Absatz öffnet das Inhaltsverzeichnis. Eingerückte und mit Codezäunen markierte Codeblöcke bleiben als Text erhalten. JavaScript,
 externe Bilder und Netzwerkressourcen werden nicht ausgeführt oder geladen.
 HTML-/Markdown-Quelldateien dürfen bis zu 64 MiB groß sein; der dekodierte
 Text ist auf 32 × 1024 × 1024 Zeichen begrenzt. Auch kleinere Dateien können
@@ -840,7 +843,7 @@ Die Einstellung „Buchschrift“ zeigt installierte Schriftfamilien mit Suchfun
 
 ## Automatischer Bildlauf
 
-Im fortlaufenden Textmodus lässt sich der automatische Bildlauf starten, anhalten und in Pixeln pro Sekunde einstellen. Für MOBI ohne DRM ist libmobi-tools erforderlich.
+Die Taste für den automatischen Bildlauf in der unteren Leiste startet oder stoppt den Bildlauf sofort. Der Pfeil daneben öffnet einen vertikalen Regler. Die Geschwindigkeit lässt sich von 8 bis 160 Pixel pro Sekunde einstellen und wird gespeichert. Im Einzelseitenmodus können Sie auch die Leertaste im Lesebereich oder F8 drücken. Für MOBI ohne DRM ist libmobi-tools erforderlich.
 
 ## Lesewerkzeuge in Version 0.8
 
@@ -893,7 +896,15 @@ Die Einstellungen sind in Oberfläche, Lesen, Barrierefreiheit, Vorlesen und Tas
 
 ## In EPUB konvertieren
 
+Ziehen Sie Dateien ins Konverterfenster. Bei einem Buch können Sie Titel, Autor, Sprache und Cover ändern. Bei PDF, DjVu und CBZ erscheinen die Seitenoptionen.
+
 Öffnen Sie in „Meine Bücher“ das Aktionsmenü eines Buches und wählen Sie **In EPUB konvertieren**. Im Hauptmenü unter Bibliothek steht die Stapelkonvertierung zur Verfügung. Der Konverter zeigt nur die Warteschlange. Wählen Sie **Aus der Bibliothek…**, suchen Sie nach Titel oder Autor und markieren Sie Bücher. Pro Seite werden zehn Treffer angezeigt; die Auswahl bleibt beim Blättern und Suchen erhalten. **Dateien hinzufügen…** öffnet die Dateiauswahl mit Mehrfachauswahl. Einträge können entfernt werden, ohne Originale zu löschen. Fertige EPUBs erscheinen in „Meine Bücher“; Originale, Lesezeichen und Lesefortschritt bleiben unverändert. Über **EPUB-Kopie speichern…** im Buchmenü lässt sich eine separate Datei speichern.
+
+Für ein einzelnes Buch können Sie ein PNG- oder JPEG-Titelbild mit bis zu 4 MiB und 4 Megapixeln auswählen. Beim Zurücksetzen wird das ursprüngliche Titelbild verwendet, falls vorhanden. Abbildungen im Text bleiben erhalten.
+
+Das EPUB enthält ein EPUB-3-Inhaltsverzeichnis und eine entsprechende NCX-Datei für ältere Geräte. Lesegeräte mit Unterstützung für EPUB-Seitenlisten können auch nach der Bereichsauswahl und dem Zusammenführen von Absätzen zu den ursprünglichen Seitenzahlen von PDF, DjVu und CBZ springen. Bei Sprachen mit Schreibrichtung von rechts nach links wird von rechts nach links geblättert.
+
+Lange TXT-Kapitel werden an Absatzgrenzen in Dateien mit einer Zielgröße von 240 KiB aufgeteilt. Die Gliederung bleibt erhalten. Einzelne überlange Absätze bleiben ungeteilt.
 
 Der integrierte Konverter arbeitet lokal ohne externen Konverter. Unterstützt werden FB2/FB2.ZIP, MOBI und AZW/AZW3 ohne DRM, TXT, HTML, Markdown, DOCX, ODT, PDF, DjVu und CBZ. Er erstellt EPUB 3 mit verfügbaren Überschriften, Inhaltsverzeichnissen, Fußnoten, internen Links, Bildern und Metadaten. Unterstützte semantische Formatierung, Listen und Tabellen bleiben in HTML-, Markdown- und Office-Dokumenten erhalten; lange Dokumente werden an Überschriften aufgeteilt. Bei HTML oder Markdown mit separaten Bildern wählen Sie die Originaldatei über Dateien hinzufügen…; lokale Bilder werden nur aus ihrem Verzeichnis und Unterverzeichnissen gelesen. Entfernte Ressourcen werden nicht geladen; eingebettete ausführbare Office-Objekte werden nicht unterstützt.
 

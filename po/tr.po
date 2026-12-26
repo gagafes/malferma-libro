@@ -32,6 +32,10 @@ msgstr ""
 msgid "A chapter has too many paragraphs."
 msgstr ""
 
+#: src/malferma_libro/library_backup.py:363
+msgid "A different file already exists in the library: {name}. Nothing was overwritten."
+msgstr "Kitaplıkta {name} adında başka bir dosya var. Hiçbir dosyanın üzerine yazılmadı."
+
 #: src/malferma_libro/books.py:897 src/malferma_libro/books.py:917
 msgid "A file inside the book exceeds the size limit"
 msgstr "Kitabın içindeki bir dosya boyut sınırını aşıyor"
@@ -104,6 +108,14 @@ msgstr "Yazı tipi ekle…"
 msgid "Add from library…"
 msgstr ""
 
+#: src/malferma_libro/library_backup_ui.py:71
+msgid "Add missing books"
+msgstr "Eksik kitapları ekle"
+
+#: src/malferma_libro/library_backup_ui.py:64
+msgid "Add missing books from this backup? Existing books, bookmarks, reading positions and statistics will be kept."
+msgstr "Bu yedekteki eksik kitaplar eklensin mi? Mevcut kitaplar, yer imleri, okuma konumları ve istatistikler korunacak."
+
 #: src/malferma_libro/app.py:4263
 msgid "Add to My Books"
 msgstr "Kitaplarıma ekle"
@@ -131,6 +143,10 @@ msgstr "Kullanıcı adı veya parola içeren adresler desteklenmiyor."
 #: src/malferma_libro/library_ui.py:69 src/malferma_libro/shelf_ui.py:102
 msgid "All books"
 msgstr "Tüm kitaplar"
+
+#: src/malferma_libro/library_backup_ui.py:105
+msgid "All books from this backup are already in the library."
+msgstr "Bu yedekteki tüm kitaplar zaten kitaplıkta."
 
 #: src/malferma_libro/app.py:4382 src/malferma_libro/app.py:4389
 msgid "All catalogue results"
@@ -219,10 +235,6 @@ msgstr "Pencere modunda çubukları otomatik gizle"
 #: src/malferma_libro/app.py:716 src/malferma_libro/auto_scroll_ui.py:19 src/malferma_libro/auto_scroll_ui.py:20 src/malferma_libro/shortcuts.py:62
 msgid "Auto-scroll"
 msgstr "Otomatik kaydırma"
-
-#: src/malferma_libro/auto_scroll_ui.py:46
-msgid "Auto-scroll is available in continuous text mode."
-msgstr "Otomatik kaydırma, kesintisiz metin kipinde kullanılabilir."
 
 #: src/malferma_libro/converter_ui.py:225 src/malferma_libro/narration_ui.py:114 src/malferma_libro/scan_ui.py:161
 msgid "Automatic"
@@ -336,9 +348,17 @@ msgstr "Yer imleri"
 msgid "Books (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 msgstr "Kitaplar (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 
+#: src/malferma_libro/library_ui.py:173
+msgid "Books added: {count}"
+msgstr "Eklenen kitaplar: {count}"
+
 #: src/malferma_libro/stats_ui.py:109
 msgid "Books finished"
 msgstr "Okunan kitaplar"
+
+#: src/malferma_libro/library_backup_ui.py:104
+msgid "Books restored: {count}"
+msgstr "Geri yüklenen kitaplar: {count}"
 
 #: src/malferma_libro/library_ui.py:202 src/malferma_libro/library_ui.py:322
 msgid "Books: {count}"
@@ -452,6 +472,10 @@ msgstr "Başka bir dosya adı seçin."
 msgid "Choose a local TTF or OTF file."
 msgstr "Yerel bir TTF veya OTF dosyası seçin."
 
+#: src/malferma_libro/epub_converter.py:1573
+msgid "Choose a valid PNG or JPEG cover (up to 4 MiB and 4 megapixels)."
+msgstr "PNG veya JPEG biçiminde geçerli bir kapak resmi seçin (en fazla 4 MiB ve 4 megapiksel)."
+
 #: src/malferma_libro/converter_batch.py:126
 msgid "Choose an EPUB book."
 msgstr ""
@@ -467,6 +491,10 @@ msgstr ""
 #: src/malferma_libro/converter_ui.py:381
 msgid "Choose books"
 msgstr ""
+
+#: src/malferma_libro/converter_ui.py:330 src/malferma_libro/converter_ui.py:334
+msgid "Choose cover…"
+msgstr "Kapak seç…"
 
 #: src/malferma_libro/shelf_ui.py:251
 msgid "Choose valid conditions"
@@ -919,6 +947,18 @@ msgstr "Ses indiriliyor: {voice}"
 #: src/malferma_libro/app.py:1240 src/malferma_libro/app.py:1242 src/malferma_libro/app.py:2445 src/malferma_libro/app.py:3298 src/malferma_libro/app.py:3314
 msgid "Drag to select a page region for a quote or OCR."
 msgstr "Alıntı veya OCR için sayfada bir alan seçmek üzere sürükleyin."
+
+#: src/malferma_libro/converter_ui.py:149
+msgid "Drop books here"
+msgstr "Kitapları buraya bırakın"
+
+#: src/malferma_libro/library_ui.py:111
+msgid "Drop books here or drop a single library backup to restore it."
+msgstr "Kitapları veya geri yüklenecek tek bir yedeği buraya bırakın."
+
+#: src/malferma_libro/library_ui.py:158
+msgid "Drop one backup at a time, separately from books."
+msgstr "Her seferinde tek bir yedeği kitaplardan ayrı olarak bırakın."
 
 #: src/malferma_libro/books.py:1043
 msgid "Duplicate ID in the EPUB file manifest"
@@ -2092,6 +2132,18 @@ msgstr "Tüm kısayolları sıfırla"
 msgid "Reset text size or page zoom"
 msgstr "Metin boyutunu veya sayfa yakınlaştırmasını sıfırla"
 
+#: src/malferma_libro/library_backup_ui.py:71
+msgid "Restore"
+msgstr "Geri yükle"
+
+#: src/malferma_libro/library_backup_ui.py:65
+msgid "Restore books, bookmarks, shelves and reading statistics from this backup?"
+msgstr "Kitaplar, yer imleri, raflar ve okuma istatistikleri bu yedekten geri yüklensin mi?"
+
+#: src/malferma_libro/reader_preferences.py:191
+msgid "Restore default colors"
+msgstr "Varsayılan renkleri geri yükle"
+
 #: src/malferma_libro/library_backup.py:202 src/malferma_libro/library_backup_ui.py:28
 msgid "Restore is only available in an empty library."
 msgstr "Geri yükleme yalnızca boş bir kitaplıkta yapılabilir."
@@ -2375,6 +2427,10 @@ msgstr "Durum"
 #: src/malferma_libro/app.py:1404 src/malferma_libro/auto_scroll_ui.py:140 src/malferma_libro/narration_ui.py:262
 msgid "Stop"
 msgstr "Durdur"
+
+#: src/malferma_libro/auto_scroll_ui.py:156
+msgid "Stop auto-scroll"
+msgstr "Otomatik kaydırmayı durdur"
 
 #: src/malferma_libro/shortcuts.py:67
 msgid "Stop narration"
@@ -2883,6 +2939,10 @@ msgstr "Desteklenmeyen EPUB bölüm biçimi: {media}"
 #: src/malferma_libro/epub_converter.py:1641
 msgid "Unsupported conversion format."
 msgstr ""
+
+#: src/malferma_libro/converter_ui.py:224
+msgid "Unsupported files: {files}"
+msgstr "Desteklenmeyen dosyalar: {files}"
 
 #: src/malferma_libro/opds.py:529 src/malferma_libro/opds.py:681 src/malferma_libro/opds.py:721
 msgid "Untitled"

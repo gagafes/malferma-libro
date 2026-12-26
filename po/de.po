@@ -32,6 +32,10 @@ msgstr "Ein Buchbild ist ungültig oder zu groß."
 msgid "A chapter has too many paragraphs."
 msgstr "Ein Kapitel enthält zu viele Absätze."
 
+#: src/malferma_libro/library_backup.py:363
+msgid "A different file already exists in the library: {name}. Nothing was overwritten."
+msgstr "Die Bibliothek enthält bereits eine andere Datei namens {name}. Es wurde nichts überschrieben."
+
 #: src/malferma_libro/books.py:897 src/malferma_libro/books.py:917
 msgid "A file inside the book exceeds the size limit"
 msgstr "Eine Datei im Buch überschreitet die zulässige Größe"
@@ -104,6 +108,14 @@ msgstr "Schrift hinzufügen…"
 msgid "Add from library…"
 msgstr "Aus der Bibliothek…"
 
+#: src/malferma_libro/library_backup_ui.py:71
+msgid "Add missing books"
+msgstr "Fehlende Bücher hinzufügen"
+
+#: src/malferma_libro/library_backup_ui.py:64
+msgid "Add missing books from this backup? Existing books, bookmarks, reading positions and statistics will be kept."
+msgstr "Fehlende Bücher aus dieser Sicherung hinzufügen? Vorhandene Bücher, Lesezeichen, Lesepositionen und Statistiken bleiben erhalten."
+
 #: src/malferma_libro/app.py:4263
 msgid "Add to My Books"
 msgstr "Zu „Meine Bücher“ hinzufügen"
@@ -131,6 +143,10 @@ msgstr "Adressen mit Benutzernamen oder Passwort werden nicht unterstützt."
 #: src/malferma_libro/library_ui.py:69 src/malferma_libro/shelf_ui.py:102
 msgid "All books"
 msgstr "Alle Bücher"
+
+#: src/malferma_libro/library_backup_ui.py:105
+msgid "All books from this backup are already in the library."
+msgstr "Alle Bücher aus dieser Sicherung sind bereits in der Bibliothek."
 
 #: src/malferma_libro/app.py:4382 src/malferma_libro/app.py:4389
 msgid "All catalogue results"
@@ -219,10 +235,6 @@ msgstr "Leisten im Fenstermodus automatisch ausblenden"
 #: src/malferma_libro/app.py:716 src/malferma_libro/auto_scroll_ui.py:19 src/malferma_libro/auto_scroll_ui.py:20 src/malferma_libro/shortcuts.py:62
 msgid "Auto-scroll"
 msgstr "Automatisches Scrollen"
-
-#: src/malferma_libro/auto_scroll_ui.py:46
-msgid "Auto-scroll is available in continuous text mode."
-msgstr "Automatisches Scrollen ist im fortlaufenden Textmodus verfügbar."
 
 #: src/malferma_libro/converter_ui.py:225 src/malferma_libro/narration_ui.py:114 src/malferma_libro/scan_ui.py:161
 msgid "Automatic"
@@ -336,9 +348,17 @@ msgstr "Lesezeichen"
 msgid "Books (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 msgstr "Bücher (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 
+#: src/malferma_libro/library_ui.py:173
+msgid "Books added: {count}"
+msgstr "Hinzugefügte Bücher: {count}"
+
 #: src/malferma_libro/stats_ui.py:109
 msgid "Books finished"
 msgstr "Gelesene Bücher"
+
+#: src/malferma_libro/library_backup_ui.py:104
+msgid "Books restored: {count}"
+msgstr "Wiederhergestellte Bücher: {count}"
 
 #: src/malferma_libro/library_ui.py:202 src/malferma_libro/library_ui.py:322
 msgid "Books: {count}"
@@ -452,6 +472,10 @@ msgstr "Wählen Sie einen anderen Dateinamen."
 msgid "Choose a local TTF or OTF file."
 msgstr "Wählen Sie eine lokale TTF- oder OTF-Datei."
 
+#: src/malferma_libro/epub_converter.py:1573
+msgid "Choose a valid PNG or JPEG cover (up to 4 MiB and 4 megapixels)."
+msgstr "Wählen Sie ein gültiges Cover im PNG- oder JPEG-Format (maximal 4 MiB und 4 Megapixel)."
+
 #: src/malferma_libro/converter_batch.py:126
 msgid "Choose an EPUB book."
 msgstr "Wählen Sie ein EPUB-Buch."
@@ -467,6 +491,10 @@ msgstr "Wählen Sie einen EPUB-Dateinamen."
 #: src/malferma_libro/converter_ui.py:381
 msgid "Choose books"
 msgstr "Bücher auswählen"
+
+#: src/malferma_libro/converter_ui.py:330 src/malferma_libro/converter_ui.py:334
+msgid "Choose cover…"
+msgstr "Cover auswählen…"
 
 #: src/malferma_libro/shelf_ui.py:251
 msgid "Choose valid conditions"
@@ -919,6 +947,18 @@ msgstr "Stimme wird heruntergeladen: {voice}"
 #: src/malferma_libro/app.py:1240 src/malferma_libro/app.py:1242 src/malferma_libro/app.py:2445 src/malferma_libro/app.py:3298 src/malferma_libro/app.py:3314
 msgid "Drag to select a page region for a quote or OCR."
 msgstr "Für Zitate oder OCR einen Bereich der Seite aufziehen."
+
+#: src/malferma_libro/converter_ui.py:149
+msgid "Drop books here"
+msgstr "Bücher hier ablegen"
+
+#: src/malferma_libro/library_ui.py:111
+msgid "Drop books here or drop a single library backup to restore it."
+msgstr "Ziehen Sie Bücher oder eine einzelne Bibliothekssicherung hierher."
+
+#: src/malferma_libro/library_ui.py:158
+msgid "Drop one backup at a time, separately from books."
+msgstr "Ziehen Sie jeweils nur eine Sicherung hierher, getrennt von Büchern."
 
 #: src/malferma_libro/books.py:1043
 msgid "Duplicate ID in the EPUB file manifest"
@@ -2092,6 +2132,18 @@ msgstr "Alle Tastenkombinationen zurücksetzen"
 msgid "Reset text size or page zoom"
 msgstr "Textgröße oder Seitenzoom zurücksetzen"
 
+#: src/malferma_libro/library_backup_ui.py:71
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+#: src/malferma_libro/library_backup_ui.py:65
+msgid "Restore books, bookmarks, shelves and reading statistics from this backup?"
+msgstr "Bücher, Lesezeichen, Regale und Lesestatistiken aus dieser Sicherung wiederherstellen?"
+
+#: src/malferma_libro/reader_preferences.py:191
+msgid "Restore default colors"
+msgstr "Standardfarben wiederherstellen"
+
 #: src/malferma_libro/library_backup.py:202 src/malferma_libro/library_backup_ui.py:28
 msgid "Restore is only available in an empty library."
 msgstr "Die Wiederherstellung ist nur in einer leeren Bibliothek möglich."
@@ -2375,6 +2427,10 @@ msgstr "Status"
 #: src/malferma_libro/app.py:1404 src/malferma_libro/auto_scroll_ui.py:140 src/malferma_libro/narration_ui.py:262
 msgid "Stop"
 msgstr "Stopp"
+
+#: src/malferma_libro/auto_scroll_ui.py:156
+msgid "Stop auto-scroll"
+msgstr "Automatischen Bildlauf anhalten"
 
 #: src/malferma_libro/shortcuts.py:67
 msgid "Stop narration"
@@ -2883,6 +2939,10 @@ msgstr "Nicht unterstütztes EPUB-Kapitelformat: {media}"
 #: src/malferma_libro/epub_converter.py:1641
 msgid "Unsupported conversion format."
 msgstr "Nicht unterstütztes Konvertierungsformat."
+
+#: src/malferma_libro/converter_ui.py:224
+msgid "Unsupported files: {files}"
+msgstr "Nicht unterstützte Dateien: {files}"
 
 #: src/malferma_libro/opds.py:529 src/malferma_libro/opds.py:681 src/malferma_libro/opds.py:721
 msgid "Untitled"

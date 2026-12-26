@@ -4,7 +4,7 @@
 
 ## Current release candidate
 
-The latest stable release, `0.7.0-1`, is the upgrade baseline for 0.8.0. Use the exact candidate commit and its CI artifacts. Record the full package version, commit SHA, tested DEB and RPM SHA-256 values and manual desktop results in [VALIDATION.md](../VALIDATION.md).
+Release `0.8.0-1` is the upgrade baseline for 0.9.0. Use the exact candidate commit and its CI artifacts. Record the full package version, commit SHA, tested DEB and RPM SHA-256 values and manual desktop results in [VALIDATION.md](../VALIDATION.md).
 
 ## Publication steps
 
@@ -13,7 +13,7 @@ The latest stable release, `0.7.0-1`, is the upgrade baseline for 0.8.0. Use the
 3. Confirm **Check and build** passes on the candidate commit, including clean installation and upgrade on Debian 13 and Ubuntu 24.04 RPM installation and reading smoke tests on Fedora 45, and portable startup on x86_64 and aarch64. Require **Python quality and security** for the same commit. Check the distro security trackers and compare the actual portable manifests with package advisories; pip-audit does not cover native packages.
 4. Test the candidate DEB with the [desktop checklist](TESTING.md). Record the environment, results and DEB SHA-256 in [VALIDATION.md](../VALIDATION.md).
 5. Check the [publication controls](RELEASE_SECURITY.md). On protected `main`, manually run **Check and build** with **Publish the checked build** enabled. Enter the tested DEB SHA-256 as `expected_deb_sha256`. Select `release` for a stable release.
-6. Confirm the [release page](https://github.com/gagafes/malferma-libro/releases/latest) has the expected tag, DEB, RPM, both source archives, both AppImages, both `.run` bundles and `SHA256SUMS` from the publishing run.
+6. Confirm the [release page](https://github.com/gagafes/malferma-libro/releases/latest) has the expected tag, DEB, Arch package, RPM, both source archives, both AppImages, both `.run` bundles and `SHA256SUMS` from the publishing run.
 
 Do not publish from a draft or use the previous candidate's checksum. Do not treat a successful test of an earlier candidate as final desktop acceptance.
 

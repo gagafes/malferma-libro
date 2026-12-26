@@ -61,6 +61,23 @@ class LocalMarkupTests(unittest.TestCase):
         path.write_bytes(data.encode("utf-8") if isinstance(data, str) else data)
         return load_book(path)
 
+    def test_embedded_markup_images_keep_alt_offsets_and_never_fetch_files(self):
+        from base64 import b64encode
+        uri = "data:image/png;base64," + b64encode(png(120, 45)).decode("ascii")
+        (self.root / "private.png").write_bytes(png(150, 100))
+        for name, source in (
+            ("book.html", f'<p>Start <img src="{uri}" alt="Here"/> <img src="private.png" alt="End"/></p>'),
+            ("book.md", f"Start ![Here]({uri}) ![End](private.png)"),
+        ):
+            with self.subTest(name=name):
+                chapter = self.load(name, source).chapters[0]
+                self.assertEqual(chapter.text, "Start Here End")
+                self.assertEqual(len(chapter.images), 1)
+                img = chapter.images[0]
+                self.assertEqual((img.offset, img.alt, img.image.width), (6, "Here", 120))
+        only = self.load("image.xhtml", f'<img src="{uri}"/>').chapters[0]
+        self.assertEqual((only.text, only.images[0].offset), ("", 0))
+
     def test_html_metadata_headings_anchors_and_inert_content(self):
         html = '''<!DOCTYPE html><html><head><title>Між рядків</title><meta name="author" content="Леся Українка"/><script>secretScript</script></head><body><h1 id="poem">Надія</h1><p>Гетьте, думи! 🙂</p><h2 id="second">Друга строфа</h2><p>שלום مرحبًا</p><style>secretStyle</style><iframe src="file:///etc/passwd">secretFrame</iframe><img src="https://example.org/private.png"/></body></html>'''
         with patch("urllib.request.urlopen", side_effect=AssertionError("Book loading must be offline")):

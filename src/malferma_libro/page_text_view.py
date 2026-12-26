@@ -2,11 +2,22 @@
 
 import math
 
-from gi.repository import Gdk, Graphene, Gsk, Gtk
+from gi.repository import Gdk, GLib, Graphene, Gsk, Gtk
+
+from .view_cache import raster_budget
 
 
 HEADING_KEEP_TAG = "reader-heading-with-body"
 FIGURE_KEEP_TAG = "reader-figure-with-caption"
+
+
+def display_scale(widget):
+    """GTK 4.12+ exposes the actual surface density on fractional Wayland outputs."""
+    native = widget.get_native()
+    surface = native.get_surface() if native else None
+    if surface is not None and hasattr(surface, "get_scale"):
+        return surface.get_scale()
+    return widget.get_scale_factor()
 
 
 def _gradient(stops):
@@ -28,8 +39,41 @@ class PageTurn(Gtk.Widget):
         self.image = None
         self.set_overflow(Gtk.Overflow.HIDDEN)
 
+    def _freeze(self, image):
+        # A WidgetPaintable can replay glyph runs with different antialiasing
+        # as the clip shrinks. Rasterize just the outgoing viewport once at
+        # display density. Large windows keep the original static paintable.
+        scale = display_scale(self)
+        if scale <= 1:
+            return image
+        width, height = image.get_intrinsic_width(), image.get_intrinsic_height()
+        pw, ph = math.ceil(width * scale), math.ceil(height * scale)
+        if max(pw, ph) > 8192 or pw * ph * 4 > raster_budget():
+            return image
+        native = self.get_native()
+        renderer = native.get_renderer() if native else None
+        if not renderer or not renderer.is_realized():
+            return image
+        try:
+            frame = Gtk.Snapshot.new()
+            frame.scale(scale, scale)
+            image.snapshot(frame, width, height)
+            node = frame.to_node()
+            if node is None:
+                return image
+            texture = renderer.render_texture(node, Graphene.Rect().init(0, 0, pw, ph))
+            if texture is None:
+                return image
+            # Keep the fractional last pixel instead of stretching the type.
+            frozen = Gtk.Snapshot.new()
+            frozen.append_texture(texture, Graphene.Rect().init(0, 0, pw / scale, ph / scale))
+            return frozen.to_paintable(Graphene.Size().init(width, height)) or image
+        except (TypeError, AttributeError, GLib.Error, RuntimeError, ValueError):
+            # Older GI versions cannot marshal all GskRenderNode subtypes.
+            return image
+
     def begin(self, image, direction, paper):
-        self.image = image
+        self.image = self._freeze(image)
         self.direction = direction
         self.progress = 0.0
         self.fold, self.shadow = self.gradients(paper)
@@ -69,35 +113,30 @@ class PageTurn(Gtk.Widget):
         if self.progress <= 0:
             self.image.snapshot(snapshot, width, height)
             return
-        # The hinge is slightly diagonal in mid-turn and straight at rest.
-        # Only the clip and paper edge rotate. The type stays at native scale.
+        # Keep the old page in its original coordinate system. Rotating a
+        # clip and applying an inverse transform to the page can resample
+        # glyphs and PDF textures differently on every fractional-scale frame.
         lift = math.sin(math.pi * self.progress)
         sign = self.direction
         edge = width * (1 - self.progress if sign > 0 else self.progress)
-        angle = sign * 2.4 * lift
         depth = min(90, width * 0.10) * lift
-        extent = width + height
-
-        def hinge():
-            snapshot.translate(Graphene.Point().init(edge, height / 2))
-            snapshot.rotate(angle)
-
-        snapshot.save()
-        hinge()
-        left = -extent if sign > 0 else 0
-        snapshot.push_clip(Graphene.Rect().init(left, -extent, extent, 2 * extent))
-        snapshot.rotate(-angle)
-        snapshot.translate(Graphene.Point().init(-edge, -height / 2))
-        self.image.snapshot(snapshot, width, height)
-        snapshot.pop()
-        snapshot.restore()
+        # Hide the straight clip inside the opaque fold, even in portrait
+        # windows. Its diagonal may travel at most 40% of the fold per side.
+        angle = sign * min(2.4 * lift, math.degrees(math.atan2(0.8 * depth, height)))
+        remaining = max(0, width * (1 - self.progress) - depth / 2)
+        if remaining > 0:
+            left = 0 if sign > 0 else width - remaining
+            snapshot.push_clip(Graphene.Rect().init(left, 0, remaining, height))
+            self.image.snapshot(snapshot, width, height)
+            snapshot.pop()
 
         # Leave the surrounding frame intact. The raised edge can extend
         # slightly past the paper, but never into the toolbars.
         inset = max(0, min(self.inset, height / 2) - 3 * lift)
         snapshot.push_clip(Graphene.Rect().init(0, inset, width, height - 2 * inset))
         snapshot.save()
-        hinge()
+        snapshot.translate(Graphene.Point().init(edge, height / 2))
+        snapshot.rotate(angle)
         # Mirror the lighting for a backwards turn, keeping text unmirrored.
         if sign < 0:
             snapshot.scale(-1, 1)
@@ -136,9 +175,9 @@ class PageTextView(Gtk.TextView):
         if last is None:
             # Keep GTK's normal viewport clip for this transient frame.
             return first, first.copy(), top, bottom
-        first_position = self.get_iter_location(first)
-        last_position = self.get_iter_location(last)
         if self.whole_lines and not self.continuous_scroll:
+            first_position = self.get_iter_location(first)
+            last_position = self.get_iter_location(last)
             # A single oversized line (for example an inline illustration)
             # still needs a visible page and must allow a forward turn.
             if first_position.y < top and first.compare(last) < 0:

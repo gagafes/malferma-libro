@@ -51,7 +51,8 @@ Available SVG files can be edited directly; see [BRANDING.md](https://github.com
 The following SHA-256 values identify every available SVG/PNG logo file.
 The current assets use the Ceratopsian Dark palette. The vector artwork
 retains the recovered paths and attribution, and the PNGs are rendered
-from those vectors.
+from those vectors. The separate symbolic tray icon simplifies the emblem
+for small sizes and uses the panel foreground color.
 
 ```text
 07c0012326b51675cfc5fba29083bbd3a6e38a3fad35a987f63701bf1a325de4  data/icons/hicolor/128x128/apps/io.github.malferma_libro.Reader.png
@@ -65,6 +66,7 @@ ea6bc4a7f0538afadcd3f02495e9242545b26d289db5a6de899596982c068dad  data/icons/hic
 ec4062cbf4fe2a0be4695c0f6cb2fed3b206592de2465a34ae703789fd4f15d7  data/icons/hicolor/64x64/apps/io.github.malferma_libro.Reader.png
 a07d9f7000b1370a519016b721e2406deb22a83806b6406fc4dae8b11c3d0fcf  data/icons/hicolor/96x96/apps/io.github.malferma_libro.Reader.png
 e3935af6a809eb418d49ebd5997698b91efd8ce3f05f42218d1d0548550cdf7b  data/icons/hicolor/scalable/apps/io.github.malferma_libro.Reader.svg
+4b262fd4574d3dd802b9a912e1b525789656800624e20ce2ada40a9010e3f3ad  data/icons/hicolor/scalable/status/io.github.malferma_libro.Reader-symbolic.svg
 9cfa8eb3ddabf151eddfa6961c6a3e012ce63cfacb929834330b3893df5b9f74  src/malferma_libro/assets/branding/app-icon.png
 e3935af6a809eb418d49ebd5997698b91efd8ce3f05f42218d1d0548550cdf7b  src/malferma_libro/assets/branding/app-icon.svg
 9cfa8eb3ddabf151eddfa6961c6a3e012ce63cfacb929834330b3893df5b9f74  src/malferma_libro/assets/branding/io.github.malferma_libro.Reader.png

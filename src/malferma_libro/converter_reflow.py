@@ -449,6 +449,7 @@ def combine_pages(chapters, outline, cancel):
             offset = len(current.text) + len(separator)
             mapping[index] = (len(output) - 1, offset)
             current.text += separator + page.text
+            current.source_pages.extend((pos + offset, number) for pos, number in page.source_pages)
             current.headings.extend(
                 (a + offset, b + offset, c) for a, b, c in page.headings
             )

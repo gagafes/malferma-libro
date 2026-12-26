@@ -6,6 +6,7 @@ from weakref import ref
 from gi.repository import Gdk, Gio, GLib, Graphene, Gtk
 
 from .appearance import quote_swatches
+from .page_text_view import display_scale
 from .document_links import picture_bounds, rotate_point
 from .i18n import _
 from .regions import extract_region, languages, pixel_box, recognize, rotate_box, fixed_quote_bounds
@@ -45,7 +46,7 @@ class NightPages:
         source = paintable.texture
         native = picture.get_native()
         renderer = native.get_renderer() if native else None
-        scale = picture.get_scale_factor()
+        scale = display_scale(picture)
         pw, ph = picture.get_width(), picture.get_height()
         if not renderer or not renderer.is_realized() or min(pw, ph) <= 0:
             return None
@@ -73,9 +74,12 @@ class NightPages:
         # During scrolling the visible crop changes every few pixels. Cache a
         # complete sheet only when two sheets fit in the existing budget.
         # This avoids repeated CPU color matrices on newly exposed rows.
-        if scrolling and pw * ph * scale * scale * 4 <= budget // 2 and max(pw, ph) * scale <= 8192:
+        if (scrolling and max(pw, ph) * scale <= 8192
+                and round(pw * scale) * round(ph * scale) * 4 <= budget // 2):
             x, y, w, h = 0, 0, pw, ph
-        width, height = w * scale, h * scale
+        # Match the rounded PDF raster at fractional scale. Rendering the
+        # effect at the next integer scale would filter the text twice.
+        width, height = round(w * scale), round(h * scale)
         cost = width * height * 4
         if max(width, height) > 8192:
             return None
@@ -96,20 +100,47 @@ class NightPages:
                               or len(self.items) >= 4):
             self.items.popitem(last=False)
         snap = Gtk.Snapshot.new()
-        snap.scale(scale, scale)
+        sx, sy = width / w, height / h
+        snap.scale(sx, sy)
         snap.append_node(node)
         scaled_node = snap.to_node()
         if scaled_node is None:
             return None
         try:
             texture = renderer.render_texture(
-                scaled_node, Graphene.Rect().init(x * scale, y * scale, width, height))
+                scaled_node, Graphene.Rect().init(x * sx, y * sy, width, height))
         except (GLib.Error, RuntimeError, ValueError):
             return None
         if texture is None:
             return None
         self.items[key] = texture, cost
         return texture, (x, y, w, h)
+
+
+class DocumentCanvas(Gtk.Box):
+    """Move the strip as one unit, keeping its raster and overlays together."""
+
+    def scroll_changed(self, _adjustment):
+        if self.get_mapped() and display_scale(self) % 1:
+            # Only the outer translation changes. GTK can reuse the page nodes.
+            self.queue_draw()
+
+    def do_snapshot(self, snapshot):
+        scale = display_scale(self)
+        if scale % 1:
+            ok, bounds = self.compute_bounds(self.get_parent())
+            if ok:
+                # GtkViewport moves in logical pixels. At 125% or 150% this
+                # otherwise changes the sampling phase of fine strokes.
+                x, y = bounds.get_x(), bounds.get_y()
+                dx = floor(x * scale + .5) / scale - x
+                dy = floor(y * scale + .5) / scale - y
+                snapshot.save()
+                snapshot.translate(Graphene.Point().init(dx, dy))
+                Gtk.Box.do_snapshot(self, snapshot)
+                snapshot.restore()
+                return
+        Gtk.Box.do_snapshot(self, snapshot)
 
 
 class PagePicture(Gtk.Picture):

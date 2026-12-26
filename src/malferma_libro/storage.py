@@ -17,6 +17,7 @@ from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
+from .appearance import DEFAULT_PAGE_THEME, PAGE_THEMES
 from .i18n import _, N_, INTERFACE_LANGUAGE_CODES, LANGUAGE_CHOICES, SPEECH_LANGUAGE_CODES
 from .shortcuts import normalize_custom_shortcuts
 from .tasks import check_cancel
@@ -61,10 +62,8 @@ PAGE_TURN_DURATIONS_US = {"off": 0, "fast": 240_000, "smooth": 380_000, "slow": 
 DEFAULT_SETTINGS = {
     "page_turn_animation": "smooth",
     "font_size": 20,
-    # Retain this legacy preference for profile compatibility. The active
-    # speed is session-local and resets to START_SPEED when scrolling starts.
     "auto_scroll_speed": 14,
-    "theme": "system",
+    "theme": DEFAULT_PAGE_THEME,
     "reader_page_color": "",
     "reader_surround_color": "",
     "rotation_direction": "clockwise",
@@ -137,7 +136,7 @@ def _normalize_settings(settings: dict[str, Any]) -> dict[str, Any]:
     settings["font_size"] = max(FONT_SIZE_MIN, min(FONT_SIZE_MAX, settings["font_size"]))
     for key, allowed in (
         ("page_turn_animation", PAGE_TURN_DURATIONS_US),
-        ("theme", {"system", "light", "sepia", "dark"}),
+        ("theme", PAGE_THEMES),
         ("rotation_direction", {"clockwise", "counterclockwise"}),
         ("interface_theme", {"system", "light", "dark"}),
         ("interface_language", INTERFACE_LANGUAGE_CODES),

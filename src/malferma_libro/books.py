@@ -115,6 +115,8 @@ class Chapter:
     code_ranges: list[tuple[int, int]] = field(default_factory=list)
     display_inserts: list[tuple[int, str]] = field(default_factory=list)
     conversion_styles: list[tuple[int, int, str]] = field(default_factory=list)
+    # Text offset and original one-based page number for EPUB conversion.
+    source_pages: list[tuple[int, int]] = field(default_factory=list)
 
 
 @dataclass
@@ -1053,6 +1055,8 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive, for_conversion: boo
                 raise
             manifest[item_id] = (item_path, media, item.get("properties", ""))
         navigation = _epub_navigation(archive, manifest, spine)
+        nav_paths = {name for name, media, props in manifest.values()
+                     if media == "application/xhtml+xml" and "nav" in props.split()}
         titles: dict[str, str] = {}
         links_by_path: dict[str, list[_NavLink]] = {}
         for link in navigation:
@@ -1181,6 +1185,8 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive, for_conversion: boo
                 if not fragment:
                     if target_path in locations:
                         chapter.links.append(BookLink(start, end, locations[target_path]))
+                    elif target_path in nav_paths:
+                        chapter.links.append(BookLink(start, end, show_contents=True))
                     continue
                 target = details.get(target_path)
                 if target is None and explicit and available.get(target_path) in {"application/xhtml+xml", "text/html"}:

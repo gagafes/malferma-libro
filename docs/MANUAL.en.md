@@ -96,6 +96,8 @@ its edges; high-contrast mode keeps the outline clearly visible.
 
 ## Continuing reading and organizing the library
 
+Drag one or more books from your file manager into My books. The reader keeps its own copies and leaves the library open. Dropping the same file again does not create a duplicate. FB2.ZIP counts as a book.
+
 “My books” shows two columns in a wide window and one in a narrow window.
 Open a book to resume from its saved position. The “Continue reading” card
 appears in the unfiltered library when the last opened book is farther down
@@ -214,9 +216,9 @@ the standard zoom is 100%, with a range of 25–300%.
 Open “Settings” from the main menu or press Ctrl+,. Window and page
 appearance are configured separately:
 
-- The window can follow the system or use light or dark mode.
+- The window follows the system theme by default. You can choose a light or dark window in Settings.
 - Symbolic icons follow the system theme.
-- Book background: system, day, sepia or night.
+- A new library uses white pages with a Ceratopsian surround. You can change both colors separately under Reading. Select **Restore default colors** to restore both. System, day, sepia and night palettes are also available.
 - Book font: system, Noto Serif, Noto Sans or Liberation Serif. Additional
   bundled fonts help display other writing systems.
 - Maximum text width: 480–2400 logical pixels, with a default of 760.
@@ -591,8 +593,11 @@ selected in a single invocation.
 
 Choose **Back up library** in the main menu. One `.zip` file contains your
 imported books, bookmarks, notes, and reading positions. On another computer,
-choose **Restore library from backup** and select that file. Older TAR backups are also supported. Restore is only
-available in an empty library. Preferences, imported fonts, and Piper voices
+choose **Restore library from backup** and select that file. Older TAR backups are also supported. You can also drop a single ZIP or TAR backup into My books, separately from books.
+
+In an empty library, choose **Restore** to recover books, notes, bookmarks, reading positions, shelves and statistics. Otherwise choose **Add missing books**. New books come with their archived notes and bookmarks. Existing books keep their local data. Current statistics and shelves with matching names are preserved.
+
+Preferences, imported fonts, and Piper voices
 are not included.
 
 New installations store data in `~/.local/share/malferma-libro/`, or
@@ -660,7 +665,7 @@ protect application resources without changing the original book.
 HTML/XHTML is converted to text without JavaScript execution, browser layout,
 CSS or external file/image loading. Markdown uses CommonMark through
 `markdown-it-py`: headings, lists, quotations, code blocks and emphasized
-content become readable text. Supported links are active; pictures contribute their alt text, and raw HTML remains literal. A standalone `[TOC]` paragraph opens the reader's contents. Pipe tables are displayed row by row. Footnotes such as `[^1]` open in a fitted window without the return link. HTML/XHTML and Markdown files are limited
+content become readable text. Supported links are active. HTML and Markdown show embedded PNG, JPEG and WebP data URIs and keep the alt text. Raw HTML in Markdown remains literal. A standalone `[TOC]` paragraph opens the reader's contents. Pipe tables are displayed row by row. Footnotes such as `[^1]` open in a fitted window without the return link. HTML/XHTML and Markdown files are limited
 to 64 MiB, with at most 32 × 1024 × 1024 decoded characters.
 Complex markup nesting can exceed separate parser limits even in a smaller file.
 
@@ -726,7 +731,7 @@ Book font preferences list the installed font families and support search. Add f
 
 ## Auto-scroll
 
-In continuous text mode, open Auto-scroll, set the speed in pixels per second and select Start. Use the same menu to pause. DRM-free MOBI requires libmobi-tools.
+Click the auto-scroll button in the bottom bar to start or stop scrolling. Open the arrow next to it to adjust the speed with a vertical slider or enter a value from 8 to 160 pixels per second. You can adjust the speed while stopped or scrolling, and the reader remembers it. In single-page mode, Space in the reading area and F8 also toggle auto-scroll. DRM-free MOBI requires libmobi-tools.
 
 ## Reading tools in 0.8
 
@@ -776,7 +781,15 @@ Settings has five tabs: Interface (window, toolbars and startup), Reading (page 
 
 ## Convert to EPUB
 
+Drop files into the converter window. For one book you can edit the title, author, language and cover. Page options appear for PDF, DjVu and CBZ.
+
 In My books, open a book's actions menu and choose **Convert to EPUB**. The Library section of the main menu opens the batch converter. The converter displays only its queue. Choose **Add from library…** to search by title or author and select books; results are paged in groups of ten, and selections persist across pages and searches. **Add files…** opens the system multi-file picker. Remove items from the queue without deleting originals. Finished EPUBs appear in My books; source books, bookmarks and reading progress remain unchanged. To save a separate file, use **Save EPUB copy…** in an EPUB book's actions.
+
+For one book, choose a PNG or JPEG cover up to 4 MiB and 4 megapixels. Reset the selection to use the original cover where available. Inline illustrations are preserved.
+
+The EPUB includes both EPUB 3 navigation and a matching NCX for older readers. Readers that support EPUB page lists can jump to original PDF, DjVu and CBZ page numbers, even after range selection or paragraph merging. Right-to-left languages use right-to-left page progression.
+
+Long TXT chapters split at paragraph boundaries into files targeting 240 KiB. Only the original sections appear in the contents. A single oversized paragraph stays intact.
 
 The built-in converter works locally without an external conversion engine. Supported input: FB2/FB2.ZIP, DRM-free MOBI and AZW/AZW3, TXT, HTML, Markdown, DOCX, ODT, PDF, DjVu and CBZ. It creates EPUB 3 with available headings, contents, notes, internal links, illustrations and metadata. Supported semantic markup, lists and tables are retained in HTML, Markdown and Office documents; long documents are split at headings. For HTML or Markdown with separate image files, select the original with Add files…: only local images from its directory and subdirectories are read. Remote resources are not fetched and embedded executable Office objects are unsupported.
 

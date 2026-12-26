@@ -32,6 +32,10 @@ msgstr ""
 msgid "A chapter has too many paragraphs."
 msgstr ""
 
+#: src/malferma_libro/library_backup.py:363
+msgid "A different file already exists in the library: {name}. Nothing was overwritten."
+msgstr "У библиотеци већ постоји друга датотека под именом {name}. Ништа није преписано."
+
 #: src/malferma_libro/books.py:897 src/malferma_libro/books.py:917
 msgid "A file inside the book exceeds the size limit"
 msgstr "Датотека унутар књиге премашује дозвољену величину"
@@ -104,6 +108,14 @@ msgstr "Додај фонт…"
 msgid "Add from library…"
 msgstr ""
 
+#: src/malferma_libro/library_backup_ui.py:71
+msgid "Add missing books"
+msgstr "Додај књиге које недостају"
+
+#: src/malferma_libro/library_backup_ui.py:64
+msgid "Add missing books from this backup? Existing books, bookmarks, reading positions and statistics will be kept."
+msgstr "Додати књиге које недостају из ове копије? Постојеће књиге, обележивачи, места читања и статистика биће сачувани."
+
 #: src/malferma_libro/app.py:4263
 msgid "Add to My Books"
 msgstr "Додај у моје књиге"
@@ -131,6 +143,10 @@ msgstr "Адресе са корисничким именом или лозин�
 #: src/malferma_libro/library_ui.py:69 src/malferma_libro/shelf_ui.py:102
 msgid "All books"
 msgstr "Све књиге"
+
+#: src/malferma_libro/library_backup_ui.py:105
+msgid "All books from this backup are already in the library."
+msgstr "Све књиге из ове копије већ су у библиотеци."
 
 #: src/malferma_libro/app.py:4382 src/malferma_libro/app.py:4389
 msgid "All catalogue results"
@@ -219,10 +235,6 @@ msgstr "Аутоматски сакриј траке у прозорском р�
 #: src/malferma_libro/app.py:716 src/malferma_libro/auto_scroll_ui.py:19 src/malferma_libro/auto_scroll_ui.py:20 src/malferma_libro/shortcuts.py:62
 msgid "Auto-scroll"
 msgstr "Аутоматско померање"
-
-#: src/malferma_libro/auto_scroll_ui.py:46
-msgid "Auto-scroll is available in continuous text mode."
-msgstr "Аутоматско померање је доступно у режиму непрекидног текста."
 
 #: src/malferma_libro/converter_ui.py:225 src/malferma_libro/narration_ui.py:114 src/malferma_libro/scan_ui.py:161
 msgid "Automatic"
@@ -336,9 +348,17 @@ msgstr "Обележивачи"
 msgid "Books (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 msgstr "Књиге (EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, CBZ)"
 
+#: src/malferma_libro/library_ui.py:173
+msgid "Books added: {count}"
+msgstr "Додате књиге: {count}"
+
 #: src/malferma_libro/stats_ui.py:109
 msgid "Books finished"
 msgstr "Прочитане књиге"
+
+#: src/malferma_libro/library_backup_ui.py:104
+msgid "Books restored: {count}"
+msgstr "Враћене књиге: {count}"
 
 #: src/malferma_libro/library_ui.py:202 src/malferma_libro/library_ui.py:322
 msgid "Books: {count}"
@@ -452,6 +472,10 @@ msgstr "Изаберите друго име датотеке."
 msgid "Choose a local TTF or OTF file."
 msgstr "Изаберите локалну датотеку у формату TTF или OTF."
 
+#: src/malferma_libro/epub_converter.py:1573
+msgid "Choose a valid PNG or JPEG cover (up to 4 MiB and 4 megapixels)."
+msgstr "Изаберите исправну слику корица у формату PNG или JPEG (до 4 MiB и 4 мегапиксела)."
+
 #: src/malferma_libro/converter_batch.py:126
 msgid "Choose an EPUB book."
 msgstr ""
@@ -467,6 +491,10 @@ msgstr ""
 #: src/malferma_libro/converter_ui.py:381
 msgid "Choose books"
 msgstr ""
+
+#: src/malferma_libro/converter_ui.py:330 src/malferma_libro/converter_ui.py:334
+msgid "Choose cover…"
+msgstr "Изабери корице…"
 
 #: src/malferma_libro/shelf_ui.py:251
 msgid "Choose valid conditions"
@@ -919,6 +947,18 @@ msgstr "Преузимање гласа: {voice}"
 #: src/malferma_libro/app.py:1240 src/malferma_libro/app.py:1242 src/malferma_libro/app.py:2445 src/malferma_libro/app.py:3298 src/malferma_libro/app.py:3314
 msgid "Drag to select a page region for a quote or OCR."
 msgstr "Превуците да изаберете део странице за цитат или OCR."
+
+#: src/malferma_libro/converter_ui.py:149
+msgid "Drop books here"
+msgstr "Превуците књиге овде"
+
+#: src/malferma_libro/library_ui.py:111
+msgid "Drop books here or drop a single library backup to restore it."
+msgstr "Превуците овде књиге или једну резервну копију за враћање."
+
+#: src/malferma_libro/library_ui.py:158
+msgid "Drop one backup at a time, separately from books."
+msgstr "Превуците по једну резервну копију, одвојено од књига."
 
 #: src/malferma_libro/books.py:1043
 msgid "Duplicate ID in the EPUB file manifest"
@@ -2092,6 +2132,18 @@ msgstr "Врати све пречице"
 msgid "Reset text size or page zoom"
 msgstr "Врати почетну величину текста или увећање странице"
 
+#: src/malferma_libro/library_backup_ui.py:71
+msgid "Restore"
+msgstr "Врати"
+
+#: src/malferma_libro/library_backup_ui.py:65
+msgid "Restore books, bookmarks, shelves and reading statistics from this backup?"
+msgstr "Вратити књиге, обележиваче, полице и статистику читања из ове копије?"
+
+#: src/malferma_libro/reader_preferences.py:191
+msgid "Restore default colors"
+msgstr "Врати подразумеване боје"
+
 #: src/malferma_libro/library_backup.py:202 src/malferma_libro/library_backup_ui.py:28
 msgid "Restore is only available in an empty library."
 msgstr "Враћање је могуће само у празну библиотеку."
@@ -2375,6 +2427,10 @@ msgstr "Статус"
 #: src/malferma_libro/app.py:1404 src/malferma_libro/auto_scroll_ui.py:140 src/malferma_libro/narration_ui.py:262
 msgid "Stop"
 msgstr "Заустави"
+
+#: src/malferma_libro/auto_scroll_ui.py:156
+msgid "Stop auto-scroll"
+msgstr "Заустави аутоматско померање"
 
 #: src/malferma_libro/shortcuts.py:67
 msgid "Stop narration"
@@ -2883,6 +2939,10 @@ msgstr "Неподржан формат EPUB поглавља: {media}"
 #: src/malferma_libro/epub_converter.py:1641
 msgid "Unsupported conversion format."
 msgstr ""
+
+#: src/malferma_libro/converter_ui.py:224
+msgid "Unsupported files: {files}"
+msgstr "Неподржане датотеке: {files}"
 
 #: src/malferma_libro/opds.py:529 src/malferma_libro/opds.py:681 src/malferma_libro/opds.py:721
 msgid "Untitled"

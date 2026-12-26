@@ -1,6 +1,27 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (packages 0.9.0-2)
+
+- Add an Arch Linux package alongside the DEB, RPM and portable builds.
+
+- Start and stop auto-scroll directly from the bottom bar. The adjacent arrow opens a vertical speed slider, and the reader remembers the chosen speed.
+- Put Online libraries before My books in the top toolbar.
+- Use white pages on a Ceratopsian surround for new profiles. Restore both colors from Reading preferences. The window follows the system theme by default.
+
+- Drag books into My books to keep local copies without opening them. Drop a ZIP or legacy TAR backup separately to review the restore action.
+- Restore after removing the last book even when the previous index still lists it. Verify and reuse matching files left behind after an interrupted restore. Offer to add missing books to a populated library while preserving current bookmarks, progress and statistics.
+- Drop files into the EPUB converter. Show formats and authors in the queue, adapt controls to narrow windows and group metadata and document options by source type.
+
+- Stop polling idle reader windows on X11 and Wayland. Avoid duplicate line and page calculations while scrolling and preserve the new reading position when GTK finishes laying out images.
+- Use square outer window corners with Cairo above 100% scale to reduce clipping work. Move controls to a second row before large icons and Plasma window buttons run out of space.
+- Stop automatic scrolling at the requested page even when the next sheet finishes loading at the same time.
+- Keep inline pictures visible until the resized raster is ready. Prioritize visible figures over prefetching, use the actual display scale and show embedded PNG, JPEG and WebP data in HTML and Markdown.
+- Choose a cover for individual EPUB conversions. Preserve source page numbers, include matching EPUB 3 and NCX navigation, support right-to-left page progression and split long plain-text chapters at paragraph boundaries.
+
+- Keep text and document pages still under the animated fold. Align scrolling with physical pixels and render PDFs at the actual Wayland display scale.
+- Keep book navigation together on the second toolbar row in compact windows so large icons fit alongside Plasma window controls.
+- Fill missing GTK icons in Breeze and Breeze Dark, including reading settings, keyboard shortcuts and area selection. Quotes and statistics now follow the text color in dark themes.
+- Add a symbolic tray icon for KDE Plasma and match the X11 window class to the desktop launcher.
 
 - Add batch EPUB conversion with a library picker, per-file results, and native support for DOCX and ODT. Reflow readable PDF text or preserve pages as images.
 - Use consistent dialog sizes and make Up and Down scroll in text books.

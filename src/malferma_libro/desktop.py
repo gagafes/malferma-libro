@@ -380,3 +380,28 @@ class PortalFileChooser:
             self._close_request(path)
         if not self._cancelled and self._request_path is None:
             self.fallback()
+
+
+def file_drop_target(widget, receive):
+    """Use GTK's URI-list and file-transfer portal decoders. Never move originals."""
+    from gi.repository import Gdk, Gio, Gtk
+
+    target = Gtk.DropTarget.new(Gdk.FileList, Gdk.DragAction.COPY)
+    target.set_gtypes([Gdk.FileList, Gio.File])
+
+    def drop(_target, value, _x, _y):
+        files = value.get_files() if isinstance(value, Gdk.FileList) else [value]
+        paths = []
+        for file in files:
+            if not isinstance(file, Gio.File) or not file.is_native():
+                return False
+            path = file.get_path()
+            if not path:
+                return False
+            paths.append(Path(path))
+        return bool(paths) and receive(list(dict.fromkeys(paths)))
+
+    target.connect("drop", drop)
+    widget.add_css_class("book-drop-area")
+    widget.add_controller(target)
+    return target

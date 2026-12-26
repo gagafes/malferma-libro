@@ -182,7 +182,7 @@ class FixedLinksNativeTest(unittest.TestCase):
         w.page_layout_selector.set_selected(1)
         self.wait_for(lambda: w._strip is None and not w._document_render_pending and not w._restoring)
         self.assertIsNone(w._auto_scroll_tick)
-        self.assertFalse(w.auto_scroll_menu.get_visible())
+        self.assertFalse(w.auto_scroll_controls.get_mapped())
         self.assertFalse(w.continuous_switch.get_parent().get_visible())
         w.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
         self.assertIsNone(w._auto_scroll_tick)

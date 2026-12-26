@@ -16,7 +16,6 @@ import zipfile
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from html import escape
 from pathlib import Path
 
 from .books import (
@@ -32,7 +31,10 @@ from .books import (
     load_book,
     web_link,
 )
-from .i18n import _
+from .converter_navigation import (
+    legacy_ncx, navigation_html, page_marker, right_to_left, xml_text as _text,
+)
+from .i18n import _, resolve_language, translation_for
 from .illustrations import (
     MAX_IMAGE_BYTES,
     MAX_IMAGE_REFERENCES,
@@ -72,7 +74,8 @@ NATIVE_SUFFIXES = {
 FIXED_SUFFIXES = {".pdf", ".djvu", ".djv", ".cbz"}
 MAX_PAGES = 4000
 MAX_PARAGRAPHS = 100_000
-_XML_INVALID = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+# Leave room for the XHTML envelope on readers with a 260 KiB flow limit.
+TXT_FLOW_BYTES = 240 * 1024
 
 
 @dataclass(frozen=True)
@@ -89,8 +92,15 @@ class ConversionOptions:
     title: str = ""
     author: str = ""
     language: str = ""
+    cover_path: str | Path = ""
 
     def __post_init__(self):
+        # The isolated converter receives a JSON request, never a GTK file
+        # object or an image decoded in the main process.
+        if isinstance(self.cover_path, Path):
+            object.__setattr__(self, "cover_path", str(self.cover_path))
+        if not isinstance(self.cover_path, str) or "\0" in self.cover_path:
+            raise ConversionError(_("Invalid conversion options."))
         if (
             type(self.reflow) is not bool
             or type(self.remove_margins) is not bool
@@ -153,10 +163,6 @@ class _Phase:
             )
 
 
-def _text(value):
-    return escape(_XML_INVALID.sub("\ufffd", str(value)), quote=True)
-
-
 def _paragraph(value):
     return _text(value).replace("\n", "<br/>")
 
@@ -166,11 +172,7 @@ def _page_name(index):
 
 
 def _document(title, body, language, *, style=True, viewport=None):
-    direction = (
-        ' dir="rtl"'
-        if language.split("-")[0].lower() in {"ar", "he", "fa", "ur", "ps", "yi", "dv"}
-        else ""
-    )
+    direction = ' dir="rtl"' if right_to_left(language) else ""
     return (
         '<?xml version="1.0" encoding="utf-8"?>'
         '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"'
@@ -204,8 +206,11 @@ class _Writer:
             else "und"
         )
         self.modified = modified or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        self.translate = translation_for(resolve_language(self.language)).gettext
+        self.rtl = right_to_left(self.language)
         self.manifest = []
         self.spine = []
+        self.links_to_nav = False
         self.assets = {}
         self.asset_bytes = self.references = self.archive_bytes = self.entries = 0
         self.notes = []
@@ -317,6 +322,8 @@ class _Writer:
             if display_title and offset == 0:
                 continue
             events[offset].append(f'<span id="p{offset}"></span>')
+        for offset, number in chapter.source_pages:
+            events[offset].append(page_marker(number))
         for offset, prefix in chapter.display_inserts:
             if 0 <= offset <= size:
                 events[offset].append(_text(prefix))
@@ -350,6 +357,7 @@ class _Writer:
                 href = f"{_page_name(link.chapter)}#p{offset}"
             elif link.show_contents:
                 href = "nav.xhtml"
+                self.links_to_nav = True
             elif web_link(link.url):
                 href = link.url
             else:
@@ -490,7 +498,7 @@ class _Writer:
             if not 0 <= row.chapter < len(self.book.chapters):
                 continue
             offset = max(0, min(len(self.book.chapters[row.chapter].text), row.offset))
-            title = row.title.strip() or self.book.chapters[row.chapter].title
+            title = row.title.strip() or self.book.chapters[row.chapter].title or self.book.title or "Untitled"
             key = (row.chapter, offset, title)
             if key in seen:
                 continue
@@ -502,23 +510,7 @@ class _Writer:
                 stack.append(stack[-1][-1][2])
             stack[-1].append((title, f"{_page_name(row.chapter)}#p{offset}", []))
 
-        def serialize(nodes):
-            return (
-                "<ol>"
-                + "".join(
-                    f'<li><a href="{href}">{_text(title)}</a>'
-                    + (serialize(children) if children else "")
-                    + "</li>"
-                    for title, href, children in nodes
-                )
-                + "</ol>"
-            )
-
-        return (
-            '<nav epub:type="toc" id="toc"><h1>Contents</h1>'
-            + serialize(tree)
-            + "</nav>"
-        )
+        return tree or [(self.book.title or "Untitled", _page_name(0) + "#p0", [])]
 
     def build(self):
         with zipfile.ZipFile(
@@ -540,7 +532,8 @@ class _Writer:
                     reference = chapter.images[0]
                     filename = self.image(archive, reference.image.data)
                     viewport = (reference.image.width, reference.image.height)
-                    body = f'<div id="p0"><img src="{filename}" alt="{_text(reference.alt or chapter.title)}"/></div>'
+                    markers = "".join(page_marker(number) for _, number in chapter.source_pages)
+                    body = f'<div id="p0">{markers}<img src="{filename}" alt="{_text(reference.alt or chapter.title)}"/></div>'
                 else:
                     body = self.chapter(archive, index, chapter)
                 self.item(
@@ -565,28 +558,43 @@ class _Writer:
                 identifier = self.item(
                     archive,
                     "notes.xhtml",
-                    _document("Notes", body, self.language),
+                    _document(self.translate("Notes"), body, self.language),
                     "application/xhtml+xml",
                 )
                 self.spine.append(f'<itemref idref="{identifier}" linear="no"/>')
-            self.item(
+            tree = self.navigation()
+            pages = [
+                (number, f"{_page_name(index)}#page-{number}", [])
+                for index, chapter in enumerate(self.book.chapters)
+                for _, number in chapter.source_pages
+            ]
+            nav = navigation_html(tree, pages, _page_name(0), self.translate)
+            nav_id = self.item(
                 archive,
                 "nav.xhtml",
-                _document("Contents", self.navigation(), self.language),
+                _document(self.translate("Contents"), nav, self.language),
                 "application/xhtml+xml",
                 properties="nav",
             )
+            if self.links_to_nav:
+                self.spine.append(f'<itemref idref="{nav_id}" linear="no"/>')
             title = self.book.title or "Untitled"
             author = (
                 f"<dc:creator>{_text(self.book.author)}</dc:creator>"
                 if self.book.author
                 else ""
             )
+            # Freeze the publication identifier before writing either of
+            # the two files that refer to it.
+            uid = f"urn:sha256:{self.digest.hexdigest()}"
+            ncx = self.item(archive, "toc.ncx", legacy_ncx(tree, uid, title, self.language),
+                            "application/x-dtbncx+xml")
+            progression = ' page-progression-direction="rtl"' if self.rtl else ""
             package = (
                 '<?xml version="1.0" encoding="utf-8"?>'
                 '<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid">'
                 '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
-                f'<dc:identifier id="bookid">urn:sha256:{self.digest.hexdigest()}</dc:identifier>'
+                f'<dc:identifier id="bookid">{uid}</dc:identifier>'
                 f"<dc:title>{_text(title)}</dc:title>{author}<dc:language>{_text(self.language)}</dc:language>"
                 f'<meta property="dcterms:modified">{_text(self.modified)}</meta>'
                 + (
@@ -596,7 +604,7 @@ class _Writer:
                 )
                 + "</metadata><manifest>"
                 + "".join(self.manifest)
-                + "</manifest><spine>"
+                + f'</manifest><spine toc="{ncx}"{progression}>'
                 + "".join(self.spine)
                 + "</spine></package>"
             )
@@ -742,7 +750,10 @@ def _write_markup(
             return document.navigation(self.book.title)
 
     def build(path):
-        MarkupWriter(path, book, cancel, modified).build()
+        writer = MarkupWriter(path, book, cancel, modified)
+        if document.direction in {"rtl", "ltr"}:
+            writer.rtl = document.direction == "rtl"
+        writer.build()
 
     result = _atomic_output(
         destination,
@@ -1174,6 +1185,7 @@ def _fixed_book(book, options, cancel):
                     headings=headings,
                     footnotes=footnotes,
                     conversion_styles=conversion_styles,
+                    source_pages=[(0, index + 1)],
                 )
             )
             report_progress(
@@ -1540,8 +1552,63 @@ def _txt_outline(book, cancel):
         ]
 
 
+def _txt_flows(book, cancel):
+    """Split plain TXT at paragraph boundaries, keeping one TOC entry per chapter."""
+    chapters = []
+    outline = []
+    for chapter in book.chapters:
+        check_cancel(cancel)
+        outline.append(NavigationEntry(chapter.title, len(chapters)))
+        text = chapter.text
+        # Even with entity escaping and paragraph tags small chapters fit.
+        if len(text) < TXT_FLOW_BYTES // 10 or "\n\n" not in text:
+            chapters.append(chapter)
+            continue
+        start = size = pos = 0
+        for i, end in enumerate(re.finditer(r"\n\n|\Z", text)):
+            if i >= MAX_PARAGRAPHS:
+                raise ConversionError(_("A chapter has too many paragraphs."))
+            if i % 128 == 0:
+                check_cancel(cancel)
+            # A single oversized paragraph stays intact.
+            length = end.start() - pos
+            if length <= TXT_FLOW_BYTES:
+                length = len(_paragraph(text[pos:end.start()]).encode("utf-8")) + len("<p></p>")
+            if size and size + length > TXT_FLOW_BYTES:
+                chapters.append(replace(chapter, text=text[start:pos - 2]))
+                # Only the first file contains the source chapter heading.
+                chapter = Chapter(chapter.title, "")
+                start = pos
+                size = 0
+            size += length
+            pos = end.end()
+        chapters.append(replace(chapter, text=text[start:]))
+    if len(chapters) != len(book.chapters):
+        book.chapters, book.outline = chapters, outline
+
+
 def _native_convert(source, destination, options, token, source_name):
     with tempfile.TemporaryDirectory(prefix="libro-source-") as directory:
+        cover = None
+        if options.cover_path:
+            from .covers import MAX_COVER_BYTES, load_thumbnail, validate_cover
+
+            # Validate an immutable, size-limited copy before starting any
+            # costly PDF rasterization. Never silently drop a chosen cover.
+            cover_dir = Path(directory) / "cover"
+            cover_dir.mkdir()
+            try:
+                cover_file, _info = _snapshot(
+                    Path(options.cover_path).expanduser().resolve(strict=True),
+                    cover_dir, token, MAX_COVER_BYTES,
+                )
+                cover = validate_cover(cover_file.read_bytes())
+            except (OSError, RuntimeError, ValueError):
+                pass
+            if cover is None or load_thumbnail(cover) is None:
+                raise ConversionError(
+                    _("Choose a valid PNG or JPEG cover (up to 4 MiB and 4 megapixels).")
+                )
         snapshot, info = _snapshot(source, directory, token, file_size_limit(source))
         suffix = source_suffix(source)
         office_html = None
@@ -1561,6 +1628,8 @@ def _native_convert(source, destination, options, token, source_name):
             )
         if source_name and book.format == "TXT":
             book.title = Path(source_name).stem
+        if cover is not None:
+            book.cover = cover
         fixed = book.page_document is not None
         if fixed:
             original = book.page_document
@@ -1582,6 +1651,7 @@ def _native_convert(source, destination, options, token, source_name):
             book.language = options.language
         if book.format == "TXT":
             _txt_outline(book, token)
+            _txt_flows(book, token)
         modified = datetime.fromtimestamp(info.st_mtime, UTC).strftime(
             "%Y-%m-%dT%H:%M:%SZ"
         )

@@ -38,7 +38,7 @@ def preparing_view(path, *, pdf_session=None):
             pending.close()
 
 
-def import_books(library, paths, token):
+def import_books(library, paths, token, *, open_after=True):
     """Return successful (record, book, duplicate) entries and (path, error).
 
     A failed book does not discard earlier imports. Cancellation stops the
@@ -51,12 +51,14 @@ def import_books(library, paths, token):
         token.check()
         token.progress(index, len(paths))
         try:
-            with preparing_view(path if len(paths) == 1 else None) as attach:
+            with preparing_view(path if open_after and len(paths) == 1 else None) as attach:
                 record, book = library.import_book_with_content(path, cancel=token)
-                opening = len(paths) == 1 and record["id"] not in known_ids
+                opening = open_after and len(paths) == 1 and record["id"] not in known_ids
                 if opening:
                     attach(book, 0)
-            imported.append((record, book, record["id"] in known_ids))
+            # Library drops keep only the records, even for large batches.
+            imported.append((record, book if open_after else None, record["id"] in known_ids))
+            del book
             known_ids.add(record["id"])
         except TaskCancelled:
             raise

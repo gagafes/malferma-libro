@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later. Derived from the Malferma Libro project owner's emblem. -->
+  <defs>
+    <style id="current-color-scheme" type="text/css">
+      .ColorScheme-Text { color:#232629; }
+    </style>
+  </defs>
+  <g class="ColorScheme-Text" style="fill:currentColor">
+    <path d="M3 15C.5 9 5 2 11 1Q12 1 11.5 2C10 4 9 6 10 6C11 6 11.5 3 14 3.5L14 1.5Q16 2.5 16 5L17 6.5L16.5 8L14 7L13 8.5L14.5 9Q14 12 12 14L9 9Q6 10 5 13L4 13Q4.5 9 8.5 7C7 6.5 7.5 4.5 8.5 3.5Q2.5 8 3.5 14Z"/>
+    <path d="M2 17L4 14Q8 13 11 16Q14 13 18 14L20 17Q15 15 11 18Q7 15 2 17Z"/>
+    <path d="M1 18.5Q6 16.5 11 19Q16 16.5 21 18.5V20Q15 18 11 21Q7 18 1 20Z"/>
+  </g>
+</svg>

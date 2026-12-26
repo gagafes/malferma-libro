@@ -6,6 +6,7 @@ from gi.repository import Gtk
 DIALOG_SIZES = {
     "compact": (480, -1),
     "editor": (560, 520),
+    "converter": (600, 640),
     "workspace": (720, 640),
     "preview": (920, 680),
 }

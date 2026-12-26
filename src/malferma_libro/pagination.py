@@ -158,10 +158,8 @@ class PageNumberMixin:
         self._turn_picture = PageTurn(self.text_columns.get_margin_top())
         reader_overlay.add_overlay(self._turn_picture)
         self._page_number_adjustment = self.reader_scroll.get_vadjustment()
-        self._page_number_handlers = tuple(
-            self._page_number_adjustment.connect(signal, self.scroll_page_number)
-            for signal in ("changed", "value-changed")
-        )
+        # scroll_changed already handles motion, including strip transitions.
+        self._page_number_handler = self._page_number_adjustment.connect("changed", self.scroll_page_number)
         self.update_page_number()
 
     def advance_turn_scale(self, progress):
@@ -450,17 +448,30 @@ class PageNumberMixin:
         sheet.append(picture)
         return sheet
 
-    def watch_text_layout(self, view):
-        self.unwatch_text_layout(view)
+    def watch_reader_layout(self, view):
+        self.unwatch_reader_layout(view)
         self._layout_clock = view.get_frame_clock()
         self._text_geometry = None
         if self._layout_clock is not None:
-            self._layout_handler = self._layout_clock.connect_after("layout", self.align_resized_text)
+            self._layout_handler = self._layout_clock.connect_after("layout", self.update_reader_layout)
+            # A monitor change can affect raster density without resizing
+            # the reader, including changes between two fractional scales.
+            self._layout_surface = view.get_native().get_surface()
+            prop = "scale" if hasattr(self._layout_surface, "get_scale") else "scale-factor"
+            self._scale_handler = self._layout_surface.connect("notify::" + prop, self.request_reader_layout)
+            self.request_reader_layout()
 
-    def unwatch_text_layout(self, _view):
+    def unwatch_reader_layout(self, _view):
         if self._layout_clock is not None:
+            self._layout_surface.disconnect(self._scale_handler)
+            self._layout_surface = None
             self._layout_clock.disconnect(self._layout_handler)
             self._layout_clock = None
+
+    def request_reader_layout(self, *_args):
+        if self._layout_clock is not None:
+            from gi.repository import Gdk
+            self._layout_clock.request_phase(Gdk.FrameClockPhase.LAYOUT)
 
     def text_geometry(self):
         return (self.text_view.get_width(), self.text_view.get_height(),
@@ -473,6 +484,7 @@ class PageNumberMixin:
         if self._reader_visible_anchor is None or top != self._reader_last_top:
             self._reader_visible_anchor = top
             self._reader_last_top = top
+        return top
 
     def text_layout_range_changed(self, _adjustment, column=None):
         """Keep the text anchor through GTK's deferred paragraph validation."""
@@ -520,7 +532,7 @@ class PageNumberMixin:
         self.update_progress_label(anchor)
 
     def text_view_start_offset(self, view):
-        if view.whole_lines:
+        if view.whole_lines and not view.continuous_scroll:
             first, _end, _top, _bottom = view.page_lines()
             return self.reader_text_offset(first)
         rectangle = view.get_visible_rect()
@@ -538,13 +550,16 @@ class PageNumberMixin:
         if self._restoring or not self.text_view.get_mapped():
             offset = max(0, min(length, self._pending_offset))
             return offset, offset
-        start = max(0, min(length, self.text_view_start_offset(view or self.text_view)))
+        first_view = view or self.text_view
         if view is None:
             view = next((view for scroller, view in reversed(self.extra_text_columns)
                          if scroller.get_visible() and scroller.get_opacity() > 0), self.text_view)
         if view.whole_lines:
-            _first, end, _top, _bottom = view.page_lines()
+            first, end, _top, _bottom = view.page_lines()
+            start = self.reader_text_offset(first) if view is first_view else self.text_view_start_offset(first_view)
+            start = max(0, min(length, start))
             return start, max(start, min(length, self.reader_text_offset(end)))
+        start = max(0, min(length, self.text_view_start_offset(first_view)))
         rectangle = view.get_visible_rect()
         if rectangle.height <= 0:
             return start, start
@@ -561,7 +576,7 @@ class PageNumberMixin:
             stop = length
         return start, max(start, min(length, stop))
 
-    def update_spread_page_numbers(self, paged):
+    def update_spread_page_numbers(self, paged, single_span=None):
         from .app import bind
         from .live_i18n import localized as _, localized_join
 
@@ -574,8 +589,10 @@ class PageNumberMixin:
                 ready = not self._restoring and scroller.get_opacity() > 0 and view.get_mapped()
                 number.set_opacity(1 if ready else 0)
                 if ready:
-                    start, end = self.visible_text_offsets(view)
-                    span = reference_page_range(self._reading_progress_index, chapter, start, end)
+                    span = single_span
+                    if span is None:
+                        start, end = self.visible_text_offsets(view)
+                        span = reference_page_range(self._reading_progress_index, chapter, start, end)
                     number.set_label(str(span.first) if span.first == span.last else f"{span.first}–{span.last}")
                     bind(number, tooltip_text=localized_join(
                         " · ", (self.page_number_text(span), _("Reference pages for the whole book")),
@@ -621,9 +638,10 @@ class PageNumberMixin:
         if self._restoring or (not self.is_paged() and self._text_geometry != self.text_geometry()):
             return
         paged = self.is_paged()
-        self.update_spread_page_numbers(paged)
         result = self._current_page_span = self.current_page_span()
-        state = id(self.book), paged, result, self.reading_spread_size(), self._scan_half if self.scan_split_active() else None
+        columns = self.reading_spread_size()
+        self.update_spread_page_numbers(paged, result if columns == 1 else None)
+        state = id(self.book), paged, result, columns, self._scan_half if self.scan_split_active() else None
         if self._page_seek_source is None and state != self._page_number_state:
             self._page_number_state = state
             self.bind_page_number(result, paged)
@@ -668,8 +686,7 @@ class PageNumberMixin:
         self._page_paintable.set_widget(None)
         self.cancel_page_seek()
         adjustment = getattr(self, "_page_number_adjustment", None)
-        if adjustment is not None:
-            for handler in getattr(self, "_page_number_handlers", ()):
-                adjustment.disconnect(handler)
-        self._page_number_handlers = ()
+        if adjustment is not None and self._page_number_handler is not None:
+            adjustment.disconnect(self._page_number_handler)
+            self._page_number_handler = None
         self.reader_footer.set_visible(False)

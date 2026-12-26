@@ -66,6 +66,7 @@ def convert_into_library(library, sources, options=None, *, cancel=None):
             options,
             title=(options.title if len(sources) == 1 else "") or source.title,
             author=(options.author if len(sources) == 1 else "") or source.author,
+            cover_path=options.cover_path if len(sources) == 1 else "",
         )
         if source_suffix(source.path) not in FIXED_SUFFIXES:
             local = replace(

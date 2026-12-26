@@ -30,7 +30,7 @@ from .document_position import DocumentPosition
 from .document_links_ui import DocumentLinksMixin
 from .library_backup_ui import LibraryBackupMixin
 from .library_ui import LibraryMixin
-from .region_ui import PagePicture
+from .region_ui import DocumentCanvas, PagePicture
 from .auto_scroll_ui import AutoScrollMixin
 from .continuous_ui import ContinuousMixin
 from .sleep_timer import SleepTimerMixin
@@ -42,7 +42,7 @@ from .task_ui import TaskMixin
 from .bookmarks_ui import BookmarkMixin
 from .accessibility_ui import AccessibilityMixin
 from .pagination import PageNumberMixin
-from .page_text_view import HEADING_KEEP_TAG, PageTextView
+from .page_text_view import HEADING_KEEP_TAG, PageTextView, display_scale
 from .reader_preferences import PAGE_GUTTER, PAGE_PADDING, ReaderPreferencesMixin
 from .outline_ui import OutlineMixin
 from .cover_ui import CoverUIMixin
@@ -60,7 +60,7 @@ from .view_cache import Frames, raster_budget
 from .helptext import MANUAL_LANGUAGES, manual_language, manual_text
 from .shortcuts import effective_binding, shortcut_for
 from .font_preferences import FontPreferencesMixin
-from .appearance import contrasting_text, font_css, reading_palette, reader_theme
+from .appearance import PAGE_THEMES, contrasting_text, font_css, reading_palette, reader_theme
 from .desktop import BOOK_EXTENSIONS, BOOK_FILTER_NAME, PortalFileChooser
 from .desktop_settings import DesktopAppearance
 from .dialog_ui import dialog_size, style_dialog
@@ -305,7 +305,7 @@ class ReaderApplication(Adw.Application):
         Gtk.Window.set_default_icon_name(APP_ID)
         display = Gdk.Display.get_default()
         if display is not None:
-            # Keep source checkouts branded without replacing desktop control icons.
+            # Private hicolor icons fill gaps in the active theme (e.g. Breeze).
             Gtk.IconTheme.get_for_display(display).add_search_path(str(BRANDING_DIR))
 
     def do_activate(self):
@@ -365,6 +365,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         super().__init__(application=application, title=APP_NAME)
         self.set_direction(direction)
         self.add_css_class("reader-window")
+        self.connect("map", self.sync_window_clip)
+        self.connect("notify::scale-factor", self.sync_window_clip)
         self.set_icon_name(APP_ID)
         self.set_default_size(1080, 760)
         self.set_size_request(560, 420)
@@ -493,11 +495,11 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.file_controls.append(self.open_button)
         self.my_books_button = Gtk.Button(action_name="win.library")
         button_content(self.my_books_button, _("My books"), compact=True, icon="libro-library-symbolic")
-        self.file_controls.append(self.my_books_button)
         self.online_libraries_button = Gtk.Button(action_name="win.catalogs")
         button_content(self.online_libraries_button, _("Online libraries"),
                        compact=True, icon="network-server-symbolic")
         self.file_controls.append(self.online_libraries_button)
+        self.file_controls.append(self.my_books_button)
         self.reading_button = Gtk.Button(action_name="win.reader")
         button_content(self.reading_button, _("Reading"), compact=True, icon="view-paged-symbolic")
         self.file_controls.append(self.reading_button)
@@ -505,7 +507,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.top_bars = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.top_bars.append(header)
         toolbar_view.add_top_bar(self.top_bars)
-        self.narrow_document_row = Gtk.Box(halign=Gtk.Align.CENTER, visible=False)
+        self.narrow_document_row = Gtk.Box(halign=Gtk.Align.CENTER, spacing=6, visible=False)
         self.narrow_document_row.add_css_class("toolbar")
         self.narrow_document_row.add_css_class("compact-reader-header")
         self.top_bars.append(self.narrow_document_row)
@@ -655,7 +657,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
 
     def _resolved_reader_theme(self):
         desktop_dark = self.desktop_appearance.dark if self.desktop_appearance else self.style_manager.get_dark()
-        return reader_theme(self.library.settings.get("theme", "system"), desktop_dark)
+        return reader_theme(self.library.settings["theme"], desktop_dark)
 
     def sync_day_night(self):
         if not hasattr(self, "day_night_button"):
@@ -681,7 +683,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         syncing = self._syncing_preferences
         self._syncing_preferences = True
         try:
-            self.theme_selector.set_selected(("system", "light", "sepia", "dark").index(target))
+            self.theme_selector.set_selected(PAGE_THEMES.index(target))
             self.interface_selector.set_selected(("system", "light", "dark").index(target))
         finally:
             self._syncing_preferences = syncing
@@ -713,7 +715,6 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             ("open_button", "open", _("Open books")),
             ("search_button", "search", _("Search")),
             ("toc_button", "contents", _("Contents")),
-            ("auto_scroll_menu", "auto-scroll", _("Auto-scroll")),
             ("header_smaller", "smaller", _("Zoom out")),
             ("header_reset", "reset-size", _("Standard size")),
             ("header_larger", "larger", _("Zoom in")),
@@ -729,6 +730,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                 hint = self.shortcut_hint(action, title)
                 bind(widget, tooltip_text=hint)
                 accessible_label(widget, hint)
+        self.set_auto_scroll_playback(self._auto_scroll_tick is not None)
         self.sync_day_night()
 
     def shortcut_bindings_changed(self):
@@ -938,6 +940,17 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.present_owned_dialog(dialog)
 
 
+    def sync_window_clip(self, *_args):
+        """Avoid a full-window rounded Cairo clip on high-density surfaces."""
+        from gi.repository import Gsk
+
+        if not self.get_mapped():
+            return
+        if isinstance(self.get_renderer(), Gsk.CairoRenderer) and display_scale(self) > 1:
+            self.add_css_class("cairo-hidpi")
+        else:
+            self.remove_css_class("cairo-hidpi")
+
     def page_changed(self, _stack, _property):
         self.cancel_mouse_gesture()
         self.reading_context_popover.popdown()
@@ -945,6 +958,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         if not self._internal_navigation:
             self._navigation_serial += 1
         if self._last_page == "reader" and page != "reader":
+            self.auto_scroll_menu.popdown()
             self.stop_strip_scroll()
             self.meter.pause()
             self.flush_statistics()
@@ -1332,7 +1346,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.init_illustration_ui()
         self.document_picture = PagePicture(can_shrink=False, halign=Gtk.Align.CENTER, valign=Gtk.Align.START)
         bind(self.document_picture, alternative_text=_("Document page"))
-        self.document_canvas = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        self.document_canvas = DocumentCanvas(orientation=Gtk.Orientation.VERTICAL)
+        for axis in (self.reader_scroll.get_hadjustment(), self.reader_scroll.get_vadjustment()):
+            axis.connect("value-changed", self.document_canvas.scroll_changed)
         self.document_canvas.set_focusable(True)
         accessible_label(self.document_canvas, _("Document page"))
         self.document_canvas.add_css_class("document-canvas")
@@ -1352,10 +1368,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.init_fixed_links()
         for picture in self.sheet_widgets:
             self.watch_region(picture)
-        self.reader_scroll.add_tick_callback(self.document_view_tick)
-        self.reader_scroll.add_tick_callback(self.reader_layout_tick)
-        self.text_view.connect("map", self.watch_text_layout)
-        self.text_view.connect("unmap", self.unwatch_text_layout)
+        self.reader_scroll.connect("map", self.watch_reader_layout)
+        self.reader_scroll.connect("unmap", self.unwatch_reader_layout)
         adjustment = self.reader_scroll.get_vadjustment()
         adjustment.connect("changed", self.text_layout_range_changed)
         adjustment.connect("value-changed", self.scroll_changed)
@@ -1435,7 +1449,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.reader_actions.append(control)
         self.reader_actions.append(self.reader_tools_button)
         self.reader_actions.append(self.bookmarks_button)
-        compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 680sp"))
+        compact = Adw.Breakpoint.new(self.compact_header_condition())
         compact.add_setter(self.reader_split, "collapsed", True)
         compact.add_setter(self.reader_split, "show-sidebar", False)
         compact.add_setter(self.library_list, "min-children-per-line", 1)
@@ -1450,6 +1464,13 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
 
     def arrange_document_controls(self, _breakpoint, narrow):
         self._compact_header = narrow
+        # Leave room for both the window icon and the three window buttons
+        # on Plasma. Keep the page jump and its neighbours together.
+        navigation = self.reader_navigation
+        target = self.narrow_document_row if narrow else self.section_controls
+        if navigation.get_parent() is not target:
+            navigation.get_parent().remove(navigation)
+            target.prepend(navigation)
         page = self.stack.get_visible_child_name()
         self.header_titles.set_visible(page == "library" or not narrow)
         self._place_document_controls(page)
@@ -1464,7 +1485,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         parent = self.document_controls.get_parent()
         if parent is not target:
             parent.remove(self.document_controls)
-            target.prepend(self.document_controls)
+            if lower:
+                target.append(self.document_controls)
+            else:
+                target.prepend(self.document_controls)
         self.narrow_document_row.set_visible(lower)
 
     def adjust_text_size(self, direction):
@@ -1750,9 +1774,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         reading = translated(Adw.PreferencesGroup, title=_("Page layout"))
         for group in (appearance, fonts, reading):
             reading_page.add(group)
-        self.theme_selector = translated_dropdown([_("Follow system"), _("Day"), _("Sepia"), _("Night")])
-        themes = ("system", "light", "sepia", "dark")
-        self.theme_selector.set_selected(themes.index(self.library.settings.get("theme", "system")))
+        self.theme_selector = translated_dropdown([
+            _("Follow system"), _("Day"), _("Sepia"), _("Night"), _("Default"),
+        ])
+        self.theme_selector.set_selected(PAGE_THEMES.index(self.library.settings["theme"]))
         self.font_keys = self.font_choices()
         self.font_selector = searchable_dropdown()
         self.font_selector.set_model(translated_strings(self.font_labels()))
@@ -2078,8 +2103,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
     def refresh_reader_style(self, *_args):
         if self._closing:
             return
-        desktop_dark = self.desktop_appearance.dark if self.desktop_appearance else self.style_manager.get_dark()
-        theme = reader_theme(self.library.settings.get("theme", "system"), desktop_dark)
+        theme = self._resolved_reader_theme()
         high_contrast = self.library.settings["high_contrast"]
         self.page_contrast.set_sensitive(not high_contrast)
         settings = self.library.settings
@@ -2090,7 +2114,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.style_quotes(background, foreground)
         self._turn_paper = background
         self.sync_background_controls(theme)
-        notice_text = contrasting_text(surrounding) if settings["reader_surround_color"] else foreground
+        notice_text = contrasting_text(surrounding)
         size = max(FONT_SIZE_MIN, min(FONT_SIZE_MAX, int(self.library.settings.get("font_size", 20))))
         family = font_css(self.library.settings.get("font_family", "notoserif"))
         weight = 700 if self.library.settings["bold_text"] else 400
@@ -2142,6 +2166,17 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         )
         self.css.load_from_data(
             (frame_css + accent_css +
+            ".epub-converter .epub-drop-zone { border: 1px dashed alpha(@accent_color, 0.6); "
+            "border-radius: 14px; background-color: alpha(@accent_bg_color, 0.045); }\n" +
+            ".epub-converter .epub-symbol { color: @accent_color; background-color: alpha(@accent_bg_color, 0.12); "
+            "border-radius: 20px; padding: 16px; margin-bottom: 5px; }\n" +
+            ".epub-converter .format-badge { background-color: alpha(@accent_bg_color, 0.13); color: @accent_color; "
+            "font-size: 0.83em; font-weight: bold; border-radius: 7px; padding: 5px 8px; }\n" +
+            ".epub-converter .epub-card { padding: 13px 15px; }\n" +
+            ".epub-converter .epub-card switch { margin: 3px 0; }\n" +
+            ".book-drop-area:drop(active) { outline: 2px solid @accent_color; outline-offset: -3px; "
+            "background-color: alpha(@accent_bg_color, 0.09); }\n" +
+            "window.reader-window.cairo-hidpi { border-radius: 0; }\n" +
             "window.reader-window.maximized, window.reader-window.fullscreen { border-width: 0; box-shadow: none; }\n" +
             # This provider belongs only to this process, including its dialogs.
             # rem follows the system font without compounding in nested menus;
@@ -2168,8 +2203,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             "popover > contents, tooltip.background { background-color: @popover_bg_color; "
             "color: @popover_fg_color; border-radius: 8px; }\n"
             "tooltip { padding: 4px 8px; border-radius: 8px; }\n"
-            ".auto-scroll-panel button.auto-scroll-action { min-width: 24px; min-height: 24px; "
-            "padding: 2px; border-radius: 6px; }\n"
+            "popover.auto-scroll-popover > contents { border-radius: 12px; }\n"
+            ".auto-scroll-panel scale marks label { font-size: 0.85em; }\n"
+            ".auto-scroll-panel scale > trough > highlight { background-color: @accent_bg_color; }\n"
             "tooltip label { font-size: 0.94rem; }\n"
             ".reader-preferences preferencesgroup button { "
             "min-width: 18px; min-height: 22px; padding: 1px 7px; }\n"
@@ -2194,6 +2230,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             f".compact-reader-header windowcontrols > button {{ -gtk-icon-size: {top_icon}px; }}\n"
             ".reader-footer button.compact-toolbar-button, "
             f".reader-footer menubutton.compact-toolbar-button > button {{ -gtk-icon-size: {bottom_icon}px; }}\n"
+            f".auto-scroll-controls menubutton > button {{ -gtk-icon-size: {min(12, bottom_icon)}px; }}\n"
             ".header-operation-count { font-size: 0.65rem; }\n"
             ".header-operation-activity > image, .header-operation-activity > spinner "
             f"{{ -gtk-icon-size: {max(8, top_icon - 4)}px; }}\n"
@@ -2287,7 +2324,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         offset = self.current_offset() if self.book else 0
         if not self.save_settings({
             "font_size": self.font_size.get_value_as_int(),
-            "theme": ("system", "light", "sepia", "dark")[self.theme_selector.get_selected()],
+            "theme": PAGE_THEMES[self.theme_selector.get_selected()],
             "font_family": self.font_keys[self.font_selector.get_selected()],
             "brightness": self.brightness.get_value() / 100,
             "page_contrast": round(self.page_contrast.get_value()),
@@ -2565,7 +2602,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                 self.interface_language_selector.set_selected(INTERFACE_LANGUAGE_CODES.index(settings["interface_language"]))
                 self.interface_selector.set_selected(("system", "light", "dark").index(settings["interface_theme"]))
                 self.font_size.set_value(settings["font_size"])
-                self.theme_selector.set_selected(("system", "light", "sepia", "dark").index(settings["theme"]))
+                self.theme_selector.set_selected(PAGE_THEMES.index(settings["theme"]))
                 self.rotation_direction.set_selected(settings["rotation_direction"] == "counterclockwise")
                 self.font_selector.set_selected(self.font_keys.index(settings["font_family"]))
                 self.brightness.set_value(settings["brightness"] * 100)
@@ -3193,7 +3230,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                 image = document.screen_pixbuf(page, **raster)
             else:
                 if direct_pdf and getattr(layout, "source_box", DEFAULT_BOX) == DEFAULT_BOX:
-                    size = (layout.logical_width * monitor_scale, layout.logical_height * monitor_scale)
+                    size = (max(1, round(layout.logical_width * monitor_scale)),
+                            max(1, round(layout.logical_height * monitor_scale)))
                     raster["display_size"] = size[::-1] if rotation in (90, 270) else size
                 px, py, rgb = document.screen_rgb(page, **raster)
                 data = GLib.Bytes.new(rgb)
@@ -3452,32 +3490,27 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.sync_document_rotation()
         self.render_document_page(self.current_offset(), image_only=self._document_ready)
 
-    def document_view_tick(self, _widget, _clock):
-        if self._closing:
-            return GLib.SOURCE_REMOVE
-        if self.is_paged() and self._document_ready:
-            width, height, density = self.document_geometry()
-            # Observe every stable frame, before a subsequent resize can clamp
-            # its adjustment. current_offset also guards synchronous saves
-            # arriving between reallocation and this tick.
-            if not self._restoring:
-                self.current_offset()
-            if width > 0 and height > 0 and (
-                width != self._document_view_width
-                or height != self._document_view_height
-                or density != self._document_view_scale
-            ):
-                self._document_view_width = width
-                self._document_view_height = height
-                self._document_view_scale = density
-                if self._document_resize_source is not None:
-                    GLib.source_remove(self._document_resize_source)
-                self._document_resize_source = GLib.timeout_add(250, self.document_resize)
-        return GLib.SOURCE_CONTINUE
+    def check_document_geometry(self):
+        if not self._document_ready:
+            return
+        width, height, density = self.document_geometry()
+        if width <= 0 or height <= 0 or (width, height, density) == (
+                self._document_view_width, self._document_view_height, self._document_view_scale):
+            return
+        # Scroll changes and completed restores record the last stable offset.
+        # Preserve it even if the new allocation already clamped the scrollbar.
+        if not self._restoring:
+            self.current_offset()
+        self._document_view_width = width
+        self._document_view_height = height
+        self._document_view_scale = density
+        if self._document_resize_source is not None:
+            GLib.source_remove(self._document_resize_source)
+        self._document_resize_source = GLib.timeout_add(250, self.document_resize)
 
     def document_geometry(self):
         return (self.reader_scroll.get_width(), self.reader_scroll.get_height(),
-                self.reader_scroll.get_scale_factor())
+                display_scale(self.reader_scroll))
 
     def document_resize(self):
         self._document_resize_source = None
@@ -3627,25 +3660,26 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             return self.scan_source_offset(local)
         return self.text_view_start_offset(self.text_view)
 
-    def reader_layout_tick(self, _widget, _clock):
-        if self._closing:
-            return GLib.SOURCE_REMOVE
+    def update_reader_layout(self, clock):
+        """Respond to GTK allocations without keeping the frame clock running."""
+        if self._closing or not self.book:
+            return
         if self.preferred_spread_size() != self.reading_spread_size():
             if self.is_paged():
-                self.refresh_reader_layout(self.current_offset() if self.book else 0)
+                self.refresh_reader_layout(self.current_offset())
             else:
                 # The new columns receive their real widths during allocation.
                 self.apply_reader_layout()
                 self._text_geometry = None
-                _clock.request_phase(Gdk.FrameClockPhase.LAYOUT)
-            return GLib.SOURCE_CONTINUE
+            return
         if self.is_paged():
-            return GLib.SOURCE_CONTINUE
+            self.check_document_geometry()
+            return
         active_views = (self.text_view, *(view for scroll, view in self.extra_text_columns if scroll.get_visible()))
         widths = tuple(view.get_width() for view in active_views)
         width = min((value for value in widths if value > 0), default=0)
         if width <= 0:
-            return GLib.SOURCE_CONTINUE
+            return
         padding = self.reader_text_padding(width)
         height = self.text_view.get_height()
         settings = self.library.settings
@@ -3655,7 +3689,6 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         if key != self._reader_layout_key:
             self._reader_layout_key = key
             self._text_geometry = None
-            _clock.request_phase(Gdk.FrameClockPhase.LAYOUT)
             # TextTag paragraph margins override TextView's margins. Keep
             # styled blocks inside the same column, including on wide windows.
             inset = max(0, min(30, (width - 2 * padding - 96) // 2, width // 24))
@@ -3669,11 +3702,11 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                 view.set_top_margin(vertical)
                 view.set_bottom_margin(height)
         self.update_illustration_layout()
-        if (self.book and not self._restoring and not self._text_realign_pending
-                and self._text_geometry == self.text_geometry()):
+        if self._text_realign_pending or self._text_geometry != self.text_geometry():
+            self.align_resized_text(clock)
+        elif not self._restoring:
             self.sync_text_spread()
             self.remember_text_top()
-        return GLib.SOURCE_CONTINUE
 
     def scroll_changed(self, _adjustment):
         if self.book is None or self._restoring or self._closing:
@@ -3692,8 +3725,13 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             percent = int(self._reading_progress_index.percent(self.chapter_index, offset))
             if self.reading_progress.get_label() != f"{percent}%":
                 self.refresh_reading_progress(offset)
-        elif self._auto_scroll_tick is None:
-            self.update_progress_label(self.current_offset())
+        else:
+            self.request_reader_layout()
+            if self._auto_scroll_tick is None:
+                # A deferred image allocation may change the adjustment range
+                # before the next layout. Anchor the user's new position now.
+                top = self.remember_text_top()
+                self.update_progress_label(top if self._speech_offset is None else self._speech_offset)
         self.queue_progress_save()
 
     def queue_progress_save(self):
@@ -4626,7 +4664,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.cancel_page_prefetch()
         self._frames = Frames()
         self.cancel_pending_text_open()
-        self.unwatch_text_layout(self.text_view)
+        self.unwatch_reader_layout(self.reader_scroll)
         self.close_narration_ui()
         self.close_shortcut_ui()
         self.close_outline_ui()

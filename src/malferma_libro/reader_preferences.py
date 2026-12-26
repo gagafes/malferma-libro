@@ -2,10 +2,10 @@
 
 from gi.repository import Adw, Gdk, Gtk, Pango
 
-from .appearance import reading_palette
+from .appearance import PAGE_THEMES, reading_palette
 from .live_i18n import localized as _
 from .page_text_view import PageTextView
-from .storage import PAGE_TURN_DURATIONS_US, PANEL_SIZE_LIMITS, READER_MARGIN_MAX
+from .storage import DEFAULT_SETTINGS, PAGE_TURN_DURATIONS_US, PANEL_SIZE_LIMITS, READER_MARGIN_MAX
 
 
 AUTOMATIC_PAGE_OPTION = 2
@@ -188,6 +188,11 @@ class ReaderPreferencesMixin:
             control.connect("color-set", self.background_changed, key)
             self.background_controls[key] = (control, reset)
 
+        title = _("Restore default colors")
+        self.reset_background_button = button(title, self.reset_background_colors,
+                                              compact=True, icon="edit-undo-symbolic")
+        row(group, title, self.reset_background_button)
+
     def background_changed(self, control, key):
         rgba = control.get_rgba()
         colour = "#" + "".join(f"{round(channel * 255):02x}" for channel in (rgba.red, rgba.green, rgba.blue))
@@ -195,6 +200,16 @@ class ReaderPreferencesMixin:
 
     def set_background(self, key, colour):
         self.save_settings({key: colour})
+        self.refresh_reader_style()
+
+    def reset_background_colors(self, _button):
+        defaults = {key: DEFAULT_SETTINGS[key] for key in ("theme", *self.background_controls)}
+        if self.save_settings(defaults):
+            self._syncing_preferences = True
+            try:
+                self.theme_selector.set_selected(PAGE_THEMES.index(defaults["theme"]))
+            finally:
+                self._syncing_preferences = False
         self.refresh_reader_style()
 
     def sync_background_controls(self, theme):
@@ -207,11 +222,25 @@ class ReaderPreferencesMixin:
             rgba.parse(colour)
             control.set_rgba(rgba)
             reset.set_sensitive(bool(settings[key]))
+        self.reset_background_button.set_sensitive(
+            settings["theme"] != DEFAULT_SETTINGS["theme"]
+            or any(settings[key] for key in self.background_controls)
+        )
 
     def reader_panel_size_changed(self, control, key):
         if not self._syncing_preferences and self.save_settings({key: control.get_value_as_int()}):
+            if key == "reader_header_height":
+                self.compact_breakpoint.set_condition(self.compact_header_condition())
             self.apply_reader_panel_sizes()
             self.refresh_reader_style()
+
+    def compact_header_condition(self):
+        # With Plasma's icon and three window controls, the full reader
+        # header measures 750 px at 28 px per button and 1025 px at 40 px.
+        # Allow for decoration insets and respect large system fonts.
+        size = min(40, self.library.settings["reader_header_height"] - 4)
+        width = 780 + 24 * max(0, size - 28)
+        return Adw.BreakpointCondition.parse(f"max-width: {width}px or max-width: 680sp")
 
     def panel_button_sizes(self):
         settings = self.library.settings
@@ -231,8 +260,10 @@ class ReaderPreferencesMixin:
         self.header_end.set_spacing(spacing)
         for control in self.header_buttons:
             control.set_size_request(top, top)
-        for control in (self.speech_play, self.speech_stop, self.speech_menu_button, self.auto_scroll_menu):
+        for control in (self.speech_play, self.speech_stop, self.speech_menu_button):
             control.set_size_request(bottom, bottom)
+        self.auto_scroll_toggle.set_size_request(max(24, bottom), bottom)
+        self.auto_scroll_menu.set_size_request(max(20, bottom // 2), bottom)
         width = settings["reader_sidebar_width"]
         if width >= self.reader_split.get_min_sidebar_width():
             self.reader_split.set_max_sidebar_width(width)
@@ -392,6 +423,7 @@ class ReaderPreferencesMixin:
             tag.set_property("indent", 0 if paged else settings["paragraph_indent"])
         self.reader_hyphens_tag.set_property("insert-hyphens", settings["text_hyphenation"])
         self._reader_layout_key = None
+        self.request_reader_layout()
         if hasattr(self, "_illustration_items"):
             self.sync_illustration_columns()
             self.schedule_illustration_scan()

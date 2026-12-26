@@ -3,8 +3,6 @@
 SPDX-License-Identifier: GPL-3.0-or-later
 """
 
-import base64
-import binascii
 import os
 import re
 import stat
@@ -14,7 +12,7 @@ from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
 
 from .books import MAX_XML_DEPTH, MAX_XML_NODES, web_link
-from .illustrations import MAX_IMAGE_BYTES, validate_illustration
+from .illustrations import MAX_IMAGE_BYTES, embedded_image_bytes, validate_illustration
 from .markup import _decode, _read
 from .tasks import check_cancel
 
@@ -579,18 +577,8 @@ def _slug(title):
 
 def _asset(source, reference, allow_local):
     """Read only bounded raster data, never URLs, symlinks or parent paths."""
-    if reference.startswith("data:"):
-        match = re.fullmatch(
-            r"data:image/(?:png|jpeg|webp);base64,([A-Za-z0-9+/=\s]+)",
-            reference,
-            re.IGNORECASE,
-        )
-        if match and len(match[1]) <= MAX_IMAGE_BYTES * 4 // 3 + 128:
-            try:
-                return base64.b64decode(re.sub(r"\s+", "", match[1]), validate=True)
-            except (ValueError, binascii.Error):
-                return None
-        return None
+    if reference[:5].lower() == "data:":
+        return embedded_image_bytes(reference)
     if not allow_local:
         return None
     try:
@@ -1115,7 +1103,7 @@ class MarkupDocument:
         return []
 
     def navigation(self, title):
-        from .epub_converter import _page_name, _text
+        from .epub_converter import _page_name
 
         roots = []
         stack = [roots]
@@ -1132,18 +1120,10 @@ class MarkupDocument:
         if not roots:
             roots = [(title, "top", [])]
 
-        def nested(items):
-            return (
-                "<ol>"
-                + "".join(
-                    f'<li><a href="{_page_name(self.section_ids.get(identifier, 0))}#{identifier}">{_text(label)}</a>'
-                    + (nested(children) if children else "")
-                    + "</li>"
-                    for label, identifier, children in items
-                )
-                + "</ol>"
-            )
+        def resolve(items):
+            return [
+                (label, f"{_page_name(self.section_ids.get(identifier, 0))}#{identifier}", resolve(children))
+                for label, identifier, children in items
+            ]
 
-        return (
-            '<nav epub:type="toc" id="toc"><h1>Contents</h1>' + nested(roots) + "</nav>"
-        )
+        return resolve(roots)

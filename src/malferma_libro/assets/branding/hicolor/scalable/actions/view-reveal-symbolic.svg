@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+  <path fill="none" stroke="#232629" d="M1 8Q8-2 15 8Q8 18 1 8Z"/>
+  <circle cx="8" cy="8" r="2.5" fill="#232629"/>
+</svg>
