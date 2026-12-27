@@ -301,13 +301,20 @@ class FixedLinksNativeTest(unittest.TestCase):
         click.emit("pressed", 1, x, y)
         click.emit("released", 1, x, y)
         self.wait_for(lambda: w.chapter_index == 2 and not w._restoring and w._document_ready)
-        found, bounds = view.compute_bounds(w.document_canvas)
-        self.assertTrue(found)
-        _, top, _, h = w.fixed_picture_bounds(view)
         adj = w.reader_scroll.get_vadjustment()
-        expected = min(bounds.get_y() + top + .60 * h, adj.get_upper() - adj.get_page_size())
-        self.assertGreater(expected, 0)
-        self.assertAlmostEqual(adj.get_value(), expected, delta=2)
+
+        def target_is_aligned():
+            found, bounds = view.compute_bounds(w.document_canvas)
+            if not found or view.sheet is None or view.sheet[1] != 2:
+                return False
+            _, top, _, height = w.fixed_picture_bounds(view)
+            expected = min(bounds.get_y() + top + .60 * height,
+                           adj.get_upper() - adj.get_page_size())
+            return expected > 0 and abs(adj.get_value() - expected) <= 2
+
+        # A preceding sheet can change the scrollbar origin before its
+        # allocation updates the target picture's position in the canvas.
+        self.wait_for(target_is_aligned)
         self.assertEqual(w.document_zoom.get_value(), 170)
 
     def test_slow_annotation_reader_does_not_hold_up_the_raster(self):
