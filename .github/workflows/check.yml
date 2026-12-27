@@ -396,7 +396,7 @@ jobs:
   rpm:
     name: Build and install RPM on Fedora 45
     runs-on: ubuntu-24.04
-    container: quay.io/fedora/fedora:45@sha256:a902c83c2c6880bc8db135c12e27e16e201ece0a80e56dcf62f8803ae8540552
+    container: quay.io/fedora/fedora:45@sha256:024ca3174951235b039b6103d7d99011f65d740c0d641645f76ce16056c76fa8
     timeout-minutes: 20
     defaults:
       run:
