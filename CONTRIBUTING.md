@@ -18,6 +18,7 @@ make check
 - Run `make gui-test` in a graphical session for GTK changes.
 - Keep the four user guides in sync with their copies in `src/malferma_libro/assets/docs/`. Update the man pages when CLI behavior changes.
 - Open a pull request against `main` with the change and its test results.
+- CI runs automatically for pull requests and pushes to `main`. For a branch without a pull request, select that branch in the Actions tab and run the relevant workflow manually.
 
 ## Translate the interface
 
