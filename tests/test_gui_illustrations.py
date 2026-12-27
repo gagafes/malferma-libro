@@ -417,11 +417,14 @@ class IllustrationInterfaceTests(unittest.TestCase):
             with patch.object(self.Gtk.FileChooserNative, "get_file",
                               return_value=Gio.File.new_for_path(str(self.root / "missing" / "image.png"))):
                 chooser.emit("response", self.Gtk.ResponseType.ACCEPT)
-        self.wait_for(lambda: state["save_cancel"] is None)
+        def error_dialogs():
+            return [widget for widget in self.Gtk.Window.get_toplevels()
+                    if isinstance(widget, self.Gtk.MessageDialog)
+                    and widget.get_transient_for() is window._illustration_viewer]
+
+        self.wait_for(lambda: state["save_cancel"] is None and bool(error_dialogs()))
         self.assertTrue(state["save_button"].get_sensitive())
-        dialogs = [widget for widget in self.Gtk.Window.get_toplevels()
-                   if isinstance(widget, self.Gtk.MessageDialog)
-                   and widget.get_transient_for() is window._illustration_viewer]
+        dialogs = error_dialogs()
         self.assertEqual(len(dialogs), 1)
         self.assertFalse((self.root / "missing").exists())
         self.assertEqual(dialogs[0].props.message_type, self.Gtk.MessageType.ERROR)

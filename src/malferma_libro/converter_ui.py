@@ -38,7 +38,7 @@ class _SourceRow(GObject.Object):
 
 class ConverterMixin:
     def show_epub_converter(self, *_args, book_id=None):
-        from .app import accessible_label, button, label, margins, translated, translated_dropdown
+        from .app import accessible_label, button, label, margins, translated_dropdown
 
         if self._closing:
             return
