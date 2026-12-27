@@ -1,6 +1,6 @@
 PYTHON ?= /usr/bin/python3
 
-.PHONY: run test gui-test check translations translations-check deb rpm source portable release
+.PHONY: run test gui-test performance-test check translations translations-check deb rpm source portable release
 
 run:
 	PYTHONPATH=src $(PYTHON) -B -m malferma_libro
@@ -10,6 +10,9 @@ test:
 
 gui-test:
 	PYTHONPATH=src $(PYTHON) -B packaging/check_gui.py
+
+performance-test:
+	PYTHONPATH=src $(PYTHON) -B tests/benchmark_reader.py
 
 translations:
 	$(PYTHON) -B packaging/translations.py --compile

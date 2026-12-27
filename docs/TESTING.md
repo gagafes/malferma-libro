@@ -34,6 +34,10 @@ Record the package version or commit, distribution, desktop, display server, sca
 
 Use the [test report form](https://github.com/gagafes/malferma-libro/issues/new?template=03_test_report.yml). Include step IDs, expected and actual results, with personal data removed. See [VALIDATION.md](../VALIDATION.md) for completed checks.
 
+## Native performance and memory
+
+See [Reader performance and memory](PERFORMANCE.md) for reproducible measurements and CI reports.
+
 ## 0.8 upgrade and reading checks
 
 - Compare shelf counts after changing collections. Export and restore a ZIP with highlights, notes, a reading goal and statistics.

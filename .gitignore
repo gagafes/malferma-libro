@@ -8,6 +8,7 @@ __pycache__/
 venv/
 build/
 dist/
+performance-results/
 *.deb
 *.zip
 *.tar.gz
