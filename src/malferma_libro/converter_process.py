@@ -31,9 +31,6 @@ def run_converter(
     here = Path(__file__).resolve().parent
     command = [
         sys.executable,
-        "-IS",
-        str(here / "converter_limits.py"),
-        sys.executable,
         "-I",
         str(here / "converter_worker.py"),
         str(root),

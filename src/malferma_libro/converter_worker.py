@@ -5,13 +5,27 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import hashlib
 import json
+import resource
 import signal
 import sys
 import time
 from pathlib import Path
 
 
+def apply_resource_limits():
+    for kind, maximum in (
+        (resource.RLIMIT_FSIZE, 512 * 1024 * 1024),
+        (resource.RLIMIT_AS, 2 * 1024 * 1024 * 1024),
+        (resource.RLIMIT_CORE, 0),
+    ):
+        soft, hard = resource.getrlimit(kind)
+        limits = [value for value in (soft, hard) if value != resource.RLIM_INFINITY]
+        bound = min([maximum, *limits])
+        resource.setrlimit(kind, (bound, bound))
+
+
 def main():
+    apply_resource_limits()
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from malferma_libro.epub_converter import ConversionOptions, convert_epub
     from malferma_libro.i18n import configure_language
