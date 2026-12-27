@@ -2,8 +2,6 @@ name: Capture screenshots
 
 on:
   workflow_dispatch:
-  push:
-    branches: [testing/0.8.0]
 
 permissions:
   contents: read
@@ -51,6 +49,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
+          retention-days: 30
           name: malferma-libro-screenshots
           path: visual-checks/
           if-no-files-found: error
