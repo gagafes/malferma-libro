@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
+from malferma_libro import APP_ID
 from malferma_libro.__main__ import main
 
 
@@ -12,13 +13,16 @@ class RendererStartupTests(unittest.TestCase):
         observed = []
         runtime = SimpleNamespace(require_version=lambda *_args:
                                   observed.append(os.environ.get("GSK_RENDERER")))
+        glib = Mock()
         application = SimpleNamespace(run=Mock(return_value=0))
         module = SimpleNamespace(ReaderApplication=lambda: application)
         with patch.dict(os.environ, environment, clear=True), \
-                patch.dict("sys.modules", {"gi": runtime, "malferma_libro.app": module}), \
+                patch.dict("sys.modules", {"gi": runtime, "gi.repository": SimpleNamespace(GLib=glib),
+                                           "malferma_libro.app": module}), \
                 patch("malferma_libro.appearance.register_fonts"):
             self.assertEqual(main([]), 0)
         application.run.assert_called_once()
+        glib.set_prgname.assert_called_once_with(APP_ID)
         return observed
 
     def test_graphical_launch_defaults_to_cairo_before_loading_gtk(self):

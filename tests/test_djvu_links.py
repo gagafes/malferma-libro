@@ -61,5 +61,46 @@ class DjvuLinkTests(unittest.TestCase):
             run("djvused", "-s", "-e", 'select 1; set-rotation 1; set-page-title "First plate"', "both.djvu")
             rotated = DjvuDocument(root / "both.djvu")
             self.assertEqual(rotated.page_size(0), (100, 80))
+            rotated.prepare_page(1)
+            self.assertEqual(rotated.screen_rgb(0)[:2], (100, 80))
             named = next(link for link in rotated.page_links(0) if link.x1 == .08)
             self.assertEqual((named.page, named.x2, named.y1, named.y2), (1, .32, .375, .75))
+
+    @unittest.skipUnless(all(which(name) for name in ("c44", "ddjvu", "djvused")), "DjVuLibre tools required")
+    def test_native_rgb_stream_text_and_worker_recovery(self):
+        from unittest.mock import patch
+        from malferma_libro.djvu import DjvuError, _ppm_rgb
+        from malferma_libro.native_process import native_process_cancellation
+        from malferma_libro.tasks import OperationToken, TaskCancelled
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "layer.djvu"
+            (root / "page.ppm").write_bytes(b"P6\n80 120\n255\n" + b"\xff\0\0"*4800 + b"\0\0\xff"*4800)
+            (root / "layer").write_text('(page 0 0 80 120 (word 5 5 50 15 "Книга"))', encoding="utf-8")
+            (root / "meta").write_text('Title "Example"\nAuthor "Writer"\n')
+            for cmd in (["c44", "page.ppm", "layer.djvu"],
+                        ["djvused", "-s", "-e", "select 1; set-meta meta; set-txt layer", "layer.djvu"],
+                        ["ddjvu", "-format=ppm", "-size=80x120", "layer.djvu", "reference.ppm"]):
+                subprocess.run(cmd, check=True, timeout=15, cwd=root, capture_output=True)
+            with patch("malferma_libro.djvu._run", side_effect=AssertionError("unexpected CLI")):
+                document = DjvuDocument(path)
+                self.assertEqual((document.title, document.author), ("Example", "Writer"))
+                document.prepare_page(0)
+                managed = document.with_path(path)
+                process = document._session.process
+                self.assertEqual(managed.page_text(0), "Книга")
+                self.assertEqual(managed.screen_rgb(0), _ppm_rgb((root/"reference.ppm").read_bytes()))
+                self.assertEqual(managed.screen_rgb(0, fit_width=40)[:2], (40, 60))
+                self.assertIs(managed._session.process, process)
+                process.kill()
+                process.wait(timeout=5)
+                with self.assertRaises(DjvuError):
+                    managed.screen_rgb(0, fit_width=60)
+                self.assertEqual(managed.screen_rgb(0, fit_width=60)[:2], (60, 90))
+                token = OperationToken()
+                with native_process_cancellation(token):
+                    token.cancel()
+                    with self.assertRaises(TaskCancelled):
+                        managed.screen_rgb(0, fit_width=70)
+                self.assertEqual(managed.screen_rgb(0, fit_width=70)[:2], (70, 105))

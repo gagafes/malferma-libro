@@ -27,7 +27,7 @@ class _MobiArchive(_Archive):
         return data
 
 
-def load_mobi(path: Path, *, cancel=None):
+def load_mobi(path: Path, *, cancel=None, for_conversion=False):
     """Use the EPUB reader for converted chapters, covers and illustrations."""
     with tempfile.TemporaryDirectory(prefix="reader-mobi-") as temporary:
         root = Path(temporary)
@@ -81,7 +81,7 @@ def load_mobi(path: Path, *, cancel=None):
         if result.returncode or not converted.is_file():
             raise BookError(_("Could not open this MOBI book. The file may be damaged or protected by DRM."))
         check_cancel(cancel)
-        book = _epub(converted, cancel=cancel, archive_type=_MobiArchive)
+        book = _epub(converted, cancel=cancel, archive_type=_MobiArchive, for_conversion=for_conversion)
         if book.title == converted.stem:
             book.title = path.stem
         book.format = "MOBI"

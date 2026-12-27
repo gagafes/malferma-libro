@@ -239,6 +239,7 @@ def write_checksums(output: Path, release_version: str):
                 "x86_64.AppImage", "aarch64.run", "aarch64.AppImage")
     paths = [output / f"malferma-libro_{release_version}_{suffix}"
              for suffix in suffixes]
+    paths.append(output / f"malferma-libro-{release_version}-any.pkg.tar.zst")
     paths.append(output / f"malferma-libro-{release_version}.noarch.rpm")
     if any(path.is_symlink() for path in paths):
         raise ValueError("Release artifacts must not be symlinks")

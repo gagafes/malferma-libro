@@ -22,9 +22,10 @@ from urllib.parse import unquote, urlsplit
 
 from .books import (
     Book, BookError, BookLink, Chapter, Footnote, NavigationEntry, web_link, MAX_FILE_BYTES, MAX_TEXT_CHARS,
-    MAX_XML_DEPTH, MAX_XML_NODES, _TextHTML, _clean_positions,
+    MAX_XML_DEPTH, MAX_XML_NODES, _IllustrationStore, _TextHTML, _clean_positions,
     _title_kind, _SAFE_DOCTYPE, heading_ranges, _styled_ranges, _footnote_text,
 )
+from .illustrations import InlineImage, embedded_image_bytes
 from .i18n import _
 from .tasks import check_cancel
 
@@ -224,6 +225,8 @@ class _MarkupHTML(_TextHTML):
     def __init__(self, *, cancel=None, markdown=False):
         super().__init__()
         self.cancel = cancel
+        self.artwork = _IllustrationStore(cancel)
+        self.embedded = []
         self.markdown = markdown
         self.markdown_lists = []
         self.list_frames = []
@@ -332,8 +335,18 @@ class _MarkupHTML(_TextHTML):
             self.capture = (tag, position, [], kind, attributes.get("id"))
         if self.markdown:
             self._markdown_start(tag, attributes)
-        if tag == "img" and attributes.get("alt"):
-            self.handle_data(attributes["alt"])
+        if tag == "img":
+            src = attributes.get("src") or ""
+            alt = attributes.get("alt") or ""
+            if src[:5].lower() == "data:" and self.artwork.remaining_references:
+                image = self.artwork.load(str(self.nodes), lambda: embedded_image_bytes(src))
+                if image is not None:
+                    key = ("embedded", self.nodes)
+                    self.positions[key] = self.length
+                    self.embedded.append((key, image, alt))
+            # Retain canonical text and offsets in existing libraries.
+            if alt:
+                self.handle_data(alt)
 
     def _markdown_start(self, tag, attributes):
         if tag in {"ol", "ul"}:
@@ -480,14 +493,15 @@ def _book_from_html(text: str, path: Path, format_name: str, *, cancel=None, con
         raise
     except (ValueError, RecursionError, AssertionError) as error:
         raise BookError(_("{label}: could not read the text.").format(label=path.name)) from error
-    if not rendered.strip():
+    if not rendered.strip() and not parser.embedded:
         raise BookError(_("The file contains no readable text."))
     title = " ".join("".join(parser.title_parts).split())[:MAX_METADATA_CHARS]
     title = title or (parser.headings[0].title if parser.headings else path.stem)
     chapter_title = parser.headings[0].title if parser.headings else title
     kind = parser.root_kind or ("notes" if parser.note_text and not parser.main_text else "chapter")
     anchors = {key: offset for key, offset in positions.items() if isinstance(key, str)}
-    chapter = Chapter(chapter_title, rendered, kind=kind, anchors=anchors,
+    images = [InlineImage(positions[key], image, alt) for key, image, alt in parser.embedded]
+    chapter = Chapter(chapter_title, rendered, kind=kind, anchors=anchors, images=images,
                       headings=heading_ranges(rendered, positions, parser.heading_levels))
     if format_name == "Markdown":
         _decorate_markdown(chapter, positions, parser)

@@ -217,14 +217,15 @@ class KeybindingsMixin:
             self._destroy_shortcut_dialog(self.shortcut_dialog)
         parent = self._shortcut_preferences_host or self
         dialog = translated(Gtk.Dialog, transient_for=parent, modal=True, destroy_with_parent=True,
-                            title=_(shortcut.title))
-        dialog.set_default_size(480, 260)
+                            title=_(shortcut.title), use_header_bar=False)
+        from .dialog_ui import style_dialog
+        style_dialog(dialog, "compact")
         dialog.set_direction(self.get_direction())
         dialog.shortcut_action = action
         dialog.candidate_binding = effective_binding(action, self.library.settings)
         dialog.candidate_valid = False
         dialog.reset_to_default = False
-        content = margins(dialog.get_content_area(), 16)
+        content = margins(dialog.get_content_area())
         content.set_spacing(12)
         prompt = label(_("Press the new keyboard shortcut."), wrap=True)
         prompt.set_max_width_chars(45)

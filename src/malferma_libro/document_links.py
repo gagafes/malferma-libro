@@ -52,6 +52,14 @@ def picture_bounds(width, height, paper_width, paper_height):
 def _contains(link, x, y):
     if not (link.x1 <= x <= link.x2 and link.y1 <= y <= link.y2):
         return False
+    if link.shape == "line" and len(link.vertices) == 2:
+        (a,b), (c,d) = link.vertices
+        dx, dy = c-a, d-b
+        length = dx*dx + dy*dy
+        if not length:
+            return False
+        t = min(1., max(0., ((x-a)*dx+(y-b)*dy)/length))
+        return (x-a-t*dx)**2 + (y-b-t*dy)**2 <= .008**2
     if link.shape == "oval":
         dx = (2 * x - link.x1 - link.x2) / (link.x2 - link.x1)
         dy = (2 * y - link.y1 - link.y2) / (link.y2 - link.y1)

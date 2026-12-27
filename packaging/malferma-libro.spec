@@ -50,5 +50,6 @@ tar -xzf "%{SOURCE0}" --no-same-owner -C "%{buildroot}"
 /usr/share/applications/io.github.malferma_libro.Reader.desktop
 /usr/share/metainfo/io.github.malferma_libro.Reader.metainfo.xml
 /usr/share/icons/hicolor/*/apps/io.github.malferma_libro.Reader.*
+/usr/share/icons/hicolor/scalable/status/io.github.malferma_libro.Reader-symbolic.svg
 /usr/share/man/man1/malferma-libro.1.gz
 /usr/share/man/*/man1/malferma-libro.1.gz

@@ -27,8 +27,8 @@ permissions:
   contents: read
 
 env:
-  UPGRADE_BASELINE_VERSION: '0.7.0-1'
-  UPGRADE_BASELINE_SHA256: 'a3e2814d531b4f721d2dc71700b6d98cc600d8d2fca808a4923537772208634c'
+  UPGRADE_BASELINE_VERSION: '0.8.0-1'
+  UPGRADE_BASELINE_SHA256: '276bac9f35006e1a7d2907d4cf35b98dc6be8f9918e6733ef370bed2bda91aa8'
 
 jobs:
   linux:
@@ -42,7 +42,7 @@ jobs:
         run: |
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
-            install -y --no-install-recommends python3 python3-gi python3-gi-cairo python3-markdown-it python3-mdit-py-plugins python3-defusedxml python3-setuptools python3-wheel dpkg-dev \
+            install -y --no-install-recommends python3 python3-gi python3-gi-cairo python3-markdown-it python3-mdit-py-plugins python3-defusedxml python3-setuptools python3-wheel dpkg-dev libarchive-tools \
             gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 gir1.2-gdkpixbuf-2.0 \
             librsvg2-common poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools xvfb xauth dbus-x11 desktop-file-utils appstream
       - name: Check source and translations
@@ -64,7 +64,10 @@ jobs:
           PYTHONPATH: src
         run: xvfb-run -a --server-args='-screen 0 2560x2048x24' dbus-run-session -- /usr/bin/python3 -B packaging/check_gui.py --pattern test_gui_illustrations.py
       - name: Build current release files
-        run: make release
+        run: |
+          make release
+          /usr/bin/python3 -B packaging/build_arch.py
+          /usr/bin/python3 -B -c 'import sys; sys.path.insert(0,"packaging"); import build; build.write_checksums(build.ROOT / "dist", build.package_version())'
       - name: Verify release checksums
         working-directory: dist
         run: |
@@ -391,7 +394,7 @@ jobs:
   rpm:
     name: Build and install RPM on Fedora 45
     runs-on: ubuntu-24.04
-    container: quay.io/fedora/fedora:45@sha256:fb43adac0dba253d719715aa2fe34f7067c2cc90e6d259066f48a50849f28d6f
+    container: quay.io/fedora/fedora:45@sha256:a902c83c2c6880bc8db135c12e27e16e201ece0a80e56dcf62f8803ae8540552
     timeout-minutes: 20
     defaults:
       run:
@@ -529,13 +532,14 @@ jobs:
           esac
           gh release create "v$version" \
             "dist/malferma-libro_${version}_all.deb" \
+            "dist/malferma-libro-${version}-any.pkg.tar.zst" \
             "dist/malferma-libro-${version}.noarch.rpm" \
-            "dist/malferma-libro_${version}_source.zip" \
-            "dist/malferma-libro_${version}_source.tar.gz" \
-            "dist/malferma-libro_${version}_x86_64.run" \
             "dist/malferma-libro_${version}_x86_64.AppImage" \
-            "dist/malferma-libro_${version}_aarch64.run" \
             "dist/malferma-libro_${version}_aarch64.AppImage" \
+            "dist/malferma-libro_${version}_x86_64.run" \
+            "dist/malferma-libro_${version}_aarch64.run" \
+            "dist/malferma-libro_${version}_source.tar.gz" \
+            "dist/malferma-libro_${version}_source.zip" \
             dist/SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "$release_title" \

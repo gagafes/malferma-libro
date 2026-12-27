@@ -56,7 +56,18 @@ def quote_book(rows, token):
                 if document is None or not getattr(document, "print_allowed", True):
                     raise ValueError(_("Printing is not allowed for this document."))
                 path = document.render_page(index, Path(folder)/"page.png", fit_width=1400)
-                page = GdkPixbuf.Pixbuf.new_from_file(str(path))
+                # Every fixed-layout backend produced a bounded PNG here.
+                # Explicit decoding avoids depending on desktop MIME detection
+                # (not always configured in minimal installations).
+                loader = GdkPixbuf.PixbufLoader.new_with_type("png")
+                with path.open("rb") as stream:
+                    while chunk := stream.read(256 * 1024):
+                        check_cancel(token)
+                        loader.write(chunk)
+                loader.close()
+                page = loader.get_pixbuf()
+                if page is None:
+                    raise ValueError(_("Illustration unavailable"))
                 bounds = pixel_box(quote["box"], page.get_width(), page.get_height())
                 crop = page.new_subpixbuf(*bounds)
                 data = crop.save_to_bufferv("png", [], [])[1]
@@ -106,7 +117,7 @@ class Preview:
         self.pending = self.delay = self.sheets = None
         self.ready = False
         self.cached = None
-        self.win, root = dialog(parent, _("Print preview"), 980, 740)
+        self.win, root = dialog(parent, _("Print preview"), "preview")
         self.win.preview = self
         split = Gtk.Box(spacing=12)
         root.append(responsive(split, 690, split))

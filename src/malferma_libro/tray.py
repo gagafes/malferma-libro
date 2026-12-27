@@ -118,10 +118,13 @@ class ReaderTray:
         # Some hosts delegate presentation through ContextMenu instead of
         # rendering the exported D-Bus menu themselves.
         from gi.repository import Gtk
+        from .dialog_ui import style_dialog
         if self.actions_window is None:
             self.actions_window = Gtk.Window(application=self.window.get_application(),
                                             title=self.properties["Title"].get_string(),
                                             resizable=False, hide_on_close=True)
+            self.actions_window.set_titlebar(Gtk.HeaderBar())
+            style_dialog(self.actions_window, "compact")
             actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4,
                               margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
             for identifier, label in self.labels.items():

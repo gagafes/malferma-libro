@@ -6,7 +6,7 @@ import re
 import time
 
 from .appearance import LIGHT_MARKS as COLORS
-from .regions import valid_box
+from .regions import valid_box, MAX_TEXT_QUOTE_BOXES
 
 FIELDS = ("pages", "author", "title", "format", "status", "color", "minimum", "maximum",
           "quotes", "favorite", "notes", "collection", "recent", "forgotten")
@@ -45,10 +45,15 @@ def valid_marks(book):
         if not isinstance(q, dict) or not valid_text(q.get("text"), 16000):
             return False
         if "box" in q:
-            if not valid_box(q["box"]):
+            if "text_boxes" in q or not valid_box(q["box"]):
                 return False
         elif not q["text"].strip():
             return False
+        if "text_boxes" in q:
+            boxes = q["text_boxes"]
+            if (not isinstance(boxes, list) or not 1 <= len(boxes) <= MAX_TEXT_QUOTE_BOXES
+                    or not all(valid_box(box) for box in boxes)):
+                return False
         if not valid_text(q.get("note", ""), 2000):
             return False
         if any(type(q.get(k)) is not int or not 0 <= q[k] <= 2147483647 for k in ("chapter", "start", "color")):

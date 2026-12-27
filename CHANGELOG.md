@@ -1,5 +1,72 @@
 # Changelog
 
+## 0.9.0 (packages 0.9.0-2)
+
+- Add an Arch Linux package alongside the DEB, RPM and portable builds.
+
+- Start and stop auto-scroll directly from the bottom bar. The adjacent arrow opens a vertical speed slider, and the reader remembers the chosen speed.
+- Put Online libraries before My books in the top toolbar.
+- Use white pages on a Ceratopsian surround for new profiles. Restore both colors from Reading preferences. The window follows the system theme by default.
+
+- Drag books into My books to keep local copies without opening them. Drop a ZIP or legacy TAR backup separately to review the restore action.
+- Restore after removing the last book even when the previous index still lists it. Verify and reuse matching files left behind after an interrupted restore. Offer to add missing books to a populated library while preserving current bookmarks, progress and statistics.
+- Drop files into the EPUB converter. Show formats and authors in the queue, adapt controls to narrow windows and group metadata and document options by source type.
+
+- Stop polling idle reader windows on X11 and Wayland. Avoid duplicate line and page calculations while scrolling and preserve the new reading position when GTK finishes laying out images.
+- Use square outer window corners with Cairo above 100% scale to reduce clipping work. Move controls to a second row before large icons and Plasma window buttons run out of space.
+- Stop automatic scrolling at the requested page even when the next sheet finishes loading at the same time.
+- Keep inline pictures visible until the resized raster is ready. Prioritize visible figures over prefetching, use the actual display scale and show embedded PNG, JPEG and WebP data in HTML and Markdown.
+- Choose a cover for individual EPUB conversions. Preserve source page numbers, include matching EPUB 3 and NCX navigation, support right-to-left page progression and split long plain-text chapters at paragraph boundaries.
+
+- Keep text and document pages still under the animated fold. Align scrolling with physical pixels and render PDFs at the actual Wayland display scale.
+- Keep book navigation together on the second toolbar row in compact windows so large icons fit alongside Plasma window controls.
+- Fill missing GTK icons in Breeze and Breeze Dark, including reading settings, keyboard shortcuts and area selection. Quotes and statistics now follow the text color in dark themes.
+- Add a symbolic tray icon for KDE Plasma and match the X11 window class to the desktop launcher.
+
+- Add batch EPUB conversion with a library picker, per-file results, and native support for DOCX and ODT. Reflow readable PDF text or preserve pages as images.
+- Use consistent dialog sizes and make Up and Down scroll in text books.
+
+- Group book start, page jump and book end in the header. Reset text size or page zoom between the zoom buttons. Hide narration controls on image-only document pages.
+
+- Keep PDF text sharp during scrolling and across page boundaries by matching the display pixel grid. Preserve wheel velocity between successive notches in PDF, DjVu and CBZ.
+
+- Smooth mouse-wheel movement in classic document mode. At a page edge, Up or Down and the wheel now continue at the nearest edge of the adjacent page, spread or scan half.
+
+- Hold Up or Down to scroll PDF, DjVu and CBZ pages at a steady speed. Continuous scrolling now defaults to on for CBZ in single-page Fit width mode. Document page numbers appear only in the bottom bar.
+
+- Accept exact 12% scan crops and avoid storing redundant page overrides when adjusting the image.
+
+- Add reversible Smart Scans controls for PDF, DjVu and CBZ: automatic and manual crop, odd/even page margins, split scanned spreads, brightness and contrast, original-page preview, and per-book view persistence.
+- Improve quote actions, PDF highlight geometry, and navigation to internal PDF and DjVu links.
+- Reorganize reader menus and library actions, improve quote and scrolling stability, and smooth continuous document scrolling.
+- Support arrow-key scrolling in fixed-layout documents.
+
+- Select and copy text directly on eligible PDF pages, including rotated pages. Hold Shift while dragging or use OCR / PNG in the page context menu to select an image region.
+- Move continuous scrolling to the page layout menu and page text to Search. Keep auto-scroll running across manual page turns, reduce per-frame work and distinguish narration with a speaker icon.
+- Keep dialogs attached to the foreground reader window and restore focus on close.
+- Read older EPUB packages with inert external declarations and legacy archive paths while rejecting traversal, aliases and custom entities.
+
+- Keep zoom controls stationary when a background task starts or stops. Show routine page hints in the status area without covering the page. Warnings remain visible.
+- Increase night-mode contrast for fixed-layout documents and cache up to four visible regions within a memory budget. Clear the cache on book changes or when night mode is turned off.
+
+- Adjust auto-scroll speed before starting, while scrolling or on pause using a slider or numeric input. The reader remembers the speed across books and restarts.
+
+- Prepare the next PDF, DjVu or CBZ spread in the reading direction and reuse finished frames on backtracking. Reduce cache sizes when available memory is low. Continuous scrolling refills adjacent pages sooner after a boundary crossing.
+- Speed up library opens with short-lived, isolated PDF and DjVu workers. They start without a book or credentials, expire after 12 seconds and are disabled under memory pressure.
+
+- Reduced time to first paint by overlapping isolated Poppler startup with PDF loading and starting DjVuLibre decoding of the requested page during reader layout.
+
+- Added optional continuous scrolling for PDF, DjVu and CBZ in single-page Fit width mode. Each book remembers its setting. The viewer keeps only the current sheet and adjacent sheets in the scrolling window.
+- Switched DjVu display to a persistent isolated DjVuLibre stream and PDF display to a reusable Poppler/Cairo renderer with a compatibility fallback. CBZ images and rotated pages reach GTK directly from memory. Printing and export remain separate.
+- Enabled single-page auto-scroll and mouse wheel navigation at page edges for comics and DjVu. Switching to a spread pauses auto-scroll and hides its controls.
+
+- PDF auto-scroll now follows pages and spreads, with a timed pause when the entire page fits. The mouse wheel moves between pages at their edges.
+- PDF viewing now uses a bounded in-memory raster cache, background preparation of the next spread and parallel text extraction. Printing and export retain their original rendering path.
+
+- Replaced the document menu’s nested fit selector with two inline buttons. The compact menu now closes on an outside click after changing page fit on X11. A document settings icon replaces the three dots.
+
+- Added a per-book night mode for PDF, DjVu and CBZ. Only the on-screen view changes. Printing, PDF export, copied images and OCR use the original colors.
+
 ## 0.8.0 (packages 0.8.0-1)
 
 ### Library and catalogs

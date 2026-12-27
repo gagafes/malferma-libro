@@ -1,0 +1,754 @@
+"""Library EPUB conversion: a compact, cancellable batch editor."""
+
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from gi.repository import Adw, Gio, GObject, Gtk, Pango
+
+from .converter_batch import ConversionSource, convert_into_library
+from .converter_selection import (
+    ConversionQueue,
+    LibraryPicker,
+    source_description,
+    source_from_record,
+    source_key,
+)
+from .desktop import file_drop_target
+from .epub_converter import (
+    FIXED_SUFFIXES,
+    NATIVE_SUFFIXES,
+    ConversionOptions,
+    external_engine,
+    source_suffix,
+)
+from .live_i18n import localized as _
+from .shelf_ui import dialog
+from .tasks import OperationToken
+
+
+class _SourceRow(GObject.Object):
+    def __init__(self, source):
+        super().__init__()
+        self.key = source_key(source.path)
+        self.title = source.title or source.path.name
+        self.detail = source.author or source.source_name or ""
+        self.format = source_suffix(source.path).lstrip(".").upper()
+        self.description = source_description(source)
+
+
+class ConverterMixin:
+    def show_epub_converter(self, *_args, book_id=None):
+        from .app import accessible_label, button, label, margins, translated_dropdown
+
+        if self._closing:
+            return
+        job = getattr(self, "_converter_job", None)
+        if job is not None and not job.done():
+            self.set_status(_("Conversion is already running."))
+            return
+        existing = getattr(self, "_converter_window", None)
+        if existing is not None and existing.get_visible():
+            existing.present()
+            return
+        window, box = dialog(self, _("Convert to EPUB"), "converter")
+        self._converter_window = window
+        window.connect(
+            "close-request",
+            lambda *_: setattr(self, "_converter_window", None) or False,
+        )
+        window.add_css_class("epub-converter")
+        window.set_child(None)
+        layout = Adw.BreakpointBin(child=box, width_request=300, height_request=290)
+        compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 470sp"))
+        layout.add_breakpoint(compact)
+        window.set_child(layout)
+        box.set_spacing(12)
+        outer = Gtk.ScrolledWindow(
+            vexpand=True,
+            hscrollbar_policy=Gtk.PolicyType.NEVER,
+            propagate_natural_height=True,
+        )
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, vexpand=True, margin_bottom=4, margin_start=2, margin_end=2)
+        outer.set_child(content)
+
+        intro = label(
+            _("Converted EPUBs are added to My books. Originals are kept."),
+            "dim-label",
+            True,
+        )
+        intro.set_justify(Gtk.Justification.CENTER)
+        intro.set_halign(Gtk.Align.CENTER)
+        queue = ConversionQueue()
+        store = Gio.ListStore(item_type=_SourceRow)
+
+        # The converter shows only jobs explicitly added by the user. Browsing
+        # and searching the entire library is a separate, bounded dialog.
+        controls = Gtk.Box(spacing=8)
+
+        def add_button(text, icon, callback):
+            control = button(text, callback, tooltip=text, icon=icon)
+            caption = control.get_child().get_last_child()
+            compact.add_setter(caption.get_prev_sibling(), "visible", False)
+            caption.set_ellipsize(Pango.EllipsizeMode.END)
+            control.set_hexpand(True)
+            controls.append(control)
+
+        add_button(_("Add from library…"), "libro-library-symbolic",
+                   lambda _: self._choose_conversion_books(window, queue, add_sources))
+        add_button(_("Add files…"), "document-open-symbolic",
+                   lambda _: self._choose_conversion_files(window, add_sources))
+        clear = button(_("Clear queue"), lambda _: clear_queue(), compact=True, icon="edit-clear-all-symbolic")
+        clear.add_css_class("flat")
+        controls.append(clear)
+        box.append(controls)
+
+        factory = Gtk.SignalListItemFactory()
+
+        def setup(_factory, item):
+            row = margins(Gtk.Box(spacing=12), 8)
+            row.badge = Gtk.Label(valign=Gtk.Align.CENTER, css_classes=["format-badge"])
+            row.append(row.badge)
+            details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2,
+                              hexpand=True, valign=Gtk.Align.CENTER)
+            row.title = label("", "heading")
+            row.detail = label("", "dim-label")
+            for line in (row.title, row.detail):
+                line.set_ellipsize(Pango.EllipsizeMode.END)
+                line.set_single_line_mode(True)
+                details.append(line)
+            row.append(details)
+            remove = button(_("Remove from queue"), lambda _: remove_source(item),
+                            compact=True, icon="window-close-symbolic")
+            remove.set_valign(Gtk.Align.CENTER)
+            remove.add_css_class("flat")
+            remove.add_css_class("circular")
+            row.append(remove)
+            item.set_child(row)
+
+        def bind_item(_factory, item):
+            row, source = item.get_child(), item.get_item()
+            row.badge.set_label(source.format)
+            row.title.set_text(source.title)
+            row.detail.set_text(source.detail)
+            row.detail.set_visible(bool(source.detail))
+            row.set_tooltip_text(source.description)
+
+        factory.connect("setup", setup)
+        factory.connect("bind", bind_item)
+        list_box = Gtk.ListView(model=Gtk.NoSelection(model=store), factory=factory)
+        list_box.add_css_class("boxed-list")
+        listing = Gtk.ScrolledWindow(
+            min_content_height=88,
+            max_content_height=185,
+            vexpand=True,
+            propagate_natural_height=True,
+            hscrollbar_policy=Gtk.PolicyType.NEVER,
+            child=list_box,
+        )
+        empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True,
+                        css_classes=["epub-drop-zone"])
+        welcome = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10,
+                          valign=Gtk.Align.CENTER, vexpand=True, margin_start=14, margin_end=14)
+        symbol = Gtk.Image(icon_name="view-paged-symbolic", pixel_size=40,
+                           halign=Gtk.Align.CENTER, css_classes=["epub-symbol"])
+        welcome.append(symbol)
+        call = label(_("Drop books here"), "title-2", True)
+        call.set_halign(Gtk.Align.CENTER)
+        call.set_justify(Gtk.Justification.CENTER)
+        welcome.append(call)
+        formats = Gtk.Label(label="PDF · DjVu · CBZ · FB2 · MOBI · DOCX · ODT\nTXT · HTML · Markdown · AZW · AZW3",
+                            justify=Gtk.Justification.CENTER, wrap=True,
+                            css_classes=["dim-label", "caption"])
+        welcome.append(formats)
+        empty.append(welcome)
+        accessible_label(empty, _("The queue is empty. Add books or files."))
+        box.append(empty)
+        box.append(listing)
+        box.append(outer)
+        box.append(intro)
+
+        def selected_sources():
+            return queue.sources()
+
+        metadata_key = None
+
+        def sync(*_):
+            nonlocal metadata_key
+            chosen = selected_sources()
+            number = len(chosen)
+            count.set_text(str(number))
+            start.set_sensitive(bool(number))
+            clear.set_visible(bool(number))
+            footer.set_visible(bool(number))
+            separator.set_visible(bool(number))
+            intro.set_visible(not number)
+            empty.set_visible(not number)
+            listing.set_visible(bool(number))
+            listing.set_min_content_height(62 if number == 1 else 88)
+            listing.set_max_content_height(88 if number == 1 else 185)
+            expander.set_visible(number == 1)
+            key = source_key(chosen[0].path) if number == 1 else None
+            if key != metadata_key:
+                # Metadata overrides belong to exactly one chosen book.
+                # Never carry unsaved overrides over to a different source.
+                for field in (title, author, language):
+                    field.set_text("")
+                set_cover("")
+                metadata_key = key
+            fixed = any(
+                source_suffix(source.path) in FIXED_SUFFIXES for source in chosen
+            )
+            if not number or number > 1:
+                expander.set_expanded(False)
+            elif not fixed:
+                expander.set_expanded(True)
+            if fixed and not document_options.get_visible():
+                document_options.set_expanded(True)
+            document_options.set_visible(fixed)
+            outer.set_visible(fixed or number == 1)
+            listing.set_vexpand(not fixed and number > 1)
+            outer.set_vexpand(True)
+            has_pdf = any(source_suffix(source.path) == ".pdf" for source in chosen)
+            margins_row.set_visible(has_pdf)
+            images_row.set_visible(has_pdf)
+
+        def add_sources(sources):
+            items = [
+                _SourceRow(source)
+                for source in sources
+                if queue.add(source)
+            ]
+            if items:
+                store.splice(store.get_n_items(), 0, items)
+                sync()
+
+        def dropped(paths):
+            if self._closing:
+                return False
+            sources = [ConversionSource(p) for p in paths if source_suffix(p) in NATIVE_SUFFIXES]
+            if len(sources) != len(paths):
+                self.show_error(_("Convert to EPUB"), _("Unsupported files: {files}").format(
+                    files=", ".join(p.name for p in paths if source_suffix(p) not in NATIVE_SUFFIXES)))
+            if sources:
+                add_sources(sources)
+            return bool(sources)
+
+        window.file_drop_target = file_drop_target(box, dropped)
+
+        def remove_source(item):
+            source = item.get_item()
+            if source is not None and queue.remove(source.key):
+                store.remove(item.get_position())
+                sync()
+
+        def clear_queue():
+            queue.clear()
+            store.remove_all()
+            sync()
+
+        def section(title, icon):
+            card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["card", "epub-card"])
+            panel = Gtk.Expander()
+            header = Gtk.Box(spacing=9, margin_start=5)
+            header.append(Gtk.Image(icon_name=icon, css_classes=["accent"]))
+            header.append(label(title, "heading", True))
+            panel.set_label_widget(header)
+            fields = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=12)
+            fields.append(Gtk.Separator())
+            panel.set_child(fields)
+            card.append(panel)
+            panel.bind_property("visible", card, "visible", GObject.BindingFlags.SYNC_CREATE)
+            content.append(card)
+            return panel, fields
+
+        def row(title, widget, parent):
+            pair = Gtk.Box(spacing=12)
+            caption = label(title, wrap=True)
+            caption.set_hexpand(True)
+            caption.set_mnemonic_widget(widget)
+            widget.set_valign(Gtk.Align.CENTER)
+            pair.append(caption)
+            pair.append(widget)
+            parent.append(pair)
+            return pair
+
+        document_options, document_fields = section(_("PDF, DjVu and CBZ options"),
+                                                    "preferences-system-symbolic")
+        document_options.set_visible(False)
+        mode = translated_dropdown(
+            [_("Automatic"), _("Reflowable text"), _("Image pages")]
+        )
+        self._fit_preference_dropdown(mode)
+        row(_("Page conversion mode"), mode, document_fields)
+        mode.set_tooltip_text(
+            _(
+                "Automatic mode falls back to images on unreadable pages; text mode requires readable text on each page."
+            )
+        )
+        quality = translated_dropdown(
+            ["900 px / 75%", "1200 px / 85%", "1600 px / 90%", "2000 px / 95%"]
+        )
+        quality.set_selected(1)
+        row(_("Image quality"), quality, document_fields)
+        reflow = Gtk.Switch(active=True)
+        row(_("Reflow document text"), reflow, document_fields)
+        remove_margins = Gtk.Switch(active=True)
+        margins_row = row(
+            _("Remove repeated headers and footers"), remove_margins, document_fields
+        )
+        remove_margins.set_tooltip_text(
+            _("Remove only recurring margin labels and page numbers.")
+        )
+        include_images = Gtk.Switch(active=True)
+        images_row = row(
+            _("Preserve PDF illustrations"), include_images, document_fields
+        )
+        include_images.set_tooltip_text(
+            _(
+                "Extract images and charts. Choose image pages for exact original layout."
+            )
+        )
+        ocr_codes = ("", "rus", "eng", "deu", "ukr", "rus+eng", "ukr+eng")
+        ocr_choice = translated_dropdown(
+            [
+                _("Disabled"),
+                "Русский",
+                "English",
+                "Deutsch",
+                "Українська",
+                "Русский + English",
+                "Українська + English",
+                _("Other languages…"),
+            ]
+        )
+        self._fit_preference_dropdown(ocr_choice)
+        row(_("OCR language (optional)"), ocr_choice, document_fields)
+        ocr = Gtk.Entry(placeholder_text="rus+eng")
+        ocr.set_width_chars(16)
+        custom_ocr = row(_("Tesseract language codes"), ocr, document_fields)
+        custom_ocr.set_visible(False)
+
+        def ocr_changed(*_):
+            custom_ocr.set_visible(ocr_choice.get_selected() == len(ocr_codes))
+            hint.set_visible(ocr_choice.get_selected() != 0)
+
+        ocr_choice.connect("notify::selected", ocr_changed)
+        hint = label(
+            _("OCR requires the selected Tesseract language data.")
+            if external_engine("tesseract")
+            else _("Tesseract is not installed."),
+            "dim-label",
+            True,
+        )
+        hint.set_margin_start(10)
+        hint.set_margin_end(10)
+        hint.set_visible(False)
+        document_fields.append(hint)
+        page_range = Gtk.Box(spacing=6)
+        first = Gtk.SpinButton.new_with_range(1, 4000, 1)
+        last = Gtk.SpinButton.new_with_range(0, 4000, 1)
+        page_range.append(first)
+        page_range.append(Gtk.Label(label="–"))
+        page_range.append(last)
+        row(_("Page range (0 = last page)"), page_range, document_fields)
+        expander, meta = section(_("Metadata (single book)"), "document-edit-symbolic")
+        title = Gtk.Entry()
+        author = Gtk.Entry()
+        language = Gtk.Entry(placeholder_text="ru / en / de / uk")
+        captions = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
+        for text, entry in ((_("Title"), title), (_("Author"), author), (_("Language"), language)):
+            entry.set_hexpand(True)
+            entry.set_width_chars(8)
+            line = row(text, entry, meta)
+            field = line.get_first_child()
+            field.set_hexpand(False)
+            field.set_width_chars(9)
+            captions.add_widget(field)
+
+        cover_path = ""
+
+        def set_cover(path):
+            nonlocal cover_path
+            cover_path = path
+            cover_name.set_text(Path(path).name if path else _("Automatic"))
+            cover_name.set_tooltip_text(path or None)
+            reset_cover.set_sensitive(bool(path))
+
+        def choose_cover(_button):
+            key = metadata_key
+
+            def selected(paths):
+                if key is not None and key == metadata_key:
+                    set_cover(paths[0])
+
+            images = Gtk.FileFilter()
+            images.set_name("PNG / JPEG")
+            for suffix in ("png", "jpg", "jpeg"):
+                images.add_suffix(suffix)
+            self._choose_local_files(
+                window, _("Choose cover…"), _("Open"), images, selected, multiple=False
+            )
+
+        cover_row = Gtk.Box(spacing=6)
+        cover_row.append(button(_("Choose cover…"), choose_cover))
+        cover_name = label("", "dim-label")
+        cover_name.set_hexpand(True)
+        cover_name.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+        cover_row.append(cover_name)
+        reset_cover = button(
+            _("Reset"), lambda _: set_cover(""), compact=True, icon="edit-undo-symbolic"
+        )
+        cover_row.append(reset_cover)
+        set_cover("")
+        meta.append(cover_row)
+
+        def mode_changed(*_):
+            text_mode = mode.get_selected() != 2
+            for field in (reflow, ocr, ocr_choice):
+                field.set_sensitive(text_mode)
+            remove_margins.set_sensitive(text_mode and reflow.get_active())
+            include_images.set_sensitive(text_mode and reflow.get_active())
+
+        mode.connect("notify::selected", mode_changed)
+        reflow.connect("notify::active", mode_changed)
+        mode_changed()
+
+        separator = Gtk.Separator()
+        box.append(separator)
+        footer = Gtk.Box(spacing=8)
+        selected_label = label(_("Selected books:"), "dim-label")
+        compact.add_setter(selected_label, "visible", False)
+        footer.append(selected_label)
+        count = Gtk.Label(label="0", valign=Gtk.Align.CENTER, css_classes=["format-badge"])
+        count.set_tooltip_text(_("Selected books:"))
+        footer.append(count)
+        spacer = Gtk.Box(hexpand=True)
+        footer.append(spacer)
+        footer.append(button(_("Cancel"), lambda _: window.close()))
+        start = button(_("Convert"), lambda _: launch())
+        start.add_css_class("suggested-action")
+        footer.append(start)
+        box.append(footer)
+
+        def launch():
+            chosen = selected_sources()
+            if not chosen:
+                return
+            widths = (900, 1200, 1600, 2000)
+            qualities = (75, 85, 90, 95)
+            index = min(3, quality.get_selected())
+            try:
+                opts = ConversionOptions(
+                    document_mode=("auto", "text", "images")[
+                        min(2, mode.get_selected())
+                    ],
+                    image_width=widths[index],
+                    jpeg_quality=qualities[index],
+                    ocr_language=(
+                        ocr_codes[ocr_choice.get_selected()]
+                        if ocr_choice.get_selected() < len(ocr_codes)
+                        else ocr.get_text().strip()
+                    )
+                    if mode.get_selected() != 2
+                    else "",
+                    reflow=reflow.get_active(),
+                    remove_margins=remove_margins.get_active(),
+                    include_images=include_images.get_active(),
+                    first_page=first.get_value_as_int(),
+                    last_page=last.get_value_as_int() or None,
+                    title=title.get_text().strip() if len(chosen) == 1 else "",
+                    author=author.get_text().strip() if len(chosen) == 1 else "",
+                    language=language.get_text().strip() if len(chosen) == 1 else "",
+                    cover_path=cover_path if len(chosen) == 1 else "",
+                )
+            except ValueError as error:
+                self.show_error(_("Convert to EPUB"), error)
+                return
+            window.close()
+            self.start_epub_conversion(chosen, opts)
+
+        if book_id is not None:
+            record = self.library.find(book_id)
+            if record and source_suffix(record["path"]) in NATIVE_SUFFIXES:
+                add_sources([source_from_record(record)])
+        sync()
+        self.present_owned_dialog(window)
+
+    def _choose_conversion_books(self, parent, queue, add_sources):
+        """Search the library in pages without filling the conversion window."""
+        from .app import button, label, margins, translated
+
+        if self._closing:
+            return
+        picker = LibraryPicker(self.library.books, queue)
+        window, box = dialog(parent, _("Choose books"), "workspace")
+        search = translated(Gtk.SearchEntry, placeholder_text=_("Title or author"))
+        box.append(search)
+
+        rows = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+        rows.add_css_class("boxed-list")
+        scroller = Gtk.ScrolledWindow(
+            vexpand=True,
+            hscrollbar_policy=Gtk.PolicyType.NEVER,
+            child=rows,
+        )
+        box.append(scroller)
+
+        pager = Gtk.Box(spacing=8)
+        previous = button(
+            "‹",
+            lambda _: move(-1),
+            tooltip=_("Previous page"),
+            compact=True,
+            icon="go-previous-symbolic",
+        )
+        following = button(
+            "›",
+            lambda _: move(1),
+            tooltip=_("Next page"),
+            compact=True,
+            icon="go-next-symbolic",
+        )
+        result_count = Gtk.Label(hexpand=True)
+        pager.append(previous)
+        pager.append(result_count)
+        pager.append(following)
+        box.append(pager)
+
+        footer = Gtk.Box(spacing=8)
+        footer.append(label(_("Selected books:"), "dim-label"))
+        selected_count = Gtk.Label(label="0")
+        footer.append(selected_count)
+        footer.append(Gtk.Box(hexpand=True))
+        footer.append(button(_("Cancel"), lambda _: window.close()))
+        add = button(_("Add"), lambda _: accept())
+        add.add_css_class("suggested-action")
+        footer.append(add)
+        box.append(footer)
+
+        def sync_selection():
+            number = len(picker.selected_sources())
+            selected_count.set_text(str(number))
+            add.set_sensitive(bool(number))
+
+        def toggle(check, path):
+            picker.toggle(path, check.get_active())
+            sync_selection()
+
+        def rebuild():
+            while (child := rows.get_first_child()) is not None:
+                rows.remove(child)
+            for source in picker.page():
+                check = Gtk.CheckButton(label=source_description(source))
+                check.set_active(picker.is_selected(source.path))
+                check.set_hexpand(True)
+                description = check.get_child()
+                if isinstance(description, Gtk.Label):
+                    description.set_wrap(True)
+                    description.set_max_width_chars(55)
+                check.connect("toggled", toggle, source.path)
+                rows.append(margins(check, 5))
+            if not picker.total:
+                rows.append(
+                    margins(label(_("No matching books."), "dim-label", True), 16)
+                )
+            first = picker.offset + 1 if picker.total else 0
+            last = min(picker.offset + picker.PAGE_SIZE, picker.total)
+            result_count.set_text(f"{first}–{last} / {picker.total}")
+            previous.set_sensitive(picker.offset > 0)
+            following.set_sensitive(last < picker.total)
+            scroller.get_vadjustment().set_value(0)
+            sync_selection()
+
+        def move(delta):
+            picker.move(delta)
+            rebuild()
+
+        def query_changed(*_):
+            picker.set_query(search.get_text())
+            rebuild()
+
+        def accept():
+            chosen = picker.selected_sources()
+            window.close()
+            if chosen and parent.get_visible() and not self._closing:
+                add_sources(chosen)
+
+        search.connect("search-changed", query_changed)
+        rebuild()
+        self.present_owned_dialog(window, source=parent)
+        search.grab_focus()
+
+    def _choose_conversion_files(self, parent, add_sources):
+        file_filter = Gtk.FileFilter()
+        file_filter.set_name(_("EPUB conversion"))
+        for suffix in sorted(NATIVE_SUFFIXES):
+            file_filter.add_pattern("*" + suffix)
+            file_filter.add_pattern("*" + suffix.upper())
+        self._choose_local_files(
+            parent, _("Add files…"), _("Add"), file_filter,
+            lambda paths: add_sources([ConversionSource(Path(path)) for path in paths]),
+            multiple=True,
+        )
+
+    def _choose_local_files(self, parent, title, accept, file_filter, callback, *, multiple):
+        from .app import translated
+
+        if self._closing or self._native_chooser is not None:
+            return
+        chooser = translated(
+            Gtk.FileChooserNative,
+            title=title,
+            transient_for=parent,
+            modal=True,
+            action=Gtk.FileChooserAction.OPEN,
+            accept_label=accept,
+            cancel_label=_("Cancel"),
+        )
+        self._native_chooser = chooser
+        chooser.set_select_multiple(multiple)
+        chooser.add_filter(file_filter)
+
+        def selected(widget, response):
+            chosen = []
+            if (
+                response == Gtk.ResponseType.ACCEPT
+                and not self._closing
+                and parent.get_visible()
+            ):
+                files = widget.get_files()
+                for index in range(files.get_n_items()):
+                    path = files.get_item(index).get_path()
+                    if path:
+                        chosen.append(path)
+            self._native_chooser = None
+            widget.destroy()
+            if chosen:
+                callback(chosen)
+
+        chooser.connect("response", selected)
+        chooser.show()
+
+    def start_epub_conversion(self, sources, options):
+        existing = getattr(self, "_converter_job", None)
+        if existing is not None and not existing.done():
+            self.set_status(_("Conversion is already running."))
+            return existing
+        if getattr(self, "_converter_executor", None) is None:
+            self._converter_executor = ThreadPoolExecutor(
+                max_workers=1, thread_name_prefix="epub-converter"
+            )
+        token = OperationToken()
+        title = _("Convert to EPUB")
+
+        def done(result):
+            self.refresh_library()
+            summary = _("Converted books: {count}").format(
+                count=len(result.imported) - result.duplicates
+            )
+            if result.duplicates:
+                summary += " · " + _("Already in library: {count}").format(
+                    count=result.duplicates
+                )
+            self.set_status(summary)
+            if result.imported or result.failures or result.warnings:
+                from .app import button, label
+
+                window, box = dialog(self, _("Conversion results"), "editor")
+                box.append(
+                    label(
+                        summary,
+                        "heading",
+                    )
+                )
+                scroller = Gtk.ScrolledWindow(
+                    vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER
+                )
+                rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+                def open_result(_button, book_id):
+                    window.close()
+                    self.open_library_book(book_id)
+
+                # Different inputs may resolve to the same library copy.
+                for record in {book["id"]: book for book in result.imported}.values():
+                    row = Gtk.Box(spacing=8)
+                    description = label(source_description(source_from_record(record)), wrap=True)
+                    description.set_hexpand(True)
+                    row.append(description)
+                    launch = Gtk.Button(label=_("Open"), valign=Gtk.Align.CENTER)
+                    launch.connect("clicked", open_result, record["id"])
+                    row.append(launch)
+                    rows.append(row)
+
+                for name, error in result.failures:
+                    rows.append(label(name, "heading", True))
+                    rows.append(label(error, "error", True))
+                for name, warning in result.warnings:
+                    rows.append(label(name, "heading", True))
+                    rows.append(label(warning, "warning", True))
+                scroller.set_child(rows)
+                box.append(scroller)
+                close = button(_("Close"), lambda _: window.close())
+                close.set_halign(Gtk.Align.END)
+                box.append(close)
+                self.present_owned_dialog(window)
+
+        future = self.run_task(
+            lambda: convert_into_library(self.library, sources, options, cancel=token),
+            done,
+            title,
+            token=token,
+            on_stale=self.refresh_library,
+            on_cancel=self.refresh_library,
+            executor=self._converter_executor,
+        )
+        self._converter_job = future
+        return future
+
+    def choose_epub_export(self, book_id):
+        """Export the existing managed EPUB without changing its record."""
+        import re
+
+        from .app import translated
+        from .converter_batch import export_epub
+
+        record = self.library.find(book_id)
+        if not record or self._closing or self._native_chooser is not None:
+            return
+        title = _("Save EPUB copy…")
+        self._dismiss_dialog_popovers(self)
+        chooser = translated(
+            Gtk.FileChooserNative,
+            title=title,
+            transient_for=self,
+            modal=True,
+            action=Gtk.FileChooserAction.SAVE,
+            accept_label=_("Save"),
+            cancel_label=_("Cancel"),
+        )
+        self._native_chooser = chooser
+        safe = re.sub(r"[\x00-\x1f/\\]", "_", record["title"]).strip()[:100] or "book"
+        chooser.set_current_name(safe + ".epub")
+
+        def selected(widget, response):
+            file = widget.get_file() if response == Gtk.ResponseType.ACCEPT else None
+            self._native_chooser = None
+            widget.destroy()
+            if file is None or self._closing:
+                return
+            path = file.get_path()
+            if not path:
+                return
+            destination = Path(path)
+            if destination.suffix.casefold() != ".epub":
+                destination = destination.with_name(destination.name + ".epub")
+            token = OperationToken()
+            self.run_task(
+                lambda: export_epub(Path(record["path"]), destination, cancel=token),
+                lambda _: self.set_status(_("EPUB copy saved.")),
+                title,
+                token=token,
+            )
+
+        chooser.connect("response", selected)
+        chooser.show()

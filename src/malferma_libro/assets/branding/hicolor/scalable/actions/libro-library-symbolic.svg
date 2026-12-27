@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later; original design for Malferma Libro. -->
+<g fill="none" stroke="#2e3436" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+ <g transform="translate(.55 .25) rotate(10 4.3 12.9)">
+  <rect x="2.3" y="3.4" width="4" height="9.5" rx=".3"/>
+  <path d="M3.3 5.55h2"/>
+ </g>
+ <rect x="9.5" y="1.5" width="4" height="12" rx=".3"/>
+ <path d="M10.75 4.5h1.5M10.75 11.5h1.5"/>
+ <path stroke-linecap="butt" d="M1 14.5h14"/>
+</g>
+</svg>

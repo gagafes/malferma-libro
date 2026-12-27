@@ -61,6 +61,23 @@ class LocalMarkupTests(unittest.TestCase):
         path.write_bytes(data.encode("utf-8") if isinstance(data, str) else data)
         return load_book(path)
 
+    def test_embedded_markup_images_keep_alt_offsets_and_never_fetch_files(self):
+        from base64 import b64encode
+        uri = "data:image/png;base64," + b64encode(png(120, 45)).decode("ascii")
+        (self.root / "private.png").write_bytes(png(150, 100))
+        for name, source in (
+            ("book.html", f'<p>Start <img src="{uri}" alt="Here"/> <img src="private.png" alt="End"/></p>'),
+            ("book.md", f"Start ![Here]({uri}) ![End](private.png)"),
+        ):
+            with self.subTest(name=name):
+                chapter = self.load(name, source).chapters[0]
+                self.assertEqual(chapter.text, "Start Here End")
+                self.assertEqual(len(chapter.images), 1)
+                img = chapter.images[0]
+                self.assertEqual((img.offset, img.alt, img.image.width), (6, "Here", 120))
+        only = self.load("image.xhtml", f'<img src="{uri}"/>').chapters[0]
+        self.assertEqual((only.text, only.images[0].offset), ("", 0))
+
     def test_html_metadata_headings_anchors_and_inert_content(self):
         html = '''<!DOCTYPE html><html><head><title>Між рядків</title><meta name="author" content="Леся Українка"/><script>secretScript</script></head><body><h1 id="poem">Надія</h1><p>Гетьте, думи! 🙂</p><h2 id="second">Друга строфа</h2><p>שלום مرحبًا</p><style>secretStyle</style><iframe src="file:///etc/passwd">secretFrame</iframe><img src="https://example.org/private.png"/></body></html>'''
         with patch("urllib.request.urlopen", side_effect=AssertionError("Book loading must be offline")):
@@ -249,6 +266,38 @@ class PopplerTests(unittest.TestCase):
         with self.assertRaises(PdfError):
             document.render_page(0, self.path)
         self.assertEqual(self.path.read_bytes(), before)
+
+    def test_pdf_screen_matches_allocated_pixels_and_separates_cache_entries(self):
+        document = load_book(self.path).page_document
+        with patch.object(document, "_session") as session:
+            session.request.side_effect = lambda doc, op, index, size, w, h: bytes(size)
+            for size in [(401, 200), (401, 201), (401, 200)]:
+                result = document.screen_rgb(0, fit_width=401, scale=1, display_size=size)
+                self.assertEqual(result[:2], size)
+                self.assertEqual(len(result[2]), 3 * size[0] * size[1])
+            self.assertEqual(session.request.call_count, 2)
+            result = document.screen_rgb(0, fit_width=401, scale=1, display_size=(99999, 99999))
+            self.assertEqual(result[:2], (401, 201))
+
+    def test_pdf_screen_is_bounded_cached_and_checks_binary_pixels(self):
+        from malferma_libro.pdf import PdfError
+        document = load_book(self.path).page_document
+        pixels = document.screen_rgb(0, fit_width=400, scale=1)
+        self.assertEqual(pixels[:2], (400, 200))
+        self.assertEqual(len(pixels[2]), 400 * 200 * 3)
+        with patch("malferma_libro.pdf._run", return_value=b"P6\n2 1\n255\n \n\tRGB") as run:
+            self.assertIs(document.screen_rgb(0, fit_width=400, scale=1), pixels)
+            self.assertIsNone(document.screen_rgb(0, fit_width=4096, scale=1, speculative=True))
+            run.assert_not_called()
+            self.assertEqual(document.screen_rgb(0, fit_width=2, scale=1)[2], b" \n\tRGB")
+            for bad in (b"P6\n2 1\n255\n12345", b"P6\n9999 1\n255\n", b"bad"):
+                run.return_value = bad
+                with self.assertRaises(PdfError):
+                    document.screen_rgb(0, fit_width=3, scale=1)
+        with patch("malferma_libro.pdf.SCREEN_CACHE_BYTES", 600):
+            document.screen_rgb(0, fit_width=20, scale=1)
+            self.assertEqual(len(document._screen), 1)
+        self.assertFalse(document.with_path(self.path)._screen)
 
     def test_invalid_pdf_is_a_book_error(self):
         self.path.write_bytes(b"not PDF")

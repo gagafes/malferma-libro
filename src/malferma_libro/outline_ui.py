@@ -159,7 +159,7 @@ class OutlineMixin:
                 entries.sort(key=lambda item: (item.offset, item.level, item.order))
                 self._outline_offsets_by_chapter[chapter] = [item.offset for item in entries]
         self._outline_pending = iter(prepared)
-        self._outline_small_result = len(prepared) <= 8
+        self._outline_small_result = len(prepared) <= 16
         self._populate_outline_rows(self._outline_generation)
 
     def _cancel_outline_population(self):
@@ -288,9 +288,9 @@ class OutlineMixin:
                 or self._closing or self.book is None
                 or row.outline_generation != self._outline_generation):
             return
-        # Markdown/HTML headings share one chapter. Navigate in the live
-        # buffer instead of replacing its text and invalidating the layout.
-        if self.book.format in {"Markdown", "HTML"} and row.chapter_index == self.chapter_index:
+        # Reflowable books may have many TOC entries in the same chapter
+        # (especially converted HTML/MOBI). Reuse the live buffer and artwork.
+        if self.book.format in {"Markdown", "HTML", "EPUB", "MOBI"} and row.chapter_index == self.chapter_index:
             self.jump_to_link(row.chapter_index, row.outline_offset)
         else:
             self.display_chapter(row.chapter_index, row.outline_offset)

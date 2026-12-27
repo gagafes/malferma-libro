@@ -109,6 +109,12 @@ def main(argv: list[str] | None = None):
 
         gi.require_version("Gtk", "4.0")
         gi.require_version("Adw", "1")
+        from gi.repository import GLib
+        from . import APP_ID
+
+        # GDK derives X11 WM_CLASS from the program name at initialization.
+        # Match the desktop entry even when started through a Python launcher.
+        GLib.set_prgname(APP_ID)
         from .app import ReaderApplication
     except (ImportError, ValueError) as error:
         _write_utf8(

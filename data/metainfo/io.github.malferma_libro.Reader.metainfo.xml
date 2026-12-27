@@ -155,6 +155,12 @@
   </categories>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.9.0" date="2026-12-26">
+      <description>
+        <p>Read PDFs, DjVu books and comics in night mode or as a continuous strip. Crop scans and split photographed spreads.</p>
+        <p>Convert several books to EPUB at once, drop books into the library and restore missing titles from an existing backup.</p>
+      </description>
+    </release>
     <release version="0.8.0" date="2026-12-19">
       <description>
         <p>Organize books with smart shelves, collect highlights and notes, and track reading time locally.</p>

@@ -347,8 +347,9 @@ class SearchMixin:
         self.buffer.select_range(begin, end)
         if self.is_paged():
             self.document_text_expander.set_expanded(True)
-            self.search_popover.popdown()
-            self.reader_tools_popover.popup()
+            self.reader_tools_popover.popdown()
+            if not self.search_popover.get_mapped():
+                self.search_button.popup()
             self.document_text_view.scroll_to_mark(self.buffer.get_insert(), 0.15, True, 0, 0.3)
         else:
             start, end = self.visible_text_offsets()

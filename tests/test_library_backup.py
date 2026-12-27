@@ -51,6 +51,56 @@ class LibraryBackupTests(unittest.TestCase):
         self.assertEqual(record["bookmarks"][0]["note"], "Keep this note")
         self.assertEqual(fresh.settings["font_size"], 27)
 
+    def test_restore_after_deleting_last_book_ignores_stale_rollback_index(self):
+        export_library(self.source, self.archive)
+        self.source.remove_book(self.record["id"])
+        self.assertIn(self.record["id"], self.source.backup_path.read_text())
+        self.assertEqual(restore_library(Library(self.source.root), self.archive), 1)
+        self.assertEqual(Library(self.source.root).last_opened_book()["offset"], 27)
+
+    def test_explicit_merge_is_idempotent_and_preserves_live_records(self):
+        existing = self.target.import_book(self.root / "Novel.txt")
+        self.target.update_reading_progress(existing["id"], 0, 7, 5)
+        self.target.mark_opened(existing["id"])
+        stats = {"goal": 45, "days": {"2026-03-15": [25, 30, 2]}}
+        self.target.save_feature(None, "reading_stats", stats)
+        self.target.save_feature(None, "shelves", [{"name": "Local", "rules": {}}])
+        self.source.save_feature(None, "shelves", [{"name": "Archive", "rules": {}}])
+        other = self.root / "New.txt"
+        other.write_text("Another title")
+        book = self.source.import_book(other)
+        self.source.add_bookmark(book["id"], 0, 3, "Marker")
+        export_library(self.source, self.archive)
+        self.assertEqual(restore_library(self.target, self.archive, merge=True), 1)
+        self.assertIs(self.target.find(existing["id"]), existing)
+        self.assertEqual(restore_library(self.target, self.archive, merge=True), 0)
+        fresh = Library(self.target.root)
+        self.assertEqual(len(fresh.books), 2)
+        self.assertEqual(fresh.reading_stats, stats)
+        self.assertEqual([x["name"] for x in fresh.shelves], ["Local", "Archive"])
+        self.assertEqual(fresh.last_opened_book()["offset"], 7)
+        self.assertEqual(fresh.find(book["id"])["bookmarks"][0]["label"], "Marker")
+        Path(existing["path"]).unlink()
+        self.assertEqual(restore_library(fresh, self.archive, merge=True), 1)
+        self.assertEqual(Path(existing["path"]).read_text(), self.text)
+
+    def test_merge_failure_and_corrupt_duplicates_do_not_modify_live_library(self):
+        other = self.root / "Current.txt"
+        other.write_text("Current collection")
+        self.target.import_book(other)
+        export_library(self.source, self.archive)
+        before = self.target.path.read_bytes()
+        with patch.object(self.target, "save", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                restore_library(self.target, self.archive, merge=True)
+        self.assertEqual(self.target.path.read_bytes(), before)
+        self.assertEqual(len(list(self.target.books_dir.iterdir())), 1)
+        self.target.import_book(self.root / "Novel.txt")
+        self.archive.unlink()
+        self.rewrite_archive(lambda entries: [entries[0], (entries[1][0], b"bad")])
+        with self.assertRaises(LibraryError):
+            restore_library(self.target, self.archive, merge=True)
+
     def test_nonempty_destination_is_unchanged(self):
         export_library(self.source, self.archive)
         existing = self.root / "Existing.txt"
@@ -180,6 +230,23 @@ class LibraryBackupTests(unittest.TestCase):
             self.assertEqual(self.archive.read_bytes(), before)
         self.assertEqual(restore_library(self.target, self.archive), 1)
         self.assertEqual(list(self.root.glob(".malferma-backup-*")), [])
+
+    def test_restore_reuses_verified_unindexed_files_and_leaves_other_files_alone(self):
+        export_library(self.source, self.archive)
+        orphan = self.target.books_dir / Path(self.record["path"]).name
+        orphan.write_text(self.text, encoding="utf-8")
+        inode = orphan.stat().st_ino
+        other = self.target.books_dir / "another.txt"
+        other.write_bytes(b"Unrelated")
+        (self.target.books_dir / ".directory").touch()
+        with patch.object(self.target, "save", side_effect=OSError("disk full")):
+            with self.assertRaises(OSError):
+                restore_library(self.target, self.archive)
+        self.assertEqual(orphan.stat().st_ino, inode)
+        self.assertEqual(restore_library(self.target, self.archive), 1)
+        self.assertEqual(orphan.stat().st_ino, inode)
+        self.assertEqual(other.read_bytes(), b"Unrelated")
+        self.assertEqual(Library(self.target.root).last_opened_book()["offset"], 27)
 
     def test_existing_unindexed_book_file_blocks_restore(self):
         export_library(self.source, self.archive)

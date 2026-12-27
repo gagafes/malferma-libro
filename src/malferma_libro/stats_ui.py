@@ -77,7 +77,7 @@ class StatisticsMixin:
         today = datetime.now().date()
         totals, streak, speed = summary(data, today)
         finished = sum(b.get("reading_status") == "finished" for b in self.library.books)
-        win, root = dialog(self, _("My statistics"), 700, 590)
+        win, root = dialog(self, _("My statistics"), "workspace")
         self.stats_window = win
 
         def closed(*args):

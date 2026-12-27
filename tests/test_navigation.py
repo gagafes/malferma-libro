@@ -125,16 +125,28 @@ class ReaderHarness(KeyboardNavigationMixin, PageNumberMixin):
         self._turn_scale = None
         self._closing = self._restoring = False
         self._document_ready = True
+        self._document_render_pending = False
+        self._auto_scroll_tick = None
+        self._scroll_key = self._strip_scroll_tick = None
+        self._strip = {}
+        self.document_scroll_requests = []
         self.focus_allowed = True
         self.adjustment = Adjustment(value)
         self.reader_scroll = SimpleNamespace(get_vadjustment=lambda: self.adjustment)
         self.moves, self.restores, self.positions = [], [], []
         self._spread_turns = []
         self.saves = self.manual_scrolls = 0
+        self.scroll_intents, self.chapter_intents = [], []
         self.document_position = SimpleNamespace(user_input=lambda geometry, offset: self.positions.append((geometry, offset)))
 
     def is_paged(self):
         return self.paged
+
+    def turn_scan_half(self, direction):
+        return False
+
+    def scan_split_active(self):
+        return False
 
     _reader_layout_key = None
     _reading_spread_size = 1
@@ -150,11 +162,16 @@ class ReaderHarness(KeyboardNavigationMixin, PageNumberMixin):
     def reading_navigation_has_focus(self, *, page_arrow=False):
         return self.focus_allowed
 
-    def manual_scroll(self):
+    def manual_scroll(self, *, keep_auto_scroll=False):
         self.manual_scrolls += 1
+        self.scroll_intents.append(keep_auto_scroll)
 
-    def display_chapter(self, index, offset):
+    def queue_document_scroll(self, delta, *, cap):
+        self.document_scroll_requests.append((delta, cap))
+
+    def display_chapter(self, index, offset, *, auto_scroll=False):
         self.moves.append((index, offset))
+        self.chapter_intents.append(auto_scroll)
 
     def queue_progress_save(self):
         self.saves += 1
@@ -284,12 +301,12 @@ class ReadingNavigationTests(unittest.TestCase):
 
     def test_arrows_and_swipes_turn_whole_pages(self):
         reader = ReaderHarness(value=100)
-        for key in ("Right", "Down", "KP_Right", "KP_Down"):
+        for key in ("Right", "KP_Right"):
             self.assertTrue(reader.handle_reader_navigation(key, ()))
             self.assertEqual(reader.last_direction, 1)
             self.assertEqual(reader.restores[-1], 600)
             reader.adjustment.value = 600
-            self.assertTrue(reader.handle_reader_navigation("Up", ()))
+            self.assertTrue(reader.handle_reader_navigation("Left", ()))
             self.assertEqual(reader.last_direction, -1)
             self.assertEqual(reader.restores[-1], 100)
             reader.adjustment.value = 100
@@ -300,6 +317,17 @@ class ReadingNavigationTests(unittest.TestCase):
         self.assertEqual(reader.restores[-1], 100)
         reader.turn_by_swipe(None, -400, 600)
         self.assertEqual(reader.restores[-1], 100)
+
+    def test_manual_page_navigation_preserves_auto_scroll_intent(self):
+        text = ReaderHarness(value=100)
+        text.move_reading_spread(1)
+        self.assertEqual(text.scroll_intents, [True])
+        text = ReaderHarness(value=1500)
+        text.move_reading_spread(1)
+        self.assertEqual(text.chapter_intents, [True])
+        fixed = ReaderHarness(paged=True)
+        fixed.move_reading_spread(1)
+        self.assertEqual(fixed.chapter_intents, [True])
 
     def test_text_right_at_end_opens_next_chapter_at_top(self):
         reader = ReaderHarness(value=1500)
@@ -351,12 +379,13 @@ class ReadingNavigationTests(unittest.TestCase):
         self.assertEqual(reader.moves, [(1, 7000)])
         self.assertEqual(reader.saves, 1)
 
-    def test_vertical_arrows_turn_document_pages(self):
-        for chapter, key, target in ((0, "Down", 1), (1, "Up", 0)):
+    def test_vertical_arrows_scroll_document_pages(self):
+        for chapter, key, delta in ((0, "Down", 32.), (1, "Up", -32.)):
             reader = ReaderHarness(paged=True, chapter=chapter)
             reader.handle_reader_navigation(key, ())
-            self.assertEqual(reader.moves, [(target, 0)])
-            self.assertEqual(reader.adjustment.value, 0)
+            self.assertEqual(reader.moves, [])
+            self.assertEqual(reader.document_scroll_requests, [(delta, 96.)])
+            self.assertEqual(reader.scroll_intents, [True])
 
 
 class FocusGuardTests(unittest.TestCase):
@@ -385,8 +414,7 @@ class FocusGuardTests(unittest.TestCase):
                                 is_ancestor=lambda _widget: False)
         reader.get_focus = lambda: focus
         with patch("malferma_libro.keyboard_ui._gtk", return_value=gtk):
-            for key, direction in (("Left", -1), ("Up", -1), ("Right", 1), ("Down", 1),
-                                   ("KP_Left", -1), ("KP_Down", 1)):
+            for key, direction in (("Left", -1), ("Right", 1), ("KP_Left", -1)):
                 self.assertTrue(reader.handle_reader_navigation(key, ()))
                 reader.move_reading_spread.assert_called_with(direction)
             reader.move_reading_spread.reset_mock()

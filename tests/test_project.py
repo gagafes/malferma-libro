@@ -67,6 +67,12 @@ class ApplicationIdentityTests(unittest.TestCase):
             with self.subTest(size=size):
                 self.assertTrue((ROOT / f"data/icons/hicolor/{size}x{size}/apps/{APP_ID}.png").is_file())
         self.assertTrue((ROOT / f"data/icons/hicolor/scalable/apps/{APP_ID}.svg").is_file())
+        tray = ElementTree.parse(ROOT / f"data/icons/hicolor/scalable/status/{APP_ID}-symbolic.svg")
+        style = tray.find(".//{http://www.w3.org/2000/svg}style[@id='current-color-scheme']")
+        self.assertIsNotNone(style)
+        self.assertIn(".ColorScheme-Text", style.text)
+        self.assertTrue(any(node.get("class") == "ColorScheme-Text" and "currentColor" in node.get("style", "")
+                            for node in tray.iter()))
         for extension in ("png", "svg"):
             with self.subTest(extension=extension):
                 self.assertTrue((ROOT / f"src/malferma_libro/assets/branding/{APP_ID}.{extension}").is_file())

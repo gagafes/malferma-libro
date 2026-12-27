@@ -58,7 +58,7 @@ def page_layout(
     pixel dimensions for layout would apply monitor scaling twice.
 
     Device scale may be fractional for callers with a fractional-scale API;
-    Gtk.Widget.get_scale_factor() currently supplies integer scale factors.
+    older versions of GTK provide only integer scale factors.
     Backend raster caps remain authoritative, even when the physical request
     exceeds them. Extremely elongated pages are uniformly reduced to the
     logical allocation limit, while still retaining the same bounded raster

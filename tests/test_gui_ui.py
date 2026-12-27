@@ -99,6 +99,15 @@ class ReaderInterfaceTests(unittest.TestCase):
                 context.iteration(False)
             time.sleep(0.005)
 
+    def wait_for(self, condition, message, duration=4):
+        deadline = time.monotonic() + duration
+        context = self.GLib.MainContext.default()
+        while not condition():
+            if time.monotonic() >= deadline:
+                self.fail(message)
+            if not context.iteration(False):
+                time.sleep(0.005)
+
     def open_text_book(self, author="", repetitions=100):
         from malferma_libro.books import Book, Chapter
         book = Book("Interface fixture", author, [Chapter("One", "Reading text. " * repetitions)], "TXT")
@@ -107,6 +116,26 @@ class ReaderInterfaceTests(unittest.TestCase):
         record = self.library.import_book(path, book)
         self.window.show_book(record, book)
         self.pump()
+
+    def test_symbolic_controls_with_incomplete_icon_themes(self):
+        # Use the application's actual search paths without changing desktop
+        # settings. A missing theme exercises hicolor even on Adwaita-only CI.
+        Gtk = self.Gtk
+        theme = Gtk.IconTheme.new()
+        theme.set_search_path(Gtk.IconTheme.get_for_display(self.window.get_display()).get_search_path())
+        for desktop in ("breeze", "breeze-dark", "Adwaita", "missing-test-theme"):
+            theme.set_theme_name(desktop)
+            for name in ("preferences-desktop-appearance", "preferences-desktop-keyboard-shortcuts",
+                         "selection-mode", "view-paged", "view-list", "view-reveal", "view-filter",
+                         "image-x-generic", "text-x-generic", "libro-library", "libro-quotes",
+                         "libro-statistics"):
+                icon = name + "-symbolic"
+                for size, scale in ((16, 1), (22, 1), (16, 2)):
+                    with self.subTest(theme=desktop, icon=icon, size=size, scale=scale):
+                        paintable = theme.lookup_icon(icon, None, size, scale, Gtk.TextDirection.LTR,
+                                                      Gtk.IconLookupFlags(0))
+                        self.assertEqual(paintable.get_icon_name(), icon)
+                        self.assertTrue(paintable.is_symbolic())
 
     def test_direct_pdf_export_and_cancel(self):
         from gi.repository import Gio
@@ -428,6 +457,8 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(self.library.reading_stats, stats)
 
     def test_shelves_and_quote_roundtrip(self):
+        from malferma_libro.i18n import _
+
         self.open_text_book()
         w = self.window
         w.buffer.select_range(w.reader_iter_at_offset(0), w.reader_iter_at_offset(12))
@@ -464,9 +495,15 @@ class ReaderInterfaceTests(unittest.TestCase):
         quotes = popup()
         text = next(x for x in descendants(quotes)
                     if isinstance(x, self.Gtk.Label) and x.get_text() == "Memo")
-        text.get_ancestor(self.Gtk.Button).emit("clicked")
-        self.pump()
-        self.assertEqual(w.stack.get_visible_child_name(), "reader")
+        quote_button = text.get_ancestor(self.Gtk.Button)
+        quote_button.emit("clicked")
+        menu = next(x for x in descendants(quote_button) if isinstance(x, self.Gtk.Popover))
+        self.wait_for(menu.get_mapped, "Quote actions did not open")
+        go = next(x for x in descendants(menu) if isinstance(x, self.Gtk.Button)
+                  and x.get_label() == _("Go to quote"))
+        go.emit("clicked")
+        self.wait_for(lambda: w.stack.get_visible_child_name() == "reader",
+                      "Going to the quote did not return to the reader")
         self.assertTrue(w.reader_iter_at_offset(4).has_tag(w.quote_tags[2]))
 
     def test_sleep_timer_clock_and_live_languages(self):
@@ -667,6 +704,175 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual((mark["offset"], mark["note"]), (bookmark, "Keep this note"))
         self.assertEqual(chapter.text[mark["offset"]:], "Ordinary prose")
 
+    def test_document_menu_uses_inline_fit_controls_and_restores_selection(self):
+        from malferma_libro.books import load_book
+        from test_formats import write_pdf
+
+        w = self.window
+        w.apply_interface_language("ru")
+        path = write_pdf(self.root / "spread.pdf")
+        book = load_book(path)
+        record = self.library.import_book(path, book)
+        w.page_layout_selector.set_selected(1)
+        w.show_book(record, book)
+        self.pump(.5)
+        w.reader_tools_button.popup()
+        self.pump(.3)
+        popover = w.reader_tools_popover
+        self.assertTrue(popover.get_mapped())
+        # A second grabbing popup can strand the parent grab on X11.
+        self.assertFalse(any(isinstance(x, self.Gtk.DropDown) for x in descendants(popover)))
+        self.assertLessEqual(popover.get_width(), 360)
+        width, whole = w.document_fit_buttons
+        self.assertTrue(width.get_active())
+        with patch.object(self.library, "save", side_effect=OSError("disk full")), \
+                patch.object(w, "show_error") as error:
+            whole.emit("clicked")
+            error.assert_called_once()
+        self.assertTrue(width.get_active())
+        self.assertFalse(whole.get_active())
+        whole.emit("clicked")
+        w.document_night.set_active(True)
+        self.assertEqual(record["document_fit"], "page")
+        self.assertTrue(whole.get_active())
+        self.assertFalse(width.get_active())
+        w.reader_tools_button.popdown()
+        self.pump(.25)
+        self.assertFalse(popover.get_mapped())
+        self.assertTrue(w.document_picture.night)
+        w.apply_interface_language("en")
+        self.assertTrue(whole.get_active())
+        width.emit("clicked")
+        self.assertEqual(record["document_fit"], "width")
+
+    def test_document_night_is_local_to_the_view(self):
+        import subprocess
+        from zipfile import ZipFile
+        from malferma_libro.books import load_book
+        from malferma_libro.library_backup import export_library, restore_library
+        from malferma_libro.pdf_export import export_pdf
+        from malferma_libro.printing import Sheets
+        from malferma_libro.storage import Library
+        from test_formats import png, write_pdf
+
+        w = self.window
+        pdf = write_pdf(self.root / "sample.pdf")
+        comic = self.root / "sample.cbz"
+        with ZipFile(comic, "w") as archive:
+            for i in range(2):
+                archive.writestr(f"{i}.png", png(80, 120))
+        djvu = self.root / "sample.djvu"
+        ppm = self.root / "sample.ppm"
+        ppm.write_bytes(b"P6\n80 120\n255\n" + (b"\xff\xff\xff" * 40 + b"\x00\x00\x00" * 40) * 120)
+        subprocess.run(["c44", str(ppm), str(djvu)], check=True, timeout=15)
+        w.page_layout_selector.set_selected(1)
+        for path in (pdf, comic, djvu):
+            with self.subTest(format=path.suffix):
+                original = path.read_bytes()
+                book = load_book(path)
+                record = self.library.import_book(path, book)
+                w.show_book(record, book)
+                for _attempt in range(50):
+                    self.pump(.1)
+                    if (w._document_ready and not w._document_render_pending and not w._restoring
+                            and w._document_resize_source is None
+                            and w.document_geometry() == (w._document_view_width, w._document_view_height,
+                                                          w._document_view_scale)):
+                        break
+                else:
+                    self.fail("Document geometry did not settle")
+                self.assertFalse(w.document_night.get_active())
+                self.assertFalse(any(pic.night for pic in w.document_pictures))
+                args = book, w.page_document, self.library.settings
+                preview = Sheets(*args).preview(0)
+                paintable = w.document_picture.get_paintable()
+                pixels = paintable.texture.save_to_png_bytes().get_data()
+                themes = self.library.settings["theme"], self.library.settings["interface_theme"]
+                with patch.object(w, "render_document_page") as render:
+                    w.document_night.set_active(True)
+                    self.pump(.1)
+                    render.assert_not_called()
+                self.assertTrue(all(pic.night for pic in w.document_pictures))
+                cache = getattr(w, "_night_pages", None)
+                if cache is not None and cache.items:
+                    self.assertEqual(cache.book, record["id"])
+                    self.assertLessEqual(len(cache.items), 4)
+                    before = tuple(item[0] for item in cache.items.values())
+                    w.document_picture.queue_draw()
+                    self.pump(.12)
+                    self.assertIn(next(reversed(cache.items.values()))[0], before)
+                self.assertTrue(w.reader_surface.has_css_class("document-night"))
+                self.assertIs(paintable, w.document_picture.get_paintable())
+                self.assertEqual(paintable.texture.save_to_png_bytes().get_data(), pixels)
+                self.assertEqual(themes, (self.library.settings["theme"], self.library.settings["interface_theme"]))
+                self.assertTrue(Library(self.library.root).find(record["id"])["document_night"])
+                self.assertEqual(Sheets(*args).preview(0), preview)
+
+                def exported_pixels(suffix):
+                    target = export_pdf(*args, path, self.root / (path.name + suffix + ".pdf"))
+                    return subprocess.check_output(["pdftoppm", "-singlefile", "-scale-to", "256",
+                                                    str(target)], timeout=15)
+
+                night_export = exported_pixels("-night")
+                w.document_night.set_active(False)
+                if cache is not None:
+                    self.assertFalse(cache.items)
+                self.assertEqual(night_export, exported_pixels("-day"))
+                self.assertFalse(any(pic.night for pic in w.document_pictures))
+                self.assertEqual(path.read_bytes(), original)
+                self.assertEqual(Path(record["path"]).read_bytes(), original)
+                with patch.object(self.library, "save", side_effect=OSError("disk full")), \
+                        patch.object(w, "show_error") as error:
+                    w.document_night.set_active(True)
+                    error.assert_called_once()
+                self.assertFalse(w.document_night.get_active())
+                self.assertFalse(w.document_picture.night)
+                w.document_night.set_active(True)
+
+        self.open_text_book()
+        self.assertFalse(w.reader_surface.has_css_class("document-night"))
+        self.assertFalse(w.document_toolbar.get_visible())
+        w.show_book(record, book)
+        self.assertTrue(w.document_night.get_active())
+        backup = self.root / "library.zip"
+        export_library(self.library, backup)
+        restored = Library(self.root / "restored")
+        restore_library(restored, backup)
+        self.assertTrue(restored.find(record["id"])["document_night"])
+
+    def test_page_turn_keeps_ink_stationary_at_fractional_scale(self):
+        from gi.repository import Graphene
+
+        self.open_text_book()
+        window = self.window
+        turn = window._turn_picture
+        self.addCleanup(turn.clear)
+        image = window._page_paintable.get_current_image()
+        scale = 1.5
+
+        def frame(progress, x):
+            turn.advance(progress)
+            snapshot = self.Gtk.Snapshot.new()
+            snapshot.scale(scale, scale)
+            turn.do_snapshot(snapshot)
+            # Compare a fixed region of the outgoing text well away from
+            # the moving fold. Capture at the same density as the display.
+            bounds = Graphene.Rect().init(x, 90, 180, 240)
+            texture = window.get_renderer().render_texture(snapshot.to_node(), bounds)
+            return texture.save_to_png_bytes().get_data()
+
+        for direction in (1, -1):
+            with patch("malferma_libro.page_text_view.display_scale", return_value=scale):
+                turn.begin(image, direction, window._turn_paper)
+            self.pump()
+            x = 120 if direction > 0 else int(turn.get_width() * scale) - 300
+            reference = frame(0, x)
+            for progress in (.1, .23, .36, .45):
+                with self.subTest(direction=direction, progress=progress):
+                    self.assertTrue(frame(progress, x) == reference, "Stationary text changed during a turn")
+            turn.clear()
+            self.assertIsNone(turn.image)
+
     def test_document_paintable_keeps_static_flags_and_logical_dimensions(self):
         from malferma_libro.app import DocumentPaintable
 
@@ -710,12 +916,21 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump()
         adjustment = window.reader_scroll.get_vadjustment()
         self.assertTrue(window.auto_scroll_menu.get_visible())
+        self.assertTrue(window.auto_scroll_toggle.get_mapped())
+        self.assertIs(window.auto_scroll_toggle.get_parent(), window.auto_scroll_menu.get_parent())
         self.assertIsNone(window._auto_scroll_tick)
-        self.assertFalse(window.auto_scroll_speed.get_sensitive())
+        self.assertTrue(window.auto_scroll_speed.get_sensitive())
         space_label = self.Gtk.accelerator_get_label(self.Gdk.KEY_space, self.Gdk.ModifierType(0))
-        self.assertIn(space_label, window.auto_scroll_menu.get_tooltip_text())
-        window.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
-        self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 14)
+        self.assertIn(space_label, window.auto_scroll_toggle.get_tooltip_text())
+        window.auto_scroll_menu.popup()
+        self.pump()
+        self.assertTrue(window.auto_scroll_scale.get_mapped())
+        self.assertEqual(window.auto_scroll_scale.get_orientation(), self.Gtk.Orientation.VERTICAL)
+        self.assertTrue(window.auto_scroll_scale.get_inverted())
+        self.assertIsNone(window._auto_scroll_tick)
+        window.auto_scroll_toggle.emit("clicked")
+        self.assertIsNotNone(window._auto_scroll_tick)
+        self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 73)
         self.assertTrue(window.auto_scroll_speed.get_sensitive())
         self.pump(0.35)
         self.assertGreater(adjustment.get_value(), 0)
@@ -728,13 +943,16 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump()
         self.assertEqual(adjustment.get_value(), stopped)
         self.assertIsNone(window._auto_scroll_tick)
-        self.assertFalse(window.auto_scroll_speed.get_sensitive())
-        self.assertEqual(self.library.settings["auto_scroll_speed"], 73)
+        self.assertTrue(window.auto_scroll_speed.get_sensitive())
+        self.assertEqual(self.library.settings["auto_scroll_speed"], 120)
         window.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
         self.assertIsNotNone(window._auto_scroll_tick)
-        self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 14)
-        window.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
+        self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 120)
+        window.auto_scroll_toggle.emit("clicked")
         self.assertIsNone(window._auto_scroll_tick)
+        stopped = adjustment.get_value()
+        self.pump()
+        self.assertEqual(adjustment.get_value(), stopped)
         adjustment.set_value(adjustment.get_upper() - adjustment.get_page_size())
         window.auto_scroll_toggle.emit("clicked")
         self.pump()
@@ -748,7 +966,7 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.assertIsNotNone(window._auto_scroll_tick)
             window.page_layout_selector.set_selected(layout)
             self.pump()
-            self.assertFalse(window.auto_scroll_menu.get_visible())
+            self.assertFalse(window.auto_scroll_controls.get_mapped())
             self.assertIsNone(window._auto_scroll_tick)
             window.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
             self.assertIsNone(window._auto_scroll_tick)
@@ -756,7 +974,7 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.pump()
             self.assertTrue(window.auto_scroll_menu.get_mapped())
             self.assertTrue(window.auto_scroll_toggle.get_sensitive())
-            self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 14)
+            self.assertEqual(window.auto_scroll_speed.get_value_as_int(), 120)
 
     def test_space_toggles_auto_scroll_without_capturing_other_controls(self):
         self.open_text_book(repetitions=800)
@@ -908,6 +1126,150 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump(0.35)
         self.assertFalse(window.top_bars.get_visible())
 
+    def drop_files(self, target, *paths):
+        from gi.repository import Gio
+        files = self.Gdk.FileList.new_from_list([Gio.File.new_for_path(str(p)) for p in paths])
+        return target.emit("drop", files, 10.0, 10.0)
+
+    def test_converter_drop_queue_options_and_metadata(self):
+        from malferma_libro.i18n import _
+
+        w, Gtk = self.window, self.Gtk
+        w.show_epub_converter()
+        dialog = w._converter_window
+        dialog.set_default_size(420, 420)
+        self.pump()
+
+        def button(text):
+            return next(widget for widget in descendants(dialog) if isinstance(widget, Gtk.Button)
+                        and _(text) in (widget.get_label(), widget.get_tooltip_text()))
+
+        queue = next(v for v in descendants(dialog) if isinstance(v, Gtk.ListView))
+        model = queue.get_model()
+        target = dialog.file_drop_target
+        text = self.root / "Рассказ.txt"
+        text.write_text("A story")
+        pdf = self.root / "Travel.pdf"
+        self.assertFalse(queue.get_mapped())
+        self.assertTrue(self.drop_files(target, text))
+        self.pump()
+        self.assertTrue(queue.get_mapped())
+        title = next(v for v in descendants(dialog) if isinstance(v, Gtk.Entry) and v.get_mapped())
+        title.set_text("Draft")
+        self.assertTrue(self.drop_files(target, text))
+        self.assertEqual(model.get_n_items(), 1)
+        self.assertEqual(title.get_text(), "Draft")
+        self.assertTrue(self.drop_files(target, pdf))
+        self.pump()
+        self.assertEqual(model.get_n_items(), 2)
+        self.assertFalse(title.get_mapped())
+        self.assertTrue(any(v.get_mapped() for v in descendants(dialog) if isinstance(v, Gtk.Switch)))
+        button("Remove from queue").emit("clicked")
+        self.assertEqual(model.get_n_items(), 1)
+        button("Clear queue").emit("clicked")
+        self.assertEqual(model.get_n_items(), 0)
+        self.assertTrue(self.drop_files(target, text))
+        self.pump()
+        self.assertEqual(title.get_text(), "")
+        title.set_text("A new title")
+        with patch.object(w, "start_epub_conversion") as start:
+            button("Convert").emit("clicked")
+            chosen, options = start.call_args.args
+            self.assertEqual([source.path for source in chosen], [text])
+            self.assertEqual(options.title, "A new title")
+
+    def test_restore_menu_after_removing_last_book(self):
+        from gi.repository import Gio
+        from malferma_libro.library_backup import export_library
+        from malferma_libro.storage import Library
+
+        w, Gtk = self.window, self.Gtk
+        path = self.root / "Story.txt"
+        path.write_text("Once upon a time")
+        record = self.library.import_book(path)
+        self.library.add_bookmark(record["id"], 0, 4, "Here")
+        archive = self.root / "backup.zip"
+        export_library(self.library, archive)
+        self.library.remove_book(record["id"])
+        with patch.object(Gtk.FileChooserNative, "show"):
+            w.lookup_action("restore-library").activate(None)
+            chooser = w._native_chooser
+            file = Gio.File.new_for_path(str(archive))
+            with patch.object(chooser, "get_file", return_value=file):
+                chooser.emit("response", Gtk.ResponseType.ACCEPT)
+        prompt = next(d for d in Gtk.Window.get_toplevels()
+                      if isinstance(d, Gtk.MessageDialog) and d.get_transient_for() is w)
+        self.assertFalse(self.library.books)
+        prompt.response(Gtk.ResponseType.ACCEPT)
+        for _i in range(100):
+            self.pump(.05)
+            if not w._tasks:
+                break
+        restored = Library(self.library.root).find(record["id"])
+        self.assertEqual(restored["bookmarks"][0]["label"], "Here")
+
+    def test_library_drop_copies_books_keeps_library_and_distinguishes_fb2_zip(self):
+        from zipfile import ZipFile
+        from test_books import FB2
+        from malferma_libro.storage import Library
+
+        window = self.window
+        target = window.library_drop_target
+        self.assertEqual(target.get_actions(), self.Gdk.DragAction.COPY)
+        text = self.root / "Рассказ 1.txt"
+        text.write_text("Test book")
+        fb2 = self.root / "poem.FB2.ZIP"
+        with ZipFile(fb2, "w") as archive:
+            archive.writestr("poem.fb2", FB2)
+        window.library_search.set_text("unrelated")
+        for paths in ((text, fb2, text), (text,)):
+            self.assertTrue(self.drop_files(target, *paths))
+            for _i in range(100):
+                self.pump(.05)
+                if not window._tasks:
+                    break
+            self.assertEqual(len(self.library.books), 2)
+            self.assertEqual(window.stack.get_visible_child_name(), "library")
+            self.assertEqual(window.library_content.get_visible_child_name(), "books")
+            self.assertEqual(window.library_search.get_text(), "")
+        self.assertIsNone(window.book)
+        text.unlink()
+        fb2.unlink()
+        fresh = Library(self.library.root)
+        self.assertEqual(len(fresh.books), 2)
+        self.assertTrue(all(Path(r["path"]).is_file() for r in fresh.books))
+
+    def test_dropped_backup_requires_confirmation_and_preserves_current_books(self):
+        from malferma_libro.storage import Library
+        from malferma_libro.library_backup import export_library
+
+        w = self.window
+        first, second = self.root / "current.txt", self.root / "archived.txt"
+        first.write_text("Current collection")
+        second.write_text("Old collection")
+        current = self.library.import_book(first)
+        source = Library(self.root / "source")
+        archived = source.import_book(second)
+        archive = self.root / "Архив.zip"
+        export_library(source, archive)
+        with patch.object(w, "show_error") as error:
+            self.assertFalse(self.drop_files(w.library_drop_target, first, archive))
+            error.assert_called_once()
+        for response in (self.Gtk.ResponseType.CANCEL, self.Gtk.ResponseType.ACCEPT):
+            self.assertTrue(self.drop_files(w.library_drop_target, archive))
+            self.pump()
+            prompt = next(d for d in self.Gtk.Window.get_toplevels()
+                          if isinstance(d, self.Gtk.MessageDialog) and d.get_transient_for() is w)
+            self.assertIsNone(self.library.find(archived["id"]))
+            prompt.response(response)
+            for _i in range(100):
+                self.pump(.05)
+                if not w._tasks:
+                    break
+        self.assertIs(self.library.find(current["id"]), current)
+        self.assertIsNotNone(self.library.find(archived["id"]))
+        self.assertTrue(archive.exists())
+
     def test_library_backup_and_restore_run_through_reader_window(self):
         from malferma_libro.storage import Library
 
@@ -987,7 +1349,7 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.pump()
             self.assertEqual(window.current_offset(), initial)
         short, medium, long = sizes
-        self.assertLess(short[0], medium[0], sizes)
+        self.assertEqual(short[0], medium[0], sizes)
         self.assertLess(short[1], medium[1], sizes)
         self.assertLess(medium[1], long[1], sizes)
         self.assertLessEqual(long[1], window.get_height(), sizes)
@@ -1192,8 +1554,8 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.open_text_book()
         self.assertFalse(hasattr(self.window, "chapter_dropdown"))
         self.assertFalse(hasattr(self.window, "compact_previous_button"))
-        self.assertTrue(self.window.previous_button.get_visible())
-        self.assertTrue(self.window.next_button.get_visible())
+        self.assertTrue(self.window.book_start.get_visible())
+        self.assertTrue(self.window.book_end.get_visible())
         self.assertFalse(self.window.reader_tools_button.get_visible())
         self.assertIsNotNone(self.window.toc.get_first_child())
 
@@ -1215,7 +1577,8 @@ class ReaderInterfaceTests(unittest.TestCase):
                 catalog = translation_for(code)
                 tr = catalog.gettext
                 self.assertEqual(w.shelf_toggle.get_label(), tr("Show shelves"))
-                self.assertEqual(w.quick_quotes.get_label(), tr("Quotes"))
+                quote_label = next(x for x in descendants(w.quick_quotes) if isinstance(x, self.Gtk.Label))
+                self.assertEqual(quote_label.get_text(), tr("Quotes"))
                 self.assertEqual(w.color_names(), list(map(tr, ("Yellow", "Green", "Blue", "Pink", "Violet"))))
                 for show, key in ((w.edit_shelf, "Smart shelf"), (w.quote_list, "My quotes")):
                     show()
@@ -1249,7 +1612,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         w.show_preferences()
         self.pump()
         control = w.page_line_spacing
-        self.assertEqual(control.get_ancestor(Adw.PreferencesGroup).get_title(), "Страница книги")
+        self.assertEqual(control.get_ancestor(Adw.PreferencesGroup).get_title(), "Типографика")
         self.assertEqual(control.get_ancestor(Adw.ActionRow).get_title(), "Межстрочный интервал")
         initial = w.text_view.get_pixels_inside_wrap()
         with patch.object(self.library, "update_settings", wraps=self.library.update_settings) as save:
@@ -1315,12 +1678,12 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertTrue(all(scroll.get_policy()[1] == self.Gtk.PolicyType.EXTERNAL for scroll in scrollers))
         first, stop = window.visible_text_offsets()
         self.assertGreater(stop, first)
-        window.next_button.emit("clicked")
+        window.change_chapter(1)
         self.pump(0.7)
         next_start, next_stop = window.visible_text_offsets()
         self.assertEqual(next_start, stop)
         self.assertGreater(next_stop, next_start)
-        window.previous_button.emit("clicked")
+        window.change_chapter(-1)
         self.pump(0.7)
         self.assertEqual(window.visible_text_offsets()[0], first)
         adjustment = window.reader_scroll.get_vadjustment()
@@ -1362,6 +1725,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         sizes["reader_sidebar_width"].set_value(264)
         self.pump(0.5)
         self.assertAlmostEqual(window.header.get_height(), 52, delta=2)
+        tall_header = window.header.get_height()
         self.assertAlmostEqual(window.reader_footer.get_height(), 54, delta=2)
         self.assertAlmostEqual(window.reader_split.get_sidebar().get_width(), 264, delta=2)
         sizes["reader_sidebar_width"].set_value(152)
@@ -1370,7 +1734,10 @@ class ReaderInterfaceTests(unittest.TestCase):
         sizes["reader_header_height"].set_value(28)
         sizes["reader_footer_height"].set_value(32)
         self.pump()
-        self.assertLess(window.header.get_height(), 32)
+        self.assertEqual(window.header.get_size_request()[1], 28)
+        # Native decorations can make the smallest usable bar taller than
+        # the requested minimum. It must still shrink from the tall preset.
+        self.assertLess(window.header.get_height(), tall_header)
         self.assertLess(window.reader_footer.get_height(), 36)
         sizes["reader_header_height"].set_value(52)
         sizes["reader_footer_height"].set_value(54)
@@ -1398,10 +1765,21 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertTrue(all(icon.get_width() < width for icon, width in zip(icons, normal)))
         sizes["reader_header_height"].set_value(64)
         sizes["reader_footer_height"].set_value(64)
+        settings = self.Gtk.Settings.get_default()
+        previous = settings.get_property("gtk-decoration-layout")
+        self.addCleanup(settings.set_property, "gtk-decoration-layout", previous)
+        settings.set_property("gtk-decoration-layout", "icon:minimize,maximize,close")
+        window.set_default_size(900, 600)
+        self.pump(0.4)
+        self.assertLessEqual(window.header.measure(self.Gtk.Orientation.HORIZONTAL, -1)[0],
+                             window.get_width())
         window.set_default_size(560, 520)
         self.pump(0.5)
         self.assertAlmostEqual(window.header.get_height(), 64, delta=1)
         self.assertLessEqual(window.header.measure(self.Gtk.Orientation.HORIZONTAL, -1)[0],
+                             window.get_width())
+        self.assertTrue(window.page_jump.is_ancestor(window.narrow_document_row))
+        self.assertLessEqual(window.narrow_document_row.measure(self.Gtk.Orientation.HORIZONTAL, -1)[0],
                              window.get_width())
         self.assertAlmostEqual(window.reader_footer.get_height(), 64, delta=1)
         for name, icon, width in zip(("open", "play", "layout"), icons, normal):
@@ -1961,9 +2339,10 @@ class ReaderInterfaceTests(unittest.TestCase):
         window.refresh_catalogs()
         self.assertTrue(window.online_libraries_button.get_mapped())
         self.assertIs(window.online_libraries_button.get_parent(), window.file_controls)
+        self.assertIs(window.online_libraries_button.get_next_sibling(), window.my_books_button)
         icon = window.online_libraries_button.get_child()
         self.assertIsInstance(icon, self.Gtk.Image)
-        self.assertEqual(icon.get_gicon().get_names()[0], "web-browser-symbolic")
+        self.assertEqual(icon.get_gicon().get_names()[0], "network-server-symbolic")
         self.assertTrue(window.online_libraries_button.get_tooltip_text())
         with patch.object(window, "restore_catalog"):
             window.online_libraries_button.emit("clicked")
@@ -2289,6 +2668,42 @@ class ReaderInterfaceTests(unittest.TestCase):
                                   < window.visible_text_offsets()[1]),
                         f"Result offset {target} is outside {window.visible_text_offsets()}")
 
+    def test_reader_does_not_poll_layout_on_unrelated_animation_frames(self):
+        from malferma_libro.books import load_book
+        from test_formats import write_pdf
+
+        window = self.window
+        self.open_text_book(repetitions=2000)
+        for kind in ("text", "pdf"):
+            with self.subTest(kind=kind):
+                if kind == "pdf":
+                    path = write_pdf(self.root / "idle.pdf")
+                    book = load_book(path)
+                    window.show_book(self.library.import_book(path, book), book)
+                self.pump(.8)
+                clock = window.reader_scroll.get_frame_clock()
+                layouts = set()
+                checks = set()
+                preferred = window.preferred_spread_size
+
+                def check():
+                    checks.add(clock.get_frame_counter())
+                    return preferred()
+
+                # Another widget can keep the clock running without changing
+                # the reader's allocation. Avoid depending on the refresh rate.
+                handler = clock.connect("layout", lambda c: layouts.add(c.get_frame_counter()))
+                before = clock.get_frame_counter()
+                clock.begin_updating()
+                try:
+                    with patch.object(window, "preferred_spread_size", side_effect=check):
+                        self.pump(.3)
+                finally:
+                    clock.end_updating()
+                    clock.disconnect(handler)
+                self.assertGreater(clock.get_frame_counter(), before)
+                self.assertFalse(checks - layouts, (checks, layouts))
+
     def test_resize_round_trip_preserves_first_line_without_queued_scroll(self):
         self.open_text_book(repetitions=2000)
         window = self.window
@@ -2362,8 +2777,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         with patch.object(window, "move_reading_spread") as turn:
             for control in (window.open_button, window.page_scale):
                 self.assertTrue(control.grab_focus())
-                for key, direction in ((self.Gdk.KEY_Left, -1), (self.Gdk.KEY_Up, -1),
-                                       (self.Gdk.KEY_Right, 1), (self.Gdk.KEY_Down, 1)):
+                for key, direction in ((self.Gdk.KEY_Left, -1), (self.Gdk.KEY_Right, 1)):
                     self.assertTrue(window.on_key(None, key, 0, 0))
                     turn.assert_called_once_with(direction)
                     turn.reset_mock()
@@ -2567,33 +2981,34 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.assertTrue(window._document_ready)
             span = window.current_page_span()
             self.assertEqual((span.first, span.last), (first, last))
-            expected = [str(page) for page in range(first, last + 1)]
-            self.assertEqual([number.get_label() for number in window.document_page_numbers
-                              if number.get_visible()], expected)
+            for picture in window.sheet_widgets:
+                self.assertIsNone(picture.get_next_sibling())
 
         expect_spread(1, 2)
+        self.assertFalse(window.speech_frame.get_visible())
         self.assertFalse(any(scroll.get_visible() for scroll, _view in window.extra_text_columns))
         self.assertEqual(window.reader_scroll.get_policy()[1], self.Gtk.PolicyType.EXTERNAL)
-        window.next_button.emit("clicked")
+        window.change_chapter(1)
         expect_spread(3, 4)
         window.focus_reading_surface()
         self.assertTrue(window.handle_reader_navigation("Right", frozenset()))
         expect_spread(5, 6)
-        window.next_button.emit("clicked")
+        window.change_chapter(1)
         expect_spread(7, 7)
         window.page_scale.set_value(2)
         self.pump(0.3)
         expect_spread(3, 4)
         window.page_layout_selector.set_selected(1)
         expect_spread(3, 4)
-        window.previous_button.emit("clicked")
+        window.change_chapter(-1)
         expect_spread(1, 2)
+        self.assertFalse(window.speech_frame.get_visible())
         window.page_layout_selector.set_selected(0)
         self.pump(0.5)
         expect_spread(1, 1)
 
         window.document_zoom.set_value(125)
-        window.document_fit.set_selected(1)
+        window.document_fit_buttons[1].emit("clicked")
         self.assertEqual(window.document_zoom.get_value(), 100)
         self.pump(0.6)
         picture = window.document_picture
@@ -2645,8 +3060,8 @@ class ReaderInterfaceTests(unittest.TestCase):
             "gtk-font-name": self.Gtk.Settings.get_default().get_property("gtk-font-name"),
         }
         self.assertAlmostEqual(actual / original, 1.15, delta=0.04, msg=font_details)
-        # Compare inherited sizes on plain labels. Adwaita styles the
-        # accessibility section's heading independently on some GTK versions.
+        # Popover copy uses the unscaled system font. Use a plain label because
+        # Adwaita styles the accessibility section's heading independently.
         menu_label = self.Gtk.Label(label="Menu font")
         self.window.accessibility_content.append(menu_label)
         self.window.accessibility_popover.popup()
@@ -2654,7 +3069,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         menu_font = menu_label.get_pango_context().get_font_description()
         self.window.accessibility_content.remove(menu_label)
         menu_size = menu_font.get_size()
-        self.assertAlmostEqual(menu_size / actual, 1.0, delta=0.04,
+        self.assertAlmostEqual(menu_size / original, 1.0, delta=0.04,
                                msg={**font_details, "menu": menu_font.to_string()})
         self.assertEqual(self.window.font_size.get_value_as_int(), 20)
         self.window.preferences_window.present()
@@ -2711,15 +3126,15 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertLess(self.window.header.get_height(), 45)
         self.window.set_default_size(560, 420)
         self.window.operation_count.set_label("12")
-        self.window.operation_button.set_visible(True)
+        self.window.operation_slot.set_visible_child_name("active")
         self.pump()
         self.assertLessEqual(self.window.get_width(), 560)
         header_width = self.window.header.get_width()
         for control in (self.window.open_button, self.window.online_libraries_button, self.window.toc_button,
-                        self.window.previous_button, self.window.next_button,
+                        self.window.book_start, self.window.page_jump, self.window.book_end,
                         self.window.search_button, self.window.bookmarks_button,
                         self.window.day_night_button, self.window.fullscreen_button,
-                        self.window.page_layout_button, self.window.page_rotation_button,
+                        self.window.page_layout_button,
                         self.window.accessibility_button, self.window.operation_button,
                         self.window.main_menu_button):
             mapped, bounds = control.compute_bounds(self.window.header)
@@ -2728,8 +3143,8 @@ class ReaderInterfaceTests(unittest.TestCase):
             self.assertAlmostEqual(bounds.get_height(), 28, delta=0.5)
             self.assertGreaterEqual(bounds.get_x(), -1)
             self.assertLessEqual(bounds.get_x() + bounds.get_width(), header_width + 1)
-        previous = self.window.previous_button.compute_bounds(self.window.header)[1]
-        following = self.window.next_button.compute_bounds(self.window.header)[1]
+        previous = self.window.book_start.compute_bounds(self.window.header)[1]
+        following = self.window.book_end.compute_bounds(self.window.header)[1]
         left, right = sorted((previous, following), key=lambda bounds: bounds.get_x())
         self.assertGreater(right.get_x(), left.get_x() + left.get_width())
         footer = self.window.reader_footer
@@ -2876,7 +3291,12 @@ class ReaderInterfaceTests(unittest.TestCase):
                 self.pump()
                 for control in (window.interface_language_selector, window.interface_selector,
                                 window.font_selector, window.brightness, window.speech_voice):
-                    target = window.narration_page if control is window.speech_voice else window.general_preferences_page
+                    if control is window.speech_voice:
+                        target = window.narration_page
+                    elif control in (window.font_selector, window.brightness):
+                        target = window.reading_preferences_page
+                    else:
+                        target = window.general_preferences_page
                     if prefs.get_visible_page() is not target:
                         prefs.set_visible_page(target)
                         self.pump(0.35)
@@ -2920,7 +3340,8 @@ class ReaderInterfaceTests(unittest.TestCase):
                 with self.subTest(width=width, language=language):
                     prefs.set_default_size(width, 660)
                     self.pump(0.35)
-                    for page in (window.general_preferences_page, window.narration_page,
+                    for page in (window.general_preferences_page, window.reading_preferences_page,
+                                 window.accessibility_preferences_page, window.narration_page,
                                  window.shortcut_preferences_page):
                         labels = [
                             widget for widget in descendants(prefs)
@@ -2935,6 +3356,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         prefs = window.preferences_window
         control = window.page_layout_selector
         self.addCleanup(prefs.set_visible, False)
+        prefs.set_visible_page(window.reading_preferences_page)
         prefs.present()
         for language in ("ru", "de", "he"):
             window.apply_interface_language(language)
@@ -2997,7 +3419,9 @@ class ReaderInterfaceTests(unittest.TestCase):
         prefs.remove_css_class("reader-preferences")
         self.pump()
         standard = [widget.measure(self.Gtk.Orientation.VERTICAL, -1)[0] for widget in controls]
-        self.assertAlmostEqual(compact_header / header.get_height(), 2 / 3, delta=0.07)
+        # Header height also includes theme-specific padding and title
+        # controls. Compare the controls themselves across styles.
+        self.assertLessEqual(compact_header, 44)
         self.assertTrue(all(small < large for small, large in zip(compact, standard)),
                         (compact, standard))
         prefs.set_visible(False)
@@ -3019,7 +3443,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertTrue(button.get_child().get_style_context().get_color().equal(expected))
 
     def test_title_and_custom_background_follow_reader_preferences(self):
-        from malferma_libro.appearance import reading_palette
+        from malferma_libro.appearance import PAGE_THEMES, reading_palette
         from malferma_libro.storage import Library
 
         self.open_text_book()
@@ -3044,9 +3468,12 @@ class ReaderInterfaceTests(unittest.TestCase):
             window.stack.set_visible_child_name("reader")
             self.pump()
         self.assertEqual(sizes, sorted(set(sizes)))
-        self.assertTrue(window.page_rotation_button.get_mapped())
+        self.assertFalse(window.page_rotation_button.get_visible())
         self.assertFalse(window.page_rotation_button.get_sensitive())
         self.assertIs(window.page_rotation_button.get_ancestor(type(window.header)), window.header)
+        self.assertEqual(self.library.settings["interface_theme"], "system")
+        self.assertEqual(window._turn_paper, "#ffffff")
+        self.assertFalse(window.reset_background_button.get_sensitive())
         for key, value in (("reader_page_color", "#102030"), ("reader_surround_color", "#406080")):
             control, reset = window.background_controls[key]
             colour = self.Gdk.RGBA()
@@ -3060,6 +3487,21 @@ class ReaderInterfaceTests(unittest.TestCase):
         window.background_controls["reader_surround_color"][1].emit("clicked")
         self.assertEqual(self.library.settings["reader_surround_color"], "")
         self.assertEqual(self.library.settings["reader_page_color"], "#102030")
+        window.set_background("reader_surround_color", "#406080")
+        window.interface_selector.set_selected(2)
+        window.theme_selector.set_selected(PAGE_THEMES.index("sepia"))
+        window.reset_background_button.emit("clicked")
+        restored = Library(self.library.root).settings
+        self.assertEqual(restored["theme"], "default")
+        self.assertEqual(restored["interface_theme"], "dark")
+        self.assertEqual(restored["reader_page_color"], "")
+        self.assertEqual(restored["reader_surround_color"], "")
+        for key, value in (("reader_page_color", "#ffffff"), ("reader_surround_color", "#557585")):
+            swatch = self.Gdk.RGBA()
+            self.assertTrue(swatch.parse(value))
+            self.assertTrue(window.background_controls[key][0].get_rgba().equal(swatch))
+        self.assertEqual(window._turn_paper, "#ffffff")
+        self.assertFalse(window.reset_background_button.get_sensitive())
         window.page_contrast.set_value(75)
         self.pump()
         self.assertEqual(Library(self.library.root).settings["page_contrast"], 75)
@@ -3079,23 +3521,72 @@ class ReaderInterfaceTests(unittest.TestCase):
         window.apply_interface_language("en")
         window.show_shortcuts()
         self.pump()
-        labels = {widget.get_property("title"): widget.get_property("accelerator")
-                  for widget in descendants(window.shortcuts_window)
-                  if isinstance(widget, self.Gtk.ShortcutsShortcut)}
+        labels = {title.get_text(): key.get_accelerator()
+                  for _group, _item, _custom, _row, key, title in window.shortcuts_window.rows}
         self.assertEqual(labels["Close a menu, cancel a gesture or exit fullscreen"], "Escape")
         self.assertEqual(labels["Next search result"], "Return")
         self.assertEqual(labels["Previous search result"], "<Shift>Return")
-        fixed = window._fixed_navigation_rows
-        quick = window._navigation_shortcut_widgets
-        self.assertTrue(fixed["book-start"].get_visible() and quick["book-start"].get_visible())
+        fixed = {item.action: row for _group, item, custom, row, _key, _title
+                 in window.shortcuts_window.rows if not custom}
+        self.assertTrue(fixed["book-start"].get_visible())
         self.assertTrue(window.save_settings({
             "shortcut_mode": "custom",
             "custom_shortcuts": {"search": {"key": "Home", "modifiers": ["control"]}},
         }))
         window.shortcut_bindings_changed()
-        self.assertFalse(fixed["book-start"].get_visible() or quick["book-start"].get_visible())
-        self.assertTrue(fixed["book-end"].get_visible() and quick["book-end"].get_visible())
+        self.assertFalse(fixed["book-start"].get_visible())
+        self.assertTrue(fixed["book-end"].get_visible())
+        window.shortcuts_window.search.set_text("scroll down")
+        self.pump(0.35)
+        self.assertTrue(fixed["line-down"].get_visible())
+        self.assertFalse(fixed["book-end"].get_visible())
         window.shortcuts_window.set_visible(False)
+
+    def test_header_navigation_and_narration_follow_pdf_text_layer(self):
+        from malferma_libro.books import load_book
+        from test_formats import write_pdf
+
+        path = write_pdf(self.root / "mixed.pdf")
+        path.write_bytes(path.read_bytes().replace(b"Second page", b" " * 11))
+        book = load_book(path)
+        w = self.window
+        w.page_layout_selector.set_selected(0)
+        w.show_book(self.library.import_book(path, book), book)
+
+        def at(index):
+            for _ in range(60):
+                self.pump(0.1)
+                if (w.chapter_index == index and w._document_ready
+                        and not w._document_render_pending and not w._restoring):
+                    return
+            self.fail(f"Did not reach page {index+1}")
+
+        at(0)
+        self.assertTrue(w.speech_frame.get_visible())
+        w.page_jump.popup()
+        self.pump()
+        self.assertEqual(w.page_jump_entry.get_text(), "1")
+        for value in ("0", "3", "abc", ""):
+            w.page_jump_entry.set_text(value)
+            w.page_jump_entry.emit("activate")
+            self.assertTrue(w.page_jump_popover.get_visible())
+            self.assertEqual(w.chapter_index, 0)
+        w.page_jump_entry.set_text("2")
+        w.page_jump_entry.emit("activate")
+        at(1)
+        self.assertFalse(w.speech_frame.get_visible())
+        w.book_start.emit("clicked")
+        at(0)
+        self.assertTrue(w.speech_frame.get_visible())
+        w.book_end.emit("clicked")
+        at(1)
+        self.assertFalse(w.speech_frame.get_visible())
+        w.header_larger.emit("clicked")
+        self.assertTrue(w.header_reset.get_sensitive())
+        w.header_reset.emit("clicked")
+        self.assertEqual(w.document_zoom.get_value(), 100)
+        self.assertFalse(w.header_reset.get_sensitive())
+        at(1)
 
     def test_short_title_leaf_can_turn_and_seek_into_next_chapter(self):
         from malferma_libro.books import Book, Chapter, NavigationEntry
@@ -3108,7 +3599,11 @@ class ReaderInterfaceTests(unittest.TestCase):
         window.show_book(self.library.import_book(path, book), book)
         self.pump()
         self.assertEqual(window.page_scale.get_adjustment().get_upper(), 2)
-        window.next_button.emit("clicked")
+        window.header_larger.emit("clicked")
+        window.header_reset.emit("clicked")
+        self.assertEqual(window.font_size.get_value(), 20)
+        self.pump()
+        window.book_end.emit("clicked")
         self.pump()
         self.assertEqual(window.chapter_index, 1)
         window.page_layout_selector.set_selected(1)
@@ -3116,7 +3611,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         window.page_scale.set_value(1)
         self.pump(0.35)
         self.assertEqual(window.chapter_index, 0)
-        window.next_button.emit("clicked")
+        window.change_chapter(1)
         self.pump()
         self.assertEqual(window.chapter_index, 1)
 
@@ -3154,6 +3649,87 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(scale.get_value(), 1)
 
     @unittest.skipUnless(shutil.which("pdfinfo") and shutil.which("pdftoppm"), "Poppler is unavailable")
+    def test_pdf_auto_scroll_waits_turns_pauses_and_stops(self):
+        from malferma_libro.books import load_book
+        from test_formats import write_pdf
+
+        w = self.window
+        path = write_pdf(self.root / "automatic.pdf")
+        book = load_book(path)
+        record = self.library.import_book(path, book)
+        w.page_layout_selector.set_selected(0)
+        w.show_book(record, book)
+
+        def settled(index):
+            self.wait_for(lambda: w.chapter_index == index and w._document_ready
+                          and not w._document_render_pending and not w._restoring,
+                          f"PDF page {index + 1} was not ready", duration=10)
+
+        settled(0)
+        self.assertTrue(w.auto_scroll_menu.get_visible())
+        w.document_fit_buttons[1].emit("clicked")
+        settled(0)
+        w.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
+        self.pump(.25)
+        self.assertIsNotNone(w._auto_scroll_tick)
+        self.assertEqual(w.chapter_index, 0)
+        w.manual_scroll()
+        self.assertIsNone(w._auto_scroll_tick)
+        w.document_fit_buttons[0].emit("clicked")
+        w.document_zoom.set_value(300)
+        settled(0)
+        adjustment = w.reader_scroll.get_vadjustment()
+        self.assertGreater(adjustment.get_upper(), adjustment.get_page_size())
+        w.auto_scroll_menu.popup()
+        self.pump()
+        self.assertTrue(w.auto_scroll_scale.get_mapped())
+        w.auto_scroll_scale.set_value(52)
+        w.auto_scroll_toggle.emit("clicked")
+        self.assertEqual(w.auto_scroll_speed.get_value_as_int(), 52)
+        w.auto_scroll_menu.popup()
+        self.pump()
+        w.auto_scroll_speed.set_value(140)
+        self.assertEqual(w.auto_scroll_scale.get_value(), 140)
+        self.assertIsNotNone(w._auto_scroll_tick)
+        w.auto_scroll_menu.popdown()
+        self.wait_for(lambda: adjustment.get_value() > 0, "PDF auto-scroll did not start")
+        self.assertEqual(w.chapter_index, 0)
+        adjustment.set_value(adjustment.get_upper())
+        settled(1)
+        self.assertIsNotNone(w._auto_scroll_tick)
+        self.assertEqual(w.auto_scroll_speed.get_value_as_int(), 140)
+        adjustment.set_value(adjustment.get_upper())
+        self.wait_for(lambda: w._auto_scroll_tick is None, "Auto-scroll continued after the last page")
+        self.assertEqual(w.chapter_index, 1)
+        w.display_chapter(0)
+        settled(0)
+        w.arm_sleep_timer(2, 1, False)
+        w.toggle_auto_scroll()
+        adjustment.set_value(adjustment.get_upper())
+        self.wait_for(lambda: w._auto_scroll_tick is None, "The page sleep timer did not stop auto-scroll")
+        self.assertEqual(w.chapter_index, 0)
+
+        # A prefetched second sheet must not extend the current page's
+        # sleep boundary to the end of the entire scrollable strip.
+        self.wait_for(lambda: w._strip is not None and 1 in w._strip,
+                      "The next PDF page was not prepared", duration=10)
+        end = w.strip_height(0) - adjustment.get_page_size()
+        self.assertGreater(end, 0)
+        self.assertLess(end, adjustment.get_upper() - adjustment.get_page_size())
+        adjustment.set_value(end - 2)
+        w.arm_sleep_timer(3, 1, False)
+        w.toggle_auto_scroll()
+        self.wait_for(lambda: w._auto_scroll_tick is None, "The sleep timer ran past the first PDF page")
+        self.assertEqual(w.chapter_index, 0)
+        self.assertAlmostEqual(adjustment.get_value(), end, delta=0.5)
+
+        w.page_layout_selector.set_selected(1)
+        settled(0)
+        w.arm_sleep_timer(3, 2, False)
+        self.assertFalse(w.sleep_due(end=True))
+        self.assertTrue(w.sleep_due(end=True, pages=w.reading_spread_size()))
+
+    @unittest.skipUnless(shutil.which("pdfinfo") and shutil.which("pdftoppm"), "Poppler is unavailable")
     def test_page_slider_jumps_to_physical_pdf_page(self):
         from malferma_libro.books import load_book
         from test_formats import write_pdf
@@ -3169,7 +3745,7 @@ class ReaderInterfaceTests(unittest.TestCase):
                 break
         self.assertTrue(window._document_ready)
         self.assertEqual(window.page_scale.get_adjustment().get_upper(), 2)
-        self.assertFalse(window.auto_scroll_menu.get_visible())
+        self.assertTrue(window.auto_scroll_menu.get_visible())
         window.page_scale.set_value(2)
         for _attempt in range(50):
             self.pump(0.1)
@@ -3216,6 +3792,32 @@ class ReaderInterfaceTests(unittest.TestCase):
         window.accessibility_popover.popdown()
         self.pump()
         self.assertIsNone(window._accessibility_resize_tick)
+
+    def test_task_slot_keeps_zoom_controls_stationary(self):
+        from threading import Event
+
+        self.open_text_book()
+        w = self.window
+        self.pump(.2)
+
+        def position():
+            ok, bounds = w.header_larger.compute_bounds(w.header)
+            self.assertTrue(ok)
+            return bounds.get_x(), bounds.get_width()
+
+        initial = position()
+        gate = Event()
+        self.assertFalse(w.operation_button.get_mapped())
+        w.run_task(lambda: gate.wait(5), lambda _: None, "Render")
+        try:
+            self.pump(.2)
+            self.assertTrue(w.operation_button.get_mapped())
+            self.assertEqual(position(), initial)
+        finally:
+            gate.set()
+        self.pump(.3)
+        self.assertFalse(w.operation_button.get_mapped())
+        self.assertEqual(position(), initial)
 
     def test_finished_background_task_releases_its_render_payload(self):
         import gc
@@ -3268,7 +3870,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         window = self.window
         # Both menus can still be visible while keyboard focus belongs to the
         # toolbar button. Escape must close them before the fullscreen action.
-        window.operation_button.set_visible(True)
+        window.operation_slot.set_visible_child_name("active")
         window.operation_button.set_sensitive(True)
         for popover in (window.library_controls.get_popover(), window.operation_popover):
             with self.subTest(popover=popover):

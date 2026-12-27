@@ -23,7 +23,9 @@ import sys
 import tempfile
 import threading
 
+from .view_cache import raster_budget
 from .i18n import _
+from .decoder_session import Session
 from .native_process import find_native_tool, run_native_command
 from .document_links import checked_link
 
@@ -34,6 +36,7 @@ MAX_RENDER_DIMENSION = 4096
 MAX_RENDER_PIXELS = 12 * 1024 * 1024
 MAX_TEXT_BYTES = 16 * 1024 * 1024
 MAX_INFO_BYTES = 256 * 1024
+SCREEN_CACHE_BYTES = 32 * 1024 * 1024
 MAX_PNG_BYTES = 64 * 1024 * 1024
 PROCESS_TIMEOUT = 30
 _PAGE_SIZE = re.compile(
@@ -156,6 +159,9 @@ class PdfDocument:
         self._password = password
         self._sizes: dict[int, tuple[float, float]] = {}
         self._rotations: dict[int, int] = {}
+        self._session = None
+        self._pending_session = None
+        self._screen = OrderedDict()
         self._text: OrderedDict[int, str] = OrderedDict()
         self._lock = threading.RLock()
         info = self._info()
@@ -201,6 +207,11 @@ class PdfDocument:
             relocated._sizes = dict(self._sizes)
             relocated._rotations = dict(self._rotations)
             relocated._text = OrderedDict(self._text)
+            # Only transfer an unbound worker, never an open document.
+            relocated._session = self._pending_session or Session(pdf=True)
+            self._pending_session = None
+        relocated._pending_session = None
+        relocated._screen = OrderedDict()
         relocated._lock = threading.RLock()
         return relocated
 
@@ -210,7 +221,8 @@ class PdfDocument:
     def _info(self, index: int | None = None) -> str:
         arguments = ["-enc", "UTF-8", *self._password_arguments()]
         if index is not None:
-            arguments.extend(["-f", str(index + 1), "-l", str(index + 1)])
+            last = min(self.page_count, index + 12) if self._session is not None else index + 1
+            arguments.extend(["-f", str(index + 1), "-l", str(last)])
         arguments.append(str(self.path))
         return _run("pdfinfo", arguments).decode("utf-8", errors="replace")
 
@@ -225,6 +237,28 @@ class PdfDocument:
             size = self._sizes.get(index)
         if size is None:
             info = self._info(index)
+            # Amortize pdfinfo while preserving intrinsic rotation (not
+            # exposed by Poppler.Page in the supported GI versions).
+            if self._session is not None:
+                rows = {}
+                for line in info.splitlines():
+                    match = re.match(r"^Page\s+(\d{1,5})\s+(?:size|rot):", line)
+                    if match and index < int(match[1]) <= min(index + 12, self.page_count):
+                        rows.setdefault(int(match[1]) - 1, []).append(line)
+                for page, lines in rows.items():
+                    entry = "\n".join(lines)
+                    angle = _PAGE_ROTATION.search(entry)
+                    if not angle:
+                        continue
+                    try:
+                        dimensions = _size_from_info(entry)
+                    except PdfError:
+                        continue
+                    with self._lock:
+                        self._sizes[page] = dimensions
+                        self._rotations[page] = int(angle[1]) % 360
+                if index in rows:
+                    info = "\n".join(rows[index])
             size = _size_from_info(info)
             match = _PAGE_ROTATION.search(info)
             with self._lock:
@@ -240,6 +274,14 @@ class PdfDocument:
     def page_links(self, index: int) -> tuple:
         """Read one page's clickable regions, without touching its raster."""
         self._check_index(index)
+        if self._session is not None:
+            try:
+                raw = self._session.request(self, b"A", index, 3 * 1024 * 1024)
+                if raw is not None:
+                    data = json.loads(raw)
+                    return tuple(link for fields in data[:256] if (link := checked_link(fields, self.page_count)))
+            except (ValueError, TypeError, RecursionError):
+                return ()
         with tempfile.TemporaryFile() as request, tempfile.TemporaryFile() as response:
             request.write(json.dumps([index, self._password]).encode())
             request.seek(0)
@@ -258,6 +300,35 @@ class PdfDocument:
         if not isinstance(data, list):
             return ()
         return tuple(link for fields in data[:256] if (link := checked_link(fields, self.page_count)))
+
+    def page_text_layout(self, index: int):
+        """Get bounded Unicode geometry from the isolated Poppler worker."""
+        from .pdf_text_selection import TextLayout, MAX_TEXT_LAYOUT_BYTES
+
+        self._check_index(index)
+        if self._session is not None:
+            try:
+                raw = self._session.request(self, b"T", index, MAX_TEXT_LAYOUT_BYTES)
+                if raw is not None:
+                    return TextLayout.from_data(json.loads(raw))
+            except (ValueError, TypeError, RecursionError):
+                return None
+        with tempfile.TemporaryFile() as request, tempfile.TemporaryFile() as response:
+            request.write(json.dumps([index, self._password]).encode())
+            request.seek(0)
+            try:
+                result = run_native_command(
+                    [sys.executable, "-I", str(Path(__file__).with_name("pdf_links_worker.py")),
+                     str(self.path), "--text-layout"],
+                    stdin=request, stdout=response, stderr=subprocess.DEVNULL,
+                    timeout=8, check=False,
+                )
+                if result.returncode or response.tell() > MAX_TEXT_LAYOUT_BYTES:
+                    return None
+                response.seek(0)
+                return TextLayout.from_data(json.loads(response.read(MAX_TEXT_LAYOUT_BYTES + 1)))
+            except (OSError, ValueError, TypeError, RecursionError, subprocess.TimeoutExpired):
+                return None
 
     def page_text(self, index: int) -> str:
         """Extract one page's UTF-8 text, or return empty text for an image scan."""
@@ -280,10 +351,7 @@ class PdfDocument:
                 self._text.popitem(last=False)
         return text
 
-    def render_page(
-        self, index: int, output: Path | str, *, scale: float = 1.0, fit_width: int | None = None,
-    ) -> Path:
-        """Atomically write a single bounded PNG; leave existing output on error."""
+    def _render_dimension(self, index, scale, fit_width):
         self._check_index(index)
         try:
             scale = float(scale)
@@ -311,6 +379,73 @@ class PdfDocument:
         except OverflowError:
             desired = math.inf
         dimension = max(1, min(capped, math.ceil(desired) if desired < capped else capped))
+        return dimension
+
+    def screen_rgb(self, index, *, fit_width, scale, speculative=False, display_size=None):
+        """Use the managed viewer's Poppler session, with a bounded PPM fallback."""
+        dimension = self._render_dimension(index, scale, fit_width)
+        # Round directly to the allocated device pixels. Rounding the long
+        # edge up and deriving the short edge can resample glyphs on every frame.
+        w, h = self.page_size(index)
+        width, height = (max(1, min(dimension, math.ceil(dimension * (side / max(w, h)))))
+                         for side in (w, h))
+        if display_size is not None:
+            dw, dh = display_size
+            if (0 < dw <= MAX_RENDER_DIMENSION and 0 < dh <= MAX_RENDER_DIMENSION
+                    and dw * dh <= MAX_RENDER_PIXELS):
+                width, height = dw, dh
+        key = index, dimension, width, height
+        with self._lock:
+            if key in self._screen:
+                self._screen.move_to_end(key)
+                return self._screen[key]
+        budget = min(SCREEN_CACHE_BYTES, raster_budget())
+        if speculative and dimension * dimension * 3 > budget // 2:
+            return None
+        pixels = None
+        if self._session is not None:
+            size = width * height * 3
+            if size <= MAX_RENDER_PIXELS * 3:
+                try:
+                    pixels = self._session.request(self, b"R", index, size, width, height)
+                except PdfError:
+                    # An unsupported Cairo page can still be displayed by Splash.
+                    pixels = None
+        if pixels is None:
+            result = self._ppm_screen(index, dimension)
+            size = len(result[2])
+        else:
+            result = width, height, pixels
+        if size <= budget:
+            with self._lock:
+                self._screen[key] = result
+                self._screen.move_to_end(key)
+                while len(self._screen) > 6 or sum(len(entry[2]) for entry in self._screen.values()) > budget:
+                    self._screen.popitem(last=False)
+        return result
+
+    def _ppm_screen(self, index, dimension):
+        page = str(index + 1)
+        raw = _run("pdftoppm", ["-f", page, "-l", page, "-singlefile", "-cropbox", "-r", "72",
+                                "-scale-to", str(dimension), *self._password_arguments(), str(self.path)],
+                   limit=MAX_RENDER_PIXELS * 3 + 64)
+        # Match exactly the header emitted by pdftoppm. The first pixel may
+        # itself contain whitespace and must never be stripped.
+        header = re.match(rb"P6\n([0-9]{1,4}) ([0-9]{1,4})\n255\n", raw)
+        if not header:
+            raise PdfError(_("The PDF processor produced an invalid image"))
+        width, height = map(int, header.groups())
+        size = width * height * 3
+        if not (0 < width <= MAX_RENDER_DIMENSION and 0 < height <= MAX_RENDER_DIMENSION
+                and size <= MAX_RENDER_PIXELS * 3 and len(raw) == header.end() + size):
+            raise PdfError(_("The PDF processor produced an invalid image"))
+        return width, height, raw[header.end():]
+
+    def render_page(
+        self, index: int, output: Path | str, *, scale: float = 1.0, fit_width: int | None = None,
+    ) -> Path:
+        """Atomically write a single bounded PNG; leave existing output on error."""
+        dimension = self._render_dimension(index, scale, fit_width)
         try:
             target = Path(output).expanduser().resolve()
             if target == self.path:

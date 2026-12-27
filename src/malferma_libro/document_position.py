@@ -16,7 +16,7 @@ class DocumentPosition:
         self._offset = offset
         self._pending = False
 
-    def current(self, geometry: tuple[int, int, int], visible_offset: int) -> int:
+    def current(self, geometry: tuple[int, int, float], visible_offset: int) -> int:
         if self._geometry is None:
             self._geometry = geometry
         elif geometry != self._geometry:
@@ -27,16 +27,16 @@ class DocumentPosition:
             self._offset = visible_offset
         return self._offset
 
-    def hold(self, geometry: tuple[int, int, int], visible_offset: int) -> int:
+    def hold(self, geometry: tuple[int, int, float], visible_offset: int) -> int:
         offset = self.current(geometry, visible_offset)
         self._pending = True
         return offset
 
-    def user_input(self, geometry: tuple[int, int, int], visible_offset: int) -> None:
+    def user_input(self, geometry: tuple[int, int, float], visible_offset: int) -> None:
         """Let intentional scrolling supersede any older resize snapshot."""
         self.restored(geometry, visible_offset)
 
-    def restored(self, geometry: tuple[int, int, int], visible_offset: int) -> None:
+    def restored(self, geometry: tuple[int, int, float], visible_offset: int) -> None:
         """Accept the stable allocation after the replacement was positioned."""
         self._geometry = geometry
         self._offset = visible_offset

@@ -39,9 +39,9 @@ _BOOK_NAME = re.compile(r"[0-9a-f]{64}\.(?:epub|mobi|fb2(?:\.zip)?|txt|pdf|djvu?
 _BOOK_FIELDS = (
     "favorite", "quotes", "collections", "pages",
     "id", "title", "author", "format", "added_at", "chapter", "offset", "bookmarks",
-    "reading_status", "last_opened_at", "progress_percent", "document_fit", "document_rotation", "source_name",
+    "reading_status", "last_opened_at", "progress_percent", "document_fit", "document_rotation", "document_night", "document_continuous", "document_scan", "document_scan_half", "source_name",
 )
-_MARK_FIELDS = ("chapter", "offset", "label", "note", "page")
+_MARK_FIELDS = ("chapter", "offset", "label", "note", "page", "scan_half")
 
 
 
@@ -196,9 +196,10 @@ def _parse_manifest(data, library):
 
 
 def _empty(library):
-    if (library.books or library.books_dir.is_symlink() or any(library.books_dir.iterdir())
-            or (library.path.exists() and _read_document(library.path)["books"])
-            or (library.backup_path.exists() and _read_document(library.backup_path)["books"])):
+    # The rollback index still lists the last removed book. It is active
+    # only if the primary index is missing, just as on normal startup.
+    index = library.path if library.path.exists() else library.backup_path
+    if library.books or (index.exists() and _read_document(index)["books"]):
         raise LibraryError(_("Restore is only available in an empty library."))
 
 
@@ -209,7 +210,8 @@ def _copy_verified_book(source, target, size, book_id, cancel, *, check_end=True
         data = _read_exact(source, min(_CHUNK, remaining))
         remaining -= len(data)
         digest.update(data)
-        target.write(data)
+        if target is not None:
+            target.write(data)
     if (check_end and source.read(1)) or digest.hexdigest() != book_id:
         raise _invalid()
 
@@ -297,34 +299,76 @@ def _stage_archive(library, staging, stream, cancel):
     return result
 
 
-def restore_library(library, source, *, cancel=None):
-    """Validate all files, then publish into an empty library without replacing anything."""
+def restore_library(library, source, *, cancel=None, merge=False):
+    """Verify every entry before publishing. Merging requires explicit opt-in."""
     check_cancel(cancel)
     with library._lock:
-        _empty(library)
+        if library.books_dir.is_symlink():
+            raise _invalid()
+        if not merge:
+            _empty(library)
     source = Path(source).expanduser().resolve(strict=True)
     with _regular_file(source) as (stream, _size), tempfile.TemporaryDirectory(
             dir=library.root, prefix=".restore-") as work:
         staging = Path(work)
         records, last_book_id, shelves, stats = _stage_archive(library, staging, stream, cancel)
         with library._lock:
-            _empty(library)
             check_cancel(cancel)
-            _publish(library, staging, records, last_book_id, shelves, stats)
+            if not merge:
+                _empty(library)
+                additions = records
+            else:
+                # Take the latest live state after staging. Keep identities of
+                # records used by open reader windows and never replace files.
+                current = {r["id"]: r for r in library.books}
+                additions = [r for r in records if r["id"] not in current]
+                repairs = [r for r in records if r["id"] in current
+                           and current[r["id"]]["path"] == r["path"]
+                           and not Path(r["path"]).exists()]
+                records = additions + repairs
+                if not records:
+                    return 0
+                names = {s["name"].casefold() for s in library.shelves}
+                combined = list(library.shelves)
+                for shelf in shelves:
+                    key = shelf["name"].casefold()
+                    if key not in names:
+                        names.add(key)
+                        combined.append(shelf)
+                shelves = combined
+                stats = library.reading_stats
+                last_book_id = library._data.get("last_book_id")
+            _publish(library, staging, records, additions, last_book_id, shelves, stats, cancel)
     return len(records)
 
 
-def _publish(library, staging, records, last_book_id, shelves, stats):
+def _publish(library, staging, records, additions, last_book_id, shelves, stats, cancel):
     directory = os.open(library.books_dir, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     old = library._data
     linked = []
     try:
         for record in records:
+            check_cancel(cancel)
             name = _member_name(record)
-            os.link(staging / name, name, dst_dir_fd=directory)
-            linked.append(name)
+            try:
+                os.link(staging / name, name, dst_dir_fd=directory)
+            except FileExistsError:
+                # A crash can leave managed files without an index. Reuse
+                # only matching content and never unlink it on rollback.
+                try:
+                    with _regular_file(name, directory=directory) as (stream, size):
+                        if size != (staging / name).stat().st_size:
+                            raise _invalid()
+                        _copy_verified_book(stream, None, size, record["id"], cancel)
+                except (LibraryError, OSError) as error:
+                    raise LibraryError(_("A different file already exists in the library: {name}. Nothing was overwritten.").format(
+                        name=name)) from error
+            else:
+                linked.append(name)
         os.fsync(directory)
-        library._data = old | {"reading_stats": stats, "shelves": shelves, "books": records, "last_book_id": last_book_id}
+        check_cancel(cancel)
+        library._data = old | {"reading_stats": stats, "shelves": shelves,
+                               "books": old["books"] + additions, "last_book_id": last_book_id}
         library.save()
     except _CommittedSaveError:
         # Primary metadata already refers to these files; do not roll it back.

@@ -24,10 +24,15 @@ FONT_FAMILIES = {
     "liberationserif": ("Liberation Serif", '"Liberation Serif", "Noto Naskh Arabic", "Noto Serif Hebrew", "Noto Serif Ethiopic", serif'),
 }
 
+DEFAULT_PAGE_THEME = "default"
+PAGE_THEMES = ("system", "light", "sepia", "dark", DEFAULT_PAGE_THEME)
+_DEFAULT_SURROUND_COLOR = "#557585"
+
 _PALETTES = {
     "light": ("#faf9f6", "#242424"),
     "sepia": ("#f1e4cc", "#493b2c"),
     "dark": ("#24282d", "#e8e5df"),
+    DEFAULT_PAGE_THEME: ("#ffffff", "#242424"),
 }
 _FONT_DIRECTORY = Path(__file__).parent / "assets" / "fonts"
 _LATIN_FONT_FILES = ("NotoSerif-Regular.ttf", "NotoSans-Regular.ttf", "LiberationSerif-Regular.ttf")
@@ -146,6 +151,8 @@ def reading_palette(theme, brightness, high_contrast, page_colour="", surround_c
     if page_colour and not high_contrast:
         background = _dim(page_colour, _brightness(brightness))
         foreground = contrasting_text(background)
+    if not surround_colour and theme == DEFAULT_PAGE_THEME:
+        surround_colour = _DEFAULT_SURROUND_COLOR
     if surround_colour and not high_contrast:
         surround = _dim(surround_colour, _brightness(brightness))
     else:
