@@ -1,0 +1,29 @@
+# Keep dependency updates reviewable and avoid unnecessary CI runs.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 2
+    groups:
+      actions-minor-patch:
+        applies-to: "version-updates"
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 2
+    # Preserve distro-compatible minimum requirements when a new release is
+    # already allowed. Review proposed ranges against supported Linux packages.
+    versioning-strategy: "increase-if-necessary"
+    groups:
+      python-minor-patch:
+        applies-to: "version-updates"
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
