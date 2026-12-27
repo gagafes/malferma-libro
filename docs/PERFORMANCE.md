@@ -18,7 +18,9 @@ and the harness's short initial settling period), import of the managed library
 copy, and opening that copy until the requested reader view has painted and
 settled. It then turns six pages/spreads forward and six back, three times
 (36 measured turns per format). A wrong reading position or missing painted
-view fails rather than producing a misleading fast result. Import and opening
+view fails rather than producing a misleading fast result. If a static view
+settles without scheduling another repaint, the harness requests one final GTK
+frame; its latency is included. Import and opening
 are measured separately; opening is not a cold disk-cache benchmark.
 
 The report includes individual turn latencies, median, nearest-rank p95 and

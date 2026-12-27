@@ -78,6 +78,44 @@ class PerformanceHarnessTests(unittest.TestCase):
         self.assertEqual(clock.disconnected, 42)
         self.assertGreaterEqual(duration, 0)
 
+    def test_painted_requests_frame_when_static_page_settles_without_repaint(self):
+        class Clock:
+            def connect_after(self, name, handler):
+                self.handler = handler
+                return 42
+
+            def disconnect(self, handler):
+                self.disconnected = handler
+
+        clock = Clock()
+        states = []
+
+        class Surface:
+            def queue_draw(self):
+                states.append("redraw")
+
+        class Window:
+            reader_surface = Surface()
+
+            def get_frame_clock(self):
+                return clock
+
+        class Context:
+            def iteration(self, _blocking):
+                if not states:
+                    # An earlier paint happens while restoration is pending.
+                    clock.handler()
+                    states.append("settled")
+                elif states[-1] == "redraw":
+                    clock.handler()
+                    states.append("painted")
+                return True
+
+        duration = painted(Window(), Context(), lambda: None, lambda: "settled" in states)
+        self.assertEqual(states, ["settled", "redraw", "painted"])
+        self.assertEqual(clock.disconnected, 42)
+        self.assertGreaterEqual(duration, 0)
+
     def test_limits_fail_on_bad_or_missing_measurements(self):
         good = {key: limit - 1 for key, limit in LIMITS.items()}
         good["growth_mib"] = -4

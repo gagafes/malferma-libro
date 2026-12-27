@@ -298,10 +298,25 @@ def painted(window, context, action, ready):
         except Exception as error:
             errors.append(error)
 
+    # Fixed-page restoration can finish in a tick after the raster has
+    # already painted. GTK may then have no reason to repaint a static
+    # page. Request one real final frame if the settled view is ready but
+    # has not yet been observed by after-paint.
+    redraw_requested = False
+
+    def finished():
+        nonlocal redraw_requested
+        if completed or errors:
+            return True
+        if not redraw_requested and ready():
+            redraw_requested = True
+            window.reader_surface.queue_draw()
+        return False
+
     handler = clock.connect_after("after-paint", after_paint)
     try:
         action()
-        pump(context, VISUAL_TIMEOUT, lambda: completed or errors)
+        pump(context, VISUAL_TIMEOUT, finished)
         if errors:
             raise errors[0]
         return completed[0]
@@ -354,7 +369,10 @@ def run_reader(kind, fixture, metrics):
                 if kind in FIXED:
                     return (window._document_ready and not window._document_render_pending
                             and window.document_picture.get_mapped()
-                            and window.document_picture.get_paintable() is not None)
+                            and window.document_picture.get_paintable() is not None
+                            and window.document_picture.sheet is not None
+                            and window.document_picture.sheet[1] == window.chapter_index
+                            and not window.document_retry.get_visible())
                 return (window._text_open_tick is None and window.text_view.get_mapped()
                         and window.buffer.get_char_count() > 0)
 
@@ -369,6 +387,8 @@ def run_reader(kind, fixture, metrics):
             if window.reading_spread_size() != (2 if kind == "epub" else 1):
                 raise RuntimeError("Reader did not adopt the benchmark page layout")
 
+            if kind in FIXED and window.continuous_switch.get_active():
+                raise RuntimeError("Fixed-layout reader did not adopt page-turn mode")
             first_position = position()
             times = []
             rss_at_sweep_end = []
@@ -386,8 +406,19 @@ def run_reader(kind, fixture, metrics):
                             current = position()
                             return current > previous if direction > 0 else current < previous
 
-                        times.append(painted(window, context,
-                                             lambda: window.move_reading_spread(direction), moved))
+                        try:
+                            times.append(painted(window, context,
+                                                 lambda: window.move_reading_spread(direction), moved))
+                        except TimeoutError as error:
+                            details = (f"turn={len(times) + 1}, direction={direction}, "
+                                       f"previous={previous}, current={position()}, "
+                                       f"restoring={window._restoring}, ready={ready()}")
+                            if kind in FIXED:
+                                details += (f", document_ready={window._document_ready}, "
+                                            f"render_pending={window._document_render_pending}, "
+                                            f"sheet={window.document_picture.sheet is not None}, "
+                                            f"retry={window.document_retry.get_visible()}")
+                            raise TimeoutError(details) from error
                         metrics["turn_samples_ms"].append(round(times[-1], 2))
                         pump(context, .08)
                 # Compare the same repeatedly visited working set, after the
