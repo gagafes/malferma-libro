@@ -368,6 +368,10 @@ def run_reader(kind, fixture, metrics):
                     return False
                 if kind in FIXED:
                     return (window._document_ready and not window._document_render_pending
+                            and window._document_resize_source is None
+                            and window.document_geometry() == (
+                                window._document_view_width, window._document_view_height,
+                                window._document_view_scale)
                             and window.document_picture.get_mapped()
                             and window.document_picture.get_paintable() is not None
                             and window.document_picture.sheet is not None
@@ -384,6 +388,7 @@ def run_reader(kind, fixture, metrics):
                         else window.visible_text_offsets()[0])
 
             pump(context, .25)
+            pump(context, VISUAL_TIMEOUT, ready)
             if window.reading_spread_size() != (2 if kind == "epub" else 1):
                 raise RuntimeError("Reader did not adopt the benchmark page layout")
 
@@ -398,12 +403,18 @@ def run_reader(kind, fixture, metrics):
             for _ in range(SWEEPS):
                 for direction in (1, -1):
                     for _ in range(TURNS):
+                        # A resize debounce can start after the previous
+                        # frame. Do not send a new turn while the real reader
+                        # is still restoring or rendering the current page.
+                        pump(context, VISUAL_TIMEOUT, ready)
                         previous = position()
 
                         def moved():
                             if not ready():
                                 return False
                             current = position()
+                            if kind in FIXED:
+                                return current == (previous[0] + direction, 0)
                             return current > previous if direction > 0 else current < previous
 
                         try:
@@ -416,6 +427,7 @@ def run_reader(kind, fixture, metrics):
                             if kind in FIXED:
                                 details += (f", document_ready={window._document_ready}, "
                                             f"render_pending={window._document_render_pending}, "
+                                            f"resize_pending={window._document_resize_source is not None}, "
                                             f"sheet={window.document_picture.sheet is not None}, "
                                             f"retry={window.document_retry.get_visible()}")
                             raise TimeoutError(details) from error
@@ -424,6 +436,7 @@ def run_reader(kind, fixture, metrics):
                 # Compare the same repeatedly visited working set, after the
                 # initial cache warm-up, not a cold import with a warm reader.
                 pump(context, .4)
+                pump(context, VISUAL_TIMEOUT, ready)
                 final_position = position()
                 metrics["sweep_end_positions"].append(final_position)
                 if final_position != first_position:

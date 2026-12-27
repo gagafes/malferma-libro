@@ -20,7 +20,9 @@ settled. It then turns six pages/spreads forward and six back, three times
 (36 measured turns per format). A wrong reading position or missing painted
 view fails rather than producing a misleading fast result. If a static view
 settles without scheduling another repaint, the harness requests one final GTK
-frame; its latency is included. Import and opening
+frame; its latency is included. For fixed documents, the view must also
+finish any debounced geometry refresh with the requested physical page
+visible before a measurement completes or another turn begins. Import and opening
 are measured separately; opening is not a cold disk-cache benchmark.
 
 The report includes individual turn latencies, median, nearest-rank p95 and
