@@ -476,23 +476,28 @@ def run_reader(kind, fixture, metrics):
                 # validating the adjacent column. Target actual display lines
                 # and verify the character at the start of every painted frame.
                 view = window.text_view
+                # FB2 display titles and the first body character share
+                # reading offset zero. Use buffer offsets for visual motion.
+                def display_position():
+                    return window.chapter_index, view.page_lines()[0].get_offset()
+
                 line = view.page_lines()[0]
-                targets = [(origin, first_position)]
+                targets = [(origin, display_position())]
                 for _ in range(12):
                     if not view.forward_display_line(line):
                         raise RuntimeError("Fixture has insufficient scroll range")
                     y = origin + view.get_iter_location(line).y - view.get_visible_rect().y
-                    targets.append((y, (window.chapter_index, window.reader_text_offset(line))))
+                    targets.append((y, (window.chapter_index, line.get_offset())))
                 if any(a[1] >= b[1] for a, b in zip(targets, targets[1:])):
                     raise RuntimeError("Scroll targets did not advance")
                 samples = []
                 for target, expected in targets[1:] + targets[-2::-1]:
                     try:
                         samples.append(painted(window, context, lambda y=target: adjustment.set_value(y),
-                                               lambda goal=expected: ready() and position() == goal))
+                                               lambda goal=expected: ready() and display_position() == goal))
                     except TimeoutError as exc:
                         raise RuntimeError(f"Scroll expected {expected} at {target}, got "
-                                           f"{position()} at {adjustment.get_value()}") from exc
+                                           f"{display_position()} at {adjustment.get_value()}") from exc
                 metrics["scroll"] = distribution(samples)
                 if position() != first_position:
                     raise RuntimeError("Scroll did not return to the original passage")
