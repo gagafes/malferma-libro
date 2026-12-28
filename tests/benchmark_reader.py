@@ -472,16 +472,27 @@ def run_reader(kind, fixture, metrics):
             if kind not in FIXED:
                 adjustment = window.reader_scroll.get_vadjustment()
                 origin = adjustment.get_value()
-                step = min(36, (adjustment.get_upper() - adjustment.get_page_size() - origin) / 12)
-                if step < 8:
-                    raise RuntimeError("Fixture has insufficient scroll range")
+                # In whole-line mode GTK can realign a fractional line after
+                # validating the adjacent column. Target actual display lines
+                # and verify the character at the start of every painted frame.
+                view = window.text_view
+                line = view.page_lines()[0]
+                targets = [(origin, first_position)]
+                for _ in range(12):
+                    if not view.forward_display_line(line):
+                        raise RuntimeError("Fixture has insufficient scroll range")
+                    y = origin + view.get_iter_location(line).y - view.get_visible_rect().y
+                    targets.append((y, (window.chapter_index, window.reader_text_offset(line))))
+                if any(a[1] >= b[1] for a, b in zip(targets, targets[1:])):
+                    raise RuntimeError("Scroll targets did not advance")
                 samples = []
-                for i in [*range(1, 13), *range(11, -1, -1)]:
-                    target = origin + i * step
-                    samples.append(painted(window, context, lambda y=target: adjustment.set_value(y),
-                                           lambda y=target: ready() and abs(adjustment.get_value() - y) <= 1))
-                    if i == 12 and position() <= first_position:
-                        raise RuntimeError("Scroll did not advance visible text")
+                for target, expected in targets[1:] + targets[-2::-1]:
+                    try:
+                        samples.append(painted(window, context, lambda y=target: adjustment.set_value(y),
+                                               lambda goal=expected: ready() and position() == goal))
+                    except TimeoutError as exc:
+                        raise RuntimeError(f"Scroll expected {expected} at {target}, got "
+                                           f"{position()} at {adjustment.get_value()}") from exc
                 metrics["scroll"] = distribution(samples)
                 if position() != first_position:
                     raise RuntimeError("Scroll did not return to the original passage")
