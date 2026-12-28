@@ -18,7 +18,7 @@ from .tasks import TaskCancelled, check_cancel, report_progress
 
 
 def run_converter(
-    source, root, options, *, cancel=None, source_name=None, interface_language="en"
+    source, root, options, *, cancel=None, source_name=None, interface_language="en", preview_start=None
 ):
     root = Path(root).resolve()
     request = {
@@ -27,6 +27,8 @@ def run_converter(
         "source_name": source_name,
         "interface_language": interface_language,
     }
+    if preview_start is not None:
+        request["preview_start"] = preview_start
     (root / "request.json").write_text(json.dumps(request), encoding="utf-8")
     here = Path(__file__).resolve().parent
     command = [
@@ -84,8 +86,10 @@ def run_converter(
     if process.returncode == 2:
         raise TaskCancelled()
     try:
-        data = (root / "result.json").read_bytes()
-        if len(data) > 65536:
+        limit = 2 * 1024 * 1024 if preview_start is not None else 65536
+        with (root / "result.json").open("rb") as stream:
+            data = stream.read(limit + 1)
+        if len(data) > limit:
             raise ValueError("metadata")
         result = json.loads(data)
     except (OSError, ValueError, TypeError) as error:

@@ -57,6 +57,11 @@ def main():
         )
 
     try:
+        if "preview_start" in request:
+            from malferma_libro.converter_preview import build_preview
+
+            reply(build_preview(root, request, token))
+            return 0
         out = root / "converted.epub"
         book = convert_epub(
             request["source"],
@@ -77,6 +82,8 @@ def main():
                 "pages": ReadingProgressIndex.from_book(book).reference_pages[-1],
                 "sha256": digest.hexdigest(),
                 "warnings": book.conversion_warnings[:10],
+                "quality": book.conversion_report,
+                "source_pdf_id": book.source_pdf_id,
             }
         )
         return 0

@@ -909,6 +909,23 @@ class ReaderInterfaceTests(unittest.TestCase):
             window.on_key(None, self.Gdk.KEY_o, 0, self.Gdk.ModifierType.CONTROL_MASK)
             self.assertEqual(create.call_count, 2)
 
+    def test_manual_scroll_burst_defers_footer_until_layout(self):
+        self.open_text_book(repetitions=1200)
+        self.pump()
+        w = self.window
+        adjustment = w.reader_scroll.get_vadjustment()
+        self.assertIsNotNone(w._layout_clock)
+        with patch.object(w, "update_progress_label", wraps=w.update_progress_label) as refresh:
+            for i in range(1, 41):
+                adjustment.set_value(i * 10)
+            self.assertTrue(w._scroll_progress_pending)
+            self.assertGreater(w._reader_last_top, 0)
+            refresh.assert_not_called()
+            self.pump()
+            self.assertFalse(w._scroll_progress_pending)
+            self.assertTrue(refresh.called)
+            self.assertEqual(refresh.call_args.args[0], w.visible_offset())
+
     def test_auto_scroll_moves_and_pauses_on_manual_input(self):
         self.library.update_settings({"auto_scroll_speed": 73})
         self.open_text_book(repetitions=800)
@@ -1130,6 +1147,116 @@ class ReaderInterfaceTests(unittest.TestCase):
         from gi.repository import Gio
         files = self.Gdk.FileList.new_from_list([Gio.File.new_for_path(str(p)) for p in paths])
         return target.emit("drop", files, 10.0, 10.0)
+
+    def test_shelf_converter_reuses_editor_without_selecting_a_shelf(self):
+        w = self.window
+        w.refresh_library()
+        self.pump()
+        w._shelf_select_buttons[1].emit("clicked")
+        self.pump()
+        self.assertEqual(w.active_shelf, 1)
+        button = w.shelf_converter
+        self.assertIs(button.get_parent(), w.shelf_buttons)
+        self.assertNotIn(button, w._shelf_select_buttons)
+        button.emit("clicked")
+        self.pump()
+        editor = w._converter_window
+        self.assertTrue(editor.get_visible())
+        w.show_epub_converter()
+        self.assertIs(w._converter_window, editor)
+        editor.close()
+        self.pump()
+        self.assertEqual(w.active_shelf, 1)
+        w.refresh_library()
+        self.assertIs(w.shelf_converter, button)
+
+    def test_converter_preview_keeps_queue_and_opens_local_note(self):
+        from malferma_libro.i18n import _
+        from test_converter_multipage import page
+        from test_converter_quality import line, make_pdf
+
+        w, Gtk = self.window, self.Gtk
+        pdf = self.root / "Preview.pdf"
+        make_pdf(pdf, [
+            page("See [7].", "[7] A note that continues"),
+            page("The second page.", "on the following page."),
+            line(55, 650, "Third page."),
+            line(55, 650, "Last fragment."),
+        ])
+        w.show_epub_converter()
+        editor = w._converter_window
+        self.assertTrue(self.drop_files(editor.file_drop_target, pdf))
+        self.pump()
+        before = list(self.library.books)
+
+        def click(window, title):
+            control = next(x for x in descendants(window) if isinstance(x, Gtk.Button)
+                           and x.get_tooltip_text() == _(title))
+            self.assertTrue(control.get_sensitive())
+            control.emit("clicked")
+
+        def with_text(window, text):
+            return next((x for x in descendants(window) if isinstance(x, Gtk.Label)
+                         and text in x.get_text() and x.get_mapped()), None)
+
+        click(editor, "EPUB preview")
+        preview = next(x for x in Gtk.Window.get_toplevels()
+                       if x.get_transient_for() is editor and x.get_visible())
+        self.wait_for(lambda: with_text(preview, "See [7]"), "Missing EPUB preview", 15)
+        self.assertTrue(any(isinstance(x, Gtk.Picture) for x in descendants(preview)))
+        ref = with_text(preview, "See [7]")
+        self.assertIn('href="note-0"', ref.get_label())
+        ref.emit("activate-link", "note-0")
+        self.pump()
+        self.assertIsNotNone(with_text(preview, "A note that continues on the following page."))
+        click(preview, "Next page")
+        self.wait_for(lambda: with_text(preview, "Last fragment."), "Missing next sample", 15)
+        self.assertIsNone(with_text(preview, "See [7]"))
+        preview.close()
+        self.pump()
+        self.assertTrue(editor.get_visible())
+        queue = next(v for v in descendants(editor) if isinstance(v, Gtk.ListView))
+        self.assertEqual(queue.get_model().get_n_items(), 1)
+        self.assertEqual(self.library.books, before)
+        editor.close()
+
+    def test_converter_restores_options_only_after_explicit_choice(self):
+        from malferma_libro.converter_batch import ConversionSource
+        from malferma_libro.converter_resume import QueueJournal, load_saved_queue
+        from malferma_libro.epub_converter import ConversionOptions
+        from malferma_libro.i18n import _
+
+        w, Gtk = self.window, self.Gtk
+        sources = [ConversionSource(self.root / "Book.pdf")]
+        options = ConversionOptions(
+            document_mode="text", image_width=1600, jpeg_quality=90, first_page=3,
+            last_page=12, title="Example", author="Writer", language="fr",
+            cover_path=self.root / "Cover.png", ocr_language="fra+deu",
+            reflow=False, remove_margins=False, include_images=False,
+        )
+        QueueJournal(self.library, sources, options)
+        with patch.object(w, "start_epub_conversion") as start:
+            w.show_epub_converter()
+            w._converter_window.response(Gtk.ResponseType.CANCEL)
+            self.assertIsNotNone(load_saved_queue(self.library))
+            w.show_epub_converter()
+            w._converter_window.response(Gtk.ResponseType.ACCEPT)
+            self.pump()
+            start.assert_not_called()
+            resume = next(
+                item for item in descendants(w._converter_window)
+                if isinstance(item, Gtk.Button) and item.get_mapped()
+                and (item.get_label() == _("Resume") or any(
+                    isinstance(child, Gtk.Label) and child.get_text() == _("Resume")
+                    for child in descendants(item)
+                ))
+            )
+            resume.emit("clicked")
+            start.assert_called_once_with(sources, options)
+        w.show_epub_converter()
+        w._converter_window.response(Gtk.ResponseType.REJECT)
+        self.assertIsNone(load_saved_queue(self.library))
+        w._converter_window.close()
 
     def test_converter_drop_queue_options_and_metadata(self):
         from malferma_libro.i18n import _
@@ -1577,6 +1704,9 @@ class ReaderInterfaceTests(unittest.TestCase):
                 catalog = translation_for(code)
                 tr = catalog.gettext
                 self.assertEqual(w.shelf_toggle.get_label(), tr("Show shelves"))
+                converter_label = next(x for x in descendants(w.shelf_converter)
+                                       if isinstance(x, self.Gtk.Label))
+                self.assertEqual(converter_label.get_text(), tr("EPUB converter"))
                 quote_label = next(x for x in descendants(w.quick_quotes) if isinstance(x, self.Gtk.Label))
                 self.assertEqual(quote_label.get_text(), tr("Quotes"))
                 self.assertEqual(w.color_names(), list(map(tr, ("Yellow", "Green", "Blue", "Pink", "Violet"))))

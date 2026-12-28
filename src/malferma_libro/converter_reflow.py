@@ -6,15 +6,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import math
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from statistics import median
 
 from .books import NavigationEntry, _local, _xml
+from .converter_captions import pdf_captions
+from .converter_hyphens import likely_verse, word_break
+from .converter_navigation import HEADING as _HEADING, heading_rank, outline_depths
 from .tasks import check_cancel, report_progress
 
-_HEADING = re.compile(
-    r"(?i)^(?:chapter|part|book|section|глава|часть|розділ|частина|kapitel|teil|chapitre|partie|cap[ií]tulo)\s+(?:\d{1,4}|[IVXLCDM]{1,12})(?:\s*[:.\-–—].{0,180})?$"
-)
 _LIST = re.compile(r"^(?:[•◦▪‣⁃–—]|\d{1,4}[.)]|[a-zA-Zа-яА-Я][.)])\s")
 _FOLIO = re.compile(r"^(?:[-–—]\s*)?([0-9]{1,5})(?:\s*[-–—])?$")
 
@@ -197,33 +197,28 @@ def remove_running_margins(pages):
             pages[index].blocks.remove(block)
 
 
-def _make_paragraph(lines, *, heading=False, literal=False):
-    """Join physical hyphenated lines while keeping exact offset mapping.
-
-    A real hard hyphen remains, and a discretionary soft hyphen disappears.
-    No dictionary guess is allowed to silently change a printed word.
-    """
-    parts, offsets = [], []
+def _make_paragraph(lines, *, heading=False, literal=False, words=()):
+    """Keep the geometry, text offsets and final glyph ranges in sync."""
+    parts, offsets, mapped = [], [], []
     length = 0
-    for index, line in enumerate(lines):
-        if index:
-            previous = parts[-1]
-            join = (
-                not literal
-                and line.text
-                and line.text[0].islower()
-                and previous
-                and previous[-1] in {"-", "\u00ad", "\u2010"}
-            )
-            if join and previous.endswith("\u00ad"):
-                parts[-1] = previous[:-1]
+    for line in lines:
+        if mapped:
+            previous = mapped[-1]
+            cut = None if literal else word_break(previous.text, line.text, words)
+            if cut:
+                parts[-1] = previous.text[:-1]
                 length -= 1
-            separator = "\n" if literal else "" if join else " "
-            if separator:
-                parts.append(separator)
-                length += len(separator)
+                boxes = previous.words
+                if boxes:
+                    last, *rect = boxes[-1]
+                    boxes = boxes[:-1] + ((last[:-1], *rect),)
+                mapped[-1] = replace(previous, text=parts[-1], words=boxes)
+            elif cut is None:
+                parts.append("\n" if literal else " ")
+                length += 1
         offsets.append(length)
         parts.append(line.text)
+        mapped.append(line)
         length += len(line.text)
     return Paragraph(
         "".join(parts),
@@ -232,12 +227,47 @@ def _make_paragraph(lines, *, heading=False, literal=False):
         lines[0].y,
         lines[-1].bottom,
         lines[0].x,
-        tuple(lines),
+        tuple(mapped),
         tuple(offsets),
     )
 
 
-def paragraphs(page):
+def _line_groups(page, height):
+    """Some producers put every printed line in a separate Poppler block."""
+    i = 0
+    while i < len(page.blocks):
+        block = page.blocks[i]
+        i += 1
+        if len(block) != 1 or not 0.9 * height <= block[0].height <= 1.1 * height:
+            yield block, False
+            continue
+        first = block[0]
+        rows = [first]
+        while i < len(page.blocks) and len(page.blocks[i]) == 1:
+            last, line = rows[-1], page.blocks[i][0]
+            gap = line.y - last.bottom
+            if (not 0 <= gap <= height * 0.85
+                    or (len(rows) > 1 and abs(gap - (rows[1].y - first.bottom)) > height * 0.2)
+                    or abs(line.height - first.height) > height * 0.08
+                    or not -height * 0.4 <= line.x - first.x <= page.width * 0.25
+                    or (line.x - first.x > height * 0.5
+                        and (len(rows) < 2 or line.right - line.x > (first.right - first.x) * 0.7))
+                    or _HEADING.fullmatch(last.text) or _HEADING.fullmatch(line.text)
+                    or _LIST.match(last.text) or _LIST.match(line.text)
+                    or last.text.endswith(("-", "‐", "‑", "\u00ad"))):
+                break
+            rows.append(line)
+            i += 1
+        if len(rows) < 3:
+            for line in rows:
+                yield [line], False
+        else:
+            # Keep each line, including an indented last verse. A physical
+            # gap, a second column or a change of type size ends this run.
+            yield rows, True
+
+
+def paragraphs(page, words=()):
     """Reconstruct paragraphs without silently rewriting words.
 
     Respect explicit blocks, indent, vertical gaps, list marks, short verse,
@@ -248,7 +278,10 @@ def paragraphs(page):
         return []
     body_height = median(line.height for line in lines)
     result = []
-    for block in page.blocks:
+    for block, isolated in _line_groups(page, body_height):
+        if isolated:
+            result.append(_make_paragraph(block, literal=True))
+            continue
         left = min(line.x for line in block)
         right = max(line.right for line in block)
         width = max(right - left, 1)
@@ -256,10 +289,9 @@ def paragraphs(page):
         if (
             len(block) >= 3
             and max(line.x for line in block) - left < typical
-            and all(
-                len(line.text) <= 42 and not _LIST.match(line.text) for line in block
-            )
             and max(line.right - line.x for line in block) < page.width * 0.42
+            and all(not _LIST.match(line.text) for line in block)
+            and likely_verse([line.text for line in block], words)
         ):
             result.append(_make_paragraph(block, literal=True))
             continue
@@ -270,7 +302,7 @@ def paragraphs(page):
             large = line.height > body_height * 1.28 and len(line.text) <= 160
             if explicit or large:
                 if buffer:
-                    result.append(_make_paragraph(buffer))
+                    result.append(_make_paragraph(buffer, words=words))
                     buffer = []
                 result.append(_make_paragraph([line], heading=True))
                 previous = None
@@ -290,12 +322,12 @@ def paragraphs(page):
                 )
             )
             if split and buffer:
-                result.append(_make_paragraph(buffer))
+                result.append(_make_paragraph(buffer, words=words))
                 buffer = []
             buffer.append(line)
             previous = line
         if buffer:
-            result.append(_make_paragraph(buffer))
+            result.append(_make_paragraph(buffer, words=words))
     return result
 
 
@@ -365,7 +397,8 @@ def _printed_footnotes(page, blocks, text):
             )
         ):
             if definitions.get(current) is not None:
-                definitions[current] = (definitions[current] + " " + line.text).strip()
+                separator = "" if ranges[-1][1] == offset else " "
+                definitions[current] = (definitions[current] + separator + line.text).strip()
             ranges.append((offset, offset + len(line.text)))
         else:
             current = None
@@ -412,7 +445,7 @@ def _continuation(previous, current):
     )
 
 
-def combine_pages(chapters, outline, cancel):
+def combine_pages(chapters, outline, cancel, words=(), *, only_broken=False):
     """Group adjacent physical text pages into readable logical chapters.
 
     Bookmarks and detected headings start new chapter files; a bounded chunk
@@ -426,10 +459,12 @@ def combine_pages(chapters, outline, cancel):
     length_limit = 100000
     for index, page in enumerate(chapters):
         check_cancel(cancel)
+        cut = word_break(output[-1].text, page.text, words) if output else None
         heading_at_start = bool(page.headings and page.headings[0][0] == 0)
         if (
             not output
             or index in starts
+            or (only_broken and cut is None)
             or heading_at_start
             or page.images
             or output[-1].images
@@ -441,10 +476,20 @@ def combine_pages(chapters, outline, cancel):
             output.append(page)
         else:
             current = output[-1]
-            separator = (
-                ("" if current.text.endswith(("-", "\u2010", "\u00ad")) else " ")
-                if _continuation(current.text, page.text)
-                else "\n\n"
+            if cut:
+                current.text = current.text[:-1]
+                end = len(current.text)
+                current.conversion_styles = [
+                    (a, min(b, end), tag) for a, b, tag in current.conversion_styles if a < end
+                ]
+                # Link ranges still use their original, page-local offsets.
+                local_end = end - mapping[index - 1][1]
+                original_links[index - 1] = [
+                    replace(link, end=min(link.end, local_end))
+                    for link in original_links[index - 1] if link.start < local_end
+                ]
+            separator = "" if cut is not None else (
+                " " if _continuation(current.text, page.text) else "\n\n"
             )
             offset = len(current.text) + len(separator)
             mapping[index] = (len(output) - 1, offset)
@@ -459,7 +504,7 @@ def combine_pages(chapters, outline, cancel):
             from .books import Footnote
 
             current.footnotes.extend(
-                Footnote(n.start + offset, n.end + offset, n.text)
+                Footnote(n.start + offset, n.end + offset, n.text, n.styles)
                 for n in page.footnotes
             )
         chapter, offset = mapping[index]
@@ -468,12 +513,9 @@ def combine_pages(chapters, outline, cancel):
         for start, end, level in page.headings:
             # Only explicit numbered chapters become inferred TOC entries.
             label = page.text[start:end]
-            if _HEADING.fullmatch(label):
-                inferred.append(
-                    NavigationEntry(
-                        label, chapter, offset + start, level=max(0, level - 1)
-                    )
-                )
+            match = _HEADING.fullmatch(label)
+            if match and not outline:
+                inferred.append(NavigationEntry(label, chapter, offset + start, heading_rank(match)))
     for chapter in output:
         chapter.links = []
     for index, links in enumerate(original_links):
@@ -505,6 +547,15 @@ def combine_pages(chapters, outline, cancel):
             for e in outline
         ]
     else:
+        # Keep the XHTML heading tags consistent with the inferred TOC.
+        levels = {}
+        for entry, depth in zip(inferred, outline_depths(e.level for e in inferred)):
+            entry.level = depth
+            levels[entry.chapter, entry.offset] = depth + 1
+        for index, chapter in enumerate(output):
+            chapter.headings = [
+                (a, b, levels.get((index, a), level)) for a, b, level in chapter.headings
+            ]
         entries = inferred or [
             NavigationEntry(ch.title, i) for i, ch in enumerate(output)
         ]
@@ -526,7 +577,12 @@ def page_text(blocks, illustrations=(), page=None):
         offset += len(paragraph.text)
     text = "\n\n".join(pieces)
     images = []
-    for x, y, right, bottom, image in illustrations:
+    captions = pdf_captions(positions, illustrations) if illustrations else {}
+    for index, (x, y, right, bottom, image) in enumerate(illustrations):
+        if index in captions:
+            offset, span = captions[index]
+            images.append(InlineImage(offset, image, caption=span))
+            continue
         if positions:
             # Prefer the nearest block in the same column, then the vertical
             # reading position. Attach before a following block or after an

@@ -8,6 +8,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango
 from .i18n import N_
 from .live_i18n import localized as _, localized_join
 from .tasks import OperationToken
+from .paired_formats import cards, copy_key, counterpart, groups, transfer
 from .books import load_book
 from .importing import import_books, preparing_view
 from .desktop import file_drop_target
@@ -216,6 +217,9 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         self._pending_quote_books = set()
         if not dirty or not hasattr(self, "_shelf_count_rows"):
             return
+        if getattr(self, "_format_groups", None):
+            self.refresh_library()
+            return
         quote_rules = {"quotes", "notes", "color"}
         for shelf, count in self._shelf_count_rows:
             if quote_rules.intersection(shelf["rules"]):
@@ -262,13 +266,13 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
             yield child
             child = child.get_next_sibling()
 
-    @staticmethod
-    def _library_row_key(item, language):
+    def _library_row_key(self, item, language):
         # The record itself can be edited in place. Snapshot only metadata
         # used by this card; use record identity for callback safety on restore.
         return (id(item), language, item["title"], item["author"], item["format"],
                 item["path"], item.get("reading_status"), item.get("progress_percent"),
-                item.get("favorite"))
+                item.get("favorite"), tuple((r["id"], r["title"]) for r in
+                                            getattr(self, "_format_groups", {}).get(item["id"], ())))
 
     def _library_view_anchor(self, wanted):
         """Keep the first surviving visible book at its current screen offset."""
@@ -344,7 +348,8 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         self._library_refreshing = True
         try:
             books, query, filter_index = self._library_selection()
-            books = self.shelf_filter(books)
+            self._format_groups = groups(self.library.books)
+            books = cards(self.shelf_filter(books), self._format_groups)
             language = self.library.settings.get("interface_language")
             shelf = self._shelf_count_rows[self.active_shelf][0]
             key = (query, filter_index, self.library_sort.get_selected(),
@@ -366,7 +371,7 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
             if self.stack.get_visible_child_name() == "library":
                 self.prepare_decoders(books[:12])
             self._library_small_result = len(books) <= 8
-            count = len(self.library.books)
+            count = len(cards(self.library.books, self._format_groups))
             bind(self.library_count, label=_("Books: {count}").format(count=count)
                  + (_(" · Found: {count}").format(count=len(books)) if query or filter_index or self.active_shelf else ""))
             self.library_content.set_visible_child_name("empty" if not count else "books" if books else "no-results")
@@ -516,7 +521,9 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
             line.set_tooltip_text(value)
             text.append(line)
         state = dict(STATUS_LABELS)[item.get("reading_status", "unread")]
-        detail = localized_join(" · ", (item["format"].upper(), _(state),
+        family = getattr(self, "_format_groups", {}).get(item["id"], ())
+        formats = "PDF / EPUB" if family else item["format"].upper()
+        detail = localized_join(" · ", (formats, _(state),
             _("{percent}% read").format(percent=int(item.get("progress_percent", 0)))))
         metadata = label(detail, "caption")
         metadata.set_ellipsize(Pango.EllipsizeMode.END)
@@ -536,6 +543,22 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         menu_button.add_css_class("flat")
         accessible_label(menu_button, _("Book actions"))
         choices = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4), 6)
+        if family:
+            def choose(control, key):
+                control.get_ancestor(Gtk.Popover).popdown()
+                self.open_library_book(key)
+
+            for index, variant in enumerate(family):
+                name = variant["format"]
+                if index and len(family) > 2:
+                    name += f" {index}"
+                if variant is item:
+                    name += " ✓"
+                entry = button(_("Open") + " " + name,
+                               lambda control, key=variant["id"]: choose(control, key))
+                entry.set_tooltip_text(variant["title"])
+                choices.append(entry)
+            choices.append(Gtk.Separator())
         choices.append(label(_("Change reading status"), "dim-label", True))
         for status, source in STATUS_LABELS:
             def set_status(_button, book_id=item["id"], value=status):
@@ -555,7 +578,8 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
             control.get_ancestor(Gtk.Popover).popdown()
             self.confirm_remove_book(book_id)
 
-        remove = button(_("Delete book"), delete_book, icon="user-trash-symbolic")
+        title = _("Delete book") + " · " + item["format"] if family else _("Delete book")
+        remove = button(title, delete_book, icon="user-trash-symbolic")
         remove.add_css_class("destructive-action")
         choices.append(remove)
         menu_button.set_popover(Gtk.Popover(child=choices))
@@ -580,7 +604,7 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         dialog = translated(Gtk.MessageDialog, transient_for=self, modal=True, destroy_with_parent=True,
                             message_type=Gtk.MessageType.QUESTION, text=_("Delete book"),
                             secondary_text=_("Delete the library copy of “{title}”, its bookmarks and reading position?").format(
-                                title=item["title"]))
+                                title=item["title"] + " · " + item["format"]))
         style_dialog(dialog, "compact")
         translated_dialog_button(dialog, _("Cancel"), Gtk.ResponseType.CANCEL)
         remove = translated_dialog_button(dialog, _("Delete book"), Gtk.ResponseType.ACCEPT)
@@ -662,6 +686,18 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         self._opening_navigation = navigation
         suffix = Path(item["path"]).suffix.lower()
         pdf = suffix == ".pdf"
+        other = counterpart(self.library.books, item) if suffix in (".pdf", ".epub") and not quote else None
+        pending = None
+        if other:
+            seen = set(item.get("format_copies", ()))
+
+            def fresh(marks):
+                return [dict(m) for m in marks if not m.get("paired_from") and "box" not in m
+                        and "scan_half" not in m and copy_key(other, m) not in seen]
+
+            source = dict(other, bookmarks=fresh(other["bookmarks"]), quotes=fresh(other.get("quotes", [])))
+            move = (source.get("last_opened_at", "") > item.get("last_opened_at", "")
+                    or (not item.get("last_opened_at") and bool(source["chapter"] or source["offset"])))
         standby = self._standby.pop(pdf, None) if suffix in (".pdf", ".djvu", ".djv") else None
 
         def load():
@@ -676,7 +712,18 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
             with preparing_view(item["path"], pdf_session=session if pdf else None) as attach:
                 book = load_book(item["path"], cancel=token, **options)
                 token.check()
-                attach(book, (quote or item).get("chapter", 0))
+                nonlocal pending
+                if other and (move or source["bookmarks"] or source["quotes"]):
+                    try:
+                        companion = load_book(source["path"], cancel=token)
+                        epub, fixed = (companion, book) if pdf else (book, companion)
+                        pending = transfer(source, epub, fixed.pdf_document, token, move=move)
+                    except (ValueError, OSError):
+                        # A missing or unreadable companion must not block opening.
+                        pending = None
+                token.check()
+                position = pending.position if pending else None
+                attach(book, position[0] if position else (quote or item).get("chapter", 0))
                 if pdf and book.pdf_document is not None:
                     worker = book.pdf_document._pending_session
                     if worker is not None:
@@ -691,7 +738,17 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
                         self.executor.submit(prime)
                 return book
 
-        self.run_task(load, lambda book: self.complete_book(item, book, self._opening_navigation, quote),
+        def opened(book):
+            if (pending and self._opening_navigation == self._navigation_serial
+                    and self.library.find(other["id"]) is other):
+                try:
+                    self.library.merge_format_marks(item, pending)
+                except (OSError, ValueError) as error:
+                    self.show_error(_("Could not save the library"), error)
+                book.linked_position = pending.position
+            self.complete_book(item, book, self._opening_navigation, quote)
+
+        self.run_task(load, opened,
                       _("Opening book…"),
                       completion_priority=GLib.PRIORITY_DEFAULT if suffix in (".pdf", ".djvu", ".djv", ".cbz")
                       else GLib.PRIORITY_DEFAULT_IDLE,

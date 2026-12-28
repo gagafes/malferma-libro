@@ -72,3 +72,88 @@ class BatchQualityTests(unittest.TestCase):
         self.assertEqual(len(result.imported), 1)
         self.assertFalse(result.failures)
         self.assertEqual(len(result.warnings), 1)
+
+    def test_cancel_from_pause_leaves_remaining_sources(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        from malferma_libro.converter_batch import BatchToken
+        from malferma_libro.converter_resume import load_saved_queue
+
+        sources = [self.source(str(i), f"Book {i}.") for i in range(3)]
+        paused = Event()
+        token = BatchToken()
+
+        def watch(done, total):
+            requested, waiting, _, _ = token.status(done, total)
+            if waiting:
+                paused.set()
+            elif done == 1 and not requested:
+                token.toggle_pause()
+
+        token.add_progress_callback(watch)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            future = pool.submit(convert_into_library, self.lib, sources, cancel=token)
+            try:
+                self.assertTrue(paused.wait(10))
+                self.assertFalse(future.done())
+                saved = load_saved_queue(self.lib)
+                self.assertEqual(saved.sources, sources[1:])
+                self.assertEqual(saved.completed, (self.lib.books[0]["id"],))
+            finally:
+                token.cancel()
+            with self.assertRaises(TaskCancelled):
+                future.result(timeout=3)
+
+    def test_resume_and_time_excludes_idle_period(self):
+        from unittest.mock import patch
+        from malferma_libro.converter_batch import BatchToken
+
+        token = BatchToken()
+        with patch("malferma_libro.converter_batch.time.monotonic", side_effect=[10, 12, 72, 76]):
+            token.begin_book(0, 400)
+            token.end_book()
+            self.assertEqual(token.status(1, 400)[3], 798)
+            token.toggle_pause()
+            token.add_progress_callback(lambda *_: token.toggle_pause())
+            token.begin_book(1, 400)
+            token.end_book()
+        self.assertEqual(token.status(2, 400), (False, False, 2, 1194))
+
+    def test_retry_just_missing_source_and_export_distinct_files(self):
+        from malferma_libro.converter_batch import export_batch
+
+        first = self.source("first", "First text.")
+        missing = ConversionSource(self.root / "second.txt")
+        prior = convert_into_library(self.lib, [first, missing])
+        self.assertEqual(prior.failed_sources, [missing])
+        first.path.unlink()
+        missing.path.write_text("Second text.")
+        result = convert_into_library(self.lib, prior.failed_sources).with_previous(prior)
+        self.assertFalse(result.failures)
+        self.assertEqual(len(result.reports), 2)
+        records = [dict(r, title="Example") for r in result.imported]
+        output = self.root / "out"
+        output.mkdir()
+        (output / "Example.epub").write_bytes(b"keep")
+        (output / "Example (2).epub").symlink_to(self.root / "absent")
+        paths, errors = export_batch(records + records, output)
+        self.assertFalse(errors)
+        self.assertEqual([p.name for p in paths], ["Example (3).epub", "Example (4).epub"])
+        self.assertEqual((output / "Example.epub").read_bytes(), b"keep")
+        self.assertFalse((self.root / "absent").exists())
+        self.assertEqual([p.read_bytes() for p in paths], [Path(r["path"]).read_bytes() for r in records])
+
+    def test_export_continues_after_missing_file_and_cancel_stops_next(self):
+        from malferma_libro.converter_batch import export_batch
+
+        result = convert_into_library(self.lib, [self.source("a", "One."), self.source("b", "Two.")])
+        token = OperationToken()
+        token.add_progress_callback(lambda n, _: token.cancel() if n == 1 else None)
+        with self.assertRaises(TaskCancelled):
+            export_batch(result.imported, self.root, cancel=token)
+        self.assertEqual(len(list(self.root.glob("*.epub"))), 1)
+        records = [dict(result.imported[0], path=self.root / "gone.epub"),
+                   dict(result.imported[1], title="../" + "Я" * 200)]
+        saved, errors = export_batch(records, self.root)
+        self.assertEqual((len(saved), len(errors)), (1, 1))
+        self.assertEqual(saved[0].parent, self.root)

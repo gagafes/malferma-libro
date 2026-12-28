@@ -12,6 +12,8 @@ from html.parser import HTMLParser
 from urllib.parse import unquote, urlsplit
 
 from .books import MAX_XML_DEPTH, MAX_XML_NODES, web_link
+from .converter_captions import numbered_caption
+from .converter_navigation import outline_tree
 from .illustrations import MAX_IMAGE_BYTES, embedded_image_bytes, validate_illustration
 from .markup import _decode, _read
 from .tasks import check_cancel
@@ -317,6 +319,55 @@ class SafeMarkup(HTMLParser):
             self.stack[-1].children.append(data)
 
 
+def _picture_only(node):
+    """Recognize a standalone image, possibly linked or wrapped in Office spans."""
+    while isinstance(node, Node) and node.tag in {"p", "div", "a", "span", "em", "strong"}:
+        items = [c for c in node.children if isinstance(c, Node) or c.strip()]
+        if len(items) != 1:
+            return False
+        node = items[0]
+    return isinstance(node, Node) and node.tag == "img"
+
+
+def _caption_block(node):
+    if not isinstance(node, Node) or node.tag not in {"p", "div"}:
+        return False
+    if node.attrs.get("role") == "heading" or node.attrs.get("epub:type"):
+        return False
+    classes = set(node.attrs.get("class", "").casefold().split())
+    explicit = classes & {
+        "caption", "figcaption", "figure-caption", "wp-caption-text", "image-caption"
+    }
+    for child in _nodes(node):
+        if child is node or (explicit and child.tag == "p"):
+            continue
+        if child.tag in _BLOCK or child.tag == "img":
+            return False
+    text = _plain(node).strip()
+    return bool(text and (explicit or numbered_caption(text)))
+
+
+def _group_pictures(children):
+    # Work on the actual nodes before chapter splitting and ID resolution.
+    # Preserve anchors, links and marked-up text instead of copying a label.
+    result = []
+    i = 0
+    while i < len(children):
+        item = children[i]
+        i += 1
+        if _picture_only(item):
+            j = i
+            while j < len(children) and isinstance(children[j], str) and not children[j].strip():
+                j += 1
+            if j < len(children) and _caption_block(children[j]):
+                caption = children[j]
+                caption.tag = "figcaption"
+                item = Node("figure", children=[item, caption])
+                i = j + 1
+        result.append(item)
+    return result
+
+
 def _normalize(node):
     """Repair common broken HTML structures before producing EPUB XHTML."""
     for child in node.children:
@@ -413,6 +464,11 @@ def _normalize(node):
     if node.tag == "figure":
         # XHTML permits a single figcaption only at either edge.
         elements = [c for c in result if isinstance(c, Node)]
+        if len(elements) == 2 and not caption_seen:
+            for image, label in (elements, reversed(elements)):
+                if _picture_only(image) and _caption_block(label):
+                    label.tag = "figcaption"
+                    break
         for index, child in enumerate(elements):
             if child.tag == "figcaption" and index not in (0, len(elements) - 1):
                 child.tag = "p"
@@ -469,7 +525,42 @@ def _normalize(node):
             + body
             + ([footer] if footer else [])
         )
+    if node.tag in {"div", "section", "article", "main", "blockquote", "li", "td"}:
+        result = _group_pictures(result)
     node.children = result
+
+
+def _legacy_note_label(node):
+    """A numbered return and an empty destination in the first span of a note."""
+    if node.tag != "p" or node.attrs.get("id") or node.attrs.get("name"):
+        return
+    labels = ((i, c) for i, c in enumerate(node.children) if isinstance(c, Node) or c.strip())
+    pos, label = next(labels, (0, None))
+    folio = (isinstance(label, Node) and label.tag == "span"
+             and "pagenum" in label.attrs.get("class", "").split()
+             and re.fullmatch(r"\[?\d{1,5}\]?", _plain(label).strip()))
+    if folio:
+        pos, label = next(labels, (0, None))
+    if (not isinstance(label, Node) or label.tag != "span"
+            or "footnote" not in label.attrs.get("class", "").split()):
+        return
+    links = [c for c in label.children if isinstance(c, Node)]
+    if len(links) != 2 or any(c.tag != "a" for c in links):
+        return
+    target, back = links
+    if (target.attrs.get("id") and not _plain(target).strip()
+            and back.attrs.get("href", "").startswith("#")
+            and re.fullmatch(r"\[?\d{1,5}\]?", _plain(back).strip())):
+        # A leading page number belongs to the source, not the popup.
+        if folio:
+            paragraph = Node("p", children=node.children[pos:])
+            node.tag = "div"
+            node.children[pos:] = [paragraph]
+            node = paragraph
+        node.attrs["id"] = target.attrs.pop("id")
+        node.attrs["epub:type"] = "footnote"
+        back.attrs["epub:type"] = "backlink"
+        back.attrs["numeric-return"] = True
 
 
 def _normalize_notes(root):
@@ -483,6 +574,7 @@ def _normalize_notes(root):
                 if child.strip():
                     previous = None
                 continue
+            _legacy_note_label(child)
             classes = set(child.attrs.get("class", "").casefold().split())
             semantics = set(
                 child.attrs.get("epub:type", "").split()
@@ -512,7 +604,8 @@ def _normalize_notes(root):
                         anchor.attrs.pop("name", None)
                 for node in _nodes(child):
                     if node.tag == "a" and (
-                        set(node.attrs.get("class", "").split())
+                        node.attrs.get("role") == "doc-backlink"
+                        or set(node.attrs.get("class", "").split())
                         & {"footnote-backref", "footnote-backlink", "backlink"}
                         or (
                             _plain(node).strip().casefold()
@@ -555,7 +648,8 @@ def _normalize_notes(root):
                             container.children[i + 1] = re.sub(
                                 r"^\s*\)", "", after, count=1
                             )
-                        node.children = ["↩"]
+                        if not node.attrs.get("numeric-return"):
+                            node.children = ["↩"]
             previous = child
 
 
@@ -691,6 +785,8 @@ class MarkupDocument:
         slug_counts = {}
         self.headings = []
         self.image_count = 0
+        self.note_references = 0
+        self.unresolved = 0
         self.missing_images = 0
         for index, node in enumerate(_nodes(self.root)):
             if node.tag in {"p", "div"} and not any(
@@ -750,6 +846,57 @@ class MarkupDocument:
         self.section_ids = {}
         self.section_titles = []
         self._split_sections()
+        self._return_links(cancel)
+
+    def _return_links(self, cancel):
+        """Complete two-way navigation after splitting, preserving author links."""
+        if not self.note_ids:
+            return
+        targets = {}
+        references = {}
+        # A generated ID belongs to the source file of the callout, even
+        # when the note itself lives in a separate spine document.
+        counter = 0
+        for section, group in enumerate(self.sections):
+            for node in _nodes(Node("div", children=group)):
+                counter += 1
+                if counter % 512 == 0:
+                    check_cancel(cancel)
+                attrs = node.attrs
+                if attrs.get("output-id") in self.note_ids:
+                    targets[attrs["output-id"]] = node
+                if node.tag != "a" or attrs.get("epub:type") == "backlink":
+                    continue
+                link = self._href(attrs.get("href", ""))
+                if not link.startswith("#") or link[1:] not in self.note_ids:
+                    continue
+                if not attrs.get("output-id"):
+                    origin = f"ref-{counter}"
+                    attrs["output-id"] = origin
+                    self.section_ids[origin] = section
+                references.setdefault(link[1:], []).append(attrs["output-id"])
+        for key, refs in references.items():
+            target = targets.get(key)
+            if target is None or target.tag not in {"aside", "p", "div", "li", "section"}:
+                continue
+            # Some editions put an empty return anchor after the number.
+            # Make the printed note number point at the actual callout.
+            if len(refs) == 1:
+                for n in _nodes(target):
+                    if n.attrs.get("numeric-return"):
+                        n.attrs["return-id"] = refs[0]
+            existing = {
+                "#" + n.attrs["return-id"] if "return-id" in n.attrs else self._href(n.attrs.get("href", ""))
+                for n in _nodes(target)
+                if n.tag == "a" and n.attrs.get("epub:type") == "backlink"
+            }
+            for i, origin in enumerate(refs, 1):
+                if "#" + origin in existing:
+                    continue
+                label = "↩" if len(refs) == 1 else f"↩{i}"
+                target.children.extend([" ", Node("a", {
+                    "epub:type": "backlink", "return-id": origin,
+                }, [label])])
 
     def _split_sections(self):
         """Use meaningful high-level headings; preserve anchors across files.
@@ -986,16 +1133,27 @@ class MarkupDocument:
                 attrs.append('title="' + _text(a["title"]) + '"')
             if tag == "a":
                 link = self._href(a.get("href", ""), section)
+                if "return-id" in a:
+                    from .epub_converter import _page_name
+
+                    origin = a["return-id"]
+                    source = self.section_ids[origin]
+                    link = ("" if source == section else _page_name(source)) + "#" + origin
                 if link:
                     attrs.append('href="' + _text(link) + '"')
                 else:
                     tag = "span"
+                    if a.get("href", "").startswith("#") and len(a["href"]) > 1:
+                        self.unresolved += 1
+                        if a.get("role") == "doc-noteref" or a.get("epub:type") == "noteref":
+                            self.note_references += 1
                 if "#" in link and (
                     "footnote-ref" in a.get("class", "").split()
                     or a.get("role") == "doc-noteref"
                     or a.get("epub:type") == "noteref"
                     or link.rsplit("#", 1)[-1] in self.note_ids
                 ):
+                    self.note_references += 1
                     attrs.append('epub:type="noteref"')
                 elif link and a.get("epub:type") == "backlink":
                     attrs.append('epub:type="backlink"')
@@ -1105,18 +1263,16 @@ class MarkupDocument:
     def navigation(self, title):
         from .epub_converter import _page_name
 
-        roots = []
-        stack = [roots]
-        levels = [level for _, _, level in self.headings]
-        base = min(levels, default=1)
-        for label, identifier, level in self.headings:
-            depth = max(0, level - base)
-            while len(stack) > depth + 1:
-                stack.pop()
-            if depth >= len(stack) and stack[-1]:
-                stack.append(stack[-1][-1][2])
-            stack[-1].append((label, identifier, []))
-        roots = self.explicit_contents() or roots
+        rows = self.headings
+        publisher = self.explicit_contents()
+        if publisher:
+            # Preserve the publisher's labels and order. Infer hierarchy only
+            # when all links resolve to headings with known source ranks.
+            ranks = {identifier: rank for _, identifier, rank in rows}
+            known = all(identifier in ranks for _, identifier, _ in publisher)
+            rows = [(label, identifier, ranks[identifier] if known else 0)
+                    for label, identifier, _ in publisher]
+        roots = outline_tree(rows)
         if not roots:
             roots = [(title, "top", [])]
 

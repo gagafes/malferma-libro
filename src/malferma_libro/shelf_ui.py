@@ -97,6 +97,14 @@ class ShelfMixin:
         return layout
 
     def shelf_filter(self, books):
+        from .paired_formats import cards
+
+        families = getattr(self, "_format_groups", {})
+
+        def shelf_count(shelf):
+            matching = [b for b in self.library.books if matches(b, shelf)] if shelf["rules"] else self.library.books
+            return len(cards(matching, families))
+
         self.shelf_toggle.set_label(_("Show shelves"))
         definitions = [
             (_("All books"), {}),
@@ -126,8 +134,8 @@ class ShelfMixin:
                            for shelf in shelves))
         if signature == getattr(self, "_shelf_signature", None):
             for i, (shelf, count_label) in enumerate(self._shelf_count_rows):
-                count = (collections[shelf["name"]] if i >= self.collection_start else
-                         sum(matches(b, shelf) for b in self.library.books) if i else len(self.library.books))
+                count = (collections[shelf["name"]] if i >= self.collection_start and not families else
+                         shelf_count(shelf))
                 new_count = str(count)
                 if new_count != count_label.get_label():
                     count_label.set_label(new_count)
@@ -168,8 +176,8 @@ class ShelfMixin:
             btn.set_hexpand(True)
             line = Gtk.Box(spacing=6)
             line.append(Gtk.Label(label=shelf["name"], hexpand=True, xalign=0, ellipsize=Pango.EllipsizeMode.END))
-            count = (collections[shelf["name"]] if i >= self.collection_start else
-                     sum(matches(b, shelf) for b in self.library.books) if i else len(self.library.books))
+            count = (collections[shelf["name"]] if i >= self.collection_start and not families else
+                     shelf_count(shelf))
             count_label = Gtk.Label(label=str(count), valign=Gtk.Align.CENTER, css_classes=["shelf-count"])
             self._shelf_count_rows.append((shelf, count_label))
             line.append(count_label)
@@ -187,6 +195,9 @@ class ShelfMixin:
         self.shelf_buttons.append(Gtk.Separator(margin_top=6, margin_bottom=6))
         self.shelf_buttons.append(button(_("Quotes"), lambda _: self.quote_list(), icon="libro-quotes-symbolic"))
         self.shelf_buttons.append(button(_("My statistics"), self.show_statistics, icon="libro-statistics-symbolic"))
+        self.shelf_converter = button(_("EPUB converter"), self.show_epub_converter,
+                                      tooltip=_("Convert to EPUB"), icon="view-paged-symbolic")
+        self.shelf_buttons.append(self.shelf_converter)
         return [b for b in books if matches(b, shelves[self.active_shelf])] if self.active_shelf else books
 
     def edit_shelf(self, index=None):

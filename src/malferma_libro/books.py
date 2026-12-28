@@ -76,6 +76,7 @@ class Footnote:
     start: int
     end: int
     text: str
+    styles: tuple[tuple[int, int, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -142,6 +143,10 @@ class Book:
     language: str = ""
 
     conversion_warnings: list[str] = field(default_factory=list)
+    compact_paragraphs: bool = False
+    conversion_report: dict = field(default_factory=dict)
+    source_pdf_id: str = ""
+    linked_position: tuple | None = None
 
     @property
     def page_document(self) -> PdfDocument | DjvuDocument | CbzDocument | None:
@@ -282,18 +287,23 @@ def _clean_positions(text: str, positions: dict[object, int]) -> tuple[str, dict
     """
     if not positions:
         return _clean_text(text), {}
+    # Single ASCII spaces and bare newlines already have their final
+    # representation. Avoid allocating a slice and a mapping step per word.
+    ordered = sorted(positions.items(), key=lambda item: item[1])
     for expression, replacement in (
         (r"\r\n|[\r\v\f\x1c-\x1e\x85\u2028\u2029]", "\n"),
-        (r"[^\S\n]+", " "),
-        (r" *\n *", "\n"),
+        (r"[^\S\n ][^\S\n]*| [^\S\n]+", " "),
+        (r" \n ?|\n ", "\n"),
         (r"\n{3,}", "\n\n"),
         (r"^\s+|\s+$", ""),
     ):
-        ordered = sorted(positions.items(), key=lambda item: item[1])
+        pattern = re.compile(expression)
+        if not pattern.search(text):
+            continue
         mapped: dict[object, int] = {}
         parts: list[str] = []
         index = cursor = length = 0
-        for match in re.finditer(expression, text):
+        for match in pattern.finditer(text):
             while index < len(ordered) and ordered[index][1] < match.start():
                 key, offset = ordered[index]
                 mapped[key] = length + offset - cursor
@@ -313,6 +323,8 @@ def _clean_positions(text: str, positions: dict[object, int]) -> tuple[str, dict
             index += 1
         parts.append(text[cursor:])
         text, positions = "".join(parts), mapped
+        # The transformation is monotone, so insertion order remains sorted.
+        ordered = list(mapped.items())
     return text, {key: min(len(text), max(0, offset)) for key, offset in positions.items()}
 
 
@@ -333,7 +345,8 @@ def _title_kind(title: str) -> str:
     # Exact section labels are useful in older books without semantic markup;
     # ordinary chapter titles mentioning notes must remain ordinary chapters.
     label = title.casefold().strip(" \t\r\n.:;—–-[]()")
-    if label in {"примечания", "сноски", "комментарии", "notes", "endnotes", "footnotes", "commentary"}:
+    if label in {"примечания", "примѣчанія", "сноски", "комментарии", "примітки", "виноски",
+                 "notes", "endnotes", "footnotes", "commentary", "anmerkungen", "fußnoten"}:
         return "notes"
     if label in {"приложение", "приложения", "appendix", "appendices"}:
         return "appendix"
@@ -1171,6 +1184,7 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive, for_conversion: boo
         resolved_notes: dict[tuple[str, str], str] = {}
         for source_path, content in details.items():
             chapter = chapters[locations[source_path]]
+            backlinks = set(content.backlinks)
             for start, end, href, explicit in content.note_links:
                 if start >= end:
                     continue
@@ -1202,7 +1216,8 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive, for_conversion: boo
                     continue
                 target_index = locations.get(target_path)
                 in_notes_chapter = target_index is not None and chapters[target_index].kind == "notes"
-                if not (explicit or target.kind == "notes" or in_notes_chapter
+                if (start, end) in backlinks or not (
+                        explicit or target.kind == "notes" or in_notes_chapter
                         or target.anchor_kinds.get(fragment) == "notes"):
                     if target_index is not None:
                         chapter.links.append(BookLink(start, end, target_index, target.anchors[fragment]))
@@ -1251,8 +1266,22 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive, for_conversion: boo
             # Optional artwork must never prevent opening a readable book.
             pass
         warnings = [_("Illustrations not preserved: {count}").format(count=artwork.missing)] if for_conversion and artwork.missing else []
+        # Older Libro exports predate the current stylesheet. Keep the
+        # canonical text (including all offsets) intact for existing copies.
+        compact = (
+            package_path == "EPUB/package.opf" and root.get("unique-identifier") == "bookid"
+            and bool(re.fullmatch(r"urn:sha256:[0-9a-f]{64}", _inline(_child(metadata, "identifier"))))
+            and "EPUB/nav.xhtml" in nav_paths and "EPUB/chapter-00001.xhtml" in locations
+        )
+        if compact:
+            from .converter_navigation import style_printed_titles
+            from .epub_notes import link_text_endnotes
+
+            style_printed_titles(chapters, cancel)
+            link_text_endnotes(chapters, cancel)
         return Book(title, author, chapters, "EPUB", outline=outline, cover=cover, language=language,
-                    conversion_warnings=warnings)
+                    conversion_warnings=warnings, compact_paragraphs=compact,
+                    conversion_report={"missing": artwork.missing} if artwork.missing else {})
     finally:
         archive.close()
 
@@ -1336,7 +1365,9 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                     positions[("caption-start", previous_image)] = start
                     positions[("caption-end", previous_image)] = length
                 previous_image = (previous_count if child_tag == "image" and len(artwork) > previous_count
-                                  and artwork[previous_count][2] and not (child.tail or "").strip() else None)
+                                  and (artwork[previous_count][2] or (
+                                      conversion_styles is not None and tag in {"section", "body"}
+                                  )) and not (child.tail or "").strip() else None)
             else:
                 previous_image = None
             if child.tail:
@@ -1369,7 +1400,10 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                     start += 1
                 while end > start and text[end - 1].isspace():
                     end -= 1
-                if end - start == len(title) and text.startswith(title, start):
+                from .converter_captions import numbered_caption
+
+                if ((title and end - start == len(title) and text.startswith(title, start))
+                        or (not title and end - start <= 600 and numbered_caption(text[start:end]))):
                     caption, title = (start, end), ""
             images.append(InlineImage(mapped[("image", index)], image, alt, caption, title))
     mapped_links = [(mapped[("link-start", i)], mapped[("link-end", i)], href, backlink)
@@ -1561,7 +1595,8 @@ def _fb2(data: bytes, path: Path, *, cancel=None, for_conversion=False) -> Book:
     language = _inline(_child(info, "lang")) if info is not None else ""
     warnings = [_("Illustrations not preserved: {count}").format(count=artwork.missing)] if for_conversion and artwork.missing else []
     return Book(title or path.stem.removesuffix(".fb2"), ", ".join(filter(None, authors)), chapters,
-                "FB2", outline=outline, cover=cover, language=language, conversion_warnings=warnings)
+                "FB2", outline=outline, cover=cover, language=language, conversion_warnings=warnings,
+                conversion_report={"missing": artwork.missing} if artwork.missing else {})
 
 
 def load_book(path: Path | str, *, cancel=None, source_name: str | None = None, djvu_session=None, for_conversion=False) -> Book:

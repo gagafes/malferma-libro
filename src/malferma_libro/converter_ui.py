@@ -5,7 +5,9 @@ from pathlib import Path
 
 from gi.repository import Adw, Gio, GObject, Gtk, Pango
 
-from .converter_batch import ConversionSource, convert_into_library
+from .converter_batch import BatchToken, ConversionSource, convert_into_library, source_options
+from .converter_preview import PREVIEW_SUFFIXES
+from .converter_resume import clear_saved_queue, load_saved_queue
 from .converter_selection import (
     ConversionQueue,
     LibraryPicker,
@@ -29,6 +31,7 @@ from .tasks import OperationToken
 class _SourceRow(GObject.Object):
     def __init__(self, source):
         super().__init__()
+        self.source = source
         self.key = source_key(source.path)
         self.title = source.title or source.path.name
         self.detail = source.author or source.source_name or ""
@@ -38,18 +41,73 @@ class _SourceRow(GObject.Object):
 
 class ConverterMixin:
     def show_epub_converter(self, *_args, book_id=None):
-        from .app import accessible_label, button, label, margins, translated_dropdown
+        from .app import translated, translated_dialog_button
+        from .dialog_ui import style_dialog
 
         if self._closing:
             return
         job = getattr(self, "_converter_job", None)
         if job is not None and not job.done():
-            self.set_status(_("Conversion is already running."))
+            if self.operation_button.get_mapped():
+                self.operation_button.popup()
+            else:
+                self.set_status(_("Conversion is already running."))
             return
         existing = getattr(self, "_converter_window", None)
         if existing is not None and existing.get_visible():
             existing.present()
             return
+        try:
+            saved = load_saved_queue(self.library)
+        except OSError as error:
+            self.show_error(_("Convert to EPUB"), error)
+            return
+        except ValueError as error:
+            saved = None
+            message = str(error)
+        else:
+            if saved is None:
+                self._open_conversion_queue(book_id)
+                return
+            message = _("Books remaining: {count}. Review the queue before continuing.").format(
+                count=len(saved.sources)
+            )
+
+        prompt = translated(
+            Gtk.MessageDialog, transient_for=self, modal=True, destroy_with_parent=True,
+            message_type=Gtk.MessageType.QUESTION, text=_("Interrupted conversion"),
+            secondary_text=message,
+        )
+        self._converter_window = prompt
+        style_dialog(prompt, "compact")
+        translated_dialog_button(prompt, _("Cancel"), Gtk.ResponseType.CANCEL)
+        clear = translated_dialog_button(prompt, _("Clear queue"), Gtk.ResponseType.REJECT)
+        clear.add_css_class("destructive-action")
+        if saved is not None:
+            translated_dialog_button(prompt, _("Restore"), Gtk.ResponseType.ACCEPT)
+        prompt.set_default_response(Gtk.ResponseType.CANCEL)
+
+        def respond(widget, response):
+            self._converter_window = None
+            widget.destroy()
+            if self._closing:
+                return
+            if response == Gtk.ResponseType.REJECT:
+                try:
+                    clear_saved_queue(self.library)
+                except OSError as error:
+                    self.show_error(_("Convert to EPUB"), error)
+                    return
+                self._open_conversion_queue(book_id)
+            elif response == Gtk.ResponseType.ACCEPT and saved is not None:
+                self._open_conversion_queue(None, saved)
+
+        prompt.connect("response", respond)
+        prompt.present()
+
+    def _open_conversion_queue(self, book_id, saved=None):
+        from .app import accessible_label, button, label, margins, translated_dropdown
+
         window, box = dialog(self, _("Convert to EPUB"), "converter")
         self._converter_window = window
         window.connect(
@@ -117,6 +175,11 @@ class ConverterMixin:
                 line.set_single_line_mode(True)
                 details.append(line)
             row.append(details)
+            row.preview = button(_("EPUB preview"), lambda _: preview(item),
+                                 compact=True, icon="view-reveal-symbolic")
+            row.preview.set_valign(Gtk.Align.CENTER)
+            row.preview.add_css_class("flat")
+            row.append(row.preview)
             remove = button(_("Remove from queue"), lambda _: remove_source(item),
                             compact=True, icon="window-close-symbolic")
             remove.set_valign(Gtk.Align.CENTER)
@@ -127,6 +190,7 @@ class ConverterMixin:
 
         def bind_item(_factory, item):
             row, source = item.get_child(), item.get_item()
+            row.preview.set_visible(source_suffix(source.source.path) in PREVIEW_SUFFIXES)
             row.badge.set_label(source.format)
             row.title.set_text(source.title)
             row.detail.set_text(source.detail)
@@ -156,7 +220,7 @@ class ConverterMixin:
         call.set_halign(Gtk.Align.CENTER)
         call.set_justify(Gtk.Justification.CENTER)
         welcome.append(call)
-        formats = Gtk.Label(label="PDF · DjVu · CBZ · FB2 · MOBI · DOCX · ODT\nTXT · HTML · Markdown · AZW · AZW3",
+        formats = Gtk.Label(label="PDF · DjVu · CBZ · FB2 · MOBI · DOCX · ODT\nTXT · RTF · HTML · Markdown · AZW · AZW3",
                             justify=Gtk.Justification.CENTER, wrap=True,
                             css_classes=["dim-label", "caption"])
         welcome.append(formats)
@@ -242,6 +306,16 @@ class ConverterMixin:
                 sync()
 
         def clear_queue():
+            nonlocal saved
+            if saved is not None:
+                try:
+                    clear_saved_queue(self.library)
+                except OSError as error:
+                    self.show_error(_("Convert to EPUB"), error)
+                    return
+                saved = None
+                resume.set_visible(False)
+                start.set_visible(True)
             queue.clear()
             store.remove_all()
             sync()
@@ -285,11 +359,18 @@ class ConverterMixin:
                 "Automatic mode falls back to images on unreadable pages; text mode requires readable text on each page."
             )
         )
+        presets = [(900, 75), (1200, 85), (1600, 90), (2000, 95)]
+        if saved:
+            preset = (saved.options.image_width, saved.options.jpeg_quality)
+            if preset not in presets:
+                presets.append(preset)
         quality = translated_dropdown(
-            ["900 px / 75%", "1200 px / 85%", "1600 px / 90%", "2000 px / 95%"]
+            [f"{width} px / {level}%" for width, level in presets]
         )
         quality.set_selected(1)
         row(_("Image quality"), quality, document_fields)
+        target_size = Gtk.SpinButton.new_with_range(0, 32, 1)
+        row(_("Image pages · target MiB (0 = automatic)"), target_size, document_fields)
         reflow = Gtk.Switch(active=True)
         row(_("Reflow document text"), reflow, document_fields)
         remove_margins = Gtk.Switch(active=True)
@@ -406,6 +487,7 @@ class ConverterMixin:
             text_mode = mode.get_selected() != 2
             for field in (reflow, ocr, ocr_choice):
                 field.set_sensitive(text_mode)
+            target_size.set_sensitive(mode.get_selected() != 1)
             remove_margins.set_sensitive(text_mode and reflow.get_active())
             include_images.set_sensitive(text_mode and reflow.get_active())
 
@@ -428,22 +510,23 @@ class ConverterMixin:
         start = button(_("Convert"), lambda _: launch())
         start.add_css_class("suggested-action")
         footer.append(start)
+        resume = button(_("Resume"), lambda _: launch())
+        resume.add_css_class("suggested-action")
+        footer.append(resume)
+        resume.set_visible(saved is not None)
+        start.set_visible(saved is None)
         box.append(footer)
 
-        def launch():
-            chosen = selected_sources()
-            if not chosen:
-                return
-            widths = (900, 1200, 1600, 2000)
-            qualities = (75, 85, 90, 95)
-            index = min(3, quality.get_selected())
+        def read_options(chosen):
+            width, level = presets[quality.get_selected()]
             try:
-                opts = ConversionOptions(
+                return ConversionOptions(
                     document_mode=("auto", "text", "images")[
                         min(2, mode.get_selected())
                     ],
-                    image_width=widths[index],
-                    jpeg_quality=qualities[index],
+                    image_width=width,
+                    jpeg_quality=level,
+                    target_mib=target_size.get_value_as_int() if mode.get_selected() != 1 else 0,
                     ocr_language=(
                         ocr_codes[ocr_choice.get_selected()]
                         if ocr_choice.get_selected() < len(ocr_codes)
@@ -464,10 +547,54 @@ class ConverterMixin:
             except ValueError as error:
                 self.show_error(_("Convert to EPUB"), error)
                 return
-            window.close()
-            self.start_epub_conversion(chosen, opts)
 
-        if book_id is not None:
+        def preview(item):
+            from .converter_preview_ui import show_preview
+
+            row = item.get_item()
+            chosen = selected_sources()
+            if row is None or row.key not in queue:
+                return
+            opts = read_options(chosen)
+            if opts is not None:
+                local = source_options(row.source, opts, single=len(chosen) == 1)
+                show_preview(self, window, row.source, local)
+
+        def launch():
+            chosen = selected_sources()
+            opts = read_options(chosen) if chosen else None
+            if opts is not None:
+                window.close()
+                if saved and saved.completed:
+                    from .converter_batch import ConversionBatch
+                    books = {r["id"]: r for r in self.library.books if r["format"] == "EPUB"}
+                    imported = [books[key] for key in saved.completed if key in books]
+                    self.start_epub_conversion(chosen, opts, previous=ConversionBatch(imported, []))
+                else:
+                    self.start_epub_conversion(chosen, opts)
+
+        if saved is not None:
+            add_sources(saved.sources)
+            opts = saved.options
+            mode.set_selected(("auto", "text", "images").index(opts.document_mode))
+            quality.set_selected(presets.index(preset))
+            target_size.set_value(opts.target_mib)
+            reflow.set_active(opts.reflow)
+            remove_margins.set_active(opts.remove_margins)
+            include_images.set_active(opts.include_images)
+            first.set_value(opts.first_page)
+            last.set_value(opts.last_page or 0)
+            if opts.ocr_language in ocr_codes:
+                ocr_choice.set_selected(ocr_codes.index(opts.ocr_language))
+            else:
+                ocr.set_text(opts.ocr_language)
+                ocr_choice.set_selected(len(ocr_codes))
+            if len(saved.sources) == 1:
+                title.set_text(opts.title)
+                author.set_text(opts.author)
+                language.set_text(opts.language)
+                set_cover(opts.cover_path)
+        elif book_id is not None:
             record = self.library.find(book_id)
             if record and source_suffix(record["path"]) in NATIVE_SUFFIXES:
                 add_sources([source_from_record(record)])
@@ -629,7 +756,7 @@ class ConverterMixin:
         chooser.connect("response", selected)
         chooser.show()
 
-    def start_epub_conversion(self, sources, options):
+    def start_epub_conversion(self, sources, options, *, previous=None):
         existing = getattr(self, "_converter_job", None)
         if existing is not None and not existing.done():
             self.set_status(_("Conversion is already running."))
@@ -638,10 +765,12 @@ class ConverterMixin:
             self._converter_executor = ThreadPoolExecutor(
                 max_workers=1, thread_name_prefix="epub-converter"
             )
-        token = OperationToken()
+        token = BatchToken() if len(sources) > 1 else OperationToken()
         title = _("Convert to EPUB")
 
         def done(result):
+            if previous is not None:
+                result = result.with_previous(previous)
             self.refresh_library()
             summary = _("Converted books: {count}").format(
                 count=len(result.imported) - result.duplicates
@@ -669,6 +798,11 @@ class ConverterMixin:
                     window.close()
                     self.open_library_book(book_id)
 
+                from .converter_report import report_text
+                reports = {}
+                for key, name, data in result.reports:
+                    if detail := report_text(data):
+                        reports.setdefault(key, []).append((name, detail))
                 # Different inputs may resolve to the same library copy.
                 for record in {book["id"]: book for book in result.imported}.values():
                     row = Gtk.Box(spacing=8)
@@ -679,6 +813,11 @@ class ConverterMixin:
                     launch.connect("clicked", open_result, record["id"])
                     row.append(launch)
                     rows.append(row)
+                    details = reports.get(record["id"], ())
+                    for name, detail in details:
+                        info = label((name + "\n" if len(details) > 1 else "") + detail, wrap=True)
+                        info.set_selectable(True)
+                        rows.append(info)
 
                 for name, error in result.failures:
                     rows.append(label(name, "heading", True))
@@ -688,13 +827,28 @@ class ConverterMixin:
                     rows.append(label(warning, "warning", True))
                 scroller.set_child(rows)
                 box.append(scroller)
+                if result.failed_sources:
+                    def retry(_button):
+                        from dataclasses import replace
+                        local = options
+                        if len(sources) > 1 and options is not None:
+                            local = replace(options, title="", author="", cover_path="")
+                        window.close()
+                        self.start_epub_conversion(result.failed_sources, local, previous=result)
+                    box.append(button(_("Retry failed books"), retry))
+                if result.imported:
+                    box.append(button(_("Export all EPUBs…"),
+                                      lambda btn: self.choose_batch_export(window, result.imported, btn, bool(result.failed_sources))))
                 close = button(_("Close"), lambda _: window.close())
                 close.set_halign(Gtk.Align.END)
                 box.append(close)
                 self.present_owned_dialog(window)
 
         future = self.run_task(
-            lambda: convert_into_library(self.library, sources, options, cancel=token),
+            lambda: convert_into_library(
+                self.library, sources, options, cancel=token,
+                completed=[r["id"] for r in previous.imported] if previous else (),
+            ),
             done,
             title,
             token=token,
@@ -749,6 +903,47 @@ class ConverterMixin:
                 title,
                 token=token,
             )
+
+        chooser.connect("response", selected)
+        chooser.show()
+
+    def choose_batch_export(self, parent, records, control, any_failed):
+        from .app import translated
+        from .converter_batch import export_batch
+
+        if self._closing or self._native_chooser is not None:
+            return
+        title = _("Export all EPUBs…")
+        chooser = translated(Gtk.FileChooserNative, title=title, transient_for=parent,
+                             modal=True, action=Gtk.FileChooserAction.SELECT_FOLDER,
+                             accept_label=_("Export"), cancel_label=_("Cancel"))
+        self._native_chooser = chooser
+
+        def done(result):
+            control.set_sensitive(True)
+            saved, failures = result
+            message = _("EPUB files saved: {count}").format(count=len(saved))
+            self.set_status(message)
+            if failures:
+                self.show_error(message, ValueError("\n".join(f"{name} — {error}" for name, error in failures)))
+
+        def selected(widget, response):
+            file = widget.get_file() if response == Gtk.ResponseType.ACCEPT else None
+            self._native_chooser = None
+            widget.destroy()
+            if file is None or self._closing:
+                return
+            folder = file.get_path()
+            if not folder:
+                self.show_error(title, ValueError(_("Choose a local folder.")))
+                return
+            control.set_sensitive(False)
+            if not any_failed:
+                parent.close()
+            token = OperationToken()
+            self.run_task(lambda: export_batch(records, folder, cancel=token), done, title, token=token,
+                          on_cancel=lambda: control.set_sensitive(True),
+                          on_error=lambda _error: control.set_sensitive(True))
 
         chooser.connect("response", selected)
         chooser.show()

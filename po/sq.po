@@ -356,6 +356,10 @@ msgstr "Libra të shtuar: {count}"
 msgid "Books finished"
 msgstr "Libra të lexuar"
 
+#: src/malferma_libro/converter_ui.py:69
+msgid "Books remaining: {count}. Review the queue before continuing."
+msgstr ""
+
 #: src/malferma_libro/library_backup_ui.py:104
 msgid "Books restored: {count}"
 msgstr "Libra të rikthyer: {count}"
@@ -720,6 +724,10 @@ msgstr "PDF nuk mund të lexohej: skedari është i dëmtuar ose ka strukturë t
 msgid "Could not read the book: {exc}"
 msgstr "Libri nuk mund të lexohej: {exc}"
 
+#: src/malferma_libro/converter_resume.py:141 src/malferma_libro/converter_resume.py:148
+msgid "Could not read the conversion queue."
+msgstr ""
+
 #: src/malferma_libro/speech.py:453
 msgid "Could not read the text aloud: {error}"
 msgstr "Teksti nuk mund të lexohej me zë: {error}"
@@ -767,6 +775,10 @@ msgstr "Faqerojtësi nuk mund të ruhej"
 #: src/malferma_libro/app.py:4029
 msgid "Could not save the catalog list"
 msgstr "Lista e katalogëve nuk mund të ruhej"
+
+#: src/malferma_libro/converter_resume.py:74
+msgid "Could not save the conversion queue."
+msgstr ""
 
 #: src/malferma_libro/illustration_ui.py:534 src/malferma_libro/region_ui.py:446
 msgid "Could not save the illustration."
@@ -968,12 +980,24 @@ msgstr "Identifikues i përsëritur në listën e skedarëve EPUB"
 msgid "Duplicate filenames in the book archive"
 msgstr "Emra të përsëritur skedarësh në arkivin e librit"
 
+#: src/malferma_libro/converter_epub3.py:40
+msgid "EPUB 3 validation failed in {file} ({field})."
+msgstr ""
+
 #: src/malferma_libro/converter_ui.py:496
 msgid "EPUB conversion"
 msgstr ""
 
+#: src/malferma_libro/shelf_ui.py:190
+msgid "EPUB converter"
+msgstr "Konvertues EPUB"
+
 #: src/malferma_libro/converter_ui.py:623
 msgid "EPUB copy saved."
+msgstr ""
+
+#: src/malferma_libro/converter_preview_ui.py:14 src/malferma_libro/converter_preview_ui.py:179 src/malferma_libro/converter_ui.py:122
+msgid "EPUB preview"
 msgstr ""
 
 #: src/malferma_libro/library_ui.py:111
@@ -1244,6 +1268,10 @@ msgstr "Ndërfaqja"
 msgid "Interface language"
 msgstr "Gjuha e ndërfaqes"
 
+#: src/malferma_libro/converter_ui.py:75
+msgid "Interrupted conversion"
+msgstr ""
+
 #: src/malferma_libro/cbz.py:336 src/malferma_libro/cbz.py:437
 msgid "Invalid CBZ page parameters."
 msgstr "Parametra të pavlefshëm të faqes CBZ."
@@ -1259,6 +1287,14 @@ msgstr "Madhësi e palejuar e faqes DjVu"
 #: src/malferma_libro/djvu.py:440
 msgid "Invalid DjVu zoom"
 msgstr "Faktor i pavlefshëm zmadhimi për DjVu"
+
+#: src/malferma_libro/converter_epub3.py:268
+msgid "Invalid EPUB link."
+msgstr ""
+
+#: src/malferma_libro/converter_epub3.py:116
+msgid "Invalid EPUB modification date."
+msgstr ""
 
 #: src/malferma_libro/epub_converter.py:120
 msgid "Invalid OCR language."
@@ -1675,6 +1711,10 @@ msgstr "Shënim {number}"
 #: src/malferma_libro/books.py:1502 src/malferma_libro/outline_ui.py:137 src/malferma_libro/outline_ui.py:82 src/malferma_libro/reader_preferences.py:122
 msgid "Notes"
 msgstr "Shënimet"
+
+#: src/malferma_libro/epub_converter.py:1325
+msgid "OCR could not improve the text. Original text kept. Check pages {pages}."
+msgstr ""
 
 #: src/malferma_libro/epub_converter.py:1136
 msgid "OCR found no reliable text. Choose automatic or image mode."
@@ -2388,6 +2428,10 @@ msgstr "I rrjedhshëm"
 msgid "Some books could not be opened"
 msgstr "Disa libra nuk mund të hapeshin"
 
+#: src/malferma_libro/converter_preview_ui.py:164
+msgid "Some content is omitted from this preview."
+msgstr ""
+
 #: src/malferma_libro/app.py:1847
 msgid "Speed, %"
 msgstr "Shpejtësia, %"
@@ -2608,6 +2652,10 @@ msgstr "Përpunuesi i PDF krijoi një figurë të pavlefshme"
 msgid "The Piper voice files failed verification."
 msgstr "Skedarët e zërit Piper nuk e kaluan verifikimin."
 
+#: src/malferma_libro/converter_rtf.py:124
+msgid "The RTF document is damaged or unsupported."
+msgstr ""
+
 #: src/malferma_libro/books.py:1652
 msgid "The TXT file contains binary data"
 msgstr "TXT përmban të dhëna binare"
@@ -2747,6 +2795,10 @@ msgstr "Madhësia e përgjigjes tejkalon kufirin e lejuar."
 #: src/malferma_libro/opds.py:981
 msgid "The response format does not match the book format."
 msgstr "Formati i përgjigjes nuk përputhet me formatin e librit."
+
+#: src/malferma_libro/converter_preview_ui.py:100
+msgid "The sample may differ from the full book. Nothing is added to the library."
+msgstr ""
 
 #: src/malferma_libro/opds.py:295
 msgid "The server returned HTTP error {code}."
@@ -3124,3 +3176,55 @@ msgstr "＋ Faqerojtës"
 
 #~ msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 #~ msgstr "Faqja nuk ka shtresë teksti. Figura e skanuar mund të shihet; OCR ende nuk mbështetet."
+
+#: src/malferma_libro/converter_report.py
+msgid "EPUB / detected in source · Contents {toc} · Images {images} · Note references {notes}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Internal links checked: {count}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Pages to review: {pages}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Image pages · target MiB (0 = automatic)"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "EPUB exceeds the size target. Resolution was preserved."
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Unresolved source links: {count}"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py
+msgid "Retry failed books"
+msgstr "Riprovo konvertimet e dështuara"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Export all EPUBs…"
+msgstr "Eksporto të gjithë skedarët EPUB…"
+
+#: src/malferma_libro/converter_ui.py
+msgid "EPUB files saved: {count}"
+msgstr "Skedarë EPUB të ruajtur: {count}"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Choose a local folder."
+msgstr "Zgjidhni një dosje lokale."
+
+#: src/malferma_libro/task_ui.py
+msgid "Paused"
+msgstr "Në pauzë"
+
+#: src/malferma_libro/task_ui.py
+msgid "Pausing after this book"
+msgstr "Pauzë pas këtij libri"
+
+#: src/malferma_libro/task_ui.py
+msgid "About {time} left"
+msgstr "Mbeten rreth {time}"

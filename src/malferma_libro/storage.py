@@ -274,6 +274,13 @@ def _source_name(name: Any, format_name: str) -> str | None:
 def _book_metadata(book: dict[str, Any]) -> dict[str, Any]:
     """Normalize optional additions without invalidating an older library."""
     result = dict(book)
+    if "format_copies" in book:
+        copies = book["format_copies"]
+        result["format_copies"] = ([v for v in copies if isinstance(v, str) and len(v) <= 128]
+                                   if isinstance(copies, list) else [])
+    if (book["format"] != "EPUB" or not isinstance(book.get("source_pdf_id"), str)
+            or not re.fullmatch("[0-9a-f]{64}", book["source_pdf_id"])):
+        result.pop("source_pdf_id", None)
     if "catalog_keys" in book:
         keys = book["catalog_keys"]
         result["catalog_keys"] = [k for k in keys[:8] if isinstance(k, str) and len(k) == 64
@@ -829,6 +836,9 @@ class Library:
                 or Path(path).suffix.casefold() != ".epub"):
             raise ValueError(_("Invalid converted EPUB metadata."))
         book = Book(title, author, [], "EPUB")
+        origin = summary.get("source_pdf_id")
+        if isinstance(origin, str) and re.fullmatch("[0-9a-f]{64}", origin):
+            book.source_pdf_id = origin
         record, _content = self._import_book(path, book, cancel=cancel,
                                              verified_digest=digest, verified_pages=pages)
         return record
@@ -943,6 +953,15 @@ class Library:
                 check_cancel(cancel)
                 existing = self.find(book_id)
                 if existing is not None:
+                    if book.source_pdf_id and existing["format"] == "EPUB" and not existing.get("source_pdf_id"):
+                        existing["source_pdf_id"] = book.source_pdf_id
+                        try:
+                            self.save()
+                        except _CommittedSaveError:
+                            raise
+                        except Exception:
+                            existing.pop("source_pdf_id", None)
+                            raise
                     # Repair a missing managed copy when the user imports it again.
                     managed = Path(existing["path"])
                     if not managed.is_file():
@@ -990,6 +1009,8 @@ class Library:
                     "last_opened_at": "",
                     "progress_percent": 0.0,
                 }
+                if book.format == "EPUB" and book.source_pdf_id:
+                    record["source_pdf_id"] = book.source_pdf_id
                 if source_name := _source_name(source.name, book.format):
                     record["source_name"] = source_name
                 self.books.append(record)
@@ -1080,6 +1101,47 @@ class Library:
                     book["document_scan_half"] = previous_half
                 if adopt_continuous:
                     book.pop("document_continuous", None)
+                raise
+
+    def merge_format_marks(self, target, transfer):
+        """One transaction. Existing annotations, including edited notes, win."""
+        with self._lock:
+            if self.find(target["id"]) is not target:
+                return
+            marks = list(target["bookmarks"])
+            quotes = list(target.get("quotes", []))
+            positions = {(m["chapter"], m["offset"]) for m in marks}
+            seen = set(target.get("format_copies", ()))
+            for mark in transfer.bookmarks:
+                if mark.get("paired_key") in seen:
+                    continue
+                key = mark["chapter"], mark["offset"]
+                if key not in positions:
+                    marks.append(mark)
+                    positions.add(key)
+                    if "paired_key" in mark:
+                        seen.add(mark["paired_key"])
+            for quote in transfer.quotes:
+                if quote.get("paired_key") in seen:
+                    continue
+                a = quote["start"]
+                b = a + len(quote["text"])
+                if not any(q["chapter"] == quote["chapter"] and "box" not in q
+                           and q["start"] < b and a < q["start"] + len(q["text"]) for q in quotes):
+                    quotes.append(quote)
+                    if "paired_key" in quote:
+                        seen.add(quote["paired_key"])
+            if marks == target["bookmarks"] and quotes == target.get("quotes", []):
+                return
+            previous = dict(target)
+            target.update(bookmarks=marks, quotes=quotes, format_copies=sorted(seen))
+            try:
+                self.save()
+            except _CommittedSaveError:
+                raise
+            except Exception:
+                target.clear()
+                target.update(previous)
                 raise
 
     def add_bookmark(

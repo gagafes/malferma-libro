@@ -1,0 +1,205 @@
+"""Recovery boundaries for the local EPUB batch converter."""
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from malferma_libro.converter_batch import ConversionSource, convert_into_library
+from malferma_libro.converter_resume import (
+    QueueJournal,
+    QueueWriteError,
+    clear_saved_queue,
+    load_saved_queue,
+)
+from malferma_libro.epub_converter import ConversionOptions
+from malferma_libro.storage import Library
+from malferma_libro.tasks import OperationToken, TaskCancelled
+
+
+class ConversionRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.library = Library(self.root / "library")
+        self.sources = []
+        for i in range(3):
+            path = self.root / f"Текст {i}.txt"
+            path.write_text(f"Unique content {i}.")
+            self.sources.append(
+                ConversionSource(path, f"Книга {i}", "Автор", path.name)
+            )
+        self.path = self.library.root / "conversion-queue.json"
+
+    def restart(self):
+        self.library = Library(self.library.root)
+        return load_saved_queue(self.library)
+
+    def test_cancel_reopen_and_resume_only_unfinished_books(self):
+        token = OperationToken()
+        token.add_progress_callback(
+            lambda done, total: token.cancel() if done >= 1 else None
+        )
+        with self.assertRaises(TaskCancelled):
+            convert_into_library(self.library, self.sources, cancel=token)
+        self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
+        self.assertNotIn(b"Unique content", self.path.read_bytes())
+        saved = self.restart()
+        self.assertEqual(saved.sources, self.sources[1:])
+        self.assertEqual(len(self.library.books), 1)
+        self.sources[0].path.unlink()
+        result = convert_into_library(self.library, saved.sources, saved.options)
+        self.assertFalse(result.failures)
+        self.assertEqual(len(result.imported), 2)
+        self.assertEqual(result.duplicates, 0)
+        self.assertEqual(len(self.library.books), 3)
+        self.assertIsNone(self.restart())
+        self.assertFalse(self.path.exists())
+
+    def test_crash_before_commit_restarts_current_book_with_all_options(self):
+        opts = ConversionOptions(
+            document_mode="text",
+            image_width=1600,
+            jpeg_quality=90,
+            ocr_language="rus+eng",
+            reflow=False,
+            remove_margins=False,
+            include_images=False,
+            first_page=3,
+            last_page=7,
+            title="Название",
+            author="Имя",
+            language="ru",
+            cover_path=self.root / "Обложка.png",
+        )
+        source = ConversionSource(self.root / "Книга.pdf")
+        with (
+            patch(
+                "malferma_libro.converter_batch.run_converter",
+                return_value={"sha256": "a" * 64},
+            ),
+            patch.object(self.library, "import_verified_epub", side_effect=SystemExit),
+            self.assertRaises(SystemExit),
+        ):
+            convert_into_library(self.library, [source], opts)
+        saved = self.restart()
+        self.assertEqual(saved.sources, [source])
+        self.assertEqual(saved.options, opts)
+        self.assertEqual(saved, self.restart())
+        clear_saved_queue(self.library)
+        self.assertIsNone(self.restart())
+
+    def test_crash_after_commit_does_not_repeat_the_last_book(self):
+        original = self.library.import_verified_epub
+
+        def crash(*args, **kwargs):
+            original(*args, **kwargs)
+            raise SystemExit
+
+        with (
+            patch.object(self.library, "import_verified_epub", side_effect=crash),
+            self.assertRaises(SystemExit),
+        ):
+            convert_into_library(self.library, self.sources[:1])
+        self.assertIsNone(self.restart())
+        self.assertEqual(len(self.library.books), 1)
+        self.assertFalse(self.path.exists())
+
+    def test_interruption_keeps_previous_failure_and_current_source(self):
+        self.sources[0].path.unlink()
+        token = OperationToken()
+        token.add_progress_callback(
+            lambda done, total: token.cancel() if done >= 2 else None
+        )
+        with self.assertRaises(TaskCancelled):
+            convert_into_library(self.library, self.sources, cancel=token)
+        saved = self.restart()
+        self.assertEqual(saved.sources, [self.sources[0], self.sources[2]])
+        self.assertEqual(len(self.library.books), 1)
+        result = convert_into_library(self.library, saved.sources, saved.options)
+        self.assertEqual(len(result.failures), 1)
+        self.assertEqual(len(result.imported), 1)
+        self.assertFalse(self.path.exists())
+
+    def test_missing_managed_file_is_not_treated_as_complete(self):
+        token = OperationToken()
+        token.add_progress_callback(
+            lambda done, total: token.cancel() if done >= 1 else None
+        )
+        with self.assertRaises(TaskCancelled):
+            convert_into_library(self.library, self.sources, cancel=token)
+        Path(self.library.books[0]["path"]).unlink()
+        self.assertEqual(self.restart().sources, self.sources)
+
+    def test_damage_is_reported_without_reading_sources_or_deleting_data(self):
+        QueueJournal(self.library, self.sources, ConversionOptions())
+        data = json.loads(self.path.read_bytes())
+        for raw in (
+            b"{",
+            b"[]",
+            b'{"version":2}',
+            json.dumps(dict(data, importing=[10, "z"])).encode(),
+            json.dumps(dict(data, sources=[{"path": "relative.pdf"}])).encode(),
+            json.dumps(
+                dict(data, options=dict(data["options"], jpeg_quality=500))
+            ).encode(),
+        ):
+            with self.subTest(raw=raw[:15]):
+                self.path.write_bytes(raw)
+                with self.assertRaises(ValueError):
+                    self.restart()
+                self.assertEqual(self.path.read_bytes(), raw)
+        clear_saved_queue(self.library)
+        self.assertTrue(all(source.path.is_file() for source in self.sources))
+
+    def test_storage_error_stops_before_publication(self):
+        from malferma_libro.storage import _atomic_write
+
+        def write(path, data):
+            if path.exists():
+                raise OSError("full")
+            _atomic_write(path, data)
+
+        with (
+            patch("malferma_libro.converter_resume._atomic_write", side_effect=write),
+            self.assertRaises(QueueWriteError),
+        ):
+            convert_into_library(self.library, self.sources)
+        self.assertEqual(self.restart().sources, self.sources)
+        self.assertFalse(self.library.books)
+
+    def test_large_queue_preserves_order_and_can_be_discarded(self):
+        sources = [ConversionSource(self.root / f"Часть {i}.pdf") for i in range(400)]
+        token = OperationToken()
+        token.cancel()
+        with self.assertRaises(TaskCancelled):
+            convert_into_library(self.library, sources, cancel=token)
+        self.assertEqual(self.restart().sources, sources)
+        clear_saved_queue(self.library)
+        self.assertIsNone(self.restart())
+
+    def test_remaining_book_does_not_inherit_single_book_overrides(self):
+        token = OperationToken()
+        token.add_progress_callback(
+            lambda done, total: token.cancel() if done >= 1 else None
+        )
+        opts = ConversionOptions(
+            title="Other book",
+            author="Other author",
+            cover_path=self.root / "other.png",
+        )
+        with self.assertRaises(TaskCancelled):
+            convert_into_library(self.library, self.sources[:2], opts, cancel=token)
+        saved = self.restart()
+        self.assertEqual(saved.sources, self.sources[1:2])
+        self.assertEqual(saved.options, ConversionOptions())
+
+    def test_target_size_and_older_queues(self):
+        QueueJournal(self.library, self.sources, ConversionOptions(target_mib=7))
+        self.assertEqual(self.restart().options.target_mib, 7)
+        data = json.loads(self.path.read_text())
+        del data["options"]["target_mib"]
+        self.path.write_text(json.dumps(data))
+        self.assertEqual(self.restart().options.target_mib, 0)

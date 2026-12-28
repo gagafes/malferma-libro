@@ -180,3 +180,36 @@ class LinkNavigationNativeTest(unittest.TestCase):
                 window.link_back.emit("clicked")
                 self.pump(0.7)
                 self.assertEqual((window.chapter_index, window.visible_offset()), (0, 0))
+
+    def test_converted_book_heading_and_notes_on_page(self):
+        from malferma_libro.epub_converter import convert_epub
+
+        src = self.root / "short.txt"
+        path = self.root / "short.epub"
+        src.write_text("Глава первая\n\nТекст[1].\n\nЕщё[2].\n\nПримечания\n\n1. Один.\n\n2. Два.")
+        convert_epub(src, path)
+        book = self.open(path)
+        w = self.window
+        self.assertTrue(w.notes_button.get_visible())
+        tag = w.heading_tags[book.chapters[0].headings[0][2] - 1]
+        self.assertGreater(tag.props.scale, 1)
+        self.assertTrue(w.reader_iter_at_offset(0).has_tag(tag))
+        first, second = book.chapters[0].footnotes
+        view = w.text_view
+        rect = view.get_iter_location(w.reader_iter_at_offset(first.start))
+        x, y = view.buffer_to_window_coords(self.Gtk.TextWindowType.WIDGET,
+                                            rect.x + rect.width // 2, rect.y + rect.height // 2)
+        self.assertIsNotNone(w.link_iterator(view, x, y))
+        w.notes_button.emit("clicked")
+        self.pump()
+        dialog = next(d for d in self.Gtk.Window.get_toplevels()
+                      if isinstance(d, self.Gtk.Dialog) and d.get_visible() and d.get_transient_for() is w)
+        children = list(test_gui_ui.descendants(dialog.get_content_area()))
+        buttons = [c for c in children if isinstance(c, self.Gtk.Button)]
+        text = next(c for c in children if isinstance(c, self.Gtk.TextView))
+        self.assertIn("Один.", text.get_buffer().props.text)
+        buttons[1].emit("clicked")
+        self.assertIn("Два.", text.get_buffer().props.text)
+        with patch.object(w, "jump_to_link") as jump:
+            buttons[2].emit("clicked")
+            jump.assert_called_once_with(0, second.start)

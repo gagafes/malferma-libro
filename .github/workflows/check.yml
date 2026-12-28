@@ -45,9 +45,23 @@ jobs:
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
             install -y --no-install-recommends python3 python3-gi python3-gi-cairo python3-markdown-it python3-mdit-py-plugins python3-defusedxml python3-setuptools python3-wheel dpkg-dev libarchive-tools \
             gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 gir1.2-gdkpixbuf-2.0 \
-            librsvg2-common poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools xvfb xauth dbus-x11 desktop-file-utils appstream
+            librsvg2-common poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools weston xvfb xauth dbus-x11 desktop-file-utils appstream
       - name: Check source and translations
         run: make check
+      - name: Validate generated books with EPUBCheck
+        timeout-minutes: 3
+        env:
+          PYTHONPATH: src:tests
+          EPUBCHECK_SHA256: '33350c61038e71dfb3d45a76aed04bf5481e6d5500cb780f6e98db8bbd15a28c'
+        run: |
+          checker="$(mktemp -d)"
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 \
+            https://github.com/w3c/epubcheck/releases/download/v5.4.0/epubcheck-5.4.0.zip \
+            -o "$checker/epubcheck.zip"
+          echo "$EPUBCHECK_SHA256  $checker/epubcheck.zip" | sha256sum --check
+          unzip -q "$checker/epubcheck.zip" -d "$checker"
+          export EPUBCHECK_JAR="$checker/epubcheck-5.4.0/epubcheck.jar"
+          /usr/bin/python3 -B -m unittest -v test_converter_epub3.EPUB3Tests.test_writer_samples
       - name: Check desktop launcher
         run: desktop-file-validate data/applications/*.desktop
       - name: Check AppStream metadata
@@ -59,6 +73,9 @@ jobs:
           GSK_RENDERER: cairo
           GTK_A11Y: none
         run: xvfb-run -a --server-args='-screen 0 1920x1200x24' dbus-run-session -- make performance-test
+      - name: Check native GTK scrolling and page turns under Wayland
+        timeout-minutes: 5
+        run: bash tests/check_wayland.sh
       - name: Summarize reader performance
         if: always() && steps.reader_performance.outcome != 'skipped' && steps.reader_performance.outcome != ''
         run: |

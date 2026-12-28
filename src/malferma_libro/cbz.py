@@ -436,6 +436,13 @@ class CbzDocument:
         if type(index) is not int or not 0 <= index < self.page_count:
             raise CbzError(_("Invalid CBZ page parameters."))
 
+    def page_bytes(self, first, last):
+        """Uncompressed size of the selected image files, excluding metadata."""
+        self._check_index(first)
+        self._check_index(last - 1)
+        with _archive(self.path) as archive:
+            return sum(archive.getinfo(name).file_size for name in self._members[first:last])
+
     def _page_image(self, index):
         self._check_index(index)
         with self._lock:

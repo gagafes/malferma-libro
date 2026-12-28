@@ -1,0 +1,171 @@
+"""One private, crash-recoverable queue per local library.
+
+SPDX-License-Identifier: GPL-3.0-or-later
+"""
+
+import json
+import os
+import re
+import stat
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from .epub_converter import NATIVE_SUFFIXES, ConversionOptions, source_suffix
+from .i18n import _
+from .storage import _atomic_write, _sync_directory
+
+_MAX_BYTES = 8 * 1024 * 1024
+
+
+class QueueWriteError(OSError):
+    """Stop the batch if we cannot persist its next import boundary."""
+
+
+@dataclass(frozen=True)
+class SavedQueue:
+    sources: list
+    options: ConversionOptions
+    completed: tuple = ()
+
+
+def _path(library):
+    return library.root / "conversion-queue.json"
+
+
+def clear_saved_queue(library):
+    path = _path(library)
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return
+    _sync_directory(path.parent)
+
+
+class QueueJournal:
+    def __init__(self, library, sources, options, completed=()):
+        self.completed = dict.fromkeys(completed)
+        self.path = _path(library)
+        self.options = asdict(options)
+        # A batch may shrink to one book on restart. Never activate ignored
+        # single-book overrides on that remaining source.
+        if len(sources) > 1:
+            self.options.update(title="", author="", cover_path="")
+        elif options.cover_path:
+            self.options["cover_path"] = os.path.abspath(options.cover_path)
+        self.rows = [dict(asdict(s), path=os.path.abspath(s.path)) for s in sources]
+        self.failed = []
+        self._save(self.rows, None)
+
+    def before_import(self, index, digest):
+        # Record the output identity BEFORE publishing. If the process dies
+        # inside import, the library itself tells us whether it committed.
+        self._save(self.failed + self.rows[index:], digest)
+
+    def failure(self, index):
+        self.failed.append(self.rows[index])
+
+    def _save(self, rows, digest):
+        data = {
+            "version": 1,
+            "completed": list(self.completed),
+            "sources": rows,
+            "options": self.options,
+            "importing": [len(self.failed), digest] if digest else None,
+        }
+        raw = json.dumps(data, separators=(",", ":")).encode()
+        try:
+            if len(raw) > _MAX_BYTES:
+                raise ValueError
+            _atomic_write(self.path, raw)
+        except (ValueError, OSError) as exc:
+            raise QueueWriteError(_("Could not save the conversion queue.")) from exc
+
+
+def _string(value):
+    return isinstance(value, str) and "\0" not in value
+
+
+def _parse(data, library):
+    from .converter_batch import ConversionSource
+
+    if (
+        not isinstance(data, dict)
+        or type(data.get("version")) is not int
+        or data["version"] != 1
+    ):
+        raise ValueError
+    settings = data["options"]
+    if isinstance(settings, dict):
+        # Queues written before the optional size target used automatic mode.
+        settings = {"target_mib": 0, **settings}
+    if (
+        not isinstance(settings, dict)
+        or settings.keys() != asdict(ConversionOptions()).keys()
+    ):
+        raise ValueError
+    options = ConversionOptions(**settings)
+    if not all(
+        _string(s)
+        for s in (options.title, options.author, options.language, options.ocr_language)
+    ):
+        raise ValueError
+    if options.cover_path and not Path(options.cover_path).is_absolute():
+        raise ValueError
+
+    rows = data["sources"]
+    if not isinstance(rows, list) or not rows:
+        raise ValueError
+    sources = []
+    for row in rows:
+        if not isinstance(row, dict) or not _string(row.get("path")):
+            raise ValueError
+        source = ConversionSource(**{**row, "path": Path(row["path"])})
+        if (
+            not source.path.is_absolute()
+            or source_suffix(source.path) not in NATIVE_SUFFIXES
+            or not _string(source.title)
+            or not _string(source.author)
+            or (source.source_name is not None and not _string(source.source_name))
+        ):
+            raise ValueError
+        sources.append(source)
+    completed = data.get("completed", [])
+    if not isinstance(completed, list) or not all(
+        isinstance(key, str) and re.fullmatch("[0-9a-f]{64}", key) for key in completed
+    ):
+        raise ValueError
+    if data["importing"] is not None:
+        index, digest = data["importing"]
+        if (
+            type(index) is not int
+            or not 0 <= index < len(sources)
+            or not re.fullmatch("[0-9a-f]{64}", digest)
+        ):
+            raise ValueError
+        record = library.find(digest)
+        if record and record["format"] == "EPUB" and Path(record["path"]).is_file():
+            sources.pop(index)
+            completed.append(digest)
+    return SavedQueue(sources, options, tuple(dict.fromkeys(completed)))
+
+
+def load_saved_queue(library):
+    """Never start conversion or touch source paths during recovery."""
+    try:
+        fd = os.open(_path(library), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return None
+    with os.fdopen(fd, "rb") as stream:
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError(_("Could not read the conversion queue."))
+        raw = stream.read(_MAX_BYTES + 1)
+    try:
+        if len(raw) > _MAX_BYTES:
+            raise ValueError
+        saved = _parse(json.loads(raw), library)
+    except (ValueError, TypeError, KeyError, RecursionError, OverflowError) as exc:
+        raise ValueError(_("Could not read the conversion queue.")) from exc
+    if not saved.sources:
+        clear_saved_queue(library)
+        return None
+    return saved

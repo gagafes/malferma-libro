@@ -11,6 +11,7 @@ from gi.repository import GLib, Gtk, Pango
 
 from .live_i18n import TranslationBindings, localized as _, localized_join
 from .dialog_ui import style_dialog
+from .converter_batch import BatchToken
 from .tasks import OperationToken, TaskCancelled, error_category
 from .books import BookError
 from .native_process import native_process_cancellation
@@ -29,6 +30,7 @@ class _Task:
     spinner: object = None
     progress: object = None
     detail: object = None
+    pause_button: object = None
     cancel_button: object = None
     cancel_handler: int | None = None
     unsubscribe: list = field(default_factory=list)
@@ -112,6 +114,16 @@ class TaskMixin:
         self._task_bindings.leading_label(title)
         self._task_bindings.bind(title, label=task.description)
         heading.append(title)
+        if isinstance(task.token, BatchToken):
+            task.pause_button = Gtk.Button(icon_name="media-playback-pause-symbolic")
+            self._task_bindings.bind(task.pause_button, tooltip_text=_("Pause"))
+            self._bind_task_accessible_label(task.pause_button, _("Pause"))
+            def toggle(_button):
+                task.token.toggle_pause()
+                self._update_task_row(task)
+            handler = task.pause_button.connect("clicked", toggle)
+            task.unsubscribe.append(lambda: task.pause_button.disconnect(handler))
+            heading.append(task.pause_button)
         task.cancel_button = Gtk.Button(icon_name="process-stop-symbolic")
         self._task_bindings.bind(task.cancel_button, tooltip_text=_("Cancel operation"))
         self._bind_task_accessible_label(task.cancel_button, _("Cancel operation"))
@@ -187,6 +199,8 @@ class TaskMixin:
             task.spinner.stop()
             task.progress.set_visible(False)
             task.cancel_button.set_sensitive(False)
+            if task.pause_button is not None:
+                task.pause_button.set_sensitive(False)
             self._task_bindings.bind(task.detail, label=_("Cancellation requested"))
             if not task.cancel_announced:
                 task.cancel_announced = True
@@ -204,7 +218,26 @@ class TaskMixin:
                 task.spinner.stop()
                 fraction = max(0, min(1, done / total))
                 task.progress.set_fraction(fraction)
-                self._task_bindings.bind(task.detail, label=_("Completed: {percent}%").format(percent=round(fraction * 100)))
+                percent = round(fraction * 100)
+                if task.pause_button is not None and done < total:
+                    percent = min(99, percent)
+                detail = _("Completed: {percent}%").format(percent=percent)
+                if task.pause_button is not None:
+                    requested, waiting, finished, remaining = task.token.status(done, total)
+                    task.pause_button.set_sensitive(requested or finished + 1 < total)
+                    action = _("Resume") if requested else _("Pause")
+                    task.pause_button.set_icon_name("media-playback-start-symbolic" if requested
+                                                    else "media-playback-pause-symbolic")
+                    self._task_bindings.bind(task.pause_button, tooltip_text=action)
+                    self._bind_task_accessible_label(task.pause_button, action)
+                    detail = f"{finished} / {total} · " + detail
+                    if requested:
+                        detail += " · " + (_("Paused") if waiting else _("Pausing after this book"))
+                    elif remaining:
+                        hours, seconds = divmod(remaining, 3600)
+                        minutes, seconds = divmod(seconds, 60)
+                        detail += " · " + _("About {time} left").format(time=f"{hours:02}:{minutes:02}:{seconds:02}")
+                self._task_bindings.bind(task.detail, label=detail)
             else:
                 task.spinner.start()
                 self._task_bindings.bind(task.detail, label=_("Waiting for data…"))
@@ -250,7 +283,7 @@ class TaskMixin:
         if task.row is not None:
             task.spinner.stop()
             self.operation_rows.remove(task.row)
-        task.row = task.spinner = task.progress = task.detail = task.cancel_button = None
+        task.row = task.spinner = task.progress = task.detail = task.pause_button = task.cancel_button = None
         return future
 
     def _remove_task(self, task):

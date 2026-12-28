@@ -65,7 +65,7 @@ from .desktop import BOOK_EXTENSIONS, BOOK_FILTER_NAME, PortalFileChooser
 from .desktop_settings import DesktopAppearance
 from .dialog_ui import dialog_size, style_dialog
 from .speech import SpeechReader
-from .textlayout import document_is_rtl, heading_keep_ranges, paragraph_runs
+from .textlayout import compact_separators, document_is_rtl, heading_keep_ranges, paragraph_runs
 from .pdf import PdfDocument, PdfError
 from .djvu import DjvuError
 from .cbz import CbzDocument, CbzError
@@ -439,6 +439,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self._text_geometry = None
         self._text_realign_pending = False
         self._layout_clock = None
+        self._scroll_progress_pending = False
         self._reader_last_top = None
         self._reader_visible_anchor = None
         self._layout_page_anchor = 0
@@ -1168,6 +1169,11 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         for control in (self.book_start, self.page_jump, self.book_end):
             control.set_focus_on_click(False)
             self.reader_navigation.append(control)
+        self.notes_button = button(_("Notes"), self.browse_notes, compact=True,
+                                   icon="accessories-dictionary-symbolic")
+        self.notes_button.set_visible(False)
+        self.notes_button.set_focus_on_click(False)
+        self.reader_navigation.append(self.notes_button)
         self.link_back = button(_("Back"), lambda _: self.visit_history(False), compact=True,
                                 icon="go-previous-symbolic")
         self.link_forward = button(_("Next"), lambda _: self.visit_history(True), compact=True,
@@ -1309,9 +1315,11 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         accessible_label(self.text_view, _("Book page"))
         self.text_view.add_css_class("reader-text")
         self.buffer = self.text_view.get_buffer()
-        self.footnote_tag = self.buffer.create_tag("footnote", underline=Pango.Underline.SINGLE)
+        self.footnote_tag = self.buffer.create_tag("footnote", underline=Pango.Underline.SINGLE,
+                                                   weight=Pango.Weight.BOLD)
         self.install_link_handlers(self.text_view)
         self._reader_prefix_length = 0
+        self._converted_text_tag = self.buffer.create_tag("converted-text")
         self._reader_direction_tags = {
             "ltr": self.buffer.create_tag("reader-ltr", direction=Gtk.TextDirection.LTR,
                                           justification=Gtk.Justification.LEFT),
@@ -2305,8 +2313,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                 tag.props.weight = heading_weight
         for picture in self.sheet_widgets:
             picture.set_opacity(1.0 if high_contrast else self.library.settings.get("brightness", 1.0))
+        leading = round(size * (self.library.settings["line_spacing"] - 1))
+        self._converted_text_tag.set_property("pixels-below-lines", max(2, leading))
         for view in (self.text_view, self.document_text_view, *(view for _scroll, view in self.extra_text_columns)):
-            view.set_pixels_inside_wrap(round(size * (self.library.settings["line_spacing"] - 1)))
+            view.set_pixels_inside_wrap(leading)
             view.set_pixels_below_lines(max(8, round(size * 0.4)))
         def tint(amount):
             return "#" + "".join(
@@ -2694,12 +2704,15 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.cancel_task(self._document_future)
         self._document_ready = False
         was_paged = self.is_paged()
+        self._scroll_progress_pending = False
         self.record, self.book = record, book
+        self.notes_button.set_visible(document is None and any(c.footnotes for c in book.chapters))
         self.speech_frame.set_visible(False)
         # Older books without an explicit strip preference used a viewport
         # scroll-range fraction. Convert their saved position exactly once
         # when accepting the new default, rather than jumping into the page.
         self._legacy_continuous_record = (record if document is not None and not quote
+            and book.linked_position is None
             and record.get("offset", 0) > 0 and "document_continuous" not in record
             and record.get("format", "").casefold() in {"pdf", "djvu", "cbz"} else None)
         self._legacy_continuous_offset = int(record.get("offset", 0))
@@ -2752,6 +2765,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.stack.set_visible_child_name("reader")
         self._internal_navigation = False
         chapter, offset = int(record.get("chapter", 0)), int(record.get("offset", 0))
+        if book.linked_position is not None:
+            chapter, offset = book.linked_position
+            book.linked_position = None
         if quote:
             chapter, offset = quote["chapter"], quote["start"]
         anchor = min(max(0, chapter), len(book.chapters) - 1)
@@ -2819,6 +2835,12 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self._reader_image_offsets = TextImageOffsets(len(text), ())
         prefix = chapter.display_title + "\n" if chapter and chapter.display_title else ""
         self._reader_prefix_length = len(prefix)
+        converted = bool(self.book and self.book.compact_paragraphs)
+        for tag, factor in zip(self.heading_tags, (1.4, 1.25, 1.18, 1.14, 1.1, 1.08)):
+            if converted:
+                tag.props.scale = factor
+            elif tag.props.scale_set:
+                tag.props.scale_set = False
         text = prefix + text
         self.buffer.set_text(text)
         language = self.book.language[:64].strip().replace("_", "-") if self.book else ""
@@ -2840,6 +2862,15 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.buffer.apply_tag(self.heading_tags[min(5, max(0, chapter.level))],
                                   self.buffer.get_start_iter(), self.buffer.get_iter_at_offset(len(prefix) - 1))
         if chapter:
+            if self.book and self.book.compact_paragraphs:
+                # Leave paragraph boundaries in the buffer for navigation,
+                # selection, speech and bookmarks. Hide only the extra line.
+                self.buffer.apply_tag(self._converted_text_tag, self.buffer.get_start_iter(),
+                                      self.buffer.get_end_iter())
+                for pos in compact_separators(chapter):
+                    self.buffer.apply_tag(self._verse_separator_tag,
+                                          self.reader_iter_at_offset(pos, after_images=True),
+                                          self.reader_iter_at_offset(pos + 1))
             for start, end, kind in chapter.literary_blocks:
                 self.buffer.apply_tag(self.literary_tags[kind],
                                       self.reader_iter_at_offset(start, after_images=True),
@@ -2974,6 +3005,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.watch_quotes(view)
         click = Gtk.GestureClick(button=1)
         click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        click.connect("pressed", self.link_pressed)
         click.connect("released", self.footnote_clicked)
         view.add_controller(click)
         keys = Gtk.EventControllerKey()
@@ -3018,7 +3050,18 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.show_footnote(note.text)
         return True
 
-    def show_footnote(self, value):
+    def browse_notes(self, _button):
+        if not self.book or self.is_paged() or self._restoring:
+            return
+        notes = sorted(((i, n) for i, ch in enumerate(self.book.chapters) for n in ch.footnotes),
+                       key=lambda pair: (pair[0], pair[1].start))
+        if not notes:
+            return
+        here = self.chapter_index, self.visible_offset()
+        index = next((k for k, (i, n) in enumerate(notes) if (i, n.end) > here), len(notes) - 1)
+        self.show_footnote(notes[index][1].text, notes, index)
+
+    def show_footnote(self, value, notes=(), index=0):
         dialog = translated(Gtk.Dialog, title=_("Footnote"), transient_for=self, modal=True, use_header_bar=False)
         style_dialog(dialog, "compact")
         translated_dialog_button(dialog, _("Close"), Gtk.ResponseType.CLOSE)
@@ -3042,6 +3085,34 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         dialog.set_default_size(width, -1)
 
         text.get_buffer().set_text(value)
+        if notes:
+            row = margins(Gtk.Box(spacing=6), 6)
+            dialog.get_content_area().append(row)
+            counter = Gtk.Label(hexpand=True)
+
+            def move(delta):
+                nonlocal index
+                index = max(0, min(len(notes) - 1, index + delta))
+                chapter, note = notes[index]
+                source = self.book.chapters[chapter]
+                marker = source.text[note.start:note.end][:24]
+                counter.set_label(f"{index + 1} / {len(notes)}")
+                previous.set_sensitive(index > 0)
+                following.set_sensitive(index + 1 < len(notes))
+                text.get_buffer().set_text(f"{source.title}  {marker}\n\n{note.text}")
+                scroll.get_vadjustment().set_value(0)
+
+            def jump(_button):
+                chapter, note = notes[index]
+                dialog.destroy()
+                self.jump_to_link(chapter, note.start)
+
+            previous = button(_("Back"), lambda _: move(-1), compact=True, icon="go-previous-symbolic")
+            following = button(_("Next"), lambda _: move(1), compact=True, icon="go-next-symbolic")
+            for control in (previous, counter, following, button(_("Go to page"), jump)):
+                row.append(control)
+            scroll.set_min_content_height(min(height_limit, 250))
+            move(0)
         dialog.connect("response", lambda window, _response: window.destroy())
         dialog.present()
 
@@ -3057,6 +3128,12 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             if not top <= y < bottom:
                 return None
         return iterator
+
+    def link_pressed(self, gesture, count, x, y):
+        # Claim links before TextView starts its own selection gesture.
+        if count == 1 and not self.buffer.get_has_selection():
+            if self.link_iterator(gesture.get_widget(), x, y) is not None:
+                gesture.set_state(Gtk.EventSequenceState.CLAIMED)
 
     def footnote_clicked(self, gesture, count, x, y):
         if count != 1 or self.buffer.get_has_selection():
@@ -3706,7 +3783,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.align_resized_text(clock)
         elif not self._restoring:
             self.sync_text_spread()
-            self.remember_text_top()
+            top = self.remember_text_top()
+            if self._scroll_progress_pending:
+                self._scroll_progress_pending = False
+                self.update_progress_label(top if self._speech_offset is None else self._speech_offset)
 
     def scroll_changed(self, _adjustment):
         if self.book is None or self._restoring or self._closing:
@@ -3731,7 +3811,12 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                 # A deferred image allocation may change the adjustment range
                 # before the next layout. Anchor the user's new position now.
                 top = self.remember_text_top()
-                self.update_progress_label(top if self._speech_offset is None else self._speech_offset)
+                # Keep the anchor immediate, but update GTK footer widgets and
+                # outline selection only once per layout frame during a burst.
+                if self._layout_clock is None:
+                    self.update_progress_label(top if self._speech_offset is None else self._speech_offset)
+                else:
+                    self._scroll_progress_pending = True
         self.queue_progress_save()
 
     def queue_progress_save(self):

@@ -1,0 +1,256 @@
+"""Small, disposable EPUB samples built by the isolated converter worker.
+
+SPDX-License-Identifier: GPL-3.0-or-later
+"""
+
+from dataclasses import replace
+from html import escape
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from .converter_process import run_converter
+from .epub_converter import (
+    NATIVE_SUFFIXES,
+    ConversionError,
+    ConversionOptions,
+    _native_convert,
+    _render_for_conversion,
+    source_suffix,
+)
+from .i18n import _
+from .illustrations import decode_illustration
+from .native_process import native_process_cancellation
+from .tasks import check_cancel
+
+PREVIEW_SUFFIXES = frozenset(NATIVE_SUFFIXES)
+SAMPLE_PAGES = 3
+_MAX_IMAGES = 18
+_MAX_BYTES = 32 * 1024 * 1024
+
+
+def _text_boundaries(text):
+    """Use paragraph ends where possible and keep the original text intact."""
+    stops = [0]
+    while stops[-1] + 3000 < len(text):
+        start = stops[-1]
+        end = start + 3000
+        split = text.rfind("\n\n", start + 1500, end)
+        if split < 0:
+            split = text.rfind(" ", start + 1500, end)
+        stops.append(split + 1 if split >= 0 else end)
+    stops.append(len(text))
+    return stops
+
+
+def _flow_pages(chapters):
+    for chapter in chapters:
+        bounds = _text_boundaries(chapter.text)
+        for a, b in zip(bounds, bounds[1:]):
+            yield chapter, a, b
+
+
+def build_preview(root, request, token):
+    """Capture the original and limit conversion inside the same source snapshot."""
+    source = Path(request["source"]).resolve(strict=True)
+    start = request["preview_start"]
+    if source_suffix(source) not in PREVIEW_SUFFIXES or type(start) is not int:
+        raise ConversionError(_("Invalid conversion options."))
+    result = {"original": [], "chapters": [], "rasters": [], "truncated": False}
+    structured = False
+    sizes = result["rasters"]
+    remaining = _MAX_BYTES
+
+    def raster(pixbuf):
+        nonlocal remaining
+        token.check()
+        if pixbuf is None:
+            result["truncated"] = True
+            return None
+        if not pixbuf.get_has_alpha():
+            pixbuf = pixbuf.add_alpha(False, 0, 0, 0)
+        data = pixbuf.get_pixels()
+        if len(sizes) >= _MAX_IMAGES or len(data) > remaining:
+            result["truncated"] = True
+            return None
+        index = len(sizes)
+        (root / f"{index}.rgba").write_bytes(data)
+        remaining -= len(data)
+        sizes.append([pixbuf.get_width(), pixbuf.get_height(), pixbuf.get_rowstride()])
+        return index
+
+    def capture(book, options):
+        nonlocal structured
+        doc = book.page_document
+        if doc is None and book.format != "TXT":
+            # Keep full context for cross-chapter references. Only the current
+            # window of the two text streams is returned to the UI.
+            structured = True
+            pages = list(_flow_pages(book.chapters))
+            if not 1 <= start <= len(pages):
+                raise ConversionError(_("Invalid page range."))
+            last = min(len(pages), start + SAMPLE_PAGES - 1)
+            result.update(first=start, last=last, limit=len(pages))
+            for ch, a, b in pages[start-1:last]:
+                item = {"text": ch.text[a:b], "images": []}
+                result["original"].append(item)
+                for image in ch.images:
+                    if a <= image.offset < b or image.offset == b == len(ch.text):
+                        if len(sizes) >= _MAX_IMAGES // 2 or remaining < _MAX_BYTES // 2:
+                            result["truncated"] = True
+                            break
+                        key = raster(decode_illustration(image.image, 640, 800))
+                        if key is not None:
+                            item["images"].append([image.offset - a, key])
+            return options
+        if doc is None:
+            chapter = book.chapters[0]
+            stops = _text_boundaries(chapter.text)
+            limit = len(stops) - 1
+        else:
+            limit = options.last_page or doc.page_count
+            if limit > doc.page_count:
+                raise ConversionError(_("Invalid page range."))
+        if not options.first_page <= start <= limit:
+            raise ConversionError(_("Invalid page range."))
+        last = min(limit, start + SAMPLE_PAGES - 1)
+        result.update(first=start, last=last, limit=limit)
+        if doc is None:
+            chapter.text = chapter.text[stops[start - 1] : stops[last]].strip()
+            result["original"].append({"text": chapter.text})
+            return options
+
+        import gi
+
+        gi.require_version("GdkPixbuf", "2.0")
+        from gi.repository import GdkPixbuf
+
+        path = root / "original.png"
+        for index in range(start - 1, last):
+            token.check()
+            _render_for_conversion(doc, index, 1000, path)
+            info, width, height = GdkPixbuf.Pixbuf.get_file_info(str(path))
+            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                str(path), min(width, 1000), min(height, 1400), True
+            )
+            result["original"].append({"number": index + 1, "image": raster(pixbuf)})
+        return replace(options, first_page=start, last_page=last)
+
+    with native_process_cancellation(token):
+        opened = _native_convert(
+            source,
+            root / "sample.epub",
+            ConversionOptions(**request["options"]),
+            token,
+            request.get("source_name"),
+            preview=capture,
+        )
+    # Use the reader's reopened chapters, never the pre-serialization model.
+    result["warnings"] = opened.conversion_warnings[:10]
+    if structured:
+        # Splitting at headings can change the number of virtual pages. Map
+        # the selected interval proportionally so the last page stays reachable.
+        pages = list(_flow_pages(opened.chapters))
+        limit = result["limit"]
+        lo = (start - 1) * len(pages) // limit
+        hi = (result["last"] * len(pages) + limit - 1) // limit
+        if hi - lo > SAMPLE_PAGES:
+            result["truncated"] = True
+            if result["last"] == limit:
+                lo = hi - SAMPLE_PAGES
+            else:
+                hi = lo + SAMPLE_PAGES
+        selected = pages[lo:hi]
+    else:
+        selected = ((ch, 0, len(ch.text)) for ch in opened.chapters)
+    note_budget = 64000
+    for chapter, base, stop in selected:
+        token.check()
+        text = chapter.text[base:min(stop, base + 24000)]
+        notes = [n for n in chapter.footnotes if base <= n.start < stop]
+        if len(text) < stop - base or len(notes) > 64:
+            result["truncated"] = True
+        item = {"text": text, "images": [], "captions": [], "notes": []}
+        item["headings"] = [(a-base, b-base) for a, b, _ in chapter.headings if base <= a < b <= stop][:128]
+        for note in notes[:64]:
+            if base <= note.start < note.end <= base + len(text):
+                sample = note.text[:min(2048, note_budget)]
+                if sample:
+                    item["notes"].append([note.start-base, note.end-base, sample])
+                    note_budget -= len(sample)
+                if len(sample) < len(note.text):
+                    result["truncated"] = True
+        for image in chapter.images:
+            if image.offset < base or image.offset > stop or (image.offset == stop < len(chapter.text)):
+                continue
+            if len(sizes) >= _MAX_IMAGES or image.offset > base + len(text):
+                result["truncated"] = True
+                break
+            key = raster(decode_illustration(image.image, 900, 1200))
+            if key is not None:
+                item["images"].append([image.offset-base, key])
+                if image.caption:
+                    item["captions"].append([n-base for n in image.caption])
+        result["chapters"].append(item)
+    return result
+
+
+def preview_sample(source, options, start, token, language):
+    """Return bounded text and raw pixels, without importing or keeping a file."""
+    with TemporaryDirectory(prefix="libro-preview-") as directory:
+        root = Path(directory)
+        result = run_converter(
+            source.path,
+            root,
+            options,
+            cancel=token,
+            source_name=source.source_name,
+            interface_language=language,
+            preview_start=start,
+        )
+        pixels = []
+        remaining = _MAX_BYTES
+        for i, (w, h, stride) in enumerate(result["rasters"]):
+            check_cancel(token)
+            if not (
+                i < _MAX_IMAGES
+                and 0 < w <= 1000
+                and 0 < h <= 1400
+                and stride == w * 4
+                and stride * h <= remaining
+            ):
+                raise ConversionError(_("The conversion process could not finish."))
+            size = stride * h
+            with (root / f"{i}.rgba").open("rb") as stream:
+                data = stream.read(size + 1)
+            if len(data) != size:
+                raise ConversionError(_("The conversion process could not finish."))
+            remaining -= size
+            pixels.append((w, h, data))
+        result["rasters"] = pixels
+        return result
+
+
+def preview_markup(chapter, start, end):
+    """Render captions and local footnotes without interpreting book markup."""
+    spans = [(a, b, "i", "i") for a, b in chapter["captions"]]
+    spans.extend((a, b, "b", "b") for a, b in chapter.get("headings", ()))
+    spans.extend(
+        (a, b, f'a href="note-{i}"', "a")
+        for i, (a, b, _) in enumerate(chapter["notes"])
+    )
+    cuts = {start, end}
+    for a, b, _tag, _close in spans:
+        if start < a < end:
+            cuts.add(a)
+        if start < b < end:
+            cuts.add(b)
+    result = []
+    pos = start
+    for stop in sorted(cuts)[1:]:
+        part = escape(chapter["text"][pos:stop])
+        for a, b, tag, close in spans:
+            if a <= pos < b:
+                part = f"<{tag}>{part}</{close}>"
+        result.append(part)
+        pos = stop
+    return "".join(result).strip()

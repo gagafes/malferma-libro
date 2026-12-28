@@ -1,6 +1,7 @@
 """Offline checks for the native benchmark's fixtures, measurements and gates."""
 
 import json
+import shutil
 from pathlib import Path
 import tempfile
 import unittest
@@ -19,6 +20,8 @@ class PerformanceHarnessTests(unittest.TestCase):
     def test_fixture_formats_are_deterministic_and_contain_large_text(self):
         for kind in FORMATS:
             with self.subTest(kind=kind):
+                if kind == "djvu" and not all(shutil.which(x) for x in ("c44", "djvm", "ddjvu", "djvused")):
+                    self.skipTest("DjVuLibre tools required")
                 path = self.root / f"fixture.{kind}"
                 write_fixture(path)
                 self.assertGreater(path.stat().st_size, 0)
@@ -37,6 +40,14 @@ class PerformanceHarnessTests(unittest.TestCase):
                         self.assertEqual(len(archive.namelist()), PAGES)
                         self.assertTrue(all(archive.read(name).startswith(b"\x89PNG\r\n\x1a\n")
                                             for name in archive.namelist()))
+                elif kind == "djvu":
+                    from malferma_libro.books import load_book
+                    doc = load_book(path).djvu_document
+                    self.assertEqual(doc.page_count, PAGES)
+                    images = [doc.render_page(i, self.root / "page.png", fit_width=200).read_bytes()
+                              for i in (0, PAGES - 1, 0)]
+                    self.assertEqual(images[0], images[2])
+                    self.assertNotEqual(images[0], images[1])
                 elif kind == "pdf":
                     self.assertIn(f"/Count {PAGES}".encode(), path.read_bytes())
                     self.assertTrue(path.read_bytes().endswith(b"%%EOF\n"))
