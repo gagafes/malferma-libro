@@ -1759,7 +1759,8 @@ class ReaderInterfaceTests(unittest.TestCase):
         author = "<Writer> & " + "Long name " * 60
         self.open_text_book(author=author)
         w.stack.set_visible_child_name("library")
-        self.wait_for(lambda: not w.stack.get_transition_running(), "Library did not settle")
+        self.wait_for(w.library_list.get_mapped, "Library did not open")
+        self.pump(.4)
         w.set_default_size(580, 420)
         self.pump(.4)
         row = w.library_list.get_first_child()
