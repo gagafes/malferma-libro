@@ -1,0 +1,53 @@
+name: Alpha 17 interface checks
+on:
+  push:
+    branches: [qa/0.10.0-alpha17-controls]
+permissions:
+  contents: read
+jobs:
+  reader:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [wayland, x11]
+    env:
+      GSK_RENDERER: cairo
+      GTK_A11Y: none
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install native dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends \
+            python3 python3-gi python3-gi-cairo python3-markdown-it python3-mdit-py-plugins python3-defusedxml \
+            gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 gir1.2-gdkpixbuf-2.0 librsvg2-common \
+            poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools weston xvfb xauth dbus-x11
+      - name: Exercise conversion progress and speed controls
+        env:
+          GDK_BACKEND: ${{ matrix.backend }}
+        run: |
+          set -eu
+          if [[ "$GDK_BACKEND" == wayland ]]; then
+            export XDG_RUNTIME_DIR=$(mktemp -d)
+            export WAYLAND_DISPLAY=malferma-test
+            weston --backend=headless-backend.so --socket="$WAYLAND_DISPLAY" --width=1920 --height=1200 --idle-time=0 --no-config &
+            compositor=$!
+            trap 'kill "$compositor" || true' EXIT
+            for i in {1..100}; do
+              [[ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]] && break
+              sleep .1
+            done
+            runner=(dbus-run-session --)
+          else
+            runner=(xvfb-run -a --server-args="-screen 0 1920x1200x24" dbus-run-session --)
+          fi
+          result=0
+          for test in test_gui_task_progress.ToolbarProgressTests.test_converter_opens_progress_once_and_dismissal_keeps_work_running test_gui_ui.ReaderInterfaceTests.test_auto_scroll_moves_and_pauses_on_manual_input; do
+            "${runner[@]}" /usr/bin/python3 -B packaging/check_gui.py --case "$test" || result=1
+          done
+          exit "$result"

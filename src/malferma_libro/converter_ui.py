@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from gi.repository import Adw, Gio, GObject, Gtk, Pango
+from gi.repository import Adw, Gio, GLib, GObject, Gtk, Pango
 
 from .converter_batch import BatchToken, ConversionSource, convert_into_library, source_options
 from .converter_preview import PREVIEW_SUFFIXES
@@ -857,6 +857,17 @@ class ConverterMixin:
             executor=self._converter_executor,
         )
         self._converter_job = future
+
+        def show_progress():
+            # Let the converter dialog close and the header button map first.
+            # A dismissed popover stays closed as progress updates arrive.
+            if (not self._closing and self._converter_job is future
+                    and not future.done() and not token.cancelled
+                    and self.operation_button.get_mapped()):
+                self.operation_button.popup()
+            return GLib.SOURCE_REMOVE
+
+        GLib.idle_add(show_progress)
         return future
 
     def choose_epub_export(self, book_id):

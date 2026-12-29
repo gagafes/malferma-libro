@@ -88,6 +88,31 @@ class ToolbarProgressTests(unittest.TestCase):
         self.pump()
         return token
 
+    def test_converter_opens_progress_once_and_dismissal_keeps_work_running(self):
+        from malferma_libro.converter_batch import ConversionBatch
+        window = self.window
+
+        def convert(*args, cancel, **kwargs):
+            cancel.progress(1, 4)
+            self.gate.wait(15)
+            return ConversionBatch([], [])
+
+        with patch("malferma_libro.converter_ui.convert_into_library", side_effect=convert):
+            job = window.start_epub_conversion([object()], None)
+            self.wait_for(window.operation_popover.get_mapped)
+            task = next(t for t in window._tasks.values() if t.future is job)
+            self.wait_for(lambda: task.progress.get_fraction() == .25)
+            window.operation_button.popdown()
+            self.wait_for(lambda: not window.operation_popover.get_mapped())
+            job.operation_token.progress(3, 4)
+            self.wait_for(lambda: task.progress.get_fraction() == .75)
+            self.assertFalse(window.operation_popover.get_visible())
+            self.assertFalse(job.operation_token.cancelled)
+            window.operation_button.popup()
+            self.wait_for(window.operation_popover.get_mapped)
+            self.gate.set()
+            self.wait_for(lambda: job.done() and not window.operation_popover.get_visible())
+
     def test_fill_tracks_real_progress_without_toolbar_jitter(self):
         window = self.window
         before = self.bounds(window.main_menu_button)

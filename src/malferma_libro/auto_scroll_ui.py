@@ -19,12 +19,12 @@ class AutoScrollMixin:
         self.auto_scroll_menu = translated(Gtk.MenuButton, icon_name="pan-up-symbolic",
                                            direction=Gtk.ArrowType.UP, tooltip_text=speed_label)
         accessible_label(self.auto_scroll_menu, speed_label)
-        panel = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8), 6)
+        panel = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4), 4)
         panel.add_css_class("auto-scroll-panel")
         caption = label(speed_label, "heading", wrap=True)
         caption.set_justify(Gtk.Justification.CENTER)
         caption.set_halign(Gtk.Align.CENTER)
-        caption.set_max_width_chars(20)
+        caption.set_max_width_chars(12)
         panel.append(caption)
         speed = Gtk.Adjustment(value=self.library.settings["auto_scroll_speed"],
                                lower=8, upper=160, step_increment=1, page_increment=10)
@@ -32,13 +32,16 @@ class AutoScrollMixin:
             orientation=Gtk.Orientation.VERTICAL, inverted=True, adjustment=speed,
             draw_value=False, round_digits=0, halign=Gtk.Align.CENTER,
         )
-        self.auto_scroll_scale.set_size_request(-1, 152)
+        self.auto_scroll_scale.set_size_request(-1, 112)
         for limit in (speed.get_lower(), speed.get_upper()):
             self.auto_scroll_scale.add_mark(limit, Gtk.PositionType.RIGHT, str(int(limit)))
         accessible_label(self.auto_scroll_scale, speed_label)
         panel.append(self.auto_scroll_scale)
         self.auto_scroll_speed = Gtk.SpinButton(adjustment=speed, digits=0, numeric=True)
+        self.auto_scroll_speed.set_orientation(Gtk.Orientation.VERTICAL)
+        self.auto_scroll_speed.set_alignment(0.5)
         self.auto_scroll_speed.set_width_chars(3)
+        self.auto_scroll_speed.set_max_width_chars(3)
         self.auto_scroll_speed.set_halign(Gtk.Align.CENTER)
         accessible_label(self.auto_scroll_speed, speed_label)
         panel.append(self.auto_scroll_speed)
