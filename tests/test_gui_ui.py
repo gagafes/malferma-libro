@@ -486,7 +486,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         inputs = [x for x in descendants(editor) if isinstance(x, self.Gtk.Entry)]
         inputs[0].set_text("Test")
         inputs[-1].set_text("1")
-        editor.get_child().get_last_child().emit("clicked")
+        editor.get_default_widget().emit("clicked")
         self.pump()
         self.assertEqual(self.library.shelves[0]["rules"], {"quotes": "1"})
         self.assertEqual(w.library_list.get_first_child().book_id, w.record["id"])
@@ -1773,7 +1773,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         hint.set_text.assert_called_once_with(author)
         short = find_label("Interface fixture")
         short.set_text("A")
-        self.pump()
+        self.pump(.4)
         self.assertFalse(_show_overflow_hint(short, 0, 0, False, hint))
         menu = next(x for x in descendants(row) if isinstance(x, Gtk.MenuButton))
         with patch.dict(w._format_groups, {w.record["id"]: [w.record] * 18}):
@@ -1822,7 +1822,7 @@ class ReaderInterfaceTests(unittest.TestCase):
                           if x.get_transient_for() is w and x.get_visible())
             entry = next(x for x in descendants(editor) if isinstance(x, Gtk.Entry))
             entry.set_text("Travel")
-            entry.emit("activate")
+            entry.get_delegate().emit("activate")
             self.pump(.45)
             save.assert_called_once_with(w.record["id"], "collections", "Travel")
             self.assertFalse(editor.get_visible())
