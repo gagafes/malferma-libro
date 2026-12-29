@@ -805,6 +805,8 @@ Choose an RTF file in the converter or drag it into the queue. Conversion preser
 
 For multiple books, open Background operations or select EPUB converter again. Pause takes effect after the current book. Resume continues the queue. The estimate in HH:MM:SS starts after one book and excludes pauses. In the results, retry only failed books after fixing their sources or export all EPUBs to a folder. Each distinct book is copied once, including available results from a restored queue. Conflicting names receive a number. Cancelling leaves completed files intact.
 
+Settings appear beside the queue in wide windows and below it in narrow ones. When you add a second book, the converter keeps the first book’s title, author, language and cover until you remove that book. These edits return when it is the only book left. In a narrow preview, switch between Original and EPUB without converting again.
+
 Preview is available for every input format. Text documents use approximate pages. For structured files the converter creates a temporary EPUB before displaying the sample.
 
 The results compare the EPUB with detected contents entries, images and note references before export. Repeated references count separately. A dash means the source count is unknown. Matching totals do not guarantee complete recognition. The link count includes EPUB navigation. Review the listed original PDF or DjVu pages for uncertain structure or missing or damaged text, even after OCR. For image pages, zero selects automatic sizing. A target in MiB lets the converter adjust JPEG quality across the remaining pages. A warning indicates an unmet target.

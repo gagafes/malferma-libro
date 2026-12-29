@@ -1279,6 +1279,7 @@ class ReaderInterfaceTests(unittest.TestCase):
 
         original, epub = tab(_("Original")), tab("EPUB")
         picture = next(x for x in descendants(preview) if isinstance(x, Gtk.Picture))
+        self.assertGreater(min(original.get_height(), epub.get_height()), 10)
         self.assertTrue(epub.get_active() and ref.get_mapped())
         self.assertFalse(picture.get_mapped())
         original.set_active(True)

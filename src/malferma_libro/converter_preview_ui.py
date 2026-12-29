@@ -66,9 +66,13 @@ def show_preview(owner, parent, source, options):
     source_tab.set_group(epub_tab)
     tabs.append(source_tab)
     tabs.append(epub_tab)
-    box.append(tabs)
+    # Keep the tabs inside the breakpoint so their size is measured
+    # after the layout changes and before the pages are allocated.
+    comparison = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+    comparison.append(tabs)
     pages = Gtk.Box(spacing=12, homogeneous=True, vexpand=True)
-    layout = Adw.BreakpointBin(child=pages, vexpand=True, width_request=270, height_request=110)
+    comparison.append(pages)
+    layout = Adw.BreakpointBin(child=comparison, vexpand=True, width_request=270, height_request=110)
     compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 640px or max-width: 640sp"))
     compact.add_setter(tabs, "visible", True)
     layout.add_breakpoint(compact)
