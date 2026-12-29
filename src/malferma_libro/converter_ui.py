@@ -858,16 +858,18 @@ class ConverterMixin:
         )
         self._converter_job = future
 
-        def show_progress():
-            # Let the converter dialog close and the header button map first.
-            # A dismissed popover stays closed as progress updates arrive.
-            if (not self._closing and self._converter_job is future
-                    and not future.done() and not token.cancelled
-                    and self.operation_button.get_mapped()):
-                self.operation_button.popup()
+        def show_progress(_window, _clock):
+            # Wait for the newly visible header button to have an allocation.
+            # The first idle after closing the editor can precede Wayland layout.
+            if (self._closing or self._converter_job is not future or future.done()
+                    or token.cancelled or not self.get_mapped()):
+                return GLib.SOURCE_REMOVE
+            if not self.operation_button.get_mapped() or not self.operation_button.get_width():
+                return GLib.SOURCE_CONTINUE
+            self.operation_button.popup()
             return GLib.SOURCE_REMOVE
 
-        GLib.idle_add(show_progress)
+        self.add_tick_callback(show_progress)
         return future
 
     def choose_epub_export(self, book_id):
