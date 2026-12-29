@@ -847,7 +847,7 @@ Die Taste für den automatischen Bildlauf in der unteren Leiste startet oder sto
 
 ## Lesewerkzeuge in Version 0.8
 
-Wählen Sie in der Seitenleiste der Bibliothek ein intelligentes Regal oder eine Sammlung. Mit dem Stern markieren Sie Favoriten. In der Onlinebibliothek können Sie häufig genutzte Kataloge oben anheften.
+Öffnen Sie die Regale über die Schaltfläche neben dem Bibliotheksfilter. In schmalen Fenstern liegt die Seitenleiste über den Büchern und schließt sich nach der Auswahl. Der Regalname erscheint in der Kopfzeile. Zitate, Statistik und EPUB-Konverter bleiben beim Scrollen unten in der Seitenleiste sichtbar. Mit dem Stern markieren Sie Favoriten. In der Onlinebibliothek können Sie häufig genutzte Kataloge oben anheften.
 
 Markieren Sie eine Passage und wählen Sie eine Farbe. In der Zitatliste können Sie Notizen suchen und zur Textstelle springen. PDF und DjVu benötigen dafür eine Textebene. Den Seitentext für Zitate finden Sie in der Suche. Wenn das Kopieren erlaubt ist, markieren Sie verfügbaren Text direkt auf der PDF-Seite und drücken Sie **Strg+C**. Mit **Esc** heben Sie die Auswahl auf. Für einen Bildausschnitt halten Sie die **Umschalttaste** gedrückt oder aktivieren **Bereich auswählen** im Kontextmenü der PDF-Seite. Ziehen Sie in PDF, DjVu oder CBZ einen Rahmen, um den Ausschnitt als PNG zu speichern oder mit Tesseract und den passenden Sprachdaten Text zu erkennen.
 

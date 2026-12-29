@@ -1297,10 +1297,6 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         breakpoint = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 900sp"))
         breakpoint.add_setter(self.reader_split, "collapsed", True)
         breakpoint.add_setter(self.reader_split, "show-sidebar", False)
-        breakpoint.add_setter(self.shelf_split, "collapsed", True)
-        breakpoint.add_setter(self.shelf_split, "show-sidebar", False)
-        breakpoint.add_setter(self.library_list, "min-children-per-line", 1)
-        breakpoint.add_setter(self.library_list, "max-children-per-line", 1)
         self.add_breakpoint(breakpoint)
         self.text_view = PageTextView(
             editable=False,
@@ -1463,10 +1459,6 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         compact = Adw.Breakpoint.new(self.compact_header_condition())
         compact.add_setter(self.reader_split, "collapsed", True)
         compact.add_setter(self.reader_split, "show-sidebar", False)
-        compact.add_setter(self.shelf_split, "collapsed", True)
-        compact.add_setter(self.shelf_split, "show-sidebar", False)
-        compact.add_setter(self.library_list, "min-children-per-line", 1)
-        compact.add_setter(self.library_list, "max-children-per-line", 1)
         self._compact_header = False
         compact.connect("apply", self.arrange_document_controls, True)
         compact.connect("unapply", self.arrange_document_controls, False)

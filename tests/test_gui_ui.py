@@ -1194,6 +1194,24 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(w.active_shelf, 1)
         self.assertTrue(w.shelf_switch.get_active())
 
+    def test_library_collection_identity_survives_reordering(self):
+        w = self.window
+        self.open_text_book()
+        w.stack.set_visible_child_name("library")
+        key = w.record["id"]
+        w.feature_save(key, "collections", "Beta, Gamma")
+        w._shelf_select_buttons[w.collection_start].emit("clicked")
+        w.library_sort.set_selected(2)
+        w.feature_save(key, "collections", "Alpha, Beta, Gamma")
+        self.assertEqual(w.library_heading.get_text(), "Beta")
+        self.assertEqual(w.active_shelf, w.collection_start + 1)
+        w._shelf_select_buttons[w.collection_start].emit("clicked")
+        self.assertEqual(w.library_sort.get_selected(), 0)
+        w._shelf_select_buttons[w.collection_start + 1].emit("clicked")
+        self.assertEqual(w.library_sort.get_selected(), 2)
+        w.feature_save(key, "collections", "Alpha, Gamma")
+        self.assertEqual(w.active_shelf, 0)
+
     def test_shelf_converter_reuses_editor_without_selecting_a_shelf(self):
         w = self.window
         w.refresh_library()

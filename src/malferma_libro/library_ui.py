@@ -61,6 +61,7 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
             item.set_single_line_mode(True)
             heading.append(item)
         title.set_ellipsize(Pango.EllipsizeMode.END)
+        title.set_max_width_chars(24)
         self.library_count.set_ellipsize(Pango.EllipsizeMode.END)
         self.header_titles.add_named(heading, "library")
         self.library_search = translated(Gtk.SearchEntry, placeholder_text=_("Title or author"))

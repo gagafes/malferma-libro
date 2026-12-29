@@ -735,7 +735,7 @@ Click the auto-scroll button in the bottom bar to start or stop scrolling. Open 
 
 ## Reading tools in 0.8
 
-Use the sidebar in My Books to filter by smart shelf or collection. Click the star to mark a favorite. Pin a catalog in the online library to keep it near the top.
+Use the button beside the library filter to show the shelves. In narrow windows the sidebar overlays the books and closes when you select a shelf. Its name appears in the header. Quotes, statistics and the EPUB converter stay at the bottom of the sidebar as you scroll. Click the star to mark a favorite. Pin a catalog in the online library to keep it near the top.
 
 Select a passage and choose a color. In Quotes, search your notes and open a match to return to the book. PDF and DjVu need a text layer for text selection. Open Search and expand **Page text** for text quotes. Where copying is permitted, select available text directly on the PDF page and press **Ctrl+C**. Press **Esc** to clear the selection. Hold **Shift** or enable **Select area** in the PDF context menu to select a region instead. Drag a rectangle in PDF, DjVu or CBZ to save a PNG or recognize text with optional Tesseract and language data.
 

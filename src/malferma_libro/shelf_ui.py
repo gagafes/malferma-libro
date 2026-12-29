@@ -124,7 +124,15 @@ class ShelfMixin:
         controls.append(self.shelf_toggle)
         self.quick_quotes = button(localized("Quotes"), lambda _: self.quote_list(), icon="libro-quotes-symbolic")
         controls.append(self.quick_quotes)
-        return self.shelf_split
+        # Keep library layout independent from reader toolbar preferences.
+        layout = Adw.BreakpointBin(child=self.shelf_split, width_request=270, height_request=160)
+        compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 900px or max-width: 900sp"))
+        compact.add_setter(self.shelf_split, "collapsed", True)
+        compact.add_setter(self.shelf_split, "show-sidebar", False)
+        compact.add_setter(self.library_list, "min-children-per-line", 1)
+        compact.add_setter(self.library_list, "max-children-per-line", 1)
+        layout.add_breakpoint(compact)
+        return layout
 
     def shelf_filter(self, books):
         from .paired_formats import cards
@@ -152,8 +160,17 @@ class ShelfMixin:
         self.custom_start = len(definitions)
         collections = collection_counts(self.library.books, families)
         shelves = [dict(name=n, rules=r) for n, r in definitions] + self.library.shelves
+        previous_start = getattr(self, "collection_start", None)
         self.collection_start = len(shelves)
         shelves.extend(dict(name=n, rules={"collection": n}) for n in collections)
+        # A collection inserted earlier in the alphabet must not silently
+        # switch the selected collection or transfer its sort to a neighbour.
+        if previous_start is not None:
+            rows = self._shelf_count_rows
+            if previous_start <= self.active_shelf < len(rows):
+                selected = rows[self.active_shelf][0]["name"].casefold()
+                self.active_shelf = next((i for i, name in enumerate(collections, self.collection_start)
+                                          if name.casefold() == selected), 0)
         if self.active_shelf >= len(shelves):
             self.active_shelf = 0
         # Most library mutations only change counts. Keep existing sidebar
@@ -181,13 +198,16 @@ class ShelfMixin:
         self._shelf_select_buttons = []
         from .app import button
 
+        def order_key(i):
+            return shelves[i]["name"].casefold() if i >= self.collection_start else i
+
         def select(i):
-            self.shelf_order[self.active_shelf] = self.library_sort.get_selected()
+            self.shelf_order[order_key(self.active_shelf)] = self.library_sort.get_selected()
             self.active_shelf = i
             # Updating both selectors should schedule a single library render.
             self._library_refreshing = True
             try:
-                self.library_sort.set_selected(self.shelf_order.get(i, 0))
+                self.library_sort.set_selected(self.shelf_order.get(order_key(i), 0))
                 self.library_filter.set_selected(0)
             finally:
                 self._library_refreshing = False
@@ -342,8 +362,6 @@ class ShelfMixin:
         box.append(entry)
 
         def save():
-            if self.active_shelf >= self.collection_start:
-                self.active_shelf = 0
             if self.feature_save(item["id"], "collections", entry.get_text()):
                 win.destroy()
 
