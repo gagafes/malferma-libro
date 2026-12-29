@@ -260,7 +260,7 @@ class ReaderPreferencesMixin:
         self.header_end.set_spacing(spacing)
         for control in self.header_buttons:
             control.set_size_request(top, top)
-        for control in (self.speech_play, self.speech_stop, self.speech_menu_button):
+        for control in (self.speech_play, self.speech_stop, self.speech_menu_button, self.sleep_button):
             control.set_size_request(bottom, bottom)
         self.auto_scroll_toggle.set_size_request(max(24, bottom), bottom)
         self.auto_scroll_menu.set_size_request(max(20, bottom // 2), bottom)
@@ -345,6 +345,7 @@ class ReaderPreferencesMixin:
         ):
             widget.set_visible(not reading or key not in hidden)
         self.contents_heading.set_visible("sidebar_title" not in hidden)
+        self.place_compact_title(self.stack.get_visible_child_name())
 
     def init_text_spread(self):
         from .app import accessible_label

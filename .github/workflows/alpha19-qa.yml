@@ -1,7 +1,7 @@
-name: Alpha 18 library checks
+name: Alpha 19 reader checks
 on:
   push:
-    branches: [qa/0.10.0-alpha18-library]
+    branches: [qa/0.10.0-alpha19-reader]
 permissions:
   contents: read
 jobs:
@@ -27,7 +27,7 @@ jobs:
             python3 python3-gi python3-gi-cairo python3-markdown-it python3-mdit-py-plugins python3-defusedxml \
             gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 gir1.2-gdkpixbuf-2.0 librsvg2-common \
             poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools weston xvfb xauth dbus-x11
-      - name: Check shelves, library layout, menus and scrolling
+      - name: Check reading panels, resizing and navigation
         env:
           GDK_BACKEND: ${{ matrix.backend }}
         run: |
@@ -47,7 +47,7 @@ jobs:
             runner=(xvfb-run -a --server-args="-screen 0 1920x1200x24" dbus-run-session --)
           fi
           result=0
-          for test in test_gui_ui.ReaderInterfaceTests.test_library_collection_identity_survives_reordering test_gui_ui.ReaderInterfaceTests.test_library_shelves_overlay_and_pinned_tools test_gui_ui.ReaderInterfaceTests.test_library_layout_and_continue_card_follow_width_and_sort test_gui_ui.ReaderInterfaceTests.test_shelf_converter_reuses_editor_without_selecting_a_shelf test_gui_ui.ReaderInterfaceTests.test_library_book_can_be_removed_from_its_menu test_gui_ui.ReaderInterfaceTests.test_empty_library_survives_repeated_window_growth_and_shrink test_gui_ui.ReaderInterfaceTests.test_toolbar_stays_within_a_narrow_window test_gui_ui.ReaderInterfaceTests.test_shelf_and_quote_languages test_gui_ui.ReaderInterfaceTests.test_library_drop_copies_books_keeps_library_and_distinguishes_fb2_zip test_gui_library_scroll.LibraryScrollTests.test_import_delete_and_filter_preserve_scroll; do
+          for test in test_gui_ui.ReaderInterfaceTests.test_compact_panels_keep_title_and_room_for_seeking test_gui_ui.ReaderInterfaceTests.test_toolbar_stays_within_a_narrow_window test_gui_ui.ReaderInterfaceTests.test_panel_icons_follow_compact_and_tall_sizes test_gui_ui.ReaderInterfaceTests.test_task_slot_keeps_zoom_controls_stationary test_gui_ui.ReaderInterfaceTests.test_title_and_reading_progress_are_on_separate_bars test_gui_ui.ReaderInterfaceTests.test_footer_follows_paper_edges_in_single_page_and_spread test_gui_ui.ReaderInterfaceTests.test_reader_panel_sizes_apply_and_persist test_gui_ui.ReaderInterfaceTests.test_page_slider_and_labels_follow_footer_height test_gui_ui.ReaderInterfaceTests.test_page_slider_jumps_between_chapters_and_tracks_navigation test_gui_ui.ReaderInterfaceTests.test_page_slider_jumps_to_physical_pdf_page test_gui_ui.ReaderInterfaceTests.test_auto_scroll_moves_and_pauses_on_manual_input test_gui_ui.ReaderInterfaceTests.test_windowed_bars_reserve_space_only_when_revealed test_gui_ui.ReaderInterfaceTests.test_resize_paints_current_passage_and_aligned_spread_on_every_frame test_gui_ui.ReaderInterfaceTests.test_manual_scroll_burst_defers_footer_until_layout test_gui_ui.ReaderInterfaceTests.test_reader_layout_and_panel_preferences_apply_live test_gui_ui.ReaderInterfaceTests.test_title_and_custom_background_follow_reader_preferences; do
             "${runner[@]}" /usr/bin/python3 -B packaging/check_gui.py --case "$test" || result=1
           done
           exit "$result"

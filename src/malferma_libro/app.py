@@ -1287,6 +1287,15 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.reader_title.set_ellipsize(Pango.EllipsizeMode.END)
         self.reader_title.set_single_line_mode(True)
         self.header_titles.add_named(self.reader_title, "reader")
+        # Use the gap between navigation and reading actions in compact mode.
+        # This label shares the real title, including live metadata changes.
+        self.compact_book_title = Gtk.Label(
+            hexpand=True, single_line_mode=True, ellipsize=Pango.EllipsizeMode.END,
+            visible=False, css_classes=["heading"],
+        )
+        for prop in ("label", "attributes", "tooltip-text"):
+            self.reader_title.bind_property(prop, self.compact_book_title, prop, GObject.BindingFlags.SYNC_CREATE)
+        self.narrow_document_row.append(self.compact_book_title)
         self.reader_split = Adw.OverlaySplitView(vexpand=True, sidebar_width_unit=Adw.LengthUnit.PX)
         self.reader_split.set_sidebar(self.build_sidebar())
         self.reader_split.set_show_sidebar(True)
@@ -1432,8 +1441,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.speech_controls.append(control)
         self.speech_frame = Gtk.Frame(child=self.speech_controls, valign=Gtk.Align.CENTER)
         self.reader_footer.append(self.speech_frame)
-        self.build_sleep_timer()
         self.build_auto_scroll()
+        self.build_sleep_timer()
         self.reader_actions = Gtk.Box(spacing=2)
         self.text_size_actions = Gtk.Box()
         self.text_size_actions.add_css_class("linked")
@@ -1451,9 +1460,11 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                                    compact=True, icon="zoom-original-symbolic")
         self.header_larger = button(_("Increase text size"), lambda _: self.adjust_text_size(1),
                                     compact=True, icon="zoom-in-symbolic")
+        self.reader_zoom_group = Gtk.Box(valign=Gtk.Align.CENTER, css_classes=["linked"])
         for control in (self.header_smaller, self.header_reset, self.header_larger):
             control.set_focus_on_click(False)
-            self.reader_actions.append(control)
+            self.reader_zoom_group.append(control)
+        self.reader_actions.append(self.reader_zoom_group)
         self.reader_actions.append(self.reader_tools_button)
         self.reader_actions.append(self.bookmarks_button)
         compact = Adw.Breakpoint.new(self.compact_header_condition())
@@ -1495,6 +1506,13 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             else:
                 target.prepend(self.document_controls)
         self.narrow_document_row.set_visible(lower)
+        self.place_compact_title(page)
+
+    def place_compact_title(self, page):
+        show = (self._compact_header and page == "reader"
+                and "title" not in self.library.settings["hidden_reader_elements"])
+        self.compact_book_title.set_visible(show)
+        self.narrow_document_row.set_halign(Gtk.Align.FILL if show else Gtk.Align.CENTER)
 
     def adjust_text_size(self, direction):
         if self.book is None:
@@ -2293,7 +2311,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             f"scale.reader-page-scale > trough > highlight {{ min-height: {slider_track}px; }}\n"
             f"scale.reader-page-scale > trough > slider {{ min-width: {slider_thumb}px; "
             f"min-height: {slider_thumb}px; margin: {slider_margin}px; }}\n"
-            f".reader-footer .page-position label {{ font-size: {footer_font_size}px; }}\n"
+            f".reader-footer .page-position label {{ font-size: {footer_font_size}px; "
+            'font-feature-settings: "tnum"; }\n'
+            ".reader-footer .reader-progress-percent { font-weight: 600; }\n"
             ".document-canvas { background-color: #000000; }\n"
             f".reader-spread .document-canvas {{ background-color: {surrounding}; }}\n"
             f".reader-spread .document-canvas .document-notice {{ color: {notice_text}; }}\n"
@@ -3738,6 +3758,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         """Respond to GTK allocations without keeping the frame clock running."""
         if self._closing or not self.book:
             return
+        self.fit_reader_footer()
         if self.preferred_spread_size() != self.reading_spread_size():
             if self.is_paged():
                 self.refresh_reader_layout(self.current_offset())
@@ -3861,6 +3882,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             )
         else:
             progress = _("{percent}% read").format(percent=percent)
+        if (self.reading_progress.get_label() == f"{percent}%"
+                and self.reading_progress.get_tooltip_text() == progress):
+            return
         self.reading_progress.set_label(f"{percent}%")
         bind(self.reading_progress, tooltip_text=progress)
         accessible_label(self.reading_progress, progress)

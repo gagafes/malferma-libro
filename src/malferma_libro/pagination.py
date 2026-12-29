@@ -95,6 +95,7 @@ class PageNumberMixin:
         from .app import accessible_label, bind
         from .live_i18n import localized as _
 
+        self._compact_footer = False
         self.page_number_label = Gtk.Label(
             halign=Gtk.Align.CENTER,
             can_focus=False,
@@ -130,6 +131,8 @@ class PageNumberMixin:
         self.reader_footer.add_css_class("reader-footer")
         self.reader_footer.append(self.page_scale)
         self.reader_footer.append(position)
+        self.footer_space = Gtk.Box(hexpand=True, visible=False)
+        self.reader_footer.append(self.footer_space)
         self.bottom_bars = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.bottom_bars.append(self.reader_footer)
         reader_overlay.set_child(None)
@@ -657,6 +660,7 @@ class PageNumberMixin:
         hidden = self.library.settings["hidden_reader_elements"]
         slider, counter, percent, speech = (key not in hidden for key in ("slider", "page_count", "percentage", "narration"))
         self.page_scale.set_visible(slider)
+        self.footer_space.set_visible(not slider)
         self.page_number_label.set_visible(counter)
         self.page_number_separator.set_visible(counter and percent)
         self.reading_progress.set_visible(percent)
@@ -668,15 +672,36 @@ class PageNumberMixin:
         self.reader_footer.set_visible(slider or counter or percent or speech or timer
                                        or self.auto_scroll_toggle.get_sensitive())
 
+    def fit_reader_footer(self):
+        # The outline can occupy up to 360 px even in a wide window.
+        # Measure the actual page area and leave space for seeking.
+        width = self.bottom_bars.get_width()
+        if width <= 0:
+            return
+        compact = width < 720
+        if self._compact_footer == compact:
+            return
+        self._compact_footer = compact
+        self.reader_footer.set_spacing(5 if compact else 10)
+        self.page_position.set_spacing(3 if compact else 6)
+        self.page_number_label.set_width_chars(12 if compact else 22)
+        self.page_number_label.set_max_width_chars(20 if compact else 22)
+        if self._current_page_span is not None and self._page_seek_source is None:
+            self.bind_page_number(self._current_page_span, self.is_paged())
+
     def bind_page_number(self, span, paged):
         from .app import accessible_label, bind
         from .live_i18n import localized as _, localized_join
 
         text = self.page_number_text(span)
-        if paged and self.scan_split_active():
-            text = text + f" · {self._scan_half+1}/2"
+        suffix = f" · {self._scan_half+1}/2" if paged and self.scan_split_active() else ""
+        if suffix:
+            text = text + suffix
         hint = None if paged else _("Reference pages for the whole book")
         description = text if paged else localized_join(" · ", (text, hint))
+        if self._compact_footer:
+            current = str(span.first) if span.first == span.last else f"{span.first}–{span.last}"
+            text = f"{current} / {span.pages}{suffix}"
         bind(self.page_number_label, label=text, tooltip_text=description)
         accessible_label(self.page_number_label, description)
 

@@ -3402,6 +3402,50 @@ class ReaderInterfaceTests(unittest.TestCase):
                 self.assertAlmostEqual(body[0], folio[0], delta=1)
                 self.assertAlmostEqual(body[2], folio[2], delta=1)
 
+    def test_compact_panels_keep_title_and_room_for_seeking(self):
+        from malferma_libro.book_pagination import PageSpan
+        self.open_text_book(author="Author " * 22, repetitions=600)
+        w = self.window
+        w.page_layout_selector.set_selected(0)
+        w.set_default_size(560, 440)
+        self.pump(.6)
+        self.assertTrue(w.compact_book_title.get_mapped())
+        self.assertEqual(w.compact_book_title.get_text(), w.reader_title.get_text())
+        self.assertEqual(w.compact_book_title.get_tooltip_text(), w.reader_title.get_text())
+        self.assertGreater(w.compact_book_title.get_width(), 40)
+        self.assertTrue(w._compact_footer)
+        for height in (36, 64):
+            w.reader_panel_sizes["reader_footer_height"].set_value(height)
+            self.pump(.45)
+            self.assertGreater(w.page_scale.get_width(), 100)
+            self.assertLessEqual(w.get_width(), 560)
+            for box, items in ((w.narrow_document_row, (w.reader_navigation, w.compact_book_title,
+                                                        w.document_controls)),
+                               (w.reader_footer, (w.page_scale, w.page_position, w.speech_frame,
+                                                  w.auto_scroll_controls, w.sleep_button))):
+                bounds = sorted(widget_geometry(item, box)["bounds"] for item in items if item.get_mapped())
+                self.assertGreaterEqual(bounds[0][0], -1)
+                for a, b in zip(bounds, bounds[1:]):
+                    self.assertLessEqual(a[0] + a[2], b[0] + 1)
+                self.assertLessEqual(bounds[-1][0] + bounds[-1][2], box.get_width() + 1)
+        w.bind_page_number(PageSpan(12, 13, 320), False)
+        self.assertEqual(w.page_number_label.get_label(), "12–13 / 320")
+        self.assertIn(str(w.page_number_text(PageSpan(12, 13, 320))), w.page_number_label.get_tooltip_text())
+        w.reader_element_switches["slider"].set_active(False)
+        w.reader_element_switches["title"].set_active(False)
+        self.pump(.3)
+        self.assertFalse(w.compact_book_title.get_mapped())
+        self.assertTrue(w.footer_space.get_mapped())
+        w.reader_element_switches["slider"].set_active(True)
+        w.reader_element_switches["title"].set_active(True)
+        w.set_default_size(1200, 700)
+        self.pump(.6)
+        self.assertFalse(w._compact_footer)
+        self.assertTrue(w.reader_title.get_mapped())
+        self.assertFalse(w.compact_book_title.get_mapped())
+        self.assertFalse(w.footer_space.get_mapped())
+        self.assertEqual(w.page_number_label.get_label(), w.page_number_text(w._current_page_span))
+
     def test_title_and_reading_progress_are_on_separate_bars(self):
         window = self.window
         window.set_default_size(1100, 700)
