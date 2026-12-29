@@ -232,7 +232,22 @@ def _make_paragraph(lines, *, heading=False, literal=False, words=()):
     )
 
 
-def _line_groups(page, height):
+def _prose_wrap(last, line, height, max_gap):
+    """Recognize long typeset lines even when Poppler separated their blocks."""
+    return (
+        0 <= line.y - last.bottom <= max_gap
+        and -2.5 * height <= line.x - last.x <= height * .4
+        and abs(line.height - last.height) <= height * .1
+        and last.right - last.x >= 18 * height
+        and len(last.text) >= 43 and last.text.count(" ") >= 5
+        and not _HEADING.fullmatch(last.text) and not _HEADING.fullmatch(line.text)
+        and not _LIST.match(line.text) and not line.text.startswith(("- ", "["))
+        and (line.text[0].islower() or last.text.endswith((",", "-", "‐", "‑", "\u00ad"))
+             or (len(line.text) >= 43 and not last.text.endswith((".", "!", "?", ":"))))
+    )
+
+
+def _line_groups(page, height, max_gap):
     """Some producers put every printed line in a separate Poppler block."""
     i = 0
     while i < len(page.blocks):
@@ -244,9 +259,19 @@ def _line_groups(page, height):
         first = block[0]
         rows = [first]
         while i < len(page.blocks) and len(page.blocks[i]) == 1:
+            line = page.blocks[i][0]
+            if not _prose_wrap(rows[-1], line, height, max_gap):
+                break
+            rows.append(line)
+            i += 1
+        if len(rows) > 1:
+            yield rows, False
+            continue
+        while i < len(page.blocks) and len(page.blocks[i]) == 1:
             last, line = rows[-1], page.blocks[i][0]
             gap = line.y - last.bottom
-            if (not 0 <= gap <= height * 0.85
+            if (len(last.text) > 42 or len(line.text) > 42
+                    or not 0 <= gap <= height * 0.85
                     or (len(rows) > 1 and abs(gap - (rows[1].y - first.bottom)) > height * 0.2)
                     or abs(line.height - first.height) > height * 0.08
                     or not -height * 0.4 <= line.x - first.x <= page.width * 0.25
@@ -278,7 +303,14 @@ def paragraphs(page, words=()):
         return []
     body_height = median(line.height for line in lines)
     result = []
-    for block, isolated in _line_groups(page, body_height):
+    # Allow double-spaced body text only with repeated evidence on this page.
+    gaps = [b.y - a.bottom for a, b in zip(lines, lines[1:])
+            if abs(a.x - b.x) <= body_height * .4 and len(a.text) >= 43
+            and 0 <= b.y - a.bottom <= 1.8 * body_height]
+    max_gap = 1.25 * body_height
+    if len(gaps) >= 3:
+        max_gap = min(1.8 * body_height, median(gaps) + .25 * body_height)
+    for block, isolated in _line_groups(page, body_height, max_gap):
         if isolated:
             result.append(_make_paragraph(block, literal=True))
             continue
@@ -310,7 +342,8 @@ def paragraphs(page, words=()):
             # A paragraph may start indented but its continuation returns to
             # the column margin. A later indent marks a new paragraph.
             split = previous and (
-                line.y - previous.bottom > typical * 0.72
+                (line.y - previous.bottom > typical * 0.72
+                 and not _prose_wrap(previous, line, typical, max_gap))
                 or (
                     line.x - left > typical * 0.65
                     and line.x - previous.x > typical * 0.55

@@ -87,6 +87,52 @@ class ConvertedReadingTests(unittest.TestCase):
         self.assertEqual(len(book.chapters), 2)
         self.assertEqual(self.verify_routes(book, 1), ["Note."])
 
+    def test_widely_spaced_pdf_prose_uses_reader_wrapping(self):
+        rows = [
+            "The knight was riding down the long winding road, when suddenly",
+            "he saw an old man standing by the gate and gesturing to the",
+            "strangers on their horses, asking them to wait for him by the",
+            "old bridge.",
+        ]
+        for step in (20, 22, 24, 29):
+            with self.subTest(step=step):
+                path = self.root / f"prose-{step}.pdf"
+                stream = "".join(line(55, 710 - step * i, text) for i, text in enumerate(rows))
+                make_pdf(path, [stream + line(55, 530, "Another paragraph.")])
+                out = path.with_suffix(".epub")
+                book = convert_epub(path, out)
+                self.assertEqual(book.chapters[0].text, " ".join(rows) + "\n\nAnother paragraph.")
+                with ZipFile(out) as archive:
+                    page_xml = ET.fromstring(archive.read("EPUB/chapter-00001.xhtml"))
+                    self.assertFalse(page_xml.findall(".//{*}br"))
+
+    def test_wrapped_russian_dialogue_and_lists(self):
+        from malferma_libro.epub_converter import _reflow
+
+        prose = ("— Ваша светлость, — начал он, — вольна теперь располагать собой,\n"
+                 "как ей заблагорассудится, ибо наглость ваших похитителей уже\n"
+                 "повержена в прах.")
+        other = "— Кто?\n— Я.\n\n1. Один\n2. Два\n\nТихо.\nНочь.\nТемно."
+        text = prose + "\n" + other
+        expected = prose.replace("\n", " ") + "\n" + other
+        self.assertEqual(self.convert("txt", text).chapters[0].text, expected)
+        self.assertEqual(_reflow(text), expected)
+
+    def test_fb2_physical_wrap_keeps_markup_and_verse(self):
+        prose = ("такой яростной отвагой напал на одного из монахов, что, если бы тот сам\n"
+                 "не бросился на землю, он бы, наверное, вышиб его из седла и опасно\n"
+                 "ранил, а не то, пожалуй, и убил.")
+        xml = ('<FictionBook xmlns="http://www.gribuser.ru/xml/fictionbook/2.0">'
+               '<body><section><p>' + prose + ' <strong>Конец</strong></p>'
+               '<poem><stanza><v>Строка</v><v>Другая строка</v></stanza></poem>'
+               '</section></body></FictionBook>')
+        book = self.convert("fb2", xml)
+        self.assertIn(prose.replace("\n", " ") + " Конец", book.chapters[0].text)
+        self.assertRegex(book.chapters[0].text, r"Строка\n+Другая строка")
+        with ZipFile(self.out) as archive:
+            chapter = ET.fromstring(archive.read("EPUB/chapter-00001.xhtml"))
+        self.assertEqual(chapter.find(".//{*}strong").text, "Конец")
+
     def test_pdf_isolated_lines_keep_stanzas(self):
         path = self.root / "stanzas.pdf"
         make_pdf(path, ["".join(line(55, y, text) for y, text in zip(

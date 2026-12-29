@@ -986,14 +986,35 @@ def _unwrap_txt(text):
     """Unwrap confident prose breaks without flattening verse or dialogue."""
     def replace_break(match):
         left = match[1]
-        if (match[2].islower() and left[-1].isalpha() and left.count(" ") >= 6
-                and not left.startswith(("—", "–", "-", "•"))
+        if (match[2].islower() and (left[-1].isalpha() or left.endswith(","))
+                and left.count(" ") >= 6
+                and not left.startswith(("- ", "•", "◦", "▪"))
                 and not re.match(r"(?:\d+[.)]|\[\d+\])\s", left)
                 and not re.fullmatch(NUMBERED_HEADING, left, re.I)):
             return left + " "
         return match[0]
 
     return re.sub(r"(?m)^([^\n]{55,160})\n(?=([^\W\d_]))", replace_break, text)
+
+
+def _unwrap_fb2(chapter):
+    """Replace only physical newlines, preserving every mapped character offset."""
+    text = chapter.text
+    if "\n" not in text:
+        return
+    protected = list(chapter.literary_blocks)
+    protected.extend(span for span in chapter.conversion_styles if span[2] == "code")
+    parts = []
+    pos = 0
+    for start, end, _kind in sorted(protected):
+        if end <= pos:
+            continue
+        if start > pos:
+            parts.append(_unwrap_txt(text[pos:start]))
+        parts.append(text[max(start, pos):end])
+        pos = end
+    parts.append(_unwrap_txt(text[pos:]))
+    chapter.text = "".join(parts)
 
 
 def _reflow(text, words=None, *, preserve_lines=False):
@@ -1006,10 +1027,13 @@ def _reflow(text, words=None, *, preserve_lines=False):
         lines = [line.strip() for line in part.splitlines() if line.strip()]
         if not lines:
             continue
-        if likely_verse(lines, words) or any(
+        if likely_verse(lines, words):
+            result.append("\n".join(lines))
+        elif any(
             re.match(r"^(?:[-•◦▪–—]|\d{1,4}[.)])\s", line) for line in lines
         ):
-            result.append("\n".join(lines))
+            block = "\n".join(lines)
+            result.append(block if preserve_lines else _unwrap_txt(block))
         else:
             result.append(join_lines(lines, words, "\n" if preserve_lines else " "))
     return "\n\n".join(result)
@@ -1902,6 +1926,10 @@ def _native_convert(source, destination, options, token, source_name, *, preview
         if preview is not None and not fixed and book.format != "TXT":
             model = load_book(office_html, cancel=token) if office_html else book
             options = preview(model, options)
+        if book.format == "FB2" and options.reflow:
+            for chapter in book.chapters:
+                check_cancel(token)
+                _unwrap_fb2(chapter)
         if book.format == "TXT":
             _txt_metadata(book)
             if preview is not None:

@@ -1,7 +1,7 @@
-name: Alpha 24 library drag
+name: Alpha 26 compact speed control
 on:
   push:
-    branches: [qa/0.10.0-alpha24-drag]
+    branches: [qa/0.10.0-alpha26-speed]
 permissions:
   contents: read
 jobs:
@@ -54,20 +54,18 @@ jobs:
             xdotool mousemove 1860 1140
             runner=(dbus-run-session --)
           else
-            export LIBRO_X11_DRAG_TEST=1
             runner=(xvfb-run -a --server-args="-screen 0 1920x1200x24" dbus-run-session --)
           fi
           result=0
           tests=(
-            test_gui_ui.ReaderInterfaceTests.test_converter_library_drag_batch
-            test_gui_ui.ReaderInterfaceTests.test_converter_workspace_adapts_and_keeps_source_draft
-            test_gui_ui.ReaderInterfaceTests.test_converter_drop_queue_options_and_metadata
-            test_gui_ui.ReaderInterfaceTests.test_shelf_converter_reuses_editor_without_selecting_a_shelf
-            test_gui_ui.ReaderInterfaceTests.test_converter_preview_keeps_queue_and_opens_local_note
-            test_gui_ui.ReaderInterfaceTests.test_converter_restores_options_only_after_explicit_choice
-            test_gui_ui.ReaderInterfaceTests.test_ui_round_trip_keeps_main_loop_responsive
-            test_gui_ui.ReaderInterfaceTests.test_library_layout_and_continue_card_follow_width_and_sort
-            test_gui_ui.ReaderInterfaceTests.test_library_drop_copies_books_keeps_library_and_distinguishes_fb2_zip
+            test_gui_ui.ReaderInterfaceTests.test_auto_scroll_moves_and_pauses_on_manual_input
+            test_gui_ui.ReaderInterfaceTests.test_auto_scroll_moves_when_last_text_is_visible_but_page_has_room
+            test_gui_ui.ReaderInterfaceTests.test_pdf_auto_scroll_waits_turns_pauses_and_stops
+            test_gui_ui.ReaderInterfaceTests.test_space_toggles_auto_scroll_without_capturing_other_controls
+            test_gui_ui.ReaderInterfaceTests.test_compact_panels_keep_title_and_room_for_seeking
+            test_gui_ui.ReaderInterfaceTests.test_toolbar_stays_within_a_narrow_window
+            test_gui_ui.ReaderInterfaceTests.test_panel_icons_follow_compact_and_tall_sizes
+            test_gui_ui.ReaderInterfaceTests.test_escape_closes_library_and_operation_menus_without_focus
           )
           for test in "${tests[@]}"; do
             timeout 90s "${runner[@]}" /usr/bin/python3 -B packaging/check_gui.py --case "$test" > "$RUNNER_TEMP/case.log" 2>&1 || result=1

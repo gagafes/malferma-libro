@@ -7,7 +7,7 @@ from .live_i18n import localized as _
 
 class AutoScrollMixin:
     def build_auto_scroll(self):
-        from .app import accessible_label, label, margins, translated
+        from .app import accessible_label, translated
 
         self._speed_save_source = 0
         self._auto_scroll_tick = None
@@ -16,27 +16,14 @@ class AutoScrollMixin:
         self._auto_scroll_progress_time = 0
         self._auto_scroll_distance = 0.0
         speed_label = _("Speed, px/s")
-        self.auto_scroll_menu = translated(Gtk.MenuButton, icon_name="pan-up-symbolic",
-                                           direction=Gtk.ArrowType.UP, tooltip_text=speed_label)
-        accessible_label(self.auto_scroll_menu, speed_label)
-        panel = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4), 4)
-        panel.add_css_class("auto-scroll-panel")
-        caption = label(speed_label, "heading", wrap=True)
-        caption.set_justify(Gtk.Justification.CENTER)
-        caption.set_halign(Gtk.Align.CENTER)
-        caption.set_max_width_chars(12)
-        panel.append(caption)
         speed = Gtk.Adjustment(value=self.library.settings["auto_scroll_speed"],
                                lower=8, upper=160, step_increment=1, page_increment=10)
-        self.auto_scroll_scale = Gtk.Scale(
-            orientation=Gtk.Orientation.VERTICAL, inverted=True, adjustment=speed,
-            draw_value=False, round_digits=0, halign=Gtk.Align.CENTER,
-        )
-        self.auto_scroll_scale.set_size_request(-1, 112)
-        for limit in (speed.get_lower(), speed.get_upper()):
-            self.auto_scroll_scale.add_mark(limit, Gtk.PositionType.RIGHT, str(int(limit)))
-        accessible_label(self.auto_scroll_scale, speed_label)
-        panel.append(self.auto_scroll_scale)
+        # Keep the footer width stable while crossing 9/10 or 99/100.
+        self.auto_scroll_value = Gtk.Label(label=str(round(speed.get_value())), width_chars=3)
+        self.auto_scroll_menu = translated(Gtk.MenuButton, child=self.auto_scroll_value,
+                                           direction=Gtk.ArrowType.UP, always_show_arrow=False,
+                                           tooltip_text=speed_label)
+        accessible_label(self.auto_scroll_menu, speed_label)
         self.auto_scroll_speed = Gtk.SpinButton(adjustment=speed, digits=0, numeric=True)
         self.auto_scroll_speed.set_orientation(Gtk.Orientation.VERTICAL)
         self.auto_scroll_speed.set_alignment(0.5)
@@ -44,7 +31,7 @@ class AutoScrollMixin:
         self.auto_scroll_speed.set_max_width_chars(3)
         self.auto_scroll_speed.set_halign(Gtk.Align.CENTER)
         accessible_label(self.auto_scroll_speed, speed_label)
-        panel.append(self.auto_scroll_speed)
+        self.auto_scroll_speed.add_css_class("auto-scroll-number")
         speed.connect("value-changed", self.queue_scroll_speed_save)
         self.auto_scroll_toggle = Gtk.Button(focus_on_click=False)
         self.auto_scroll_toggle.connect("clicked", self.toggle_auto_scroll)
@@ -57,7 +44,7 @@ class AutoScrollMixin:
         self.reader_footer.append(self.auto_scroll_controls)
         # A modal popover would consume the first click on the play button.
         self.auto_scroll_menu.set_popover(Gtk.Popover(
-            child=panel, position=Gtk.PositionType.TOP, halign=Gtk.Align.END,
+            child=self.auto_scroll_speed, position=Gtk.PositionType.TOP, has_arrow=False,
             autohide=False, css_classes=["auto-scroll-popover"],
         ))
         outside = Gtk.GestureClick(button=0, propagation_phase=Gtk.PropagationPhase.CAPTURE)
@@ -84,6 +71,7 @@ class AutoScrollMixin:
         self.auto_scroll_menu.popdown()
 
     def queue_scroll_speed_save(self, adjustment):
+        self.auto_scroll_value.set_text(str(round(adjustment.get_value())))
         if self._speed_save_source:
             GLib.source_remove(self._speed_save_source)
             self._speed_save_source = 0
@@ -112,7 +100,6 @@ class AutoScrollMixin:
         self.auto_scroll_controls.set_visible(available)
         self.auto_scroll_toggle.set_sensitive(available)
         self.auto_scroll_speed.set_sensitive(available)
-        self.auto_scroll_scale.set_sensitive(available)
         if not self._speed_save_source:
             self.auto_scroll_speed.set_value(self.library.settings["auto_scroll_speed"])
 
