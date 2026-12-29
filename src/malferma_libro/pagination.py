@@ -343,7 +343,7 @@ class PageNumberMixin:
         from .live_i18n import localized as _
 
         title = _("Go to page")
-        popup = self.page_jump_popover = Gtk.Popover()
+        popup = self.page_jump_popover = Gtk.Popover(has_arrow=False)
         menu = translated(Gtk.MenuButton, icon_name="go-jump-symbolic", tooltip_text=title, popover=popup)
         accessible_label(menu, title)
         box = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8), 6)

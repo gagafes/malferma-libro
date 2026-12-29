@@ -96,7 +96,7 @@ class QuoteMixin(RegionMixin):
         q = hit[0] if hit else dict(chapter=chapter, start=start, text=text, color=0)
         if self.quote_pop:
             self.quote_pop.popdown()
-        pop = self.quote_pop = Gtk.Popover()
+        pop = self.quote_pop = Gtk.Popover(has_arrow=False)
         pop.set_parent(view)
         rect = Gdk.Rectangle()
         rect.x, rect.y, rect.width, rect.height = int(x), int(y), 1, 1
@@ -185,7 +185,7 @@ class QuoteMixin(RegionMixin):
         record = sheet[0]
         if self.quote_pop:
             self.quote_pop.popdown()
-        pop = self.quote_pop = Gtk.Popover()
+        pop = self.quote_pop = Gtk.Popover(has_arrow=False)
         pop._pdf_quote_popup = True
         pop.set_parent(self.reader_scroll)
         origin = picture.translate_coordinates(self.reader_scroll, x, y)
@@ -355,7 +355,7 @@ class QuoteMixin(RegionMixin):
             if not current(book, quote):
                 return
             close_popup()
-            pop = active_popup = Gtk.Popover(autohide=True)
+            pop = active_popup = Gtk.Popover(has_arrow=False, autohide=True)
             pop.set_parent(anchor)
             stack = Gtk.Stack(hhomogeneous=False, vhomogeneous=False)
             menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)

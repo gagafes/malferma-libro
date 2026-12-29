@@ -62,7 +62,7 @@ class TaskMixin:
         content.append(scroll)
         # Automatic progress has no pointer grab after the editor closes.
         # Like the speed panel, it must work without a Wayland input serial.
-        self.operation_popover = Gtk.Popover(child=content, autohide=False)
+        self.operation_popover = Gtk.Popover(has_arrow=False, child=content, autohide=False)
         outside = Gtk.GestureClick(button=0, propagation_phase=Gtk.PropagationPhase.CAPTURE)
         outside.connect("pressed", self.dismiss_operations_outside)
         self.add_controller(outside)

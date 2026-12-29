@@ -38,6 +38,7 @@ class ConversionBatch:
     warnings: list = field(default_factory=list)
     reports: list = field(default_factory=list)
     failed_sources: list = field(default_factory=list)
+    exported: list = field(default_factory=list)
 
     def with_previous(self, previous):
         """Keep successful copies for a single export, replacing old errors."""
@@ -48,6 +49,7 @@ class ConversionBatch:
             warnings=previous.warnings + self.warnings,
             reports=previous.reports + self.reports,
             failed_sources=self.failed_sources,
+            exported=previous.exported + self.exported,
         )
 
 
@@ -132,15 +134,18 @@ def source_options(source, options, *, single):
     return local
 
 
-def convert_into_library(library, sources, options=None, *, cancel=None, completed=()):
-    """Import only fully validated EPUBs; continue after individual failures."""
+def convert_into_library(library, sources, options=None, *, cancel=None, completed=(), folder=None):
+    """Publish verified EPUBs to the library or directly to a folder; continue after individual failures."""
     token = cancel or OperationToken()
     options = options or ConversionOptions()
     sources = list(sources)
     result = ConversionBatch([], [])
     if not sources:
         return result
-    journal = QueueJournal(library, sources, options, completed)
+    next_number = {}
+    if folder is not None:
+        folder = Path(folder).absolute()
+    journal = QueueJournal(library, sources, options, completed, folder=folder)
     token.progress(0, len(sources))
     for index, source in enumerate(sources):
         check_cancel(token)
@@ -160,16 +165,26 @@ def convert_into_library(library, sources, options=None, *, cancel=None, complet
                     interface_language=library.settings.get("interface_language", "en"),
                 )
                 check_cancel(token)
-                previous = library.find(summary["sha256"])
-                already_present = (
-                    previous is not None and Path(previous["path"]).is_file()
-                )
-                journal.before_import(index, summary["sha256"])
-                record = library.import_verified_epub(dest, summary, cancel=token)
-                journal.completed[record["id"]] = None
-                result.imported.append(record)
+                if folder is not None:
+                    title = summary.get("title") or source.title or source.path.stem
+                    path = _save_unique(dest, title, folder, token, next_number)
+                    result.exported.append(path)
+                    key = str(path)
+                    journal.exported(index)
+                else:
+                    previous = library.find(summary["sha256"])
+                    already_present = (
+                        previous is not None and Path(previous["path"]).is_file()
+                    )
+                    journal.before_import(index, summary["sha256"])
+                    record = library.import_verified_epub(dest, summary, cancel=token)
+                    journal.completed[record["id"]] = None
+                    result.imported.append(record)
+                    key = record["id"]
+                    if already_present and record is previous:
+                        result.duplicates += 1
                 if summary.get("quality"):
-                    result.reports.append((record["id"], source.title or source.path.name, summary["quality"]))
+                    result.reports.append((key, source.title or source.path.name, summary["quality"]))
                 warnings = summary.get("warnings", [])
                 if isinstance(warnings, list):
                     for warning in warnings[:10]:
@@ -177,8 +192,6 @@ def convert_into_library(library, sources, options=None, *, cancel=None, complet
                             result.warnings.append(
                                 (source.title or source.path.name, warning[:1024])
                             )
-                if already_present and record is previous:
-                    result.duplicates += 1
         except (TaskCancelled, QueueWriteError):
             raise
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
@@ -226,6 +239,24 @@ def export_epub(source, destination, *, cancel=None):
     return _atomic_output(destination, copy, cancel)
 
 
+def _save_unique(source, title, folder, token, next_number):
+    stem = re.sub(r"[\x00-\x1f/\\:*?\"<>|]", "_", title).strip(" .")
+    stem = stem.encode("utf-8")[:200].decode("utf-8", "ignore") or "book"
+    number = next_number.get(stem, 1)
+    while True:
+        token.check()
+        path = folder / (stem + (f" ({number})" if number > 1 else "") + ".epub")
+        number += 1
+        try:
+            export_epub(source, path, cancel=token)
+        except FileExistsError:
+            if path.exists() or path.is_symlink():
+                continue
+            raise
+        next_number[stem] = number
+        return path
+
+
 def export_batch(records, folder, *, cancel=None):
     """Copy each distinct library EPUB once, with atomic no-replace publication."""
     folder = Path(folder).resolve(strict=True)
@@ -238,23 +269,8 @@ def export_batch(records, folder, *, cancel=None):
     for index, record in enumerate(unique.values(), 1):
         token.check()
         title = record["title"]
-        stem = re.sub(r"[\x00-\x1f/\\:*?\"<>|]", "_", title).strip(" .")
-        stem = stem.encode("utf-8")[:200].decode("utf-8", "ignore") or "book"
-        number = next_number.get(stem, 1)
         try:
-            while True:
-                token.check()
-                path = folder / (stem + (f" ({number})" if number > 1 else "") + ".epub")
-                number += 1
-                try:
-                    export_epub(record["path"], path, cancel=token)
-                except FileExistsError:
-                    if path.exists() or path.is_symlink():
-                        continue
-                    raise
-                next_number[stem] = number
-                saved.append(path)
-                break
+            saved.append(_save_unique(record["path"], title, folder, token, next_number))
         except (OSError, ValueError, RuntimeError) as error:
             failures.append((title, str(error)))
         token.progress(index, len(unique))

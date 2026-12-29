@@ -159,7 +159,7 @@ class ConverterMixin:
         prompt.present()
 
     def _open_conversion_queue(self, book_id, saved=None):
-        from .app import accessible_label, button, label, margins, translated_dropdown
+        from .app import accessible_label, button, label, margins, translated, translated_dropdown
 
         window, box = dialog(self, _("Convert to EPUB"), "converter")
         self._converter_window = window
@@ -186,13 +186,6 @@ class ConverterMixin:
         content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, vexpand=True, margin_bottom=4, margin_start=2, margin_end=2)
         outer.set_child(content)
 
-        intro = label(
-            _("Converted EPUBs are added to My books. Originals are kept."),
-            "dim-label",
-            True,
-        )
-        intro.set_justify(Gtk.Justification.CENTER)
-        intro.set_halign(Gtk.Align.CENTER)
         queue = ConversionQueue()
         store = Gio.ListStore(item_type=_SourceRow)
 
@@ -291,7 +284,37 @@ class ConverterMixin:
             breakpoint.add_setter(workspace, "orientation", Gtk.Orientation.VERTICAL)
             breakpoint.add_setter(workspace, "homogeneous", False)
         box.append(workspace)
-        box.append(intro)
+        destination = Gtk.Box(spacing=8)
+        library_choice = translated(Gtk.CheckButton, label=_("Add to My Books"), active=True)
+        library_choice.set_tooltip_text(_("Converted EPUBs are added to My books. Originals are kept."))
+        export_choice = translated(Gtk.CheckButton, label=_("Export"), group=library_choice)
+        destination.append(library_choice)
+        destination.append(export_choice)
+        folder = saved.folder if saved else None
+        folder_button = Gtk.Button(hexpand=True)
+        folder_box = Gtk.Box(spacing=6)
+        folder_box.append(Gtk.Image(icon_name="folder-open-symbolic"))
+        folder_label = Gtk.Label(ellipsize=Pango.EllipsizeMode.MIDDLE, xalign=0, hexpand=True)
+        folder_box.append(folder_label)
+        folder_button.set_child(folder_box)
+        accessible_label(folder_button, _("Choose a local folder."))
+        destination.append(folder_button)
+        box.append(destination)
+
+        def set_folder(path):
+            nonlocal folder
+            folder = path
+            caption = str(path) if path else _("Choose a local folder.")
+            folder_label.set_text(caption)
+            folder_button.set_tooltip_text(caption)
+
+        def choose_folder(*_args):
+            self._choose_export_folder(window, _("Export"), set_folder)
+
+        set_folder(folder)
+        export_choice.set_active(folder is not None)
+        export_choice.bind_property("active", folder_button, "visible", GObject.BindingFlags.SYNC_CREATE)
+        folder_button.connect("clicked", choose_folder)
 
         def selected_sources():
             return queue.sources()
@@ -309,7 +332,7 @@ class ConverterMixin:
             clear.set_visible(bool(number))
             footer.set_visible(bool(number))
             separator.set_visible(bool(number))
-            intro.set_visible(not number)
+            destination.set_visible(bool(number))
             empty.set_visible(not number)
             workspace.set_visible(bool(number))
             listing.set_visible(bool(number))
@@ -663,6 +686,16 @@ class ConverterMixin:
             chosen = selected_sources()
             opts = read_options(chosen) if chosen else None
             if opts is not None:
+                if export_choice.get_active():
+                    if folder is None:
+                        def selected(path):
+                            set_folder(path)
+                            launch()
+                        self._choose_export_folder(window, _("Export"), selected)
+                        return
+                    window.close()
+                    self.start_epub_conversion(chosen, opts, folder=folder)
+                    return
                 window.close()
                 if saved and saved.completed:
                     from .converter_batch import ConversionBatch
@@ -857,7 +890,7 @@ class ConverterMixin:
         chooser.connect("response", selected)
         chooser.show()
 
-    def start_epub_conversion(self, sources, options, *, previous=None):
+    def start_epub_conversion(self, sources, options, *, previous=None, folder=None):
         existing = getattr(self, "_converter_job", None)
         if existing is not None and not existing.done():
             self.set_status(_("Conversion is already running."))
@@ -872,16 +905,19 @@ class ConverterMixin:
         def done(result):
             if previous is not None:
                 result = result.with_previous(previous)
-            self.refresh_library()
-            summary = _("Converted books: {count}").format(
-                count=len(result.imported) - result.duplicates
-            )
+            if folder is None:
+                self.refresh_library()
+                summary = _("Converted books: {count}").format(
+                    count=len(result.imported) - result.duplicates
+                )
+            else:
+                summary = _("EPUB files saved: {count}").format(count=len(result.exported))
             if result.duplicates:
                 summary += " · " + _("Already in library: {count}").format(
                     count=result.duplicates
                 )
             self.set_status(summary)
-            if result.imported or result.failures or result.warnings:
+            if result.imported or result.exported or result.failures or result.warnings:
                 from .app import button, label
 
                 window, box = dialog(self, _("Conversion results"), "editor")
@@ -904,6 +940,15 @@ class ConverterMixin:
                 for key, name, data in result.reports:
                     if detail := report_text(data):
                         reports.setdefault(key, []).append((name, detail))
+                for path in result.exported:
+                    description = label(str(path), wrap=True)
+                    description.set_selectable(True)
+                    description.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+                    rows.append(description)
+                    for _name, detail in reports.get(str(path), ()):
+                        info = label(detail, wrap=True)
+                        info.set_selectable(True)
+                        rows.append(info)
                 # Different inputs may resolve to the same library copy.
                 for record in {book["id"]: book for book in result.imported}.values():
                     row = Gtk.Box(spacing=8)
@@ -935,7 +980,7 @@ class ConverterMixin:
                         if len(sources) > 1 and options is not None:
                             local = replace(options, title="", author="", cover_path="")
                         window.close()
-                        self.start_epub_conversion(result.failed_sources, local, previous=result)
+                        self.start_epub_conversion(result.failed_sources, local, previous=result, folder=folder)
                     box.append(button(_("Retry failed books"), retry))
                 if result.imported:
                     box.append(button(_("Export all EPUBs…"),
@@ -947,14 +992,14 @@ class ConverterMixin:
 
         future = self.run_task(
             lambda: convert_into_library(
-                self.library, sources, options, cancel=token,
+                self.library, sources, options, cancel=token, folder=folder,
                 completed=[r["id"] for r in previous.imported] if previous else (),
             ),
             done,
             title,
             token=token,
-            on_stale=self.refresh_library,
-            on_cancel=self.refresh_library,
+            on_stale=self.refresh_library if folder is None else None,
+            on_cancel=self.refresh_library if folder is None else None,
             executor=self._converter_executor,
         )
         self._converter_job = future
@@ -1025,17 +1070,35 @@ class ConverterMixin:
         chooser.connect("response", selected)
         chooser.show()
 
-    def choose_batch_export(self, parent, records, control, any_failed):
+    def _choose_export_folder(self, parent, title, callback):
         from .app import translated
-        from .converter_batch import export_batch
 
         if self._closing or self._native_chooser is not None:
             return
-        title = _("Export all EPUBs…")
         chooser = translated(Gtk.FileChooserNative, title=title, transient_for=parent,
                              modal=True, action=Gtk.FileChooserAction.SELECT_FOLDER,
                              accept_label=_("Export"), cancel_label=_("Cancel"))
         self._native_chooser = chooser
+
+        def selected(widget, response):
+            file = widget.get_file() if response == Gtk.ResponseType.ACCEPT else None
+            self._native_chooser = None
+            widget.destroy()
+            if file is None or self._closing or not parent.get_visible():
+                return
+            folder = file.get_path()
+            if not folder:
+                self.show_error(title, ValueError(_("Choose a local folder.")))
+                return
+            callback(Path(folder))
+
+        chooser.connect("response", selected)
+        chooser.show()
+
+    def choose_batch_export(self, parent, records, control, any_failed):
+        from .converter_batch import export_batch
+
+        title = _("Export all EPUBs…")
 
         def done(result):
             control.set_sensitive(True)
@@ -1045,16 +1108,7 @@ class ConverterMixin:
             if failures:
                 self.show_error(message, ValueError("\n".join(f"{name} — {error}" for name, error in failures)))
 
-        def selected(widget, response):
-            file = widget.get_file() if response == Gtk.ResponseType.ACCEPT else None
-            self._native_chooser = None
-            widget.destroy()
-            if file is None or self._closing:
-                return
-            folder = file.get_path()
-            if not folder:
-                self.show_error(title, ValueError(_("Choose a local folder.")))
-                return
+        def export(folder):
             control.set_sensitive(False)
             if not any_failed:
                 parent.close()
@@ -1063,5 +1117,4 @@ class ConverterMixin:
                           on_cancel=lambda: control.set_sensitive(True),
                           on_error=lambda _error: control.set_sensitive(True))
 
-        chooser.connect("response", selected)
-        chooser.show()
+        self._choose_export_folder(parent, title, export)

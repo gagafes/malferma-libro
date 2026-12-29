@@ -56,7 +56,7 @@ def _show_overflow_hint(label, _x, _y, _keyboard, tooltip):
     return True
 
 
-def action_menu(owner, items, *, arrow=True):
+def action_menu(owner, items):
     """Align application actions and keep the last action reachable on short screens."""
     child = items.get_first_child()
     while child:
@@ -74,7 +74,7 @@ def action_menu(owner, items, *, arrow=True):
         child = child.get_next_sibling()
     scroll = Gtk.ScrolledWindow(child=items, propagate_natural_height=True,
                                 propagate_natural_width=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
-    popover = Gtk.Popover(child=scroll, has_arrow=arrow)
+    popover = Gtk.Popover(has_arrow=False, child=scroll)
     popover.add_css_class("libro-actions")
 
     def fit(*_args):

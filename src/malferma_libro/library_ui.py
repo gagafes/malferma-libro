@@ -82,7 +82,7 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         filter_icon = Gio.ThemedIcon.new_from_names(["view-filter-symbolic", "view-sort-ascending-symbolic"])
         self.library_controls = translated(Gtk.MenuButton, child=Gtk.Image.new_from_gicon(filter_icon),
                                            tooltip_text=_("Library filter"))
-        self.library_controls.set_popover(Gtk.Popover(child=controls))
+        self.library_controls.set_popover(Gtk.Popover(has_arrow=False, child=controls))
         accessible_label(self.library_controls, _("Library filter"))
 
         self.continue_button = Gtk.Button()

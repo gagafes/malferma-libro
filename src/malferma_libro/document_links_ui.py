@@ -234,7 +234,7 @@ class DocumentLinksMixin:
         document = self.page_document
         token = OperationToken()
         title = _("Page {page} of {pages}").format(page=link.page+1, pages=document.page_count)
-        pop = Gtk.Popover()
+        pop = Gtk.Popover(has_arrow=False)
         pop.set_parent(self.reader_scroll)
         rect = Gdk.Rectangle()
         rect.x, rect.y, rect.width, rect.height = round(x), round(y), 1, 1

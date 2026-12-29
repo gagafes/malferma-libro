@@ -492,7 +492,7 @@ Bei Textbüchern lassen sich Seitenränder, maximale Textbreite und Silbentrennu
 
 Bei PDF, DjVu und CBZ wählt der gemeinsame Schieberegler eine Seitenansicht. Im Menü **Buchseite** können Sie die Ansicht an die Breite anpassen, die ganze Seite einpassen und um 90° drehen. Die Schaltfläche in der oberen Leiste dreht das Dokument um 90°. In den Einstellungen für Seitendrehung lassen sich die Drehrichtung der Schaltfläche und der aktuelle Winkel einstellen. Die Seitenanpassung und Drehung werden pro Buch gespeichert. Einzelne Bedienelemente lassen sich in den Einstellungen ausblenden.
 
-Bei PDF, DjVu und CBZ ist fortlaufendes Scrollen im Einzelseitenmodus mit angepasster Breite standardmäßig aktiv. Halten Sie ↑ oder ↓ gedrückt, um fließend über Seitengrenzen hinweg zu scrollen. Die Einstellung finden Sie unter **Seitenlayout**. Die Seitenzahl steht in der unteren Leiste. Die Wahl wird pro Buch gespeichert und bei Doppelseiten oder ganzen Seiten ausgesetzt. Automatisches Scrollen funktioniert bei allen drei Formaten im Einzelseitenmodus. Beim Wechsel zur Doppelseite stoppt es und die Schaltfläche in der unteren Leiste wird ausgeblendet.
+Bei PDF, DjVu und CBZ ist fortlaufendes Scrollen im Einzelseitenmodus mit angepasster Breite standardmäßig aktiv. Halten Sie ↑ oder ↓ gedrückt, um fließend über Seitengrenzen hinweg zu scrollen. Die Einstellung finden Sie unter **Seitenlayout**. Die Seitenzahl steht in der unteren Leiste. Die Wahl wird pro Buch gespeichert und bei Doppelseiten oder ganzen Seiten ausgesetzt. Automatisches Scrollen ist auch bei Doppelseiten verfügbar. Sind beide Seiten vollständig sichtbar, bleibt doppelt so viel Zeit wie für eine Seite.
 
 Bei PDF, DjVu und CBZ startet oder pausiert die **Leertaste** im Lesebereich oder **F8** das automatische Scrollen. Ändern Sie die Geschwindigkeit in der unteren Leiste. Am Ende folgt die nächste Seite. Passt die Seite vollständig ins Fenster, ergibt sich die Wartezeit in Sekunden aus der Höhe des Lesebereichs in Pixeln geteilt durch die Geschwindigkeit. Beim manuellen Blättern bleibt der automatische Bildlauf aktiv. Das Mausrad blättert am unteren Rand weiter oder am oberen Rand zum Ende der vorherigen Seite zurück.
 
@@ -609,7 +609,7 @@ Strg-Taste, Shift der Umschalttaste.
 | F11 | Vollbildmodus ein- oder ausschalten |
 | F10 | Ausgeblendete obere Leiste zeigen und ihre Schaltflächen fokussieren |
 | Escape | Menü schließen, Geste abbrechen oder Vollbildmodus verlassen |
-| Leertaste / F8 | Automatisches Scrollen im Einzelseitenmodus für Text, PDF, DjVu und CBZ starten oder pausieren |
+| Leertaste / F8 | Automatisches Scrollen bei Einzel- und Doppelseiten für Text, PDF, DjVu und CBZ starten oder pausieren |
 | Umschalt+Leertaste | Vorlesen / pausieren / fortsetzen bei Fokus im Lesebereich |
 | Ctrl+Shift+S | Vorlesen beenden |
 | F1 | Dieses Handbuch öffnen |
@@ -845,7 +845,7 @@ Die Einstellung „Buchschrift“ zeigt installierte Schriftfamilien mit Suchfun
 
 ## Automatischer Bildlauf
 
-Die Taste für den automatischen Bildlauf in der unteren Leiste startet oder stoppt den Bildlauf sofort. Klicken Sie auf die Zahl daneben. Verwenden Sie + und − oder geben Sie einen Wert ein. Die Geschwindigkeit lässt sich von 8 bis 160 Pixel pro Sekunde einstellen und wird gespeichert. Im Einzelseitenmodus können Sie auch die Leertaste im Lesebereich oder F8 drücken. Für MOBI ohne DRM ist libmobi-tools erforderlich.
+Die Taste für den automatischen Bildlauf in der unteren Leiste startet oder stoppt den Bildlauf sofort. Klicken Sie auf die Zahl daneben. Verwenden Sie + und − oder geben Sie einen Wert ein. Die Geschwindigkeit lässt sich von 8 bis 160 Pixel pro Sekunde einstellen und wird gespeichert. In beiden Ansichten können Sie auch die Leertaste im Lesebereich oder F8 drücken. Für MOBI ohne DRM ist libmobi-tools erforderlich.
 
 ## Lesewerkzeuge in Version 0.8
 

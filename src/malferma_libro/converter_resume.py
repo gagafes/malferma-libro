@@ -26,6 +26,7 @@ class SavedQueue:
     sources: list
     options: ConversionOptions
     completed: tuple = ()
+    folder: Path | None = None
 
 
 def _path(library):
@@ -42,7 +43,8 @@ def clear_saved_queue(library):
 
 
 class QueueJournal:
-    def __init__(self, library, sources, options, completed=()):
+    def __init__(self, library, sources, options, completed=(), *, folder=None):
+        self.folder = os.path.abspath(folder) if folder is not None else None
         self.completed = dict.fromkeys(completed)
         self.path = _path(library)
         self.options = asdict(options)
@@ -61,12 +63,16 @@ class QueueJournal:
         # inside import, the library itself tells us whether it committed.
         self._save(self.failed + self.rows[index:], digest)
 
+    def exported(self, index):
+        self._save(self.failed + self.rows[index + 1:], None)
+
     def failure(self, index):
         self.failed.append(self.rows[index])
 
     def _save(self, rows, digest):
         data = {
             "version": 1,
+            "folder": self.folder,
             "completed": list(self.completed),
             "sources": rows,
             "options": self.options,
@@ -134,6 +140,11 @@ def _parse(data, library):
         isinstance(key, str) and re.fullmatch("[0-9a-f]{64}", key) for key in completed
     ):
         raise ValueError
+    folder = data.get("folder")
+    if folder is not None:
+        if not _string(folder) or not Path(folder).is_absolute() or data["importing"] is not None:
+            raise ValueError
+        folder = Path(folder)
     if data["importing"] is not None:
         index, digest = data["importing"]
         if (
@@ -146,7 +157,7 @@ def _parse(data, library):
         if record and record["format"] == "EPUB" and Path(record["path"]).is_file():
             sources.pop(index)
             completed.append(digest)
-    return SavedQueue(sources, options, tuple(dict.fromkeys(completed)))
+    return SavedQueue(sources, options, tuple(dict.fromkeys(completed)), folder)
 
 
 def load_saved_queue(library):

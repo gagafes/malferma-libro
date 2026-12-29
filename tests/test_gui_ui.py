@@ -1468,6 +1468,42 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(self.library.books, before)
         editor.close()
 
+    def test_direct_export_dialog(self):
+        from malferma_libro.i18n import _
+
+        w, Gtk = self.window, self.Gtk
+        w.show_epub_converter()
+        editor = w._converter_window
+        editor.set_default_size(420, 460)
+        text = self.root / "Export.txt"
+        text.write_text("A book for export.")
+        self.assertTrue(self.drop_files(editor.file_drop_target, text))
+        self.pump()
+        export = next(v for v in descendants(editor) if isinstance(v, Gtk.CheckButton)
+                      and v.get_label() == _("Export"))
+        convert = next(v for v in descendants(editor) if isinstance(v, Gtk.Button)
+                       and _("Convert") in (v.get_label(), v.get_tooltip_text()))
+        self.assertFalse(export.get_active())
+        export.set_active(True)
+        self.pump()
+        with patch.object(w, "_choose_export_folder") as chooser:
+            convert.emit("clicked")
+            chooser.assert_called_once()
+            self.assertTrue(editor.get_visible())
+            self.assertFalse(list(self.root.glob("*.epub")))
+            chooser.call_args.args[-1](self.root)
+        self.wait_for(lambda: bool(list(self.root.glob("*.epub"))), "Missing exported file", duration=15)
+        self.pump(.5)
+        self.assertEqual(self.library.books, [])
+        self.assertEqual(len(list(self.root.glob("*.epub"))), 1)
+
+    def test_popovers_have_no_pointer(self):
+        w = self.window
+        for popup in (w.main_menu_button.get_popover(), w.operation_popover,
+                      w.library_controls.get_popover(), w.search_popover,
+                      w.reader_tools_popover, w.accessibility_popover, w.page_jump_popover):
+            self.assertFalse(popup.get_has_arrow())
+
     def test_converter_restores_options_only_after_explicit_choice(self):
         from malferma_libro.converter_batch import ConversionSource
         from malferma_libro.converter_resume import QueueJournal, load_saved_queue

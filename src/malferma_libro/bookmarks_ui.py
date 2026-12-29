@@ -95,7 +95,7 @@ class BookmarkMixin:
         # Imports are lazy because app.ReaderWindow inherits this mixin.
         from .app import accessible_label, button, label, margins
 
-        popover = Gtk.Popover()
+        popover = Gtk.Popover(has_arrow=False)
         box = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8))
         box.append(button(_("＋ Bookmark"), self.add_bookmark))
         from .shelf_ui import action

@@ -37,6 +37,44 @@ class ConversionRecoveryTests(unittest.TestCase):
         self.library = Library(self.library.root)
         return load_saved_queue(self.library)
 
+    def test_folder_export_preserves_originals_and_existing_names(self):
+        from malferma_libro.books import load_book
+
+        existing = self.root / "Книга 0.epub"
+        existing.write_bytes(b"untouched")
+        with patch.object(self.library, "import_verified_epub", side_effect=AssertionError):
+            result = convert_into_library(self.library, self.sources[:1] * 2, folder=self.root)
+        self.assertEqual(result.failures, [])
+        self.assertEqual(self.library.books, [])
+        self.assertEqual(existing.read_bytes(), b"untouched")
+        self.assertEqual([p.name for p in result.exported], ["Книга 0 (2).epub", "Книга 0 (3).epub"])
+        self.assertIn("Unique content 0", load_book(result.exported[0]).chapters[0].text)
+        self.assertEqual(self.sources[0].path.read_text(), "Unique content 0.")
+        self.assertFalse(self.path.exists())
+
+    def test_folder_resume_does_not_import_or_repeat(self):
+        token = OperationToken()
+        token.add_progress_callback(lambda done, total: token.cancel() if done >= 1 else None)
+        with self.assertRaises(TaskCancelled):
+            convert_into_library(self.library, self.sources, folder=self.root, cancel=token)
+        saved = self.restart()
+        self.assertEqual(saved.folder, self.root)
+        self.assertEqual(saved.sources, self.sources[1:])
+        result = convert_into_library(self.library, saved.sources, saved.options, folder=saved.folder)
+        self.assertEqual(result.failures, [])
+        self.assertEqual(len(list(self.root.glob("*.epub"))), 3)
+        self.assertEqual(self.library.books, [])
+
+    def test_missing_folder_never_falls_back_to_import(self):
+        folder = self.root / "missing"
+        result = convert_into_library(self.library, self.sources[:1], folder=folder)
+        self.assertEqual(result.failed_sources, self.sources[:1])
+        self.assertFalse(result.exported)
+        folder.mkdir()
+        retry = convert_into_library(self.library, result.failed_sources, folder=folder)
+        self.assertEqual(len(retry.with_previous(result).exported), 1)
+        self.assertEqual(self.library.books, [])
+
     def test_cancel_reopen_and_resume_only_unfinished_books(self):
         token = OperationToken()
         token.add_progress_callback(

@@ -520,7 +520,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.section_controls.append(self.library_controls)
         self.section_controls.append(self.reader_navigation)
         self.section_controls.append(self.catalog_navigation)
-        self.search_popover = Gtk.Popover(child=margins(self.search_stack, 12))
+        self.search_popover = Gtk.Popover(has_arrow=False, child=margins(self.search_stack, 12))
         self.search_popover.set_size_request(300, -1)
         self.search_popover.connect("map", self.focus_catalog_search)
         self.search_button = translated(Gtk.MenuButton, icon_name="edit-find-symbolic", tooltip_text=_("Search"))
@@ -596,6 +596,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             )),
         ))
         self.main_menu_button = menu_button = translated(Gtk.MenuButton, icon_name="open-menu-symbolic", menu_model=menu, tooltip_text=_("Main menu"))
+        menu_button.get_popover().set_has_arrow(False)
         accessible_label(menu_button, _("Main menu"))
         self.utility_controls.append(menu_button)
         self.header_buttons = (
@@ -1427,7 +1428,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         searchbox.append(self.document_text_expander)
         self.document_text_expander.connect("notify::expanded", lambda expander, _prop:
             self.book_search_scroll.set_max_content_height(160 if expander.get_expanded() else 300))
-        self.reader_tools_popover = Gtk.Popover(child=margins(tools, 6))
+        self.reader_tools_popover = Gtk.Popover(has_arrow=False, child=margins(tools, 6))
         self.reader_tools_popover.set_size_request(300, -1)
         self.reader_tools_button = translated(Gtk.MenuButton, icon_name="document-page-setup-symbolic", tooltip_text=_("Book page"))
         accessible_label(self.reader_tools_button, _("Book page"))
@@ -1560,7 +1561,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             menu.append(item)
         self.document_area_selection.add_css_class("flat")
         menu.append(self.document_area_selection)
-        self.reading_context_popover = action_menu(self, margins(menu, 4), arrow=False)
+        self.reading_context_popover = action_menu(self, margins(menu, 4))
         self.document_area_selection.connect("clicked", lambda *_args: self.reading_context_popover.popdown())
         self.reading_context_popover.set_parent(self.reader_scroll)
         # Delay the right-click menu until release: TextView's native popup on

@@ -52,7 +52,7 @@ class ReaderPreferencesMixin:
         continuous_row.append(title)
         continuous_row.append(self.continuous_switch)
         options.append(continuous_row)
-        menu.set_popover(Gtk.Popover(child=margins(options, 8)))
+        menu.set_popover(Gtk.Popover(has_arrow=False, child=margins(options, 8)))
         return menu
 
     def choose_toolbar_page_layout(self, option, index, menu):

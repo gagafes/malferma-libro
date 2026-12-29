@@ -417,7 +417,7 @@ For reflowable books, set margins, maximum text width and hyphenation separately
 
 For PDF, DjVu and CBZ, the shared slider selects a spread. The **Book page** menu offers width and whole-page fitting and 90° rotation. The top-bar rotation button turns the document by 90°. Page rotation preferences set the button direction and the current document angle. Fit and rotation are saved for each book. You can hide individual controls in the panel settings.
 
-PDF, DjVu and CBZ use continuous scrolling by default in single-page **Fit width** mode. Hold ↑ or ↓ to scroll smoothly across pages. Change this setting in **Page layout**. The bottom bar shows the page number. The choice is saved per book and suspended in spreads or whole-page mode. Auto-scroll works in all three formats in single-page mode. Switching to a spread stops it and hides the footer button.
+PDF, DjVu and CBZ use continuous scrolling by default in single-page **Fit width** mode. Hold ↑ or ↓ to scroll smoothly across pages. Change this setting in **Page layout**. The bottom bar shows the page number. The choice is saved per book and suspended in spreads or whole-page mode. Auto-scroll also works in a spread. When both pages fit, the reader allows twice as much time as for one page.
 
 In PDF, DjVu and CBZ, press **Space** in the reading area or **F8** to start or pause auto-scroll. Adjust speed in the footer. Scrolling continues on the next page. When the page fits, the delay in seconds is the viewport height in pixels divided by the speed. Auto-scroll stays on when you use the wheel or turn a page manually. Scroll down at the bottom to turn forward or up at the top to return to the bottom of the previous page.
 
@@ -524,7 +524,7 @@ a book open.
 | F11 | Enter or leave fullscreen mode |
 | F10 | Reveal the hidden top bar and focus its buttons |
 | Escape | Close a menu, cancel a gesture or leave fullscreen |
-| Space / F8 | Start or pause auto-scroll in single-page mode, including PDF, DjVu and CBZ |
+| Space / F8 | Start or pause auto-scroll in single-page and spread modes, including PDF, DjVu and CBZ |
 | Shift+Space | Narrate / pause / resume with focus in the reading area |
 | Ctrl+Shift+S | Stop narration |
 | F1 | Open this guide |
@@ -733,7 +733,7 @@ Book font preferences list the installed font families and support search. Add f
 
 ## Auto-scroll
 
-Click the auto-scroll button in the bottom bar to start or stop scrolling. Click the number next to it. Use + and − or enter a value from 8 to 160 pixels per second. You can adjust the speed while stopped or scrolling, and the reader remembers it. In single-page mode, Space in the reading area and F8 also toggle auto-scroll. DRM-free MOBI requires libmobi-tools.
+Click the auto-scroll button in the bottom bar to start or stop scrolling. Click the number next to it. Use + and − or enter a value from 8 to 160 pixels per second. You can adjust the speed while stopped or scrolling, and the reader remembers it. In both layouts, Space in the reading area and F8 also toggle auto-scroll. DRM-free MOBI requires libmobi-tools.
 
 ## Reading tools in 0.8
 
