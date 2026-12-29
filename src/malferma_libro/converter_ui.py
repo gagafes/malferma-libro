@@ -117,7 +117,9 @@ class ConverterMixin:
         window.add_css_class("epub-converter")
         window.set_child(None)
         layout = Adw.BreakpointBin(child=box, width_request=300, height_request=290)
-        compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 470sp"))
+        stacked = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 820px or max-width: 820sp"))
+        layout.add_breakpoint(stacked)
+        compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 470px or max-width: 470sp"))
         layout.add_breakpoint(compact)
         window.set_child(layout)
         box.set_spacing(12)
@@ -227,14 +229,21 @@ class ConverterMixin:
         empty.append(welcome)
         accessible_label(empty, _("The queue is empty. Add books or files."))
         box.append(empty)
-        box.append(listing)
-        box.append(outer)
+        workspace = Gtk.Box(spacing=12, homogeneous=True, vexpand=True)
+        workspace.append(listing)
+        workspace.append(outer)
+        for breakpoint in (stacked, compact):
+            breakpoint.add_setter(workspace, "orientation", Gtk.Orientation.VERTICAL)
+            breakpoint.add_setter(workspace, "homogeneous", False)
+        box.append(workspace)
         box.append(intro)
 
         def selected_sources():
             return queue.sources()
 
         metadata_key = None
+        # A draft lives only while its source remains in this editor.
+        drafts = {}
 
         def sync(*_):
             nonlocal metadata_key
@@ -247,17 +256,19 @@ class ConverterMixin:
             separator.set_visible(bool(number))
             intro.set_visible(not number)
             empty.set_visible(not number)
+            workspace.set_visible(bool(number))
             listing.set_visible(bool(number))
             listing.set_min_content_height(62 if number == 1 else 88)
             listing.set_max_content_height(88 if number == 1 else 185)
             expander.set_visible(number == 1)
             key = source_key(chosen[0].path) if number == 1 else None
             if key != metadata_key:
-                # Metadata overrides belong to exactly one chosen book.
-                # Never carry unsaved overrides over to a different source.
-                for field in (title, author, language):
-                    field.set_text("")
-                set_cover("")
+                if metadata_key is not None and metadata_key in queue:
+                    drafts[metadata_key] = (title.get_text(), author.get_text(), language.get_text(), cover_path)
+                fields = drafts.pop(key, ("", "", "", ""))
+                for field, value in zip((title, author, language), fields[:3]):
+                    field.set_text(value)
+                set_cover(fields[3])
                 metadata_key = key
             fixed = any(
                 source_suffix(source.path) in FIXED_SUFFIXES for source in chosen
@@ -302,6 +313,7 @@ class ConverterMixin:
         def remove_source(item):
             source = item.get_item()
             if source is not None and queue.remove(source.key):
+                drafts.pop(source.key, None)
                 store.remove(item.get_position())
                 sync()
 
@@ -316,6 +328,7 @@ class ConverterMixin:
                 saved = None
                 resume.set_visible(False)
                 start.set_visible(True)
+            drafts.clear()
             queue.clear()
             store.remove_all()
             sync()
@@ -343,6 +356,9 @@ class ConverterMixin:
             widget.set_valign(Gtk.Align.CENTER)
             pair.append(caption)
             pair.append(widget)
+            if not isinstance(widget, Gtk.Switch):
+                compact.add_setter(pair, "orientation", Gtk.Orientation.VERTICAL)
+                compact.add_setter(pair, "spacing", 4)
             parent.append(pair)
             return pair
 
@@ -410,8 +426,8 @@ class ConverterMixin:
         custom_ocr.set_visible(False)
 
         def ocr_changed(*_):
-            custom_ocr.set_visible(ocr_choice.get_selected() == len(ocr_codes))
-            hint.set_visible(ocr_choice.get_selected() != 0)
+            custom_ocr.set_visible(ocr_choice.get_selected() == len(ocr_codes) and mode.get_selected() != 2)
+            hint.set_visible(ocr_choice.get_selected() != 0 and mode.get_selected() != 2)
 
         ocr_choice.connect("notify::selected", ocr_changed)
         hint = label(
@@ -485,6 +501,7 @@ class ConverterMixin:
 
         def mode_changed(*_):
             text_mode = mode.get_selected() != 2
+            ocr_changed()
             for field in (reflow, ocr, ocr_choice):
                 field.set_sensitive(text_mode)
             target_size.set_sensitive(mode.get_selected() != 1)
@@ -519,26 +536,27 @@ class ConverterMixin:
 
         def read_options(chosen):
             width, level = presets[quality.get_selected()]
+            fixed = any(source_suffix(source.path) in FIXED_SUFFIXES for source in chosen)
             try:
                 return ConversionOptions(
                     document_mode=("auto", "text", "images")[
                         min(2, mode.get_selected())
-                    ],
+                    ] if fixed else "auto",
                     image_width=width,
                     jpeg_quality=level,
-                    target_mib=target_size.get_value_as_int() if mode.get_selected() != 1 else 0,
+                    target_mib=target_size.get_value_as_int() if fixed and mode.get_selected() != 1 else 0,
                     ocr_language=(
                         ocr_codes[ocr_choice.get_selected()]
                         if ocr_choice.get_selected() < len(ocr_codes)
                         else ocr.get_text().strip()
                     )
-                    if mode.get_selected() != 2
+                    if fixed and mode.get_selected() != 2
                     else "",
                     reflow=reflow.get_active(),
                     remove_margins=remove_margins.get_active(),
                     include_images=include_images.get_active(),
-                    first_page=first.get_value_as_int(),
-                    last_page=last.get_value_as_int() or None,
+                    first_page=first.get_value_as_int() if fixed else 1,
+                    last_page=(last.get_value_as_int() or None) if fixed else None,
                     title=title.get_text().strip() if len(chosen) == 1 else "",
                     author=author.get_text().strip() if len(chosen) == 1 else "",
                     language=language.get_text().strip() if len(chosen) == 1 else "",

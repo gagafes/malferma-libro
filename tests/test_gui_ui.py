@@ -1270,6 +1270,28 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertTrue(any(isinstance(x, Gtk.Picture) for x in descendants(preview)))
         ref = with_text(preview, "See [7]")
         self.assertIn('href="note-0"', ref.get_label())
+        preview.set_default_size(420, 510)
+        self.pump(.45)
+
+        def tab(name):
+            return next(x for x in descendants(preview) if isinstance(x, Gtk.ToggleButton)
+                        and x.get_label() == name and x.get_mapped())
+
+        original, epub = tab(_("Original")), tab("EPUB")
+        picture = next(x for x in descendants(preview) if isinstance(x, Gtk.Picture))
+        self.assertTrue(epub.get_active() and ref.get_mapped())
+        self.assertFalse(picture.get_mapped())
+        original.set_active(True)
+        self.pump()
+        self.assertTrue(picture.get_mapped())
+        self.assertFalse(ref.get_mapped())
+        epub.set_active(True)
+        self.pump()
+        self.assertTrue(ref.get_mapped())
+        preview.set_default_size(920, 680)
+        self.pump(.45)
+        self.assertTrue(ref.get_mapped() and picture.get_mapped())
+        self.assertFalse(epub.get_mapped())
         ref.emit("activate-link", "note-0")
         self.pump()
         self.assertIsNotNone(with_text(preview, "A note that continues on the following page."))
@@ -1321,6 +1343,47 @@ class ReaderInterfaceTests(unittest.TestCase):
         w._converter_window.response(Gtk.ResponseType.REJECT)
         self.assertIsNone(load_saved_queue(self.library))
         w._converter_window.close()
+
+    def test_converter_workspace_adapts_and_keeps_source_draft(self):
+        from malferma_libro.i18n import _
+
+        w, Gtk = self.window, self.Gtk
+        w.show_epub_converter()
+        editor = w._converter_window
+        editor.set_default_size(960, 620)
+        text = self.root / "Book.txt"
+        text.write_text("A story")
+        self.assertTrue(self.drop_files(editor.file_drop_target, text))
+        self.pump(.45)
+        queue = next(v for v in descendants(editor) if isinstance(v, Gtk.ListView))
+        listing = queue.get_ancestor(Gtk.ScrolledWindow)
+        workspace = listing.get_parent()
+        settings = listing.get_next_sibling()
+        self.assertEqual(workspace.get_orientation(), Gtk.Orientation.HORIZONTAL)
+        self.assertGreater(min(listing.get_width(), settings.get_width()), 300)
+        entry = next(v for v in descendants(editor) if isinstance(v, Gtk.Entry) and v.get_mapped())
+        entry.set_text("Draft")
+        self.assertTrue(self.drop_files(editor.file_drop_target, self.root / "Travel.pdf"))
+        editor.set_default_size(420, 460)
+        self.pump(.5)
+        self.assertEqual(workspace.get_orientation(), Gtk.Orientation.VERTICAL)
+        self.assertGreater(listing.get_height(), 60)
+        self.assertGreater(settings.get_height(), 80)
+        remove = next(v for v in descendants(queue) if isinstance(v, Gtk.Button)
+                      and v.get_tooltip_text() == _("Remove from queue")
+                      and "Travel" in v.get_parent().get_tooltip_text())
+        remove.emit("clicked")
+        self.pump()
+        self.assertEqual(entry.get_text(), "Draft")
+        paths = [self.root / f"Book-{i}.txt" for i in range(400)]
+        self.assertTrue(self.drop_files(editor.file_drop_target, *paths))
+        self.pump()
+        self.assertEqual(queue.get_model().get_n_items(), 401)
+        self.assertFalse(settings.get_mapped())
+        self.assertTrue(any(v.get_mapped() and isinstance(v, Gtk.Button)
+                            and _("Convert") in (v.get_label(), v.get_tooltip_text())
+                            for v in descendants(editor)))
+        editor.close()
 
     def test_converter_drop_queue_options_and_metadata(self):
         from malferma_libro.i18n import _

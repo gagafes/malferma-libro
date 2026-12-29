@@ -15,10 +15,11 @@ class DialogSizeTest(unittest.TestCase):
 
     def test_role_defaults(self):
         for role, size in {"compact": (480, -1), "editor": (560, 520),
-                           "workspace": (720, 640), "preview": (920, 680)}.items():
+                           "converter": (900, 640), "workspace": (720, 640), "preview": (920, 680)}.items():
             self.assertEqual(dialog_size(role), size)
 
     def test_small_monitor_clamps_large_preview(self):
+        self.assertEqual(dialog_size("converter", self.parent(680, 420)), (632, 324))
         self.assertEqual(dialog_size("preview", self.parent(680, 420)), (632, 324))
 
     def test_compact_height_follows_content(self):

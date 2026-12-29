@@ -1,10 +1,10 @@
 """Read-only comparison of original pages and a reopened sample EPUB."""
 
-from gi.repository import Gdk, GLib, Gtk, Pango
+from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
 from .converter_preview import SAMPLE_PAGES, preview_markup, preview_sample
 from .live_i18n import localized as _
-from .shelf_ui import column, dialog, responsive
+from .shelf_ui import column, dialog
 from .tasks import OperationToken
 
 
@@ -21,6 +21,8 @@ def show_preview(owner, parent, source, options):
     name = label(source.title or source.path.name, "heading")
     name.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
     name.set_xalign(0.5)
+    name.set_single_line_mode(True)
+    name.set_tooltip_text(source.title or source.path.name)
     box.append(name)
     bar = Gtk.Box(spacing=6)
     previous = button(
@@ -47,15 +49,30 @@ def show_preview(owner, parent, source, options):
         icon="go-jump-symbolic",
     )
     spinner = Gtk.Spinner()
-    status = label("", wrap=True)
+    status = label("")
+    status.set_ellipsize(Pango.EllipsizeMode.END)
+    status.set_single_line_mode(True)
     status.set_hexpand(True)
     status.set_xalign(0.5)
     for widget in (previous, following, spinner, status, number, jump):
         bar.append(widget)
     box.append(bar)
 
+    # Both samples stay alive across resizes. Switching panes never re-runs
+    # the converter or rebuilds either text view.
+    tabs = Gtk.Box(homogeneous=True, css_classes=["linked"], visible=False)
+    source_tab = Gtk.ToggleButton(label=_("Original"))
+    epub_tab = Gtk.ToggleButton(label="EPUB", active=True)
+    source_tab.set_group(epub_tab)
+    tabs.append(source_tab)
+    tabs.append(epub_tab)
+    box.append(tabs)
     pages = Gtk.Box(spacing=12, homogeneous=True, vexpand=True)
-    box.append(responsive(pages, 600, pages))
+    layout = Adw.BreakpointBin(child=pages, vexpand=True, width_request=270, height_request=110)
+    compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 640px or max-width: 640sp"))
+    compact.add_setter(tabs, "visible", True)
+    layout.add_breakpoint(compact)
+    box.append(layout)
 
     def pane(heading):
         card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -67,10 +84,21 @@ def show_preview(owner, parent, source, options):
         )
         card.append(scroll)
         pages.append(card)
-        return scroll
+        compact.add_setter(header, "visible", False)
+        return card, scroll
 
-    original = pane(_("Original"))
-    converted = pane("EPUB")
+    source_card, original = pane(_("Original"))
+    epub_card, converted = pane("EPUB")
+
+    def fit_panes(*_):
+        narrow = tabs.get_visible()
+        source_card.set_visible(not narrow or not epub_tab.get_active())
+        epub_card.set_visible(not narrow or epub_tab.get_active())
+        if not epub_card.get_visible():
+            note.set_visible(False)
+
+    tabs.connect("notify::visible", fit_panes)
+    epub_tab.connect("toggled", fit_panes)
     note = Gtk.Box(spacing=6, visible=False)
     note_text = label("", wrap=True)
     note_text.set_selectable(True)
@@ -94,7 +122,9 @@ def show_preview(owner, parent, source, options):
     box.append(note)
     warning = label("", "warning", True)
     warning.set_visible(False)
-    box.append(warning)
+    warnings = Gtk.ScrolledWindow(child=warning, visible=False, max_content_height=70,
+                                  propagate_natural_height=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+    box.append(warnings)
     footer = Gtk.Box(spacing=8)
     hint = label(
         _("The sample may differ from the full book. Nothing is added to the library."),
@@ -166,16 +196,18 @@ def show_preview(owner, parent, source, options):
         for scroller, content in ((original, left), (converted, right)):
             scroller.set_child(content)
             scroller.get_vadjustment().set_value(0)
-        messages = result["warnings"]
+        messages = list(result["warnings"])
         if result["truncated"]:
             messages.append(_("Some content is omitted from this preview."))
         warning.set_text("\n".join(messages))
         warning.set_visible(bool(messages))
+        warnings.set_visible(bool(messages))
         ready()
 
     def ready():
         nonlocal active
         active = None
+        status.set_tooltip_text(status.get_text())
         spinner.stop()
         spinner.set_visible(False)
         previous.set_sensitive(current > options.first_page)
@@ -188,6 +220,7 @@ def show_preview(owner, parent, source, options):
         status.set_text(_("EPUB preview"))
         warning.set_text(str(error))
         warning.set_visible(True)
+        warnings.set_visible(True)
         return True
 
     def load(start):
@@ -199,7 +232,9 @@ def show_preview(owner, parent, source, options):
         spinner.set_visible(True)
         spinner.start()
         status.set_text(_("Loading page {page}…").format(page=start))
+        status.set_tooltip_text(status.get_text())
         warning.set_visible(False)
+        warnings.set_visible(False)
         note.set_visible(False)
         original.set_child(None)
         converted.set_child(None)
