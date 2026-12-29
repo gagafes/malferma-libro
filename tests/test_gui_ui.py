@@ -3671,12 +3671,14 @@ class ReaderInterfaceTests(unittest.TestCase):
             window.speech_voice.set_model(self.Gtk.StringList.new(["W" * 160]))
         prefs.set_default_size(640, 660)
         layout = window.speech_voice.get_parent()
-        self.wait_for(lambda: prefs.get_width() > 560 and layout.get_width() > 400,
-                      "Voice row was not allocated after resizing")
+        self.wait_for(lambda: layout.get_orientation() == self.Gtk.Orientation.HORIZONTAL,
+                      "Voice row did not switch to the wide layout")
         # Let the breakpoint transition finish before measuring its children.
         self.pump(.35)
         self.assertEqual(layout.get_orientation(), self.Gtk.Orientation.HORIZONTAL)
-        self.assertLess(window.speech_voice.get_width(), layout.get_width() - 40)
+        self.assertTrue(window.speech_voice.get_mapped())
+        self.assertLess(window.speech_voice.get_width(), layout.get_width() - 40,
+                        (prefs.get_width(), layout.get_width(), layout.get_first_child().get_width()))
         prefs.set_visible(False)
 
     def assert_visible_settings_label(self, labels, description):
