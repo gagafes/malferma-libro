@@ -90,6 +90,8 @@ The header centers the book title and author. The bottom toolbar contains
 the page slider, page counter, reading percentage and narration controls.
 Completion messages appear briefly over the window.
 
+In narrow windows the book title and author appear between navigation and reading controls. Hover over a truncated title to see it in full. When the bottom bar has limited space, the page counter uses the short form “12–13 / 320”. Its full description remains available in the tooltip and to screen readers.
+
 The window uses a thin border and a light shadow. The outer border is hidden
 when maximized or fullscreen. You can still resize the window by dragging
 its edges; high-contrast mode keeps the outline clearly visible.

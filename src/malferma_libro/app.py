@@ -993,8 +993,6 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             action = self.lookup_action(name)
             if action is not None:
                 action.set_enabled(self.book is not None and (page == "reader" or name == "sleep-timer"))
-        self.header_titles.set_visible_child_name(page)
-        self.header_titles.set_visible(page == "library" or not self._compact_header)
         self._place_document_controls(page)
         self.page_layout_button.set_visible(page == "reader"
                                             and "page_layout" not in self.library.settings["hidden_reader_elements"])
@@ -1006,6 +1004,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.reader_navigation.set_visible(page == "reader")
         self.reader_actions.set_visible(page == "reader")
         self.apply_reader_panels(page == "reader")
+        # A stack skips hidden children. Restore visibility before selecting
+        # the title again, and never show a different section's heading.
+        if page != "reader" or self.reader_title.get_visible():
+            self.header_titles.set_visible_child_name(page)
         self.reader_tools_button.set_visible(self.is_paged())
         self.document_area_selection.set_visible(isinstance(self.page_document, PdfDocument))
         self.sync_continuous()
@@ -1488,7 +1490,6 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             navigation.get_parent().remove(navigation)
             target.prepend(navigation)
         page = self.stack.get_visible_child_name()
-        self.header_titles.set_visible(page == "library" or not narrow)
         self._place_document_controls(page)
         self.apply_reader_panel_sizes()
         self.refresh_reader_style()
@@ -1509,8 +1510,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.place_compact_title(page)
 
     def place_compact_title(self, page):
-        show = (self._compact_header and page == "reader"
-                and "title" not in self.library.settings["hidden_reader_elements"])
+        wants_title = "title" not in self.library.settings["hidden_reader_elements"]
+        self.header_titles.set_visible(page == "library" or (
+            not self._compact_header and (page != "reader" or wants_title)))
+        show = self._compact_header and page == "reader" and wants_title
         self.compact_book_title.set_visible(show)
         self.narrow_document_row.set_halign(Gtk.Align.FILL if show else Gtk.Align.CENTER)
 

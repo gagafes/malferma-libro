@@ -678,14 +678,14 @@ class PageNumberMixin:
         width = self.bottom_bars.get_width()
         if width <= 0:
             return
-        compact = width < 720
+        compact = self._compact_header or width < 720
         if self._compact_footer == compact:
             return
         self._compact_footer = compact
         self.reader_footer.set_spacing(5 if compact else 10)
         self.page_position.set_spacing(3 if compact else 6)
-        self.page_number_label.set_width_chars(12 if compact else 22)
-        self.page_number_label.set_max_width_chars(20 if compact else 22)
+        self.page_number_label.set_width_chars(9 if compact else 22)
+        self.page_number_label.set_max_width_chars(18 if compact else 22)
         if self._current_page_span is not None and self._page_seek_source is None:
             self.bind_page_number(self._current_page_span, self.is_paged())
 

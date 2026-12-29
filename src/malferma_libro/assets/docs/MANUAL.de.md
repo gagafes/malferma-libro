@@ -112,6 +112,8 @@ In der Mitte der Titelleiste stehen Buchtitel und Autor. Die untere Leiste
 enthält den Seitenschieber, die Seitenanzeige, den prozentualen Lesefortschritt
 und die Vorlesesteuerung. Statusmeldungen erscheinen kurz über dem Fensterinhalt.
 
+In schmalen Fenstern stehen Titel und Autor zwischen den Schaltflächen für Navigation und Leseeinstellungen. Zeigen Sie mit der Maus auf einen gekürzten Titel, um ihn vollständig zu lesen. Bei wenig Platz zeigt die untere Leiste die Kurzform „12–13 / 320“. Der vollständige Text bleibt als Kurzinfo und für Screenreader verfügbar.
+
 ## Weiterlesen und Ordnung in der Bibliothek
 
 Ziehen Sie ein oder mehrere Bücher aus dem Dateimanager in „Meine Bücher“. Die Anwendung speichert eigene Kopien und lässt die Bibliothek geöffnet. Dieselbe Datei wird nur einmal hinzugefügt. FB2.ZIP gilt als Buch.
