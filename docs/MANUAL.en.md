@@ -781,6 +781,8 @@ The current section is highlighted in the top toolbar. The main menu groups book
 
 Settings has five tabs: Interface (window, toolbars and startup), Reading (page appearance, typography, layout, gestures and rotation), Accessibility, Narration and Keyboard shortcuts. Page brightness and contrast use consistent sliders. Auto-scroll speed remains in its bottom-bar menu. Quotes and statistics are grouped after the library shelves.
 
+Settings reopen on the last tab you used until you quit the app. In Reading, use Typography for first-line indentation, justification and hyphenation. Reading navigation groups page turn animation and mouse gestures.
+
 ## Convert to EPUB
 
 Drop files into the converter window. For one book you can edit the title, author, language and cover. Page options appear for PDF, DjVu and CBZ.

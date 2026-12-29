@@ -3670,8 +3670,9 @@ class ReaderInterfaceTests(unittest.TestCase):
         with patch.object(window, "_voice_ui_syncing", True):
             window.speech_voice.set_model(self.Gtk.StringList.new(["W" * 160]))
         prefs.set_default_size(640, 660)
-        self.pump()
         layout = window.speech_voice.get_parent()
+        self.wait_for(lambda: prefs.get_width() > 560 and layout.get_width() > 400,
+                      "Voice row was not allocated after resizing")
         self.assertEqual(layout.get_orientation(), self.Gtk.Orientation.HORIZONTAL)
         self.assertLess(window.speech_voice.get_width(), layout.get_width() - 40)
         prefs.set_visible(False)

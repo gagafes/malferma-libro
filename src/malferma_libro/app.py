@@ -1733,7 +1733,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         window.add_css_class("reader-preferences")
         window.set_direction(self.get_direction())
         style_dialog(window, "workspace")
-        window.set_size_request(390, 320)
+        window.set_size_request(410, 320)
         compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 540px or max-width: 540sp"))
         page = translated(Adw.PreferencesPage, title=_("Interface"), icon_name="preferences-desktop-appearance-symbolic")
         self.general_preferences_page = page
@@ -1785,6 +1785,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                 group.add(item)
                 return
             item = translated(Adw.ActionRow, title=title)
+            item.add_css_class("setting-row")
             if subtitle:
                 bind(item, subtitle=subtitle)
             item.add_suffix(widget)
@@ -1827,7 +1828,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.add_background_preferences(appearance, row)
         row(fonts, _("Book font"), self.font_selector)
         font_actions = Gtk.Box(spacing=8)
-        compact.add_setter(font_actions, "homogeneous", True)
+        compact.add_setter(font_actions, "orientation", Gtk.Orientation.VERTICAL)
         font_actions.append(button(_("Add font…"), self.choose_reader_font))
         self.remove_font_button = button(_("Remove added font"), self.remove_reader_font)
         font_actions.append(self.remove_font_button)
@@ -2239,7 +2240,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             ".auto-scroll-panel scale marks label { font-size: 0.85em; }\n"
             ".auto-scroll-panel scale > trough > highlight { background-color: @accent_bg_color; }\n"
             "tooltip label { font-size: 0.94rem; }\n"
-            ".reader-preferences preferencesgroup row.activatable { min-height: 38px; }\n"
+            ".reader-preferences preferencesgroup row.setting-row { min-height: 38px; }\n"
             ".reader-preferences preferencesgroup button { "
             "min-width: 18px; min-height: 22px; padding: 1px 7px; }\n"
             ".reader-preferences preferencesgroup spinbutton { "
@@ -2252,6 +2253,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             ".reader-preferences headerbar button { min-height: 23px; padding: 0 5px; }\n"
             ".reader-preferences headerbar windowcontrols > button { min-width: 25px; padding: 0; }\n"
             ".reader-preferences headerbar entry.search { min-height: 25px; padding: 0 6px; }\n"
+            ".reader-preferences viewswitcherbar viewswitcher button.toggle { padding-left: 2px; padding-right: 2px; }\n"
             ".reader-preferences headerbar viewswitcher { min-height: 25px; }\n"
             ".reader-preferences headerbar viewswitcher button.toggle > stack > box.wide { padding: 0 6px; }\n"
             ".reader-preferences headerbar viewswitcher button.toggle > stack > box.narrow { padding-top: 0; }\n"

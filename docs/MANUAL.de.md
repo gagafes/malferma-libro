@@ -896,6 +896,8 @@ Die obere Leiste hebt den aktuellen Bereich hervor. Das Hauptmenü gliedert sich
 
 Die Einstellungen sind in Oberfläche, Lesen, Barrierefreiheit, Vorlesen und Tastenkürzel gegliedert. Unter Lesen befinden sich Seitengestaltung, Typografie, Layout, Gesten und Drehung. Helligkeit und Kontrast verwenden einheitliche Schieberegler. Zitate und Statistik stehen unterhalb der Regale.
 
+Bis zum Beenden der Anwendung öffnen sich die Einstellungen auf dem zuletzt verwendeten Reiter. Unter „Lesen“ finden Sie Erstzeileneinzug, Blocksatz und Silbentrennung in der Gruppe „Typografie“. Die Gruppe „Lesenavigation“ enthält die Blätteranimation und Mausgesten.
+
 ## In EPUB konvertieren
 
 Ziehen Sie Dateien ins Konverterfenster. Bei einem Buch können Sie Titel, Autor, Sprache und Cover ändern. Bei PDF, DjVu und CBZ erscheinen die Seitenoptionen.
