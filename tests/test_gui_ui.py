@@ -86,6 +86,19 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.window.present()
         self.pump()
         self.addCleanup(self.close_window)
+        if 'library_layout_and' in self.id() or 'book_actions_scroll' in self.id():
+            for node in descendants(self.window):
+                if node.__gtype__.name == "AdwGizmo":
+                    chain = []
+                    parent = node
+                    while parent:
+                        chain.append(parent.get_css_name())
+                        if parent is self.window.shelf_split:
+                            chain.append("SHELVES")
+                        elif parent is self.window.reader_split:
+                            chain.append("READER")
+                        parent = parent.get_parent()
+                    print("GIZMO", hex(hash(node)), "/".join(chain), flush=True)
 
     def close_window(self):
         self.window.close()
