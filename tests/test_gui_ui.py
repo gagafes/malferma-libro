@@ -3620,7 +3620,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         actions = w.remove_font_button.get_parent()
         for language in ("ru", "de", "he"):
             w.apply_interface_language(language)
-            for width in (410, 720, 410):
+            for width in (420, 720, 420):
                 with self.subTest(language=language, width=width):
                     prefs.set_default_size(width, 480)
                     self.pump(.35)
@@ -3673,6 +3673,8 @@ class ReaderInterfaceTests(unittest.TestCase):
         layout = window.speech_voice.get_parent()
         self.wait_for(lambda: prefs.get_width() > 560 and layout.get_width() > 400,
                       "Voice row was not allocated after resizing")
+        # Let the breakpoint transition finish before measuring its children.
+        self.pump(.35)
         self.assertEqual(layout.get_orientation(), self.Gtk.Orientation.HORIZONTAL)
         self.assertLess(window.speech_voice.get_width(), layout.get_width() - 40)
         prefs.set_visible(False)

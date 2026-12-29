@@ -1733,7 +1733,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         window.add_css_class("reader-preferences")
         window.set_direction(self.get_direction())
         style_dialog(window, "workspace")
-        window.set_size_request(410, 320)
+        window.set_size_request(420, 320)
         compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 540px or max-width: 540sp"))
         page = translated(Adw.PreferencesPage, title=_("Interface"), icon_name="preferences-desktop-appearance-symbolic")
         self.general_preferences_page = page
@@ -1768,6 +1768,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                 titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3, hexpand=True,
                                  valign=Gtk.Align.CENTER)
                 caption = label(title, wrap=True)
+                # Preserve space for a readable title even with long imported names.
+                caption.set_width_chars(7)
                 caption.set_mnemonic_widget(widget)
                 titles.append(caption)
                 if subtitle:
