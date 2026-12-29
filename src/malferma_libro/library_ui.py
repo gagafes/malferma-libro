@@ -110,6 +110,10 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
                                         min_children_per_line=2, max_children_per_line=2,
                                         row_spacing=6, column_spacing=8, valign=Gtk.Align.START)
         self.library_list.connect("child-activated", self.activate_book)
+        self._book_drag_enabled = False
+        self.book_drag_source = Gtk.DragSource(actions=Gdk.DragAction(0))
+        self.book_drag_source.connect("prepare", self._prepare_book_drag)
+        self.library_list.add_controller(self.book_drag_source)
         empty = translated(Adw.StatusPage, icon_name=APP_ID, title=APP_NAME,
             description=_("Drop books here or drop a single library backup to restore it.") + "\n"
                         + _("Open a book or connect to an OPDS catalog in the “Online libraries” tab.") + "\n\n"
@@ -567,6 +571,8 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         actions.append(star)
         horizontal.append(actions)
         row.set_child(horizontal)
+        if self._book_drag_enabled:
+            self._enable_book_drag(row, item)
         return row
 
     def _build_book_menu(self, menu_button, item):

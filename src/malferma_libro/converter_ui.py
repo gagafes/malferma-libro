@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from gi.repository import Adw, Gio, GLib, GObject, Gtk, Pango
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango
 
 from .converter_batch import BatchToken, ConversionSource, convert_into_library, source_options
 from .converter_preview import PREVIEW_SUFFIXES
@@ -28,6 +28,15 @@ from .shelf_ui import dialog
 from .tasks import OperationToken
 
 
+class _LibraryDrag(GObject.Object):
+    """In-process payload. Never export managed files to other applications."""
+
+    def __init__(self, editor, identifiers):
+        super().__init__()
+        self.editor = editor
+        self.identifiers = identifiers
+
+
 class _SourceRow(GObject.Object):
     def __init__(self, source):
         super().__init__()
@@ -40,6 +49,48 @@ class _SourceRow(GObject.Object):
 
 
 class ConverterMixin:
+    def _enable_book_drag(self, row, item):
+        if source_suffix(item["path"]) not in NATIVE_SUFFIXES:
+            return
+        from .app import accessible_label
+
+        check = Gtk.CheckButton(valign=Gtk.Align.CENTER)
+        hint = _("Choose books") + " · " + item["title"]
+        check.set_tooltip_text(hint)
+        accessible_label(check, hint)
+        row.get_child().prepend(check)
+        row.conversion_check = check
+
+    def _prepare_book_drag(self, _source, x, y):
+        editor = getattr(self, "_converter_window", None)
+        if not editor or not getattr(editor, "book_drop_target", None):
+            return None
+        row = self.library_list.get_child_at_pos(int(x), int(y))
+        check = getattr(row, "conversion_check", None)
+        if check is None:
+            return None
+        payload = _LibraryDrag(editor, self._dragged_book_ids(row))
+        return Gdk.ContentProvider.new_for_value(GObject.Value(_LibraryDrag, payload))
+
+    def _dragged_book_ids(self, row):
+        if row.conversion_check.get_active():
+            return [card.book_id for card in self._library_rows()
+                   if getattr(card, "conversion_check", None) is not None
+                   and card.conversion_check.get_active()]
+        return [row.book_id]
+
+    def _set_book_drag_enabled(self, enabled):
+        self._book_drag_enabled = enabled
+        self.book_drag_source.set_actions(Gdk.DragAction.COPY if enabled else Gdk.DragAction(0))
+        records = {book["id"]: book for book in self.library.books} if enabled else {}
+        for row in self._library_rows():
+            check = getattr(row, "conversion_check", None)
+            if check is not None:
+                row.get_child().remove(check)
+                row.conversion_check = None
+            if row.book_id in records:
+                self._enable_book_drag(row, records[row.book_id])
+
     def show_epub_converter(self, *_args, book_id=None):
         from .app import translated, translated_dialog_button
         from .dialog_ui import style_dialog
@@ -55,7 +106,9 @@ class ConverterMixin:
             return
         existing = getattr(self, "_converter_window", None)
         if existing is not None and existing.get_visible():
-            existing.present()
+            if book_id is not None and hasattr(existing, "add_books"):
+                existing.add_books([book_id])
+            self.dialog_parent(existing).present()
             return
         try:
             saved = load_saved_queue(self.library)
@@ -110,10 +163,12 @@ class ConverterMixin:
 
         window, box = dialog(self, _("Convert to EPUB"), "converter")
         self._converter_window = window
-        window.connect(
-            "close-request",
-            lambda *_: setattr(self, "_converter_window", None) or False,
-        )
+        def close_editor(*_args):
+            self._converter_window = None
+            self._set_book_drag_enabled(False)
+            return False
+
+        window.connect("close-request", close_editor)
         window.add_css_class("epub-converter")
         window.set_child(None)
         layout = Adw.BreakpointBin(child=box, width_request=300, height_request=290)
@@ -309,6 +364,32 @@ class ConverterMixin:
             return bool(sources)
 
         window.file_drop_target = file_drop_target(box, dropped)
+
+        def add_books(identifiers):
+            if self._closing or self._converter_window is not window:
+                return False
+            records = {book["id"]: book for book in self.library.books}
+            sources = [source_from_record(records[key]) for key in identifiers
+                       if key in records and source_suffix(records[key]["path"]) in NATIVE_SUFFIXES]
+            if not sources:
+                return False
+            add_sources(sources)
+            return True
+
+        def drop_books(_target, payload, _x, _y):
+            if payload.editor is not window or not add_books(payload.identifiers):
+                return False
+            added = set(payload.identifiers)
+            for row in self._library_rows():
+                check = getattr(row, "conversion_check", None)
+                if check is not None and row.book_id in added:
+                    check.set_active(False)
+            return True
+
+        window.add_books = add_books
+        window.book_drop_target = Gtk.DropTarget.new(_LibraryDrag, Gdk.DragAction.COPY)
+        window.book_drop_target.connect("drop", drop_books)
+        box.add_controller(window.book_drop_target)
 
         def remove_source(item):
             source = item.get_item()
@@ -617,7 +698,9 @@ class ConverterMixin:
             if record and source_suffix(record["path"]) in NATIVE_SUFFIXES:
                 add_sources([source_from_record(record)])
         sync()
-        self.present_owned_dialog(window)
+        self.present_owned_dialog(window, modeless_from_reader=True)
+        if not window.get_modal():
+            self._set_book_drag_enabled(True)
 
     def _choose_conversion_books(self, parent, queue, add_sources):
         """Search the library in pages without filling the conversion window."""

@@ -1234,6 +1234,57 @@ class ReaderInterfaceTests(unittest.TestCase):
         w.refresh_library()
         self.assertIs(w.shelf_converter, button)
 
+    def test_converter_library_drag_batch(self):
+        from malferma_libro.books import Book, Chapter
+        from malferma_libro.converter_ui import _LibraryDrag
+
+        w, Gtk = self.window, self.Gtk
+        for n in range(3):
+            title = f"Title {n}"
+            path = self.root / f"{n}.txt"
+            path.write_text(title)
+            self.library.import_book(path, Book(title, "Author", [Chapter("", title)], "TXT"))
+        w.refresh_library()
+        w.set_default_size(940, 700)
+        self.pump(.4)
+        w.show_epub_converter()
+        editor = w._converter_window
+        editor.set_default_size(640, 610)
+        self.pump(.45)
+        self.assertFalse(editor.get_modal())
+        rows = list(w._library_rows())
+        self.assertEqual(len(rows), 3)
+        queue = next(v for v in descendants(editor) if isinstance(v, Gtk.ListView)).get_model()
+
+        def drop(row):
+            _, bounds = row.compute_bounds(w.library_list)
+            provider = w.book_drag_source.emit("prepare", bounds.get_x()+50, bounds.get_y()+20)
+            self.assertTrue(provider.ref_formats().contain_gtype(_LibraryDrag))
+            payload = _LibraryDrag(editor, w._dragged_book_ids(row))
+            self.assertTrue(editor.book_drop_target.emit("drop", payload, 0., 0.))
+
+        first, second, third = rows
+        for row in (first, second):
+            row.conversion_check.set_active(True)
+        self.assertEqual(w._dragged_book_ids(third), [third.book_id])
+        self.assertEqual(w._dragged_book_ids(second), [first.book_id, second.book_id])
+        drop(second)
+        self.assertFalse(first.conversion_check.get_active())
+        self.assertEqual(queue.get_n_items(), 2)
+        drop(first)
+        self.assertEqual(queue.get_n_items(), 2)
+        drop(third)
+        self.assertEqual(queue.get_n_items(), 3)
+        for i, row in enumerate(rows):
+            record = self.library.find(row.book_id)
+            source = queue.get_item(i).source
+            self.assertEqual((source.title, source.author), (record["title"], "Author"))
+            self.assertTrue(source.path.is_file())
+        editor.close()
+        self.pump()
+        self.assertTrue(all(row.conversion_check is None for row in rows))
+        self.assertIsNone(w._converter_window)
+
     def test_converter_preview_keeps_queue_and_opens_local_note(self):
         from malferma_libro.i18n import _
         from test_converter_multipage import page
