@@ -40,3 +40,46 @@ def style_dialog(window, role):
     if isinstance(titlebar, Gtk.HeaderBar):
         titlebar.add_css_class("libro-bar")
     return window
+
+
+def overflow_hint(label):
+    """Show plain text only when the current allocation hides some of it."""
+    label.set_has_tooltip(True)
+    label.connect("query-tooltip", _show_overflow_hint)
+    return label
+
+
+def _show_overflow_hint(label, _x, _y, _keyboard, tooltip):
+    if not label.get_layout().is_ellipsized():
+        return False
+    tooltip.set_text(label.get_text())
+    return True
+
+
+def action_menu(owner, items, *, arrow=True):
+    """Align application actions and keep the last action reachable on short screens."""
+    child = items.get_first_child()
+    while child:
+        if isinstance(child, Gtk.Button):
+            if not child.has_css_class("destructive-action"):
+                child.add_css_class("flat")
+            content = child.get_child()
+            if isinstance(content, Gtk.Box):
+                content.set_halign(Gtk.Align.START)
+                content = content.get_last_child()
+            if isinstance(content, Gtk.Label):
+                content.set_xalign(0)
+                content.set_wrap(True)
+                content.set_max_width_chars(32)
+        child = child.get_next_sibling()
+    scroll = Gtk.ScrolledWindow(child=items, propagate_natural_height=True,
+                                propagate_natural_width=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+    popover = Gtk.Popover(child=scroll, has_arrow=arrow)
+    popover.add_css_class("libro-actions")
+
+    def fit(*_args):
+        scroll.set_max_content_height(min(440, max(120, owner.get_height() - 112)))
+
+    fit()
+    popover.connect("map", fit)
+    return popover

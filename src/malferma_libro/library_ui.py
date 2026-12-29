@@ -16,6 +16,7 @@ from .decoder_session import Session
 from .native_process import native_process_cancellation
 from .view_cache import raster_budget, MIB
 from .shelf_ui import ShelfMixin, action
+from .dialog_ui import action_menu, overflow_hint
 from .shelves import matches
 from .quote_ui import QuoteMixin
 from .converter_ui import ConverterMixin
@@ -524,7 +525,7 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
             line = label(value, style)
             line.set_single_line_mode(True)
             line.set_ellipsize(Pango.EllipsizeMode.END)
-            line.set_tooltip_text(value)
+            overflow_hint(line)
             text.append(line)
         state = dict(STATUS_LABELS)[item.get("reading_status", "unread")]
         family = getattr(self, "_format_groups", {}).get(item["id"], ())
@@ -533,7 +534,7 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
             _("{percent}% read").format(percent=int(item.get("progress_percent", 0)))))
         metadata = label(detail, "caption")
         metadata.set_ellipsize(Pango.EllipsizeMode.END)
-        metadata.set_tooltip_text(detail)
+        overflow_hint(metadata)
         text.append(metadata)
         text.append(Gtk.ProgressBar(fraction=item.get("progress_percent", 0)/100))
         horizontal.append(text)
@@ -560,7 +561,13 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         from .app import margins, label, button
 
         family = self._format_groups.get(item["id"], ())
-        choices = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4), 6)
+        choices = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2), 4)
+        heading = label(item["title"], "heading")
+        heading.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+        heading.set_max_width_chars(28)
+        heading.set_single_line_mode(True)
+        choices.append(overflow_hint(heading))
+        choices.append(Gtk.Separator())
         if family:
             def choose(control, key):
                 control.get_ancestor(Gtk.Popover).popdown()
@@ -600,7 +607,15 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         remove = button(title, delete_book, icon="user-trash-symbolic")
         remove.add_css_class("destructive-action")
         choices.append(remove)
-        menu_button.set_popover(Gtk.Popover(child=choices))
+        popover = action_menu(self, choices)
+
+        def forget(menu):
+            if getattr(self, "_book_actions", None) is menu:
+                self._book_actions = None
+
+        popover.connect("map", lambda menu: setattr(self, "_book_actions", menu))
+        popover.connect("unmap", forget)
+        menu_button.set_popover(popover)
 
     def set_book_status(self, book_id, status):
         try:

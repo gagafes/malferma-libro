@@ -1751,6 +1751,100 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(window.stack.get_visible_child_name(), "reader")
         self.assertEqual(window.record["id"], last_opened)
 
+    def test_book_actions_scroll_escape_and_overflow_hints(self):
+        from unittest.mock import Mock
+        from malferma_libro.dialog_ui import _show_overflow_hint
+
+        Gtk, w = self.Gtk, self.window
+        author = "<Writer> & " + "Long name " * 60
+        self.open_text_book(author=author)
+        w.stack.set_visible_child_name("library")
+        w.set_default_size(580, 420)
+        self.pump(.4)
+        row = w.library_list.get_first_child()
+        def find_label(value):
+            return next(x for x in descendants(row) if isinstance(x, Gtk.Label)
+                        and x.get_text() == value)
+
+        hint = Mock()
+        long_label = find_label(author)
+        self.assertTrue(long_label.get_has_tooltip())
+        self.assertTrue(_show_overflow_hint(long_label, 0, 0, False, hint))
+        hint.set_text.assert_called_once_with(author)
+        short = find_label("Interface fixture")
+        short.set_text("A")
+        self.pump()
+        self.assertFalse(_show_overflow_hint(short, 0, 0, False, hint))
+        menu = next(x for x in descendants(row) if isinstance(x, Gtk.MenuButton))
+        with patch.dict(w._format_groups, {w.record["id"]: [w.record] * 18}):
+            menu.popup()
+            self.pump(.35)
+            pop = menu.get_popover()
+            self.assertIs(w._book_actions, pop)
+            scroll = pop.get_child()
+            adj = scroll.get_vadjustment()
+            self.assertGreater(adj.get_upper(), adj.get_page_size())
+            self.assertLess(scroll.get_height(), w.get_height())
+            adj.set_value(adj.get_upper())
+            self.pump()
+            self.assertGreater(adj.get_value(), 0)
+            w.set_focus(None)
+            self.assertTrue(w.on_key(None, self.Gdk.KEY_Escape, 0, self.Gdk.ModifierType(0)))
+            self.pump(.35)
+            self.assertFalse(pop.get_mapped())
+            self.assertIsNone(w._book_actions)
+
+    def test_collection_and_shelf_editors_cancel_and_default(self):
+        from malferma_libro.i18n import _
+
+        Gtk, w = self.Gtk, self.window
+        self.open_text_book()
+        with patch.object(w, "feature_save", return_value=True) as save:
+            for launch in (w.edit_shelf, lambda: w.edit_collections(w.record)):
+                launch()
+                self.pump()
+                editor = next(x for x in Gtk.Window.get_toplevels()
+                              if x.get_transient_for() is w and x.get_visible())
+                self.assertTrue(editor.get_modal())
+                entry = next(x for x in descendants(editor) if isinstance(x, Gtk.Entry))
+                self.assertTrue(entry.get_activates_default())
+                self.assertTrue(editor.get_default_widget().has_css_class("suggested-action"))
+                entry.set_text("Draft")
+                cancel = next(x for x in descendants(editor) if isinstance(x, Gtk.Button)
+                              and x.get_label() == _("Cancel"))
+                cancel.emit("clicked")
+                self.pump()
+                self.assertFalse(editor.get_visible())
+                save.assert_not_called()
+            w.edit_collections(w.record)
+            self.pump()
+            editor = next(x for x in Gtk.Window.get_toplevels()
+                          if x.get_transient_for() is w and x.get_visible())
+            entry = next(x for x in descendants(editor) if isinstance(x, Gtk.Entry))
+            entry.set_text("Travel")
+            entry.emit("activate")
+            self.pump(.45)
+            save.assert_called_once_with(w.record["id"], "collections", "Travel")
+            self.assertFalse(editor.get_visible())
+
+    def test_reader_context_menu_tracks_selection(self):
+        w = self.window
+        self.open_text_book()
+        w.show_reader_context_menu(80, 90)
+        self.pump(.3)
+        pop = w.reading_context_popover
+        self.assertTrue(pop.get_mapped())
+        self.assertTrue(w.select_context_button.get_mapped())
+        self.assertFalse(w.copy_context_button.get_mapped())
+        pop.popdown()
+        self.pump(.3)
+        w.buffer.select_range(w.buffer.get_start_iter(), w.buffer.get_iter_at_offset(5))
+        w.show_reader_context_menu(80, 90)
+        self.pump(.3)
+        self.assertTrue(w.copy_context_button.get_mapped())
+        self.assertTrue(w.print_context_button.get_mapped())
+        pop.popdown()
+
     def test_library_book_can_be_removed_from_its_menu(self):
         from malferma_libro.live_i18n import localized as _
 

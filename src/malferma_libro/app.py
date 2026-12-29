@@ -63,7 +63,7 @@ from .font_preferences import FontPreferencesMixin
 from .appearance import PAGE_THEMES, contrasting_text, font_css, reading_palette, reader_theme
 from .desktop import BOOK_EXTENSIONS, BOOK_FILTER_NAME, PortalFileChooser
 from .desktop_settings import DesktopAppearance
-from .dialog_ui import dialog_size, style_dialog
+from .dialog_ui import action_menu, dialog_size, style_dialog
 from .speech import SpeechReader
 from .textlayout import compact_separators, document_is_rtl, heading_keep_ranges, paragraph_runs
 from .pdf import PdfDocument, PdfError
@@ -1560,7 +1560,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             menu.append(item)
         self.document_area_selection.add_css_class("flat")
         menu.append(self.document_area_selection)
-        self.reading_context_popover = Gtk.Popover(child=margins(menu, 4), has_arrow=False)
+        self.reading_context_popover = action_menu(self, margins(menu, 4), arrow=False)
         self.document_area_selection.connect("clicked", lambda *_args: self.reading_context_popover.popdown())
         self.reading_context_popover.set_parent(self.reader_scroll)
         # Delay the right-click menu until release: TextView's native popup on
@@ -2237,6 +2237,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             "window.shortcuts label:not(.keycap) { min-width: 4px; margin-left: 0; margin-right: 0; }\n"
             "popover > contents, tooltip.background { background-color: @popover_bg_color; "
             "color: @popover_fg_color; border-radius: 8px; }\n"
+            "popover.libro-actions > contents { padding: 2px; border-radius: 12px; }\n"
+            "popover.libro-actions button { padding: 4px 10px; min-height: 24px; border-radius: 7px; }\n"
+            "popover.libro-actions separator { margin: 3px 4px; }\n"
             "tooltip { padding: 4px 8px; border-radius: 8px; }\n"
             "popover.auto-scroll-popover > contents { border-radius: 12px; }\n"
             ".auto-scroll-panel scale marks label { font-size: 0.85em; }\n"
@@ -4666,7 +4669,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                     focus_ancestor.popdown()
                     return True
                 focus_ancestor = focus_ancestor.get_parent()
-            for popover in (self.reading_context_popover, self.search_popover, self.reader_tools_popover,
+            for popover in (getattr(self, "_book_actions", None), self.reading_context_popover,
+                            self.search_popover, self.reader_tools_popover,
                             self.operation_popover,
                             self.library_controls.get_popover(),
                             self.bookmarks_button.get_popover(),

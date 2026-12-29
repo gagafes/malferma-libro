@@ -2,7 +2,7 @@
 from gi.repository import Adw, Gdk, GObject, Gtk, Pango
 
 from .i18n import _
-from .dialog_ui import style_dialog
+from .dialog_ui import overflow_hint, style_dialog
 from .shelves import collection_counts, matches
 
 
@@ -55,6 +55,19 @@ def dialog(parent, title, role="editor"):
     keys.connect("key-pressed", dismiss)
     window.add_controller(keys)
     return window, box
+
+
+def finish_editor(window, box, save, entry):
+    actions = Gtk.Box(spacing=8, halign=Gtk.Align.END, css_classes=["dialog-action-area"])
+    actions.append(action(_("Cancel"), window.close))
+    submit = action(_("Save"), save)
+    submit.add_css_class("suggested-action")
+    actions.append(submit)
+    box.append(actions)
+    window.set_default_widget(submit)
+    entry.set_activates_default(True)
+    window.set_focus(entry)
+    window.present()
 
 
 class ShelfMixin:
@@ -349,24 +362,21 @@ class ShelfMixin:
                 tools.append(action("↓", lambda: move(1)))
             tools.append(action(_("Remove shelf"), lambda: save(True)))
             box.append(tools)
-        submit = action(_("Save"), save)
-        submit.add_css_class("suggested-action")
-        submit.set_halign(Gtk.Align.END)
-        box.append(submit)
-        win.present()
+        finish_editor(win, box, save, name)
 
     def edit_collections(self, item):
         win, box = dialog(self, _("Collections"), "compact")
-        box.append(Gtk.Label(label=_("Collection names, separated by commas"), wrap=True, xalign=0))
+        title = Gtk.Label(label=item["title"], xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE,
+                          single_line_mode=True, css_classes=["heading"])
+        box.append(overflow_hint(title))
+        caption = Gtk.Label(label=_("Collection names, separated by commas"), wrap=True, xalign=0)
+        box.append(caption)
         entry = Gtk.Entry(text=item.get("collections", ""), max_length=1024)
+        caption.set_mnemonic_widget(entry)
         box.append(entry)
 
         def save():
             if self.feature_save(item["id"], "collections", entry.get_text()):
                 win.destroy()
 
-        submit = action(_("Save"), save)
-        submit.add_css_class("suggested-action")
-        submit.set_halign(Gtk.Align.END)
-        box.append(submit)
-        win.present()
+        finish_editor(win, box, save, entry)
