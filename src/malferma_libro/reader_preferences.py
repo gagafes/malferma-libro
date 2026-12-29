@@ -68,7 +68,7 @@ class ReaderPreferencesMixin:
         finally:
             self._syncing_page_layout_menu = False
 
-    def add_reader_layout_preferences(self, page, reading, row):
+    def add_reader_layout_preferences(self, page, reading, fonts, navigation, row):
         from .app import translated, translated_dropdown
 
         settings = self.library.settings
@@ -84,18 +84,18 @@ class ReaderPreferencesMixin:
         self.turn_animation_selector = translated_dropdown(
             [_("Disabled"), _("Fast"), _("Smooth"), _("Slow")])
         self.turn_animation_selector.set_selected(PAGE_TURN_MODES.index(settings["page_turn_animation"]))
-        row(reading, _("Page turn animation"), self.turn_animation_selector)
+        row(navigation, _("Page turn animation"), self.turn_animation_selector)
         self.turn_animation_selector.connect("notify::selected", self.turn_animation_changed)
         row(reading, _("Automatic page margins"), self.auto_text_layout_switch)
         row(reading, _("Page margins, px"), self.reader_margin)
         self.indent_size = Gtk.SpinButton.new_with_range(0, 120, 1)
         self.indent_size.set_value(settings["paragraph_indent"])
         self.justify_switch = Gtk.Switch(active=settings["justify_text"])
-        row(reading, _("First-line indent, px"), self.indent_size)
-        row(reading, _("Justify text"), self.justify_switch)
+        row(fonts, _("First-line indent, px"), self.indent_size)
+        row(fonts, _("Justify text"), self.justify_switch)
         self.indent_size.connect("value-changed", self.reader_layout_preferences_changed)
         self.justify_switch.connect("notify::active", self.reader_layout_preferences_changed)
-        row(reading, _("Hyphenate long words"), self.text_hyphenation_switch)
+        row(fonts, _("Hyphenate long words"), self.text_hyphenation_switch)
         self.page_layout_selector.connect("notify::selected", self.reader_layout_preferences_changed)
         self.auto_text_layout_switch.connect("notify::active", self.reader_layout_preferences_changed)
         self.reader_margin.connect("value-changed", self.reader_layout_preferences_changed)

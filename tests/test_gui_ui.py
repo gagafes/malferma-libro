@@ -3583,6 +3583,59 @@ class ReaderInterfaceTests(unittest.TestCase):
             apply.assert_called_once()
             prefs.close()
 
+    def test_preferences_reopen_current_page_and_respect_voice_shortcut(self):
+        from gi.repository import Adw
+
+        w = self.window
+        prefs = w.preferences_window
+        self.addCleanup(prefs.set_visible, False)
+        w.show_preferences()
+        self.pump()
+        self.assertIs(prefs.get_visible_page(), w.general_preferences_page)
+        prefs.set_visible_page(w.reading_preferences_page)
+        self.pump(.4)
+        prefs.close()
+        self.pump()
+        w.show_preferences()
+        self.pump()
+        self.assertIs(prefs.get_visible_page(), w.reading_preferences_page)
+        typography = w.line_spacing.get_ancestor(Adw.PreferencesGroup)
+        for widget in (w.indent_size, w.justify_switch, w.text_hyphenation_switch):
+            self.assertIs(widget.get_ancestor(Adw.PreferencesGroup), typography)
+        navigation = w.turn_animation_selector.get_ancestor(Adw.PreferencesGroup)
+        self.assertIs(w.mouse_gestures_switch.get_ancestor(Adw.PreferencesGroup), navigation)
+        self.assertIsNot(w.reader_margin.get_ancestor(Adw.PreferencesGroup), navigation)
+        prefs.close()
+        self.pump()
+        w.show_voice_settings()
+        self.pump(.45)
+        self.assertIs(prefs.get_visible_page(), w.narration_page)
+
+    def test_preferences_font_actions_fit_small_windows(self):
+        w, Gtk = self.window, self.Gtk
+        prefs = w.preferences_window
+        self.addCleanup(prefs.set_visible, False)
+        prefs.set_visible_page(w.reading_preferences_page)
+        prefs.present()
+        actions = w.remove_font_button.get_parent()
+        for language in ("ru", "de", "he"):
+            w.apply_interface_language(language)
+            for width in (410, 720, 410):
+                with self.subTest(language=language, width=width):
+                    prefs.set_default_size(width, 480)
+                    self.pump(.35)
+                    self.assertLessEqual(prefs.get_width(), width + 10)
+                    for control in (actions, w.font_preview):
+                        fields = control.get_parent()
+                        self.assertEqual(fields.get_orientation(), Gtk.Orientation.VERTICAL
+                                         if width < 540 else Gtk.Orientation.HORIZONTAL)
+                        mapped, bounds = control.compute_bounds(prefs)
+                        self.assertTrue(mapped)
+                        self.assertGreaterEqual(bounds.get_x(), 0)
+                        self.assertLessEqual(bounds.get_x() + bounds.get_width(), prefs.get_width())
+                    for action in (actions.get_first_child(), w.remove_font_button):
+                        self.assertGreater(action.get_width(), 40)
+
     def test_wide_preferences_controls_stack_in_narrow_windows(self):
         window = self.window
         prefs = window.preferences_window

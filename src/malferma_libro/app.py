@@ -1707,7 +1707,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self.show_error(_("Print"), exc)
 
     def show_preferences(self, *_args):
-        self.present_preferences(self.general_preferences_page)
+        self.present_preferences(self.preferences_window.get_visible_page() or self.general_preferences_page)
 
     def present_preferences(self, page, focus=None):
         window = self.preferences_window
@@ -1733,8 +1733,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         window.add_css_class("reader-preferences")
         window.set_direction(self.get_direction())
         style_dialog(window, "workspace")
-        window.set_size_request(460, 340)
-        compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 520sp"))
+        window.set_size_request(390, 320)
+        compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 540px or max-width: 540sp"))
         page = translated(Adw.PreferencesPage, title=_("Interface"), icon_name="preferences-desktop-appearance-symbolic")
         self.general_preferences_page = page
         window.add(page)
@@ -1754,7 +1754,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.close_to_tray_switch = Gtk.Switch(active=self.library.settings["close_to_tray"])
         self.close_to_tray_switch.connect("notify::active", self.tray_preference_changed)
 
-        def row(group, title, widget, subtitle=None, *, full_value=False):
+        def row(group, title, widget, subtitle=None, *, full_value=False, adaptive=False):
             # Leave wheel and touchpad scrolling to the preferences viewport.
             # Drag, click, keyboard and accessibility actions remain native.
             if isinstance(widget, (Gtk.Scale, Gtk.SpinButton, Gtk.DropDown)):
@@ -1763,18 +1763,23 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                         controller.set_propagation_phase(Gtk.PropagationPhase.NONE)
             widget.set_valign(Gtk.Align.CENTER)
             accessible_label(widget, title)
-            if isinstance(widget, (Gtk.DropDown, Gtk.Scale)):
+            if adaptive or isinstance(widget, (Gtk.DropDown, Gtk.Scale)):
                 item = translated(Adw.PreferencesRow, title=title, activatable=False, selectable=False)
                 titles = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=3, hexpand=True,
                                  valign=Gtk.Align.CENTER)
-                titles.append(label(title, wrap=True))
+                caption = label(title, wrap=True)
+                caption.set_mnemonic_widget(widget)
+                titles.append(caption)
                 if subtitle:
-                    titles.append(label(subtitle, "dim-label", wrap=True))
-                fields = Gtk.Box(spacing=8, margin_start=12, margin_end=12, margin_top=8, margin_bottom=8)
+                    detail = label(subtitle, "dim-label", wrap=True)
+                    detail.add_css_class("caption")
+                    titles.append(detail)
+                fields = Gtk.Box(spacing=8, margin_start=12, margin_end=12, margin_top=6, margin_bottom=6)
                 fields.append(titles)
                 fields.append(widget)
                 item.set_child(fields)
                 compact.add_setter(fields, "orientation", Gtk.Orientation.VERTICAL)
+                compact.add_setter(fields, "spacing", 4)
                 if isinstance(widget, Gtk.DropDown):
                     self._fit_preference_dropdown(widget, full_label=full_value)
                 group.add(item)
@@ -1798,7 +1803,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             description=_("Page colors and fonts are configured separately from the interface."))
         fonts = translated(Adw.PreferencesGroup, title=_("Typography"))
         reading = translated(Adw.PreferencesGroup, title=_("Page layout"))
-        for group in (appearance, fonts, reading):
+        navigation = translated(Adw.PreferencesGroup, title=_("Reading navigation"))
+        for group in (appearance, fonts, reading, navigation):
             reading_page.add(group)
         self.theme_selector = translated_dropdown([
             _("Follow system"), _("Day"), _("Sepia"), _("Night"), _("Default"),
@@ -1821,7 +1827,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.add_background_preferences(appearance, row)
         row(fonts, _("Book font"), self.font_selector)
         font_actions = Gtk.Box(spacing=8)
-        compact.add_setter(font_actions, "orientation", Gtk.Orientation.VERTICAL)
+        compact.add_setter(font_actions, "homogeneous", True)
         font_actions.append(button(_("Add font…"), self.choose_reader_font))
         self.remove_font_button = button(_("Remove added font"), self.remove_reader_font)
         font_actions.append(self.remove_font_button)
@@ -1832,10 +1838,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             caption.set_wrap(True)
             caption.set_justify(Gtk.Justification.CENTER)
         row(fonts, _("Custom fonts"), font_actions,
-            _("TTF and OTF fonts are saved for this reader only."))
+            _("TTF and OTF fonts are saved for this reader only."), adaptive=True)
         self.font_preview = label(_("The quick brown fox jumps over the lazy dog."), wrap=True)
         self.font_preview.set_max_width_chars(36)
-        row(fonts, _("Font preview"), self.font_preview)
+        row(fonts, _("Font preview"), self.font_preview, adaptive=True)
         self.update_font_preview()
         self.font_selector.connect("notify::selected", self.update_font_preview)
         row(fonts, _("Text size"), self.font_size,
@@ -1857,7 +1863,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.page_contrast.set_draw_value(True)
         self.page_contrast.set_value(self.library.settings["page_contrast"])
         row(appearance, _("Text contrast, %"), self.page_contrast)
-        self.add_reader_layout_preferences(page, reading, row)
+        self.add_reader_layout_preferences(page, reading, fonts, navigation, row)
         rotation = translated(Adw.PreferencesGroup, title=_("Page rotation"))
         reading_page.add(rotation)
         self.rotation_direction = translated_dropdown([_("Clockwise"), _("Counterclockwise")])
@@ -1883,7 +1889,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         row(accessibility, _("High contrast"), self.high_contrast_switch)
         row(accessibility, _("Bold text"), self.bold_text_switch)
         row(accessibility, _("Low vision mode"), button(_("Apply"), self.low_vision_preset))
-        row(reading, _("Mouse gestures"), self.mouse_gestures_switch)
+        row(navigation, _("Mouse gestures"), self.mouse_gestures_switch)
         speech = translated(Adw.PreferencesGroup, title=_("Narration"))
         self.narration_page = translated(Adw.PreferencesPage, title=_("Narration"),
                                          icon_name="audio-volume-high-symbolic")
@@ -2233,6 +2239,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             ".auto-scroll-panel scale marks label { font-size: 0.85em; }\n"
             ".auto-scroll-panel scale > trough > highlight { background-color: @accent_bg_color; }\n"
             "tooltip label { font-size: 0.94rem; }\n"
+            ".reader-preferences preferencesgroup row.activatable { min-height: 38px; }\n"
             ".reader-preferences preferencesgroup button { "
             "min-width: 18px; min-height: 22px; padding: 1px 7px; }\n"
             ".reader-preferences preferencesgroup spinbutton { "
