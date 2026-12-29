@@ -1759,9 +1759,11 @@ class ReaderInterfaceTests(unittest.TestCase):
         author = "<Writer> & " + "Long name " * 60
         self.open_text_book(author=author)
         w.stack.set_visible_child_name("library")
+        self.wait_for(lambda: not w.stack.get_transition_running(), "Library did not settle")
         w.set_default_size(580, 420)
         self.pump(.4)
         row = w.library_list.get_first_child()
+
         def find_label(value):
             return next(x for x in descendants(row) if isinstance(x, Gtk.Label)
                         and x.get_text() == value)
