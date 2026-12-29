@@ -60,7 +60,12 @@ class TaskMixin:
                                    min_content_width=260)
         scroll.set_child(self.operation_rows)
         content.append(scroll)
-        self.operation_popover = Gtk.Popover(child=content)
+        # Automatic progress has no pointer grab after the editor closes.
+        # Like the speed panel, it must work without a Wayland input serial.
+        self.operation_popover = Gtk.Popover(child=content, autohide=False)
+        outside = Gtk.GestureClick(button=0, propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        outside.connect("pressed", self.dismiss_operations_outside)
+        self.add_controller(outside)
         self.operation_count = Gtk.Label(width_chars=2, max_width_chars=2,
                                          ellipsize=Pango.EllipsizeMode.END)
         self.operation_count.add_css_class("header-operation-count")
@@ -93,6 +98,17 @@ class TaskMixin:
         self.operation_slot.add_named(self.operation_button, "active")
         self.utility_controls.append(self.operation_slot)
         self._refresh_tasks()
+
+    def dismiss_operations_outside(self, gesture, _presses, x, y):
+        if not self.operation_popover.get_mapped():
+            return
+        event = gesture.get_current_event()
+        if event is None or event.get_surface() != self.get_surface():
+            return
+        target = self.pick(x, y, Gtk.PickFlags.DEFAULT)
+        if target is self.operation_button or (target is not None and target.is_ancestor(self.operation_button)):
+            return
+        self.operation_button.popdown()
 
     def refresh_task_translations(self):
         self._task_bindings.refresh(rtl=self.get_direction() == Gtk.TextDirection.RTL)

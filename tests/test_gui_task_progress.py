@@ -99,13 +99,7 @@ class ToolbarProgressTests(unittest.TestCase):
 
         with patch("malferma_libro.converter_ui.convert_into_library", side_effect=convert):
             job = window.start_epub_conversion([object()], None)
-            try:
-                self.wait_for(window.operation_popover.get_mapped)
-            except AssertionError:
-                print("popup diagnostics", window.get_mapped(), window.operation_button.get_mapped(),
-                      window.operation_button.get_width(), window.operation_popover.get_visible(),
-                      window.operation_popover.get_mapped(), job.done())
-                raise
+            self.wait_for(window.operation_popover.get_mapped)
             task = next(t for t in window._tasks.values() if t.future is job)
             self.wait_for(lambda: task.progress.get_fraction() == .25)
             window.operation_button.popdown()

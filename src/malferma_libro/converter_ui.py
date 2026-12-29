@@ -858,14 +858,18 @@ class ConverterMixin:
         )
         self._converter_job = future
 
+        frames_left = 4
+
         def show_progress(_window, _clock):
+            nonlocal frames_left
             # Wait for the newly visible header button to have an allocation.
             # The first idle after closing the editor can precede Wayland layout.
             if (self._closing or self._converter_job is not future or future.done()
                     or token.cancelled or not self.get_mapped()):
                 return GLib.SOURCE_REMOVE
             if not self.operation_button.get_mapped() or not self.operation_button.get_width():
-                return GLib.SOURCE_CONTINUE
+                frames_left -= 1
+                return frames_left > 0
             self.operation_button.popup()
             return GLib.SOURCE_REMOVE
 
