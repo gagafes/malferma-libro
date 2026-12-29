@@ -516,6 +516,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         translated_page(self.stack, self.build_library(), "library", _("My books"))
         translated_page(self.stack, self.build_reader(), "reader", _("Reading"))
         translated_page(self.stack, self.build_catalogs(), "catalogs", _("Online libraries"))
+        self.section_controls.append(self.shelf_switch)
         self.section_controls.append(self.library_controls)
         self.section_controls.append(self.reader_navigation)
         self.section_controls.append(self.catalog_navigation)
@@ -599,7 +600,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.utility_controls.append(menu_button)
         self.header_buttons = (
             self.open_button, self.my_books_button, self.online_libraries_button, self.reading_button,
-            self.library_controls, self.toc_button, self.book_start, self.page_jump,
+            self.shelf_switch, self.library_controls, self.toc_button, self.book_start, self.page_jump,
             self.book_end, self.link_back, self.link_forward, self.document_retry, self.page_rotation_button, self.catalog_back,
             self.catalog_next, self.search_button, self.reader_tools_button, self.bookmarks_button,
             self.day_night_button, self.fullscreen_button, self.accessibility_button, self.page_layout_button,
@@ -1020,6 +1021,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.update_text_size_controls()
         self.update_page_number()
         self.update_accessibility_state()
+        self.shelf_switch.set_visible(page == "library")
         self.library_controls.set_visible(page == "library")
         self.sync_immersive()
 
@@ -1295,7 +1297,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         breakpoint = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 900sp"))
         breakpoint.add_setter(self.reader_split, "collapsed", True)
         breakpoint.add_setter(self.reader_split, "show-sidebar", False)
-        breakpoint.add_setter(self.shelf_toggle, "active", False)
+        breakpoint.add_setter(self.shelf_split, "collapsed", True)
+        breakpoint.add_setter(self.shelf_split, "show-sidebar", False)
         breakpoint.add_setter(self.library_list, "min-children-per-line", 1)
         breakpoint.add_setter(self.library_list, "max-children-per-line", 1)
         self.add_breakpoint(breakpoint)
@@ -1460,6 +1463,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         compact = Adw.Breakpoint.new(self.compact_header_condition())
         compact.add_setter(self.reader_split, "collapsed", True)
         compact.add_setter(self.reader_split, "show-sidebar", False)
+        compact.add_setter(self.shelf_split, "collapsed", True)
+        compact.add_setter(self.shelf_split, "show-sidebar", False)
         compact.add_setter(self.library_list, "min-children-per-line", 1)
         compact.add_setter(self.library_list, "max-children-per-line", 1)
         self._compact_header = False

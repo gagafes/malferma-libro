@@ -1161,6 +1161,39 @@ class ReaderInterfaceTests(unittest.TestCase):
         files = self.Gdk.FileList.new_from_list([Gio.File.new_for_path(str(p)) for p in paths])
         return target.emit("drop", files, 10.0, 10.0)
 
+    def test_library_shelves_overlay_and_pinned_tools(self):
+        w = self.window
+        w.set_default_size(1100, 650)
+        self.pump(.5)
+        self.assertFalse(w.shelf_split.get_collapsed())
+        self.assertTrue(w.shelf_split.get_show_sidebar())
+        w.set_default_size(560, 420)
+        self.pump(.5)
+        self.assertTrue(w.shelf_split.get_collapsed())
+        self.assertFalse(w.shelf_switch.get_active())
+        width = w.library_content.get_width()
+        w.shelf_switch.set_active(True)
+        self.pump(.5)
+        self.assertTrue(w.shelf_converter.get_mapped())
+        self.assertEqual(width, w.library_content.get_width())
+        before = widget_geometry(w.shelf_converter, w)["bounds"]
+        self.assertGreater(before[2], 0)
+        self.assertLessEqual(before[1] + before[3], w.get_height())
+        adj = w.shelf_panel.get_vadjustment()
+        adj.set_value(adj.get_upper() - adj.get_page_size())
+        self.pump()
+        self.assertGreater(adj.get_value(), 0)
+        self.assertEqual(before, widget_geometry(w.shelf_converter, w)["bounds"])
+        w._shelf_select_buttons[1].emit("clicked")
+        self.pump(.4)
+        self.assertFalse(w.shelf_split.get_show_sidebar())
+        self.assertEqual(w.library_heading.get_text(), w._shelf_count_rows[1][0]["name"])
+        w.set_default_size(1100, 650)
+        self.pump(.5)
+        self.assertFalse(w.shelf_split.get_collapsed())
+        self.assertEqual(w.active_shelf, 1)
+        self.assertTrue(w.shelf_switch.get_active())
+
     def test_shelf_converter_reuses_editor_without_selecting_a_shelf(self):
         w = self.window
         w.refresh_library()
@@ -1169,7 +1202,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump()
         self.assertEqual(w.active_shelf, 1)
         button = w.shelf_converter
-        self.assertIs(button.get_parent(), w.shelf_buttons)
+        self.assertIs(button.get_parent(), w.shelf_tools)
         self.assertNotIn(button, w._shelf_select_buttons)
         button.emit("clicked")
         self.pump()
@@ -1646,6 +1679,8 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump()
         row = window.library_list.get_first_child()
         menu_button = next(widget for widget in descendants(row) if isinstance(widget, self.Gtk.MenuButton))
+
+        self.assertIsNone(menu_button.get_popover())
 
         def respond(response):
             menu_button.popup()

@@ -1,7 +1,7 @@
-name: Alpha 17 interface checks
+name: Alpha 18 library checks
 on:
   push:
-    branches: [qa/0.10.0-alpha17-controls]
+    branches: [qa/0.10.0-alpha18-library]
 permissions:
   contents: read
 jobs:
@@ -27,7 +27,7 @@ jobs:
             python3 python3-gi python3-gi-cairo python3-markdown-it python3-mdit-py-plugins python3-defusedxml \
             gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 gir1.2-gdkpixbuf-2.0 librsvg2-common \
             poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools weston xvfb xauth dbus-x11
-      - name: Exercise conversion progress and speed controls
+      - name: Check shelves, library layout, menus and scrolling
         env:
           GDK_BACKEND: ${{ matrix.backend }}
         run: |
@@ -47,7 +47,7 @@ jobs:
             runner=(xvfb-run -a --server-args="-screen 0 1920x1200x24" dbus-run-session --)
           fi
           result=0
-          for test in test_gui_task_progress.ToolbarProgressTests.test_converter_opens_progress_once_and_dismissal_keeps_work_running test_gui_ui.ReaderInterfaceTests.test_auto_scroll_moves_and_pauses_on_manual_input; do
+          for test in test_gui_ui.ReaderInterfaceTests.test_library_shelves_overlay_and_pinned_tools test_gui_ui.ReaderInterfaceTests.test_library_layout_and_continue_card_follow_width_and_sort test_gui_ui.ReaderInterfaceTests.test_shelf_converter_reuses_editor_without_selecting_a_shelf test_gui_ui.ReaderInterfaceTests.test_library_book_can_be_removed_from_its_menu test_gui_ui.ReaderInterfaceTests.test_empty_library_survives_repeated_window_growth_and_shrink test_gui_ui.ReaderInterfaceTests.test_toolbar_stays_within_a_narrow_window test_gui_ui.ReaderInterfaceTests.test_shelf_and_quote_languages test_gui_ui.ReaderInterfaceTests.test_library_drop_copies_books_keeps_library_and_distinguishes_fb2_zip test_gui_library_scroll.LibraryScrollTests.test_import_delete_and_filter_preserve_scroll; do
             "${runner[@]}" /usr/bin/python3 -B packaging/check_gui.py --case "$test" || result=1
           done
           exit "$result"

@@ -51,7 +51,7 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         self._pending_quote_books = set()
         page = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8), 8)
         heading = Gtk.Box(spacing=6, valign=Gtk.Align.CENTER)
-        title = label(_("Your library"), "heading")
+        self.library_heading = title = label(_("Your library"), "heading")
         self.library_count = label("", "dim-label")
         separator = Gtk.Label(label="·")
         separator.add_css_class("dim-label")
@@ -352,6 +352,8 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
             books = cards(self.shelf_filter(books), self._format_groups)
             language = self.library.settings.get("interface_language")
             shelf = self._shelf_count_rows[self.active_shelf][0]
+            bind(self.library_heading, label=shelf["name"] if self.active_shelf else _("Your library"))
+            self.library_heading.set_tooltip_text(shelf["name"] if self.active_shelf else None)
             key = (query, filter_index, self.library_sort.get_selected(),
                    tuple(sorted(shelf["rules"].items())), shelf.get("any"), language)
             wanted = {book["id"] for book in books}
@@ -463,8 +465,9 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         self._library_render_source = None
         started = monotonic()
         processed = 0
-        while processed < 16:
-            if processed and not self._library_small_result and monotonic() - started >= 0.004:
+        inspected = 0
+        while processed < 16 and inspected < 128:
+            if inspected and (not self._library_small_result or self._library_removals is not None) and monotonic() - started >= 0.004:
                 break
             if self._library_removals is not None:
                 row = next(self._library_removals, None)
@@ -472,6 +475,7 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
                     self.library_list.remove(row)
                     self._library_existing.pop(row.book_id, None)
                     processed += 1
+                    inspected += 1
                     continue
                 self._library_removals = None
             try:
@@ -482,6 +486,7 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
                 self._apply_quote_library_updates()
                 self._queue_library_scroll_restore(serial)
                 return False
+            inspected += 1
             row = self._library_existing.get(item["id"])
             key = self._library_row_key(item, self._library_language)
             if row is not None and row.library_key == key:
@@ -502,7 +507,7 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         return False
 
     def _library_book_row(self, item):
-        from .app import margins, label, button, accessible_label, translated
+        from .app import label, button, accessible_label, translated
 
         row = Gtk.FlowBoxChild()
         row.add_css_class("card")
@@ -537,11 +542,23 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         star.add_css_class("book-star")
         star.add_css_class("flat")
         star.set_valign(Gtk.Align.CENTER)
-        horizontal.append(star)
+        actions = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, valign=Gtk.Align.START)
         menu_button = translated(Gtk.MenuButton, icon_name="view-more-symbolic",
                                  tooltip_text=_("Book actions"), valign=Gtk.Align.START)
         menu_button.add_css_class("flat")
         accessible_label(menu_button, _("Book actions"))
+        # A large library needs a menu only for the card being used.
+        menu_button.set_create_popup_func(lambda control, *_: self._build_book_menu(control, item))
+        actions.append(menu_button)
+        actions.append(star)
+        horizontal.append(actions)
+        row.set_child(horizontal)
+        return row
+
+    def _build_book_menu(self, menu_button, item):
+        from .app import margins, label, button
+
+        family = self._format_groups.get(item["id"], ())
         choices = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4), 6)
         if family:
             def choose(control, key):
@@ -583,9 +600,6 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         remove.add_css_class("destructive-action")
         choices.append(remove)
         menu_button.set_popover(Gtk.Popover(child=choices))
-        horizontal.append(menu_button)
-        row.set_child(horizontal)
-        return row
 
     def set_book_status(self, book_id, status):
         try:

@@ -76,25 +76,55 @@ class ShelfMixin:
     def shelf_layout(self, page, controls):
         self.active_shelf = 0
         self.shelf_order = {}
+        from .app import accessible_label, button, translated
+        from .live_i18n import localized
+
         self.shelf_buttons = column()
         self.shelf_buttons.add_css_class("shelf-nav")
         self.shelf_buttons.set_spacing(3)
-        self.shelf_panel = Gtk.ScrolledWindow(child=self.shelf_buttons, min_content_width=218,
+        self.shelf_panel = Gtk.ScrolledWindow(child=self.shelf_buttons, vexpand=True,
                                               hscrollbar_policy=Gtk.PolicyType.NEVER)
-        self.shelf_panel.add_css_class("sidebar")
-        self.shelf_toggle = Gtk.CheckButton(active=True)
-        self.shelf_toggle.bind_property("active", self.shelf_panel, "visible", GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
+        sidebar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["sidebar"])
+        sidebar.append(self.shelf_panel)
+        sidebar.append(Gtk.Separator())
+        self.shelf_tools = column()
+        self.shelf_tools.set_spacing(4)
+        self.shelf_tools.add_css_class("shelf-nav")
+        sidebar.append(self.shelf_tools)
+
+        def tool(title, callback, icon):
+            control = button(title, callback, tooltip=title, icon=icon)
+            line = control.get_child()
+            line.set_halign(Gtk.Align.FILL)
+            line.set_spacing(10)
+            caption = line.get_last_child()
+            caption.set_ellipsize(Pango.EllipsizeMode.END)
+            caption.set_single_line_mode(True)
+            control.add_css_class("flat")
+            self.shelf_tools.append(control)
+            return control
+
+        tool(localized("Quotes"), lambda _: self.quote_list(), "libro-quotes-symbolic")
+        tool(localized("My statistics"), self.show_statistics, "libro-statistics-symbolic")
+        self.shelf_converter = tool(localized("EPUB converter"), self.show_epub_converter, "view-paged-symbolic")
+        self.shelf_converter.remove_css_class("flat")
+        self.shelf_converter.add_css_class("accent")
+
+        self.shelf_split = Adw.OverlaySplitView(sidebar=sidebar, content=page, show_sidebar=True,
+                                               min_sidebar_width=224, max_sidebar_width=268,
+                                               sidebar_width_fraction=0.23)
+        self.shelf_toggle = Gtk.CheckButton()
+        self.shelf_switch = translated(Gtk.ToggleButton, icon_name="sidebar-show-symbolic",
+                                       tooltip_text=localized("Show shelves"))
+        accessible_label(self.shelf_switch, localized("Show shelves"))
+        for toggle in (self.shelf_toggle, self.shelf_switch):
+            self.shelf_split.bind_property("show-sidebar", toggle, "active",
+                GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
         controls.append(Gtk.Separator())
         controls.append(self.shelf_toggle)
-        from .app import button
-        from .live_i18n import localized
         self.quick_quotes = button(localized("Quotes"), lambda _: self.quote_list(), icon="libro-quotes-symbolic")
         controls.append(self.quick_quotes)
-        layout = Gtk.Box()
-        layout.append(self.shelf_panel)
-        page.set_hexpand(True)
-        layout.append(page)
-        return layout
+        return self.shelf_split
 
     def shelf_filter(self, books):
         from .paired_formats import cards
@@ -120,7 +150,7 @@ class ShelfMixin:
             (_("With notes"), {"notes": "1"}),
         ]
         self.custom_start = len(definitions)
-        collections = collection_counts(self.library.books)
+        collections = collection_counts(self.library.books, families)
         shelves = [dict(name=n, rules=r) for n, r in definitions] + self.library.shelves
         self.collection_start = len(shelves)
         shelves.extend(dict(name=n, rules={"collection": n}) for n in collections)
@@ -134,7 +164,7 @@ class ShelfMixin:
                            for shelf in shelves))
         if signature == getattr(self, "_shelf_signature", None):
             for i, (shelf, count_label) in enumerate(self._shelf_count_rows):
-                count = (collections[shelf["name"]] if i >= self.collection_start and not families else
+                count = (collections[shelf["name"]] if i >= self.collection_start else
                          shelf_count(shelf))
                 new_count = str(count)
                 if new_count != count_label.get_label():
@@ -162,6 +192,8 @@ class ShelfMixin:
             finally:
                 self._library_refreshing = False
             self.refresh_library()
+            if self.shelf_split.get_collapsed():
+                self.shelf_split.set_show_sidebar(False)
 
         for i, shelf in enumerate(shelves):
             if i == self.collection_start:
@@ -175,8 +207,9 @@ class ShelfMixin:
             self._shelf_select_buttons.append(btn)
             btn.set_hexpand(True)
             line = Gtk.Box(spacing=6)
-            line.append(Gtk.Label(label=shelf["name"], hexpand=True, xalign=0, ellipsize=Pango.EllipsizeMode.END))
-            count = (collections[shelf["name"]] if i >= self.collection_start and not families else
+            line.append(Gtk.Label(label=shelf["name"], hexpand=True, xalign=0, single_line_mode=True,
+                                  ellipsize=Pango.EllipsizeMode.END))
+            count = (collections[shelf["name"]] if i >= self.collection_start else
                      shelf_count(shelf))
             count_label = Gtk.Label(label=str(count), valign=Gtk.Align.CENTER, css_classes=["shelf-count"])
             self._shelf_count_rows.append((shelf, count_label))
@@ -192,12 +225,6 @@ class ShelfMixin:
             self.shelf_buttons.append(row)
         self.shelf_buttons.append(Gtk.Separator(margin_top=6, margin_bottom=6))
         self.shelf_buttons.append(button(_("New shelf"), lambda _: self.edit_shelf(), icon="list-add-symbolic"))
-        self.shelf_buttons.append(Gtk.Separator(margin_top=6, margin_bottom=6))
-        self.shelf_buttons.append(button(_("Quotes"), lambda _: self.quote_list(), icon="libro-quotes-symbolic"))
-        self.shelf_buttons.append(button(_("My statistics"), self.show_statistics, icon="libro-statistics-symbolic"))
-        self.shelf_converter = button(_("EPUB converter"), self.show_epub_converter,
-                                      tooltip=_("Convert to EPUB"), icon="view-paged-symbolic")
-        self.shelf_buttons.append(self.shelf_converter)
         return [b for b in books if matches(b, shelves[self.active_shelf])] if self.active_shelf else books
 
     def edit_shelf(self, index=None):
