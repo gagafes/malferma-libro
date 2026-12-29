@@ -997,14 +997,16 @@ class ReaderInterfaceTests(unittest.TestCase):
         window.set_default_size(1200, 750)
         self.pump()
         for layout in (1, 2):
+            window.restore_position(0)
+            self.pump(.4)
             window.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
             self.assertIsNotNone(window._auto_scroll_tick)
             window.page_layout_selector.set_selected(layout)
             self.pump()
-            self.assertFalse(window.auto_scroll_controls.get_mapped())
+            self.assertTrue(window.auto_scroll_controls.get_mapped())
             self.assertIsNone(window._auto_scroll_tick)
             window.on_key(None, self.Gdk.KEY_F8, 0, self.Gdk.ModifierType(0))
-            self.assertIsNone(window._auto_scroll_tick)
+            self.assertIsNotNone(window._auto_scroll_tick)
             window.page_layout_selector.set_selected(0)
             self.pump()
             self.assertTrue(window.auto_scroll_menu.get_mapped())
@@ -1043,8 +1045,76 @@ class ReaderInterfaceTests(unittest.TestCase):
         window.page_layout_selector.set_selected(1)
         self.pump()
         window.focus_reading_surface()
-        self.assertFalse(window.on_key(None, key, 0, flags))
-        self.assertIsNone(window._auto_scroll_tick)
+        self.assertTrue(window.on_key(None, key, 0, flags))
+        self.assertIsNotNone(window._auto_scroll_tick)
+        window.pause_auto_scroll()
+
+    def test_spread_scroll_text(self):
+        from malferma_libro.books import Book, Chapter
+
+        w = self.window
+        text = "Reading text. " * 1200
+        path = self.root / "spread.txt"
+        path.write_text(text)
+        book = Book("Spread", "", [Chapter(str(i), text) for i in range(3)], "TXT")
+        w.set_default_size(1120, 650)
+        w.page_layout_selector.set_selected(1)
+        w.show_book(self.library.import_book(path, book), book)
+        self.pump(.7)
+        self.assertEqual(w.reading_spread_size(), 2)
+        adjustment = w.reader_scroll.get_vadjustment()
+        right = w.extra_text_columns[0][1]
+        top = adjustment.get_value()
+        other = right.get_visible_rect().y
+        w.auto_scroll_speed.set_value(120)
+        w.toggle_auto_scroll()
+        self.wait_for(lambda: adjustment.get_value() > top + 50, "Text did not scroll")
+        self.assertGreater(right.get_visible_rect().y, other)
+        w.toggle_auto_scroll()
+        self.pump()
+        rect = w.text_view.get_visible_rect()
+        self.assertAlmostEqual(right.get_visible_rect().y, rect.y + rect.height, delta=1)
+        self.assertIsNone(w._auto_scroll_tick)
+        adjustment.set_value(adjustment.get_upper() - adjustment.get_page_size())
+        w.toggle_auto_scroll()
+        self.wait_for(lambda: w.chapter_index != 0, "No chapter transition")
+        self.assertEqual(w.chapter_index, 1)
+        self.assertIsNotNone(w._auto_scroll_tick)
+        w.pause_auto_scroll()
+
+    @unittest.skipUnless(shutil.which("pdfinfo") and shutil.which("pdftoppm"), "Poppler is unavailable")
+    def test_spread_scroll_pdf(self):
+        from malferma_libro.books import load_book
+        from test_converter_quality import make_pdf, line
+
+        w = self.window
+        path = self.root / "spread.pdf"
+        make_pdf(path, [line(55, 700, f"Page {i}") for i in range(3)])
+        book = load_book(path)
+        w.page_layout_selector.set_selected(1)
+        w.show_book(self.library.import_book(path, book), book)
+
+        def settled(index):
+            self.wait_for(lambda: w.chapter_index == index and w._document_ready
+                          and not w._document_render_pending and not w._restoring
+                          and w._turn_tick is None, "Spread did not settle", duration=10)
+
+        settled(0)
+        w.document_fit_buttons[1].emit("clicked")
+        settled(0)
+        self.assertEqual(w.reading_spread_size(), 2)
+        w.toggle_auto_scroll()
+        self.pump(.25)
+        height = w.reader_scroll.get_vadjustment().get_page_size()
+        w._auto_scroll_distance = height
+        self.pump(.25)
+        self.assertEqual(w.chapter_index, 0)
+        w._auto_scroll_distance = height * 2
+        settled(2)
+        self.pump(.25)
+        self.assertIsNotNone(w._auto_scroll_tick)
+        w._auto_scroll_distance = height
+        self.wait_for(lambda: w._auto_scroll_tick is None, "Did not stop on the final page")
 
     def test_auto_scroll_moves_when_last_text_is_visible_but_page_has_room(self):
         self.open_text_book(repetitions=800)

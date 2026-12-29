@@ -531,7 +531,7 @@ a book open.
 | Ctrl+? (Ctrl+Shift+/) | Show keyboard shortcuts |
 | Ctrl+Q | Close the main window |
 
-Use the slider or enter a speed from 8 to 160 pixels per second before starting, during auto-scroll or on pause. The speed applies to all books and is saved across restarts.
+Use + and − or enter a speed from 8 to 160 pixels per second before starting, during auto-scroll or on pause. The speed applies to all books and is saved across restarts.
 
 In Reading, the arrow keys navigate even after you click a toolbar button,
 a contents entry or the page slider. Text fields, open menus and dialogs keep
@@ -733,7 +733,7 @@ Book font preferences list the installed font families and support search. Add f
 
 ## Auto-scroll
 
-Click the auto-scroll button in the bottom bar to start or stop scrolling. Open the arrow next to it to adjust the speed with a vertical slider or enter a value from 8 to 160 pixels per second. You can adjust the speed while stopped or scrolling, and the reader remembers it. In single-page mode, Space in the reading area and F8 also toggle auto-scroll. DRM-free MOBI requires libmobi-tools.
+Click the auto-scroll button in the bottom bar to start or stop scrolling. Click the number next to it. Use + and − or enter a value from 8 to 160 pixels per second. You can adjust the speed while stopped or scrolling, and the reader remembers it. In single-page mode, Space in the reading area and F8 also toggle auto-scroll. DRM-free MOBI requires libmobi-tools.
 
 ## Reading tools in 0.8
 

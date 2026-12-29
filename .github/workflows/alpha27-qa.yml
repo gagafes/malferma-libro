@@ -1,7 +1,7 @@
-name: Alpha 26 compact speed control
+name: Alpha 27 spread scrolling
 on:
   push:
-    branches: [qa/0.10.0-alpha26-speed]
+    branches: [qa/0.10.0-alpha27-spread]
 permissions:
   contents: read
 jobs:
@@ -58,6 +58,11 @@ jobs:
           fi
           result=0
           tests=(
+            test_gui_ui.ReaderInterfaceTests.test_spread_scroll_text
+            test_gui_ui.ReaderInterfaceTests.test_spread_scroll_pdf
+            test_gui_document_links.FixedLinksNativeTest.test_continuous_reader_rebases_three_sheets_and_restores_page_end
+            test_gui_ui.ReaderInterfaceTests.test_sleep_timer_stops_scroll_and_saves_bookmark
+            test_gui_ui.ReaderInterfaceTests.test_resize_paints_current_passage_and_aligned_spread_on_every_frame
             test_gui_ui.ReaderInterfaceTests.test_auto_scroll_moves_and_pauses_on_manual_input
             test_gui_ui.ReaderInterfaceTests.test_auto_scroll_moves_when_last_text_is_visible_but_page_has_room
             test_gui_ui.ReaderInterfaceTests.test_pdf_auto_scroll_waits_turns_pauses_and_stops

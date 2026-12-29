@@ -616,7 +616,7 @@ Strg-Taste, Shift der Umschalttaste.
 | Ctrl+? (Ctrl+Shift+/) | Tastaturbefehle anzeigen |
 | Ctrl+Q | Hauptfenster schließen |
 
-Stellen Sie vor dem Start, beim Scrollen oder in einer Pause mit dem Regler oder per Zahleneingabe 8 bis 160 Pixel pro Sekunde ein. Die Geschwindigkeit gilt für alle Bücher und bleibt nach einem Neustart erhalten.
+Stellen Sie vor dem Start, beim Scrollen oder in einer Pause mit + und − oder per Zahleneingabe 8 bis 160 Pixel pro Sekunde ein. Die Geschwindigkeit gilt für alle Bücher und bleibt nach einem Neustart erhalten.
 
 In der Leseansicht funktionieren die Pfeiltasten auch nach einem Klick auf eine
 Schaltfläche, einen Eintrag im Inhaltsverzeichnis oder den Seitenregler.
@@ -845,7 +845,7 @@ Die Einstellung „Buchschrift“ zeigt installierte Schriftfamilien mit Suchfun
 
 ## Automatischer Bildlauf
 
-Die Taste für den automatischen Bildlauf in der unteren Leiste startet oder stoppt den Bildlauf sofort. Der Pfeil daneben öffnet einen vertikalen Regler. Die Geschwindigkeit lässt sich von 8 bis 160 Pixel pro Sekunde einstellen und wird gespeichert. Im Einzelseitenmodus können Sie auch die Leertaste im Lesebereich oder F8 drücken. Für MOBI ohne DRM ist libmobi-tools erforderlich.
+Die Taste für den automatischen Bildlauf in der unteren Leiste startet oder stoppt den Bildlauf sofort. Klicken Sie auf die Zahl daneben. Verwenden Sie + und − oder geben Sie einen Wert ein. Die Geschwindigkeit lässt sich von 8 bis 160 Pixel pro Sekunde einstellen und wird gespeichert. Im Einzelseitenmodus können Sie auch die Leertaste im Lesebereich oder F8 drücken. Für MOBI ohne DRM ist libmobi-tools erforderlich.
 
 ## Lesewerkzeuge in Version 0.8
 

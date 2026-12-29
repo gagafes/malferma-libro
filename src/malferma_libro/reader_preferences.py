@@ -386,7 +386,10 @@ class ReaderPreferencesMixin:
 
     def apply_reader_layout(self):
         settings = self.library.settings
-        count = self._reading_spread_size = self.preferred_spread_size()
+        count = self.preferred_spread_size()
+        if count != getattr(self, "_reading_spread_size", count):
+            self.pause_auto_scroll()
+        self._reading_spread_size = count
         paged = self.is_paged()
         self.sync_auto_scroll()
         self.text_view.whole_lines = not paged
@@ -449,6 +452,9 @@ class ReaderPreferencesMixin:
         positions = []
         has_more = True
         for scroller, view in active:
+            if view.continuous_scroll != first.continuous_scroll:
+                view.continuous_scroll = first.continuous_scroll
+                view.queue_draw()
             if has_more:
                 _first, iterator, _top, _bottom = previous.page_lines()
                 has_more = not iterator.is_end()
@@ -458,6 +464,10 @@ class ReaderPreferencesMixin:
             scroller.set_can_target(has_more)
             if has_more:
                 target = view.get_iter_location(iterator).y
+                if first.continuous_scroll:
+                    # Follow the same pixel inside a partially visible line
+                    # instead of jumping a full line on every wrap.
+                    target += _bottom - previous.get_iter_location(iterator).y
                 adjustment = scroller.get_vadjustment()
                 top = view.get_visible_rect().y
                 adjustment.set_value(adjustment.get_value() + target - top)

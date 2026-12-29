@@ -90,7 +90,7 @@ class AutoScrollMixin:
     def sync_auto_scroll(self):
         if not hasattr(self, "auto_scroll_controls"):
             return
-        available = self.book is not None and self.reading_spread_size() == 1
+        available = self.book is not None
         if self.is_paged():
             self.sync_continuous()
         if not available:
@@ -194,11 +194,15 @@ class AutoScrollMixin:
             start = self.strip_height(-1)
             end = start + max(0, self.strip_height(0) - adjustment.get_page_size())
             limit = min(limit, end)
-        if self.is_paged() and limit <= .5:
+        # Two text columns share a chapter. Only fixed-layout books store
+        # each physical page as a separate chapter.
+        remaining = len(self.book.chapters) - self.chapter_index
+        pages = min(self.reading_spread_size(), remaining) if self.is_paged() else 1
+        if limit <= .5 and (self.is_paged() or self.reading_spread_size() > 1):
             # At whole-page fit there is no scroll range. Give the reader
-            # one viewport of reading time instead of racing through pages.
+            # one viewport per page instead of racing through pages.
             self._auto_scroll_distance += min(elapsed, .1) * self.auto_scroll_speed.get_value_as_int()
-            if self._auto_scroll_distance < max(1, adjustment.get_page_size()):
+            if self._auto_scroll_distance < pages * max(1, adjustment.get_page_size()):
                 return GLib.SOURCE_CONTINUE
         if adjustment.get_value() < limit - 0.01 and (not self.is_paged() or limit > .5):
             # GtkTextView can round the adjustment back to a whole logical
@@ -211,14 +215,14 @@ class AutoScrollMixin:
                 adjustment.set_value(min(limit, int(adjustment.get_value()) + step))
         elif self.scan_split_active() and self._scan_half == 0:
             self.turn_scan_half(1, animate=False)
-        elif self.sleep_due(end=True, pages=self.reading_spread_size()):
+        elif self.sleep_due(end=True, pages=pages):
             return GLib.SOURCE_REMOVE
-        elif self.chapter_index + self.reading_spread_size() < len(self.book.chapters):
+        elif pages < remaining:
             self._auto_scroll_distance = 0.0
             if self.scan_split_active():
                 self.turn_scan_half(1, animate=False)
             else:
-                self.display_chapter(self.chapter_index + self.reading_spread_size(), auto_scroll=True)
+                self.display_chapter(self.chapter_index + pages, auto_scroll=True)
         else:
             self.pause_auto_scroll(keep_viewport=True)
         return GLib.SOURCE_CONTINUE
