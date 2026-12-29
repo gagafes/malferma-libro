@@ -352,9 +352,12 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
             books, query, filter_index = self._library_selection()
             self._format_groups = groups(self.library.books)
             # Typing changes the result list, never the global shelf totals.
-            # Clearing the search and all model updates still do a full refresh.
+            # GTK can briefly clear the entry when replacing a query.
             rows = getattr(self, "_shelf_count_rows", ())
-            if search_only and query and 0 <= self.active_shelf < len(rows):
+            # A pending quote update would otherwise be discarded when the
+            # old rendering pass is cancelled below.
+            if (search_only and not self._pending_quote_books
+                    and 0 <= self.active_shelf < len(rows)):
                 if self.active_shelf:
                     active = rows[self.active_shelf][0]
                     books = [book for book in books if matches(book, active)]

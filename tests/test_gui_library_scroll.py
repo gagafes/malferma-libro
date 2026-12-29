@@ -131,7 +131,16 @@ class LibraryScrollTests(unittest.TestCase):
                 self.assertEqual([row.book_id for row in self.rows()],
                                  [] if query == "Missing" else [records[0]["id"]])
                 self.assertEqual(count.get_text(), "1")
-            recount.assert_not_called()
+            self.assertEqual(recount.call_count, 0)
+        # A queued quote edit must reach its shelf even if a search cancels
+        # the previous rendering pass before it can flush the edit.
+        records[0]["quotes"] = [dict(text="Sample", chapter=0, start=0, color=0)]
+        w._pending_quote_books.add(records[0]["id"])
+        w.refresh_library(search_only=True)
+        self.wait_render()
+        quotes = next(label for shelf, label in w._shelf_count_rows if "quotes" in shelf["rules"])
+        self.assertEqual(quotes.get_text(), "1")
+        self.assertFalse(w._pending_quote_books)
         records[1]["favorite"] = True
         w.refresh_library()
         self.wait_render()
@@ -187,7 +196,7 @@ class LibraryScrollTests(unittest.TestCase):
             self.pump(0.4)
             self.wait_render()
             self.assertEqual(w._library_view_key[0], "Book 00")
-            recount.assert_not_called()
+            self.assertEqual(recount.call_count, 0)
         self.assertEqual(adj.get_value(), 0)
         adj.set_value(adj.get_upper() * 0.4)
         self.pump()

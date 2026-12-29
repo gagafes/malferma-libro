@@ -59,9 +59,67 @@ jobs:
           fi
           result=0
           if [[ "${{ matrix.scope }}" == library ]]; then
-            tests=(test_gui_ui.ReaderInterfaceTests.test_ui_round_trip_keeps_main_loop_responsive test_gui_library_scroll.LibraryScrollTests.test_search_respects_active_shelf_and_model_changes test_gui_ui.ReaderInterfaceTests.test_library_layout_and_continue_card_follow_width_and_sort test_gui_ui.ReaderInterfaceTests.test_book_actions_scroll_escape_and_overflow_hints test_gui_ui.ReaderInterfaceTests.test_library_layout_and_continue_card_follow_width_and_sort test_gui_ui.ReaderInterfaceTests.test_book_actions_scroll_escape_and_overflow_hints test_gui_ui.ReaderInterfaceTests.test_library_layout_and_continue_card_follow_width_and_sort test_gui_ui.ReaderInterfaceTests.test_book_actions_scroll_escape_and_overflow_hints test_gui_ui.ReaderInterfaceTests.test_library_collection_identity_survives_reordering test_gui_ui.ReaderInterfaceTests.test_shelf_converter_reuses_editor_without_selecting_a_shelf test_gui_ui.ReaderInterfaceTests.test_empty_library_survives_repeated_window_growth_and_shrink test_gui_ui.ReaderInterfaceTests.test_shelf_and_quote_languages test_gui_library_scroll.LibraryScrollTests.test_import_delete_and_filter_preserve_scroll test_gui_ui.ReaderInterfaceTests.test_panel_icons_follow_compact_and_tall_sizes test_gui_ui.ReaderInterfaceTests.test_title_and_reading_progress_are_on_separate_bars test_gui_ui.ReaderInterfaceTests.test_reader_panel_sizes_apply_and_persist test_gui_ui.ReaderInterfaceTests.test_page_slider_jumps_between_chapters_and_tracks_navigation test_gui_ui.ReaderInterfaceTests.test_auto_scroll_moves_and_pauses_on_manual_input test_gui_ui.ReaderInterfaceTests.test_resize_paints_current_passage_and_aligned_spread_on_every_frame test_gui_ui.ReaderInterfaceTests.test_reader_layout_and_panel_preferences_apply_live test_gui_ui.ReaderInterfaceTests.test_converter_preview_keeps_queue_and_opens_local_note test_gui_ui.ReaderInterfaceTests.test_converter_workspace_adapts_and_keeps_source_draft test_gui_task_progress.ToolbarProgressTests.test_converter_opens_progress_once_and_dismissal_keeps_work_running test_gui_ui.ReaderInterfaceTests.test_preferences_can_resize_and_close_while_checking_voice_files test_gui_ui.ReaderInterfaceTests.test_preferences_font_actions_fit_small_windows test_gui_ui.ReaderInterfaceTests.test_preferences_tab_titles_fit_at_compact_widths test_gui_ui.ReaderInterfaceTests.test_voice_preferences_leave_space_between_button_rows test_gui_ui.ReaderInterfaceTests.test_shortcut_lists_include_fixed_keys_and_respect_custom_bindings test_gui_ui.ReaderInterfaceTests.test_document_menu_uses_inline_fit_controls_and_restores_selection test_gui_ui.ReaderInterfaceTests.test_collection_and_shelf_editors_cancel_and_default test_gui_ui.ReaderInterfaceTests.test_accessibility_menu_fits_resized_window_and_observes_only_while_mapped)
+            tests=(
+              test_gui_ui.ReaderInterfaceTests.test_ui_round_trip_keeps_main_loop_responsive
+              test_gui_library_scroll.LibraryScrollTests.test_search_respects_active_shelf_and_model_changes
+              test_gui_ui.ReaderInterfaceTests.test_library_layout_and_continue_card_follow_width_and_sort
+              test_gui_ui.ReaderInterfaceTests.test_book_actions_scroll_escape_and_overflow_hints
+              test_gui_ui.ReaderInterfaceTests.test_library_layout_and_continue_card_follow_width_and_sort
+              test_gui_ui.ReaderInterfaceTests.test_book_actions_scroll_escape_and_overflow_hints
+              test_gui_ui.ReaderInterfaceTests.test_library_layout_and_continue_card_follow_width_and_sort
+              test_gui_ui.ReaderInterfaceTests.test_book_actions_scroll_escape_and_overflow_hints
+              test_gui_ui.ReaderInterfaceTests.test_library_collection_identity_survives_reordering
+              test_gui_ui.ReaderInterfaceTests.test_shelf_converter_reuses_editor_without_selecting_a_shelf
+              test_gui_ui.ReaderInterfaceTests.test_empty_library_survives_repeated_window_growth_and_shrink
+              test_gui_ui.ReaderInterfaceTests.test_shelf_and_quote_languages
+              test_gui_library_scroll.LibraryScrollTests.test_import_delete_and_filter_preserve_scroll
+              test_gui_ui.ReaderInterfaceTests.test_panel_icons_follow_compact_and_tall_sizes
+              test_gui_ui.ReaderInterfaceTests.test_title_and_reading_progress_are_on_separate_bars
+              test_gui_ui.ReaderInterfaceTests.test_reader_panel_sizes_apply_and_persist
+              test_gui_ui.ReaderInterfaceTests.test_page_slider_jumps_between_chapters_and_tracks_navigation
+              test_gui_ui.ReaderInterfaceTests.test_auto_scroll_moves_and_pauses_on_manual_input
+              test_gui_ui.ReaderInterfaceTests.test_resize_paints_current_passage_and_aligned_spread_on_every_frame
+              test_gui_ui.ReaderInterfaceTests.test_reader_layout_and_panel_preferences_apply_live
+              test_gui_ui.ReaderInterfaceTests.test_converter_preview_keeps_queue_and_opens_local_note
+              test_gui_ui.ReaderInterfaceTests.test_converter_workspace_adapts_and_keeps_source_draft
+              test_gui_task_progress.ToolbarProgressTests.test_converter_opens_progress_once_and_dismissal_keeps_work_running
+              test_gui_ui.ReaderInterfaceTests.test_preferences_can_resize_and_close_while_checking_voice_files
+              test_gui_ui.ReaderInterfaceTests.test_preferences_font_actions_fit_small_windows
+              test_gui_ui.ReaderInterfaceTests.test_preferences_tab_titles_fit_at_compact_widths
+              test_gui_ui.ReaderInterfaceTests.test_voice_preferences_leave_space_between_button_rows
+              test_gui_ui.ReaderInterfaceTests.test_shortcut_lists_include_fixed_keys_and_respect_custom_bindings
+              test_gui_ui.ReaderInterfaceTests.test_document_menu_uses_inline_fit_controls_and_restores_selection
+              test_gui_ui.ReaderInterfaceTests.test_collection_and_shelf_editors_cancel_and_default
+              test_gui_ui.ReaderInterfaceTests.test_accessibility_menu_fits_resized_window_and_observes_only_while_mapped
+            )
           else
-            tests=(test_gui_ui.ReaderInterfaceTests.test_windowed_bars_reserve_space_only_when_revealed test_gui_ui.ReaderInterfaceTests.test_fullscreen_bars_hide_and_pin_independently test_gui_ui.ReaderInterfaceTests.test_library_shelves_overlay_and_pinned_tools test_gui_ui.ReaderInterfaceTests.test_library_book_can_be_removed_from_its_menu test_gui_ui.ReaderInterfaceTests.test_toolbar_stays_within_a_narrow_window test_gui_ui.ReaderInterfaceTests.test_library_drop_copies_books_keeps_library_and_distinguishes_fb2_zip test_gui_ui.ReaderInterfaceTests.test_compact_panels_keep_title_and_room_for_seeking test_gui_ui.ReaderInterfaceTests.test_task_slot_keeps_zoom_controls_stationary test_gui_ui.ReaderInterfaceTests.test_footer_follows_paper_edges_in_single_page_and_spread test_gui_ui.ReaderInterfaceTests.test_page_slider_and_labels_follow_footer_height test_gui_ui.ReaderInterfaceTests.test_page_slider_jumps_to_physical_pdf_page test_gui_ui.ReaderInterfaceTests.test_windowed_bars_reserve_space_only_when_revealed test_gui_ui.ReaderInterfaceTests.test_manual_scroll_burst_defers_footer_until_layout test_gui_ui.ReaderInterfaceTests.test_title_and_custom_background_follow_reader_preferences test_gui_ui.ReaderInterfaceTests.test_converter_restores_options_only_after_explicit_choice test_gui_ui.ReaderInterfaceTests.test_converter_drop_queue_options_and_metadata test_gui_ui.ReaderInterfaceTests.test_page_spacing_is_shared_and_persistent test_gui_ui.ReaderInterfaceTests.test_preferences_reopen_current_page_and_respect_voice_shortcut test_gui_ui.ReaderInterfaceTests.test_wide_preferences_controls_stack_in_narrow_windows test_gui_ui.ReaderInterfaceTests.test_selected_page_layout_names_fit_in_settings test_gui_ui.ReaderInterfaceTests.test_preferences_controls_have_compact_height test_gui_ui.ReaderInterfaceTests.test_shelves_and_quote_roundtrip test_gui_ui.ReaderInterfaceTests.test_footnote_dialog_grows_then_scrolls_without_moving_the_book test_gui_ui.ReaderInterfaceTests.test_reader_context_menu_tracks_selection test_gui_ui.ReaderInterfaceTests.test_escape_closes_library_and_operation_menus_without_focus)
+            tests=(
+              test_gui_ui.ReaderInterfaceTests.test_windowed_bars_reserve_space_only_when_revealed
+              test_gui_ui.ReaderInterfaceTests.test_fullscreen_bars_hide_and_pin_independently
+              test_gui_ui.ReaderInterfaceTests.test_library_shelves_overlay_and_pinned_tools
+              test_gui_ui.ReaderInterfaceTests.test_library_book_can_be_removed_from_its_menu
+              test_gui_ui.ReaderInterfaceTests.test_toolbar_stays_within_a_narrow_window
+              test_gui_ui.ReaderInterfaceTests.test_library_drop_copies_books_keeps_library_and_distinguishes_fb2_zip
+              test_gui_ui.ReaderInterfaceTests.test_compact_panels_keep_title_and_room_for_seeking
+              test_gui_ui.ReaderInterfaceTests.test_task_slot_keeps_zoom_controls_stationary
+              test_gui_ui.ReaderInterfaceTests.test_footer_follows_paper_edges_in_single_page_and_spread
+              test_gui_ui.ReaderInterfaceTests.test_page_slider_and_labels_follow_footer_height
+              test_gui_ui.ReaderInterfaceTests.test_page_slider_jumps_to_physical_pdf_page
+              test_gui_ui.ReaderInterfaceTests.test_windowed_bars_reserve_space_only_when_revealed
+              test_gui_ui.ReaderInterfaceTests.test_manual_scroll_burst_defers_footer_until_layout
+              test_gui_ui.ReaderInterfaceTests.test_title_and_custom_background_follow_reader_preferences
+              test_gui_ui.ReaderInterfaceTests.test_converter_restores_options_only_after_explicit_choice
+              test_gui_ui.ReaderInterfaceTests.test_converter_drop_queue_options_and_metadata
+              test_gui_ui.ReaderInterfaceTests.test_page_spacing_is_shared_and_persistent
+              test_gui_ui.ReaderInterfaceTests.test_preferences_reopen_current_page_and_respect_voice_shortcut
+              test_gui_ui.ReaderInterfaceTests.test_wide_preferences_controls_stack_in_narrow_windows
+              test_gui_ui.ReaderInterfaceTests.test_selected_page_layout_names_fit_in_settings
+              test_gui_ui.ReaderInterfaceTests.test_preferences_controls_have_compact_height
+              test_gui_ui.ReaderInterfaceTests.test_shelves_and_quote_roundtrip
+              test_gui_ui.ReaderInterfaceTests.test_footnote_dialog_grows_then_scrolls_without_moving_the_book
+              test_gui_ui.ReaderInterfaceTests.test_reader_context_menu_tracks_selection
+              test_gui_ui.ReaderInterfaceTests.test_escape_closes_library_and_operation_menus_without_focus
+            )
           fi
           for test in "${tests[@]}"; do
             timeout 90s "${runner[@]}" /usr/bin/python3 -B packaging/check_gui.py --case "$test" > "$RUNNER_TEMP/case.log" 2>&1 || result=1
