@@ -66,7 +66,7 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         self.library_count.set_ellipsize(Pango.EllipsizeMode.END)
         self.header_titles.add_named(heading, "library")
         self.library_search = translated(Gtk.SearchEntry, placeholder_text=_("Title or author"))
-        self.library_search.connect("search-changed", lambda _entry: self.refresh_library())
+        self.library_search.connect("search-changed", lambda _entry: self.refresh_library(search_only=True))
         self.search_stack.add_named(self.library_search, "library")
 
         controls = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8), 12)
@@ -340,7 +340,7 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         if self._library_scroll_tick is None and self._library_scroll_idle is None:
             self._library_scroll_tick = self.library_scroll.add_tick_callback(after_frame)
 
-    def refresh_library(self):
+    def refresh_library(self, *, search_only=False):
         from .app import bind, accessible_label
 
         if self._library_refreshing or self._syncing_preferences or getattr(self, "_closing", False):
@@ -351,7 +351,16 @@ class LibraryMixin(ShelfMixin, QuoteMixin, ConverterMixin):
         try:
             books, query, filter_index = self._library_selection()
             self._format_groups = groups(self.library.books)
-            books = cards(self.shelf_filter(books), self._format_groups)
+            # Typing changes the result list, never the global shelf totals.
+            # Clearing the search and all model updates still do a full refresh.
+            rows = getattr(self, "_shelf_count_rows", ())
+            if search_only and query and 0 <= self.active_shelf < len(rows):
+                if self.active_shelf:
+                    active = rows[self.active_shelf][0]
+                    books = [book for book in books if matches(book, active)]
+            else:
+                books = self.shelf_filter(books)
+            books = cards(books, self._format_groups)
             language = self.library.settings.get("interface_language")
             shelf = self._shelf_count_rows[self.active_shelf][0]
             bind(self.library_heading, label=shelf["name"] if self.active_shelf else _("Your library"))

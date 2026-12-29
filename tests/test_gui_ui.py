@@ -86,19 +86,6 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.window.present()
         self.pump()
         self.addCleanup(self.close_window)
-        if 'library_layout_and' in self.id() or 'book_actions_scroll' in self.id():
-            for node in descendants(self.window):
-                if node.__gtype__.name == "AdwGizmo":
-                    chain = []
-                    parent = node
-                    while parent:
-                        chain.append(parent.get_css_name())
-                        if parent is self.window.shelf_split:
-                            chain.append("SHELVES")
-                        elif parent is self.window.reader_split:
-                            chain.append("READER")
-                        parent = parent.get_parent()
-                    print("GIZMO", hex(hash(node)), "/".join(chain), flush=True)
 
     def close_window(self):
         self.window.close()
@@ -1672,6 +1659,54 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.window.reading_button.emit("clicked")
         self.pump()
         self.assertEqual(self.window.stack.get_visible_child_name(), "library")
+
+    def test_ui_round_trip_keeps_main_loop_responsive(self):
+        w = self.window
+        self.open_text_book()
+        stamps = [time.monotonic()]
+
+        def pulse():
+            stamps.append(time.monotonic())
+            return True
+
+        timer = self.GLib.timeout_add(25, pulse)
+        try:
+            for width in (580, 1120, 620, 1040):
+                w.stack.set_visible_child_name("library")
+                w.set_default_size(width, 560)
+                self.pump(.35)
+                self.assertTrue(w.library_list.get_mapped())
+                w.show_epub_converter()
+                editor = w._converter_window
+                editor.set_default_size(width, 480)
+                self.assertTrue(self.drop_files(editor.file_drop_target, self.root / "fixture.txt"))
+                self.pump(.25)
+                self.assertTrue(editor.get_mapped())
+                editor.close()
+                self.pump(.15)
+                self.assertIsNone(w._converter_window)
+                w.show_preferences()
+                prefs = w.preferences_window
+                prefs.set_default_size(width, 490)
+                prefs.set_visible_page(w.reading_preferences_page)
+                self.pump(.35)
+                self.assertTrue(w.font_selector.get_mapped())
+                prefs.close()
+                self.pump(.15)
+                w.reading_button.emit("clicked")
+                self.pump(.35)
+                self.assertTrue(w.text_view.get_mapped())
+                self.assertEqual(w.book.title, "Interface fixture")
+                self.assertFalse(any(x.get_visible() and x.get_transient_for() is w
+                                     for x in self.Gtk.Window.get_toplevels()))
+        finally:
+            self.GLib.source_remove(timer)
+        stamps.append(time.monotonic())
+        self.assertGreater(len(stamps), 20)
+        delays = sorted(b - a for a, b in zip(stamps, stamps[1:]))
+        print(f"UI pulse 25ms: p95={delays[int(.95 * len(delays))]*1000:.1f}ms "
+              f"max={delays[-1]*1000:.1f}ms", flush=True)
+        self.assertLess(delays[-1], 1.0, "Main loop blocked for a second")
 
     def test_library_layout_and_continue_card_follow_width_and_sort(self):
         from malferma_libro.books import Book, Chapter

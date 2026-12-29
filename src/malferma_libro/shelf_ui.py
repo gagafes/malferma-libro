@@ -140,8 +140,9 @@ class ShelfMixin:
         # Keep library layout independent from reader toolbar preferences.
         layout = Adw.BreakpointBin(child=self.shelf_split, width_request=270, height_request=160)
         compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 900px or max-width: 900sp"))
+        # OverlaySplitView hides an unpinned sidebar as it collapses. A
+        # second visibility transition can animate the dimmer before layout.
         compact.add_setter(self.shelf_split, "collapsed", True)
-        compact.add_setter(self.shelf_split, "show-sidebar", False)
         compact.add_setter(self.library_list, "min-children-per-line", 1)
         compact.add_setter(self.library_list, "max-children-per-line", 1)
         layout.add_breakpoint(compact)
