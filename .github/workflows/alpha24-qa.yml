@@ -54,6 +54,7 @@ jobs:
             xdotool mousemove 1860 1140
             runner=(dbus-run-session --)
           else
+            export LIBRO_X11_DRAG_TEST=1
             runner=(xvfb-run -a --server-args="-screen 0 1920x1200x24" dbus-run-session --)
           fi
           result=0

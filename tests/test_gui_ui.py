@@ -1268,7 +1268,42 @@ class ReaderInterfaceTests(unittest.TestCase):
             row.conversion_check.set_active(True)
         self.assertEqual(w._dragged_book_ids(third), [third.book_id])
         self.assertEqual(w._dragged_book_ids(second), [first.book_id, second.book_id])
-        drop(second)
+        if os.getenv("LIBRO_X11_DRAG_TEST") == "1":
+            import subprocess
+            from gi.repository import GdkX11
+
+            def pointer(*args):
+                subprocess.run(["xdotool", *map(str, args)], check=True, timeout=3)
+                self.pump(.09)
+
+            a = GdkX11.X11Surface.get_xid(w.get_surface())
+            b = GdkX11.X11Surface.get_xid(editor.get_surface())
+            pointer("windowmove", a, 10, 10)
+            pointer("windowmove", b, 1060, 10)
+
+            def center(widget):
+                _, rect = widget.compute_bounds(w)
+                return int(rect.get_x()+rect.get_width()/2), int(rect.get_y()+rect.get_height()/2)
+
+            for row in (first, second):
+                row.conversion_check.set_active(False)
+                pointer("mousemove", "--window", a, *center(row.conversion_check))
+                pointer("click", 1)
+                self.assertTrue(row.conversion_check.get_active())
+            x, y = center(first)
+            pointer("mousemove", "--window", a, x, y)
+            pointer("mousedown", 1)
+            try:
+                for dx in (12, 24, 44):
+                    pointer("mousemove", "--window", a, x+dx, y)
+                for dx in (80, 175, 300):
+                    pointer("mousemove", "--window", b, dx, 320)
+            finally:
+                pointer("mouseup", 1)
+            self.wait_for(lambda: queue.get_n_items() == 2, "Native drag did not enqueue both books")
+            self.assertIsNone(w.book)
+        else:
+            drop(second)
         self.assertFalse(first.conversion_check.get_active())
         self.assertEqual(queue.get_n_items(), 2)
         drop(first)

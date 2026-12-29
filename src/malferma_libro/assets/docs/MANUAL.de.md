@@ -922,6 +922,8 @@ Wählen Sie eine RTF-Datei im Konverter aus oder ziehen Sie sie in die Warteschl
 
 Öffnen Sie bei mehreren Büchern die Hintergrundvorgänge oder erneut den EPUB-Konverter. Die Pause beginnt nach dem aktuellen Buch. Mit „Fortsetzen“ läuft die Warteschlange weiter. Die Schätzung in HH:MM:SS beginnt nach dem ersten Buch und schließt Pausen aus. In den Ergebnissen können Sie nur fehlgeschlagene Aufgaben wiederholen oder alle EPUBs in einen Ordner exportieren. Jedes Buch wird einmal kopiert, einschließlich verfügbarer Ergebnisse der wiederhergestellten Warteschlange. Bei gleichen Namen wird eine Nummer angehängt. Beim Abbrechen bleiben fertige Dateien erhalten.
 
+Öffnen Sie den EPUB-Konverter und ziehen Sie eine Buchkarte aus der Bibliothek in sein Fenster. Für mehrere Bücher markieren Sie die Kontrollkästchen und ziehen eine der markierten Karten. Die Warteschlange enthält jedes Buch nur einmal. Die Originale bleiben in der Bibliothek.
+
 In breiten Fenstern stehen die Einstellungen neben der Warteschlange, in schmalen darunter. Wenn Sie ein zweites Buch hinzufügen, bleiben Titel, Autor, Sprache und Cover des ersten Buchs erhalten. Sie erscheinen wieder, sobald nur noch das erste Buch in der Warteschlange steht. Wenn Sie es entfernen, wird der Entwurf gelöscht. In der schmalen Vorschau wechseln Sie ohne erneute Konvertierung zwischen Original und EPUB.
 
 Die Vorschau ist für alle Eingabeformate verfügbar. Textdokumente verwenden ungefähre Seiten. Für strukturierte Dateien wird vor der Vorschau ein temporäres EPUB erstellt.
