@@ -376,8 +376,6 @@ class ConverterMixin:
             return queue.sources()
 
         metadata_key = None
-        # A draft lives only while its source remains in this editor.
-        drafts = {}
         was_batch = False
         shared_before_single = None
 
@@ -403,31 +401,24 @@ class ConverterMixin:
             listing.set_max_content_height(88 if number == 1 else 185)
             expander.set_visible(number == 1)
             key = source_key(chosen[0].path) if number == 1 else None
-            if shared_before_single is not None and key != metadata_key:
-                # A book left alone temporarily uses the full editor. Preserve
-                # its edits without making them defaults for newly added books.
-                if metadata_key in queue:
-                    row = store.get_item(0)
-                    local = read_options([row.source])
-                    if local is not None:
-                        replace_row(row, replace(row.source, overrides=local))
-                restore_fields(shared_before_single)
-                shared_before_single = None
-                metadata_key = None
             if key != metadata_key:
-                if metadata_key is not None and metadata_key in queue:
-                    drafts[metadata_key] = (title.get_text(), author.get_text(), language.get_text(), cover_path, publication())
-                fields = drafts.pop(key, ("", "", "", "", {}))
-                for field, value in zip((title, author, language), fields[:3]):
-                    field.set_text(value)
-                set_cover(fields[3])
-                restore_publication(fields[4])
+                if shared_before_single is not None:
+                    restore_fields(shared_before_single)
+                    shared_before_single = None
+                for field in (title, author, language):
+                    field.set_text("")
+                set_cover("")
+                restore_publication({})
                 metadata_key = key
             if number == 1 and chosen[0].overrides is not None:
                 # The single-book editor becomes authoritative again.
                 source = chosen[0]
-                shared_before_single = replace(profile_options(), first_page=first.get_value_as_int(),
-                                               last_page=last.get_value_as_int() or None)
+                try:
+                    shared_before_single = replace(profile_options(), first_page=first.get_value_as_int(),
+                                                   last_page=last.get_value_as_int() or None)
+                except ValueError as error:
+                    show_issue(error)
+                    shared_before_single = DEFAULT
                 restore_fields(source.overrides)
                 replace_row(store.get_item(0), replace(source, overrides=None))
             fixed = any(
@@ -448,6 +439,15 @@ class ConverterMixin:
             images_row.set_visible(has_pdf)
 
         def add_sources(sources):
+            # Preserve single-book edits when a second book joins the queue.
+            if metadata_key is not None and any(s.path not in queue for s in sources):
+                if (shared_before_single is not None or cover_path or any(publication().values())
+                        or any(entry.get_text() for entry in (title, author, language))):
+                    row = store.get_item(0)
+                    opts = read_options([row.source])
+                    if opts is None:
+                        return False
+                    replace_row(row, replace(row.source, overrides=opts))
             items = [
                 _SourceRow(source)
                 for source in sources
@@ -456,6 +456,7 @@ class ConverterMixin:
             if items:
                 store.splice(store.get_n_items(), 0, items)
                 sync()
+            return True
 
         def dropped(paths):
             if self._closing:
@@ -464,9 +465,7 @@ class ConverterMixin:
             if len(sources) != len(paths):
                 show_issue(_("Unsupported files: {files}").format(
                     files=", ".join(p.name for p in paths if source_suffix(p) not in NATIVE_SUFFIXES)))
-            if sources:
-                add_sources(sources)
-            return bool(sources)
+            return bool(sources) and add_sources(sources)
 
         if save_book is None:
             window.file_drop_target = file_drop_target(box, dropped)
@@ -480,8 +479,7 @@ class ConverterMixin:
                        if key in records and source_suffix(records[key]["path"]) in NATIVE_SUFFIXES]
             if not sources:
                 return False
-            add_sources(sources)
-            return True
+            return add_sources(sources)
 
         def drop_books(_target, payload, _x, _y):
             if payload.editor is not window or not add_books(payload.identifiers):
@@ -502,7 +500,6 @@ class ConverterMixin:
         def remove_source(item):
             source = item.get_item()
             if source is not None and queue.remove(source.key):
-                drafts.pop(source.key, None)
                 store.remove(item.get_position())
                 sync()
 
@@ -517,7 +514,6 @@ class ConverterMixin:
                 saved = None
                 resume.set_visible(False)
                 start.set_visible(True)
-            drafts.clear()
             queue.clear()
             store.remove_all()
             sync()
@@ -845,7 +841,6 @@ class ConverterMixin:
 
             def apply(value):
                 replace_row(row, replace(source, overrides=value))
-                drafts.pop(row.key, None)
 
             self._open_conversion_queue(None, SavedQueue([source], opts), shell, save_book=apply)
 

@@ -1786,6 +1786,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump()
         self.assertEqual(model.get_n_items(), 2)
         self.assertFalse(title.get_mapped())
+        self.assertEqual(model.get_item(0).source.overrides.title, "Draft")
         self.assertIs(w.open_button.get_next_sibling(), w.converter_button)
         w.converter_button.emit("clicked")
         self.assertIs(w._converter_window, dialog)
@@ -1797,7 +1798,10 @@ class ReaderInterfaceTests(unittest.TestCase):
                         if win.get_transient_for() is dialog and win.get_visible())
 
         def finish_book(win, action):
-            next(v for v in descendants(win) if isinstance(v, Gtk.Button) and
+            # Cover reset is a different control inside the metadata pane.
+            apply = next(v for v in descendants(win) if isinstance(v, Gtk.Button) and
+                         _("Apply") in (v.get_label(), v.get_tooltip_text()) and v.get_mapped())
+            next(v for v in descendants(apply.get_parent()) if isinstance(v, Gtk.Button) and
                  _(action) in (v.get_label(), v.get_tooltip_text()) and v.get_mapped()).emit("clicked")
             self.pump()
 
