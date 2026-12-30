@@ -34,10 +34,13 @@ def profile_picker(owner, parent, profiles, read, apply, restored):
         updating = True
         names[:] = ["", *sorted(profiles.items, key=str.casefold)]
         labels = [_("Default"), *names[1:]]
-        if current is None:
+        if restored:
             names.append(None)
             labels.append(_("Restored queue"))
-        picker.set_model(translated_strings(labels))
+        if picker.get_model() is None or list(labels) != [
+            item.get_string() for item in picker.get_model()
+        ]:
+            picker.set_model(translated_strings(labels))
         picker.set_selected(names.index(current))
         for control in (save, rename, delete):
             control.set_sensitive(bool(current))
@@ -57,13 +60,14 @@ def profile_picker(owner, parent, profiles, read, apply, restored):
         return True
 
     def choose(_picker, _param):
+        nonlocal current
         index = picker.get_selected()
-        if (
-            updating
-            or index >= len(names)
-            or names[index] is None
-            or names[index] == current
-        ):
+        if updating or index >= len(names) or names[index] == current:
+            return
+        if names[index] is None:
+            current = None
+            refresh()
+            apply(restored)
             return
         if not perform(lambda: profiles.select(names[index]), load=True):
             refresh()

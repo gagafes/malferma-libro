@@ -1738,7 +1738,10 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertTrue(self.drop_files(editor.file_drop_target, *paths))
         self.pump()
         self.assertEqual(queue.get_model().get_n_items(), 401)
-        self.assertFalse(settings.get_mapped())
+        # Shared profiles and cover styles also apply to multi-book TXT queues.
+        self.assertTrue(settings.get_mapped())
+        self.assertTrue(any(isinstance(v, Gtk.Button) and v.get_tooltip_text() == _("Save as new profile")
+                            for v in descendants(settings)))
         self.assertTrue(any(v.get_mapped() and isinstance(v, Gtk.Button)
                             and _("Convert") in (v.get_label(), v.get_tooltip_text())
                             for v in descendants(editor)))

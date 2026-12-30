@@ -815,7 +815,7 @@ class ConverterMixin:
                 ocr_choice.set_selected(len(ocr_codes))
 
         content.prepend(profile_picker(self, window, profiles, profile_options,
-                                       apply_profile, saved is not None))
+                                       apply_profile, saved.options if saved else None))
         apply_profile(saved.options if saved else profiles.items.get(profiles.selected, DEFAULT))
         if saved is not None:
             add_sources(saved.sources)
