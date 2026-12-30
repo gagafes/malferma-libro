@@ -891,6 +891,7 @@ def _write_markup(
     if book.cover is None:
         book.cover = document.cover()
     converter_cover.apply_cover(book, options)
+    _publish_cover(cancel, book.cover)
     counts = source_counts(book)
     counts["toc"] = len(document.explicit_contents() or document.headings) or None
     if len(document.sections) > 1:
@@ -1329,6 +1330,12 @@ def _pdf_resources(document, first, last, options, layouts, cancel):
     return results, link_results, style_results
 
 
+def _publish_cover(token, cover):
+    callback = getattr(token, "publish_cover", None)
+    if callback and cover is not None:
+        callback(cover)
+
+
 def _fixed_book(book, options, cancel):
     document = book.page_document
     first, last = options.first_page - 1, options.last_page or document.page_count
@@ -1501,6 +1508,18 @@ def _fixed_book(book, options, cancel):
 
                         cover = validate_cover(image.data) or cover
                     images = [InlineImage(0, image, alt=f"Page {index + 1}")]
+            if index == first:
+                if cover is None:
+                    try:
+                        from .covers import validate_cover
+
+                        image = _raster_image(
+                            document, first, replace(options, image_width=600), directory, cancel
+                        )
+                        cover = validate_cover(image.data)
+                    except (ValueError, OSError):
+                        pass
+                _publish_cover(getattr(cancel, "token", None), cover)
             image_bytes += sum(len(item.image.data) for item in images)
             image_count += len(images)
             if image_bytes > MAX_TOTAL_IMAGE_BYTES or image_count > MAX_IMAGES:
@@ -1559,16 +1578,6 @@ def _fixed_book(book, options, cancel):
                 index - first + 1,
                 last - first,
             )
-        if cover is None:
-            try:
-                from .covers import validate_cover
-
-                image = _raster_image(
-                    document, first, replace(options, image_width=600), directory, cancel
-                )
-                cover = validate_cover(image.data)
-            except (ValueError, OSError):
-                pass
     if plain_pages:
         if options.remove_margins:
             trim_plain_margins(chapters, plain_pages, edges)
@@ -2085,11 +2094,18 @@ def _native_convert(source, destination, options, token, source_name, *, preview
         if cover is not None:
             book.cover = cover
         fixed = book.page_document is not None
+        designed = None
         if fixed:
             original = book.page_document
             try:
                 if preview is not None:
                     options = preview(book, options)
+                if options.cover_style in converter_cover.PALETTES and not options.cover_path:
+                    designed = converter_cover.generate_cover(
+                        options.title or book.title, options.author or book.author,
+                        converter_metadata.merge({}, options), options.cover_style,
+                    )
+                _publish_cover(token, designed or book.cover)
                 book = _fixed_book(book, options, _Phase(token, 0.0, 0.65))
             finally:
                 session = getattr(original, "_session", None)
@@ -2162,7 +2178,11 @@ def _native_convert(source, destination, options, token, source_name, *, preview
                 toc=toc,
             )
         book.publication = converter_metadata.merge(book.publication, options)
-        converter_cover.apply_cover(book, options)
+        if designed is not None:
+            book.cover = designed
+        else:
+            converter_cover.apply_cover(book, options)
+        _publish_cover(token, book.cover)
         result = write_epub(
             book,
             destination,

@@ -150,7 +150,10 @@ class TaskMixin:
         heading.append(task.cancel_button)
         task.row.append(heading)
         task.progress = Gtk.ProgressBar(visible=False)
-        task.row.append(task.progress)
+        if getattr(task.host, "bar_first", False):
+            task.row.prepend(task.progress)
+        else:
+            task.row.append(task.progress)
         task.detail = Gtk.Label(xalign=0, wrap=True, max_width_chars=38)
         task.detail.add_css_class("dim-label")
         self._task_bindings.leading_label(task.detail)

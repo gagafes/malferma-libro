@@ -494,6 +494,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.open_button = button(_("Open…"), self.choose_files, compact=True)
         self.open_button.set_margin_end(4)
         self.file_controls.append(self.open_button)
+        self.converter_button = Gtk.Button(action_name="win.convert-epub")
+        button_content(self.converter_button, _("EPUB converter"), compact=True, icon="libro-convert-symbolic")
+        self.file_controls.append(self.converter_button)
         self.my_books_button = Gtk.Button(action_name="win.library")
         button_content(self.my_books_button, _("My books"), compact=True, icon="libro-library-symbolic")
         self.online_libraries_button = Gtk.Button(action_name="win.catalogs")
@@ -600,7 +603,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         accessible_label(menu_button, _("Main menu"))
         self.utility_controls.append(menu_button)
         self.header_buttons = (
-            self.open_button, self.my_books_button, self.online_libraries_button, self.reading_button,
+            self.open_button, self.converter_button, self.my_books_button, self.online_libraries_button, self.reading_button,
             self.shelf_switch, self.library_controls, self.toc_button, self.book_start, self.page_jump,
             self.book_end, self.link_back, self.link_forward, self.document_retry, self.page_rotation_button, self.catalog_back,
             self.catalog_next, self.search_button, self.reader_tools_button, self.bookmarks_button,

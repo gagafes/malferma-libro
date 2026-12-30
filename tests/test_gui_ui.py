@@ -1786,6 +1786,34 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump()
         self.assertEqual(model.get_n_items(), 2)
         self.assertFalse(title.get_mapped())
+        self.assertIs(w.open_button.get_next_sibling(), w.converter_button)
+        w.converter_button.emit("clicked")
+        self.assertIs(w._converter_window, dialog)
+
+        def book_dialog():
+            button("Settings").emit("clicked")
+            self.pump()
+            return next(win for win in Gtk.Window.get_toplevels()
+                        if win.get_transient_for() is dialog and win.get_visible())
+
+        def finish_book(win, action):
+            next(v for v in descendants(win) if isinstance(v, Gtk.Button) and
+                 _(action) in (v.get_label(), v.get_tooltip_text()) and v.get_mapped()).emit("clicked")
+            self.pump()
+
+        win = book_dialog()
+        entry = next(v for v in descendants(win) if isinstance(v, Gtk.Entry) and v.get_mapped())
+        entry.set_text("Custom title")
+        finish_book(win, "Apply")
+        self.assertEqual(model.get_item(0).source.overrides.title, "Custom title")
+        self.assertIsNone(model.get_item(1).source.overrides)
+        with patch.object(w, "start_epub_conversion") as start:
+            button("Convert").emit("clicked")
+            chosen, shared = start.call_args.args
+            self.assertEqual(chosen[0].overrides.title, "Custom title")
+            self.assertEqual(shared.title, "")
+        finish_book(book_dialog(), "Reset")
+        self.assertIsNone(model.get_item(0).source.overrides)
         self.assertTrue(any(v.get_mapped() for v in descendants(dialog) if isinstance(v, Gtk.Switch)))
         button("Remove from queue").emit("clicked")
         self.assertEqual(model.get_n_items(), 1)
@@ -3903,7 +3931,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.pump()
         self.assertLessEqual(self.window.get_width(), 560)
         header_width = self.window.header.get_width()
-        for control in (self.window.open_button, self.window.online_libraries_button, self.window.toc_button,
+        for control in (self.window.open_button, self.window.converter_button, self.window.online_libraries_button, self.window.toc_button,
                         self.window.book_start, self.window.page_jump, self.window.book_end,
                         self.window.search_button, self.window.bookmarks_button,
                         self.window.day_night_button, self.window.fullscreen_button,

@@ -17,6 +17,18 @@ from .i18n import _
 from .tasks import TaskCancelled, check_cancel, report_progress
 
 
+def _read_cover(path, callback):
+    # Raw RGBA only. Never decode source images in the UI process.
+    try:
+        with path.open("rb") as stream:
+            data = stream.read(4 + 288 * 432 * 4 + 1)
+    except OSError:
+        return
+    w, h = int.from_bytes(data[:2], "big"), int.from_bytes(data[2:4], "big")
+    if 0 < w <= 288 and 0 < h <= 432 and len(data) == 4 + w * h * 4:
+        callback(w, h, data[4:])
+
+
 def run_converter(
     source, root, options, *, cancel=None, source_name=None, interface_language="en", preview_start=None, toc=None, inspect_toc=False
 ):
@@ -27,6 +39,9 @@ def run_converter(
         "source_name": source_name,
         "interface_language": interface_language,
     }
+    callback = getattr(cancel, "on_cover", None)
+    if callback:
+        request["show_cover"] = True
     if inspect_toc or toc is not None:
         request.update(inspect_toc=inspect_toc, toc=toc)
     if preview_start is not None:
@@ -50,8 +65,14 @@ def run_converter(
         )
         deadline = time.monotonic() + 3600
         try:
-            while process.poll() is None:
+            while True:
+                finished = process.poll() is not None
                 check_cancel(cancel)
+                if callback and (root / "cover.rgba").is_file():
+                    _read_cover(root / "cover.rgba", callback)
+                    callback = None
+                if finished:
+                    break
                 if time.monotonic() > deadline:
                     raise ConversionError(
                         _("Conversion timed out. Use a smaller page range.")

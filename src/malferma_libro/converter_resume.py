@@ -56,6 +56,10 @@ class QueueJournal:
         elif options.cover_path:
             self.options["cover_path"] = os.path.abspath(options.cover_path)
         self.rows = [dict(asdict(s), path=os.path.abspath(s.path)) for s in sources]
+        for row in self.rows:
+            local = row.get("overrides")
+            if local and local["cover_path"]:
+                local["cover_path"] = os.path.abspath(local["cover_path"])
         self.failed = []
         self._save(self.rows, None)
 
@@ -101,24 +105,7 @@ def _parse(data, library):
         or data["version"] != 1
     ):
         raise ValueError
-    settings = data["options"]
-    if isinstance(settings, dict):
-        # Queues written before the optional size target used automatic mode.
-        settings = {"cover_style": "source", "target_mib": 0, **EMPTY, **settings}
-    if (
-        not isinstance(settings, dict)
-        or settings.keys() != asdict(ConversionOptions()).keys()
-    ):
-        raise ValueError
-    options = ConversionOptions(**settings)
-    if not all(
-        _string(s)
-        for s in (options.title, options.author, options.language, options.ocr_language)
-    ):
-        raise ValueError
-    if options.cover_path and not Path(options.cover_path).is_absolute():
-        raise ValueError
-
+    options = _parse_options(data["options"])
     rows = data["sources"]
     if not isinstance(rows, list) or not rows:
         raise ValueError
@@ -129,6 +116,8 @@ def _parse(data, library):
         from .converter_toc import validate_edits
 
         validate_edits(row.get("toc"))
+        if row.get("overrides") is not None:
+            row = dict(row, overrides=_parse_options(row["overrides"]))
         source = ConversionSource(**{**row, "path": Path(row["path"])})
         if (
             not source.path.is_absolute()
@@ -184,3 +173,23 @@ def load_saved_queue(library):
         clear_saved_queue(library)
         return None
     return saved
+
+
+def _parse_options(settings):
+    if isinstance(settings, dict):
+        # Queues written before the optional size target used automatic mode.
+        settings = {"cover_style": "source", "target_mib": 0, **EMPTY, **settings}
+    if (
+        not isinstance(settings, dict)
+        or settings.keys() != asdict(ConversionOptions()).keys()
+    ):
+        raise ValueError
+    options = ConversionOptions(**settings)
+    if not all(
+        _string(s)
+        for s in (options.title, options.author, options.language, options.ocr_language)
+    ):
+        raise ValueError
+    if options.cover_path and not Path(options.cover_path).is_absolute():
+        raise ValueError
+    return options

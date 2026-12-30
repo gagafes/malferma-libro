@@ -50,6 +50,27 @@ def main():
         staged.replace(root / "progress.json")
 
     token.add_progress_callback(progress)
+    if request.get("show_cover"):
+        def publish(cover):
+            from malferma_libro.covers import load_thumbnail
+
+            if cover is None:
+                return
+            try:
+                image = load_thumbnail(cover, 288, 432)
+                if image is None:
+                    return
+                if not image.get_has_alpha():
+                    image = image.add_alpha(False, 0, 0, 0)
+                header = image.get_width().to_bytes(2, "big") + image.get_height().to_bytes(2, "big")
+                staged = root / "cover.tmp"
+                staged.write_bytes(header + image.get_pixels())
+                staged.replace(root / "cover.rgba")
+                token.publish_cover = None
+            except (OSError, ValueError, RuntimeError):
+                pass  # A missing thumbnail must not interrupt conversion.
+
+        token.publish_cover = publish
 
     def reply(result):
         (root / "result.json").write_text(

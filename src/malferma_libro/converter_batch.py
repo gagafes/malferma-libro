@@ -30,6 +30,7 @@ class ConversionSource:
     author: str = ""
     source_name: str | None = None
     toc: dict | None = None
+    overrides: ConversionOptions | None = None
 
 
 @dataclass
@@ -105,6 +106,8 @@ class _BookProgress:
     def __init__(self, token, index, total):
         self.token, self.index, self.total = token, index, total
         self.fraction = 0.0
+        callback = getattr(token, "on_cover", None)
+        self.on_cover = (lambda *args: callback(index, *args)) if callback else None
 
     def check(self):
         self.token.check()
@@ -116,6 +119,8 @@ class _BookProgress:
 
 
 def source_options(source, options, *, single):
+    if source.overrides is not None:
+        options, single = source.overrides, True
     # Managed file basenames are hashes, not the book's actual metadata.
     # Apply the library's title/author by default. Per-job explicit
     # overrides only apply to a single selected source.

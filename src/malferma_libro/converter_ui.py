@@ -1,6 +1,7 @@
 """Library EPUB conversion: a compact, cancellable batch editor."""
 
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango
@@ -165,7 +166,7 @@ class ConverterMixin:
         window.add_css_class("epub-converter")
         return window, box
 
-    def _open_conversion_queue(self, book_id, saved=None, shell=None):
+    def _open_conversion_queue(self, book_id, saved=None, shell=None, *, save_book=None):
         from .app import accessible_label, button, label, margins, translated, translated_dropdown
         from .converter_profiles import DEFAULT, Profiles
         from .converter_profiles_ui import profile_picker
@@ -261,6 +262,11 @@ class ConverterMixin:
                 line.set_single_line_mode(True)
                 details.append(line)
             row.append(details)
+            row.settings = button(_("Settings"), lambda _: edit_book(item),
+                                  compact=True, icon="preferences-system-symbolic")
+            row.settings.set_valign(Gtk.Align.CENTER)
+            row.settings.add_css_class("flat")
+            row.append(row.settings)
             row.contents = button(_("Edit contents"), lambda _: edit_contents(item),
                                   compact=True, icon="view-list-symbolic")
             row.contents.set_valign(Gtk.Align.CENTER)
@@ -281,6 +287,11 @@ class ConverterMixin:
 
         def bind_item(_factory, item):
             row, source = item.get_child(), item.get_item()
+            if source.source.overrides:
+                row.settings.add_css_class("accent")
+            else:
+                row.settings.remove_css_class("accent")
+            row.settings.set_visible(store.get_n_items() > 1)
             if source.source.toc:
                 row.contents.add_css_class("accent")
             else:
@@ -367,20 +378,26 @@ class ConverterMixin:
         metadata_key = None
         # A draft lives only while its source remains in this editor.
         drafts = {}
+        was_batch = [False]
 
         def sync(*_):
             nonlocal metadata_key
             chosen = selected_sources()
             number = len(chosen)
             count.set_text(str(number))
+            # Recycled list rows may remain bound as the queue grows or shrinks.
+            if number <= 2 or (number > 1 and not was_batch[0]):
+                was_batch[0] = number > 1
+                if number:
+                    store.items_changed(0, 1, 1)
             start.set_sensitive(bool(number))
             clear.set_visible(bool(number))
             footer.set_visible(bool(number))
             separator.set_visible(bool(number))
-            destination.set_visible(bool(number))
+            destination.set_visible(bool(number) and save_book is None)
             empty.set_visible(not number)
             workspace.set_visible(bool(number))
-            listing.set_visible(bool(number))
+            listing.set_visible(bool(number) and save_book is None)
             listing.set_min_content_height(62 if number == 1 else 88)
             listing.set_max_content_height(88 if number == 1 else 185)
             expander.set_visible(number == 1)
@@ -394,6 +411,11 @@ class ConverterMixin:
                 set_cover(fields[3])
                 restore_publication(fields[4])
                 metadata_key = key
+            if number == 1 and chosen[0].overrides is not None:
+                # The single-book editor becomes authoritative again.
+                source = chosen[0]
+                restore_fields(source.overrides)
+                replace_row(store.get_item(0), replace(source, overrides=None))
             fixed = any(
                 source_suffix(source.path) in FIXED_SUFFIXES for source in chosen
             )
@@ -432,7 +454,8 @@ class ConverterMixin:
                 add_sources(sources)
             return bool(sources)
 
-        window.file_drop_target = file_drop_target(box, dropped)
+        if save_book is None:
+            window.file_drop_target = file_drop_target(box, dropped)
 
         def add_books(identifiers):
             if self._closing or self._converter_window is not window or window.busy:
@@ -459,7 +482,8 @@ class ConverterMixin:
         window.add_books = add_books
         window.book_drop_target = Gtk.DropTarget.new(_LibraryDrag, Gdk.DragAction.COPY)
         window.book_drop_target.connect("drop", drop_books)
-        box.add_controller(window.book_drop_target)
+        if save_book is None:
+            box.add_controller(window.book_drop_target)
 
         def remove_source(item):
             source = item.get_item()
@@ -527,7 +551,10 @@ class ConverterMixin:
             )
         )
         presets = [(900, 75), (1200, 85), (1600, 90), (2000, 95)]
-        for config in [*profiles.items.values(), *([saved.options] if saved else [])]:
+        configs = list(profiles.items.values())
+        if saved:
+            configs.extend([saved.options, *(s.overrides for s in saved.sources if s.overrides)])
+        for config in configs:
             preset = (config.image_width, config.jpeg_quality)
             if preset not in presets:
                 presets.append(preset)
@@ -726,14 +753,22 @@ class ConverterMixin:
         spacer = Gtk.Box(hexpand=True)
         footer.append(spacer)
         footer.append(button(_("Cancel"), lambda _: window.close()))
-        start = button(_("Convert"), lambda _: launch())
+        start = button(_("Apply") if save_book else _("Convert"), lambda _: launch())
         start.add_css_class("suggested-action")
         footer.append(start)
         resume = button(_("Resume"), lambda _: launch())
         resume.add_css_class("suggested-action")
         footer.append(resume)
-        resume.set_visible(saved is not None)
-        start.set_visible(saved is None)
+        resume.set_visible(saved is not None and save_book is None)
+        start.set_visible(saved is None or save_book is not None)
+        if save_book:
+            controls.set_visible(False)
+            selected_label.set_visible(False)
+            count.set_visible(False)
+            def reset_book(_button):
+                save_book(None)
+                window.close()
+            footer.prepend(button(_("Reset"), reset_book))
         box.append(footer)
 
         def profile_options(*, use_ocr=True):
@@ -773,6 +808,32 @@ class ConverterMixin:
                 show_issue(error)
                 return
 
+        def replace_row(row, source):
+            found, position = store.find(row)
+            if found:
+                queue.update(source)
+                store.splice(position, 1, [_SourceRow(source)])
+
+        def edit_book(item):
+            from .converter_resume import SavedQueue
+
+            row = item.get_item()
+            if row is None or row.key not in queue:
+                return
+            opts = row.source.overrides or read_options(selected_sources())
+            if opts is None:
+                return
+            source = replace(row.source, overrides=None)
+            shell = dialog(window, row.title, "converter")
+            shell[0].add_css_class("epub-converter")
+            shell[0].busy = False
+
+            def apply(value):
+                replace_row(row, replace(source, overrides=value))
+                drafts.pop(row.key, None)
+
+            self._open_conversion_queue(None, SavedQueue([source], opts), shell, save_book=apply)
+
         def edit_contents(item):
             from dataclasses import replace
             from .converter_toc_ui import show_contents_editor
@@ -786,11 +847,7 @@ class ConverterMixin:
                 return
 
             def apply(edits):
-                found, position = store.find(row)
-                if found:
-                    source = replace(row.source, toc=edits)
-                    queue.update(source)
-                    store.splice(position, 1, [_SourceRow(source)])
+                replace_row(row, replace(row.source, toc=edits))
 
             local = source_options(row.source, opts, single=len(chosen) == 1)
             show_contents_editor(self, window, row.source, local, apply)
@@ -811,6 +868,10 @@ class ConverterMixin:
             chosen = selected_sources()
             opts = read_options(chosen) if chosen else None
             if opts is not None:
+                if save_book:
+                    save_book(opts)
+                    window.close()
+                    return
                 if export_choice.get_active():
                     if folder is None:
                         def selected(path):
@@ -843,20 +904,27 @@ class ConverterMixin:
                 ocr.set_text(opts.ocr_language)
                 ocr_choice.set_selected(len(ocr_codes))
 
-        content.prepend(profile_picker(self, window, profiles, profile_options,
-                                       apply_profile, saved.options if saved else None))
+        def restore_fields(opts):
+            apply_profile(opts)
+            first.set_value(opts.first_page)
+            last.set_value(opts.last_page or 0)
+            title.set_text(opts.title)
+            author.set_text(opts.author)
+            language.set_text(opts.language)
+            set_cover(opts.cover_path)
+            restore_publication(vars(opts))
+
+        if not save_book:
+            content.prepend(profile_picker(self, window, profiles, profile_options,
+                                           apply_profile, saved.options if saved else None))
         apply_profile(saved.options if saved else profiles.items.get(profiles.selected, DEFAULT))
         if saved is not None:
             add_sources(saved.sources)
-            opts = saved.options
-            first.set_value(opts.first_page)
-            last.set_value(opts.last_page or 0)
             if len(saved.sources) == 1:
-                title.set_text(opts.title)
-                author.set_text(opts.author)
-                language.set_text(opts.language)
-                set_cover(opts.cover_path)
-                restore_publication(vars(opts))
+                restore_fields(saved.sources[0].overrides or saved.options)
+            else:
+                first.set_value(saved.options.first_page)
+                last.set_value(saved.options.last_page or 0)
         elif book_id is not None:
             record = self.library.find(book_id)
             if record and source_suffix(record["path"]) in NATIVE_SUFFIXES:
@@ -1047,12 +1115,37 @@ class ConverterMixin:
         current.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
         window.job_status = current
         box.append(current)
-        progress = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, vexpand=True,
-                           valign=Gtk.Align.CENTER, css_classes=["card", "epub-card"])
+        progress = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, valign=Gtk.Align.START,
+                           css_classes=["card", "epub-card"])
         box.append(progress)
 
+        progress.bar_first = True
+        jacket = Gtk.Picture(can_shrink=True, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        jacket.set_size_request(144, 216)
+        placeholder = Gtk.Image(icon_name="accessories-dictionary-symbolic", pixel_size=64,
+                                css_classes=["dim-label"])
+        covers = Gtk.Stack(vexpand=True)
+        covers.add_child(placeholder)
+        covers.add_child(jacket)
+        box.append(covers)
+        active = -1
+
+        def show_cover(index, width, height, pixels):
+            if window.busy and pages.get_child_by_name("job") is box and index >= active:
+                update_name(index, None)
+                jacket.set_paintable(Gdk.MemoryTexture.new(
+                    width, height, Gdk.MemoryFormat.R8G8B8A8, GLib.Bytes.new(pixels), width * 4
+                ))
+                covers.set_visible_child(jacket)
+
         def update_name(done, total):
+            nonlocal active
             index = min(int(done or 0), len(sources) - 1) if len(sources) > 1 else 0
+            if index <= active:
+                return
+            active = index
+            jacket.set_paintable(None)
+            covers.set_visible_child(placeholder)
             source = sources[index]
             name = getattr(source, "title", "") or getattr(getattr(source, "path", None), "name", "")
             current.set_text(name)
@@ -1066,6 +1159,9 @@ class ConverterMixin:
 
         def finish_page(summary):
             window.busy = False
+            token.on_cover = None
+            covers.set_visible(False)
+            jacket.set_paintable(None)
             progress.set_visible(False)
             hint.set_visible(False)
             current.set_text(summary)
@@ -1110,6 +1206,7 @@ class ConverterMixin:
                 max_workers=1, thread_name_prefix="epub-converter"
             )
         token = BatchToken() if len(sources) > 1 else OperationToken()
+        token.on_cover = lambda *args: GLib.idle_add(show_cover, *args)
         title = _("Convert to EPUB")
 
         def done(result):
@@ -1184,7 +1281,7 @@ class ConverterMixin:
                         self.start_epub_conversion(result.failed_sources, local, previous=result, folder=folder)
                     box.append(button(_("Retry failed books"), retry))
                 if result.imported:
-                    box.append(button(_("Export all EPUBs…"),
+                    box.append(button(_("Save to…"),
                                       lambda btn: self.choose_batch_export(window, result.imported, btn)))
             navigation()
 
@@ -1281,7 +1378,7 @@ class ConverterMixin:
         from .converter_batch import export_batch
         from .app import label
 
-        title = _("Export all EPUBs…")
+        title = _("Save to…")
         page = control.get_parent()
 
         def export(folder):

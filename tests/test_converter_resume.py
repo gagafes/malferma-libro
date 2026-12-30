@@ -37,6 +37,33 @@ class ConversionRecoveryTests(unittest.TestCase):
         self.library = Library(self.library.root)
         return load_saved_queue(self.library)
 
+    def test_book_settings_survive_recovery_and_retry(self):
+        from dataclasses import replace
+        from malferma_libro.converter_batch import source_options
+
+        shared = ConversionOptions(cover_style="linen")
+        local = ConversionOptions(title="Custom", author="Writer", cover_style="night", reflow=False)
+        sources = [self.sources[0], replace(self.sources[1], overrides=local)]
+        journal = QueueJournal(self.library, sources, shared)
+        saved = self.restart()
+        self.assertEqual(source_options(saved.sources[0], saved.options, single=False).title, "Книга 0")
+        self.assertEqual(source_options(saved.sources[1], saved.options, single=False), local)
+        journal.exported(0)
+        remaining = self.restart()
+        self.assertEqual(source_options(remaining.sources[0], remaining.options, single=True), local)
+        result = convert_into_library(self.library, remaining.sources, remaining.options)
+        self.assertEqual(result.failures, [])
+        self.assertEqual(result.imported[0]["title"], "Custom")
+        self.assertEqual(result.imported[0]["author"], "Writer")
+
+    def test_corrupt_book_settings_are_rejected(self):
+        QueueJournal(self.library, self.sources, ConversionOptions())
+        data = json.loads(self.path.read_text())
+        data["sources"][0]["overrides"] = dict(data["options"], cover_path="relative.png")
+        self.path.write_text(json.dumps(data))
+        with self.assertRaises(ValueError):
+            self.restart()
+
     def test_folder_export_preserves_originals_and_existing_names(self):
         from malferma_libro.books import load_book
 
