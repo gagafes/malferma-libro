@@ -38,6 +38,7 @@ class _Task:
     ui_queued: bool = False
     cancel_announced: bool = False
     on_cancel: object = None
+    host: object = None
 
 
 class TaskMixin:
@@ -155,10 +156,11 @@ class TaskMixin:
         self._task_bindings.leading_label(task.detail)
         self._task_bindings.bind(task.detail, label=_("Waiting for data…"))
         task.row.append(task.detail)
-        self.operation_rows.append(task.row)
+        (self.operation_rows if task.host is None else task.host).append(task.row)
 
     def _refresh_tasks(self):
-        active = [task.token for task in self._tasks.values() if not task.token.cancelled]
+        visible = [task for task in self._tasks.values() if task.host is None]
+        active = [task.token for task in visible if not task.token.cancelled]
         self._busy_count = len(active)
         # Work units may be bytes, pages or books, so aggregate normalized
         # completion fractions, not raw totals. Unknown totals stay indeterminate.
@@ -180,7 +182,7 @@ class TaskMixin:
             details.append(_("Completed: {percent}%").format(percent=percent))
         if indeterminate:
             details.append(_("Waiting for data…"))
-        if self._tasks and not active:
+        if visible and not active:
             details.append(_("Cancellation requested"))
         tooltip = localized_join("\n", (_("Background operations"), *details))
         self._task_bindings.bind(self.operation_button, tooltip_text=tooltip)
@@ -188,8 +190,8 @@ class TaskMixin:
             self.operation_button, "accessible-description", localized_join("\n", details),
             lambda item, value: item.update_property([Gtk.AccessibleProperty.DESCRIPTION], [value]),
         )
-        self.operation_count.set_text(str(len(self._tasks)))
-        has_tasks = bool(self._tasks)
+        self.operation_count.set_text(str(len(visible)))
+        has_tasks = bool(visible)
         self.operation_button.set_sensitive(has_tasks)
         if not has_tasks:
             self.operation_popover.popdown()
@@ -220,7 +222,8 @@ class TaskMixin:
             self._task_bindings.bind(task.detail, label=_("Cancellation requested"))
             if not task.cancel_announced:
                 task.cancel_announced = True
-                self.set_status(_("Action cancelled: {action}. Changes already made are preserved.").format(action=task.description))
+                if task.host is None:
+                    self.set_status(_("Action cancelled: {action}. Changes already made are preserved.").format(action=task.description))
                 if task.on_cancel is not None:
                     try:
                         task.on_cancel()
@@ -228,6 +231,8 @@ class TaskMixin:
                         LOG.exception("Could not apply cancellation UI state")
         else:
             done, total = task.token.progress_value
+            if task.host is not None and hasattr(task.host, "progress_changed"):
+                task.host.progress_changed(done, total)
             determinate = total is not None and total > 0
             task.progress.set_visible(determinate)
             if determinate:
@@ -298,7 +303,10 @@ class TaskMixin:
             task.cancel_handler = None
         if task.row is not None:
             task.spinner.stop()
-            self.operation_rows.remove(task.row)
+            parent = task.row.get_parent()
+            if parent is not None:
+                parent.remove(task.row)
+            task.host = None
         task.row = task.spinner = task.progress = task.detail = task.pause_button = task.cancel_button = None
         return future
 
@@ -362,10 +370,10 @@ class TaskMixin:
 
     def run_task(self, operation, done, description, relevant=None, on_stale=None, on_error=None,
                  *, retry=None, token=None, on_cancel=None, executor=None,
-                 completion_priority=GLib.PRIORITY_DEFAULT_IDLE):
+                 completion_priority=GLib.PRIORITY_DEFAULT_IDLE, task_box=None):
         token = token if token is not None else OperationToken()
         self._task_serial += 1
-        task = _Task(self._task_serial, description, token, on_cancel=on_cancel)
+        task = _Task(self._task_serial, description, token, on_cancel=on_cancel, host=task_box)
         if self._tasks_closed or self._closing:
             token.cancel()
             future = Future()
@@ -377,7 +385,8 @@ class TaskMixin:
         task.unsubscribe.append(token.add_progress_callback(lambda *_progress: self._queue_task_update(task)))
         task.unsubscribe.append(token.add_cancel_callback(lambda: self._queue_task_update(task)))
         self._refresh_tasks()
-        self.set_status(description, announce=False)
+        if task_box is None:
+            self.set_status(description, announce=False)
         def work():
             token.check()
             with native_process_cancellation(token):

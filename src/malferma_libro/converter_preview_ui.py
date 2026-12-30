@@ -251,7 +251,7 @@ def show_preview(owner, parent, source, options):
             lambda: preview_sample(source, options, start, token, language),
             show,
             title,
-            token=token,
+            token=token, task_box=box,
             relevant=lambda: window.get_visible() and active is token,
             on_error=failed,
             on_cancel=lambda: window.close() if window.get_visible() else None,

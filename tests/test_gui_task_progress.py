@@ -88,30 +88,72 @@ class ToolbarProgressTests(unittest.TestCase):
         self.pump()
         return token
 
-    def test_converter_opens_progress_once_and_dismissal_keeps_work_running(self):
-        from malferma_libro.converter_batch import ConversionBatch
-        window = self.window
+    def test_converter_keeps_progress_and_report_in_own_window(self):
+        from malferma_libro.converter_batch import ConversionBatch, ConversionSource
+        from test_gui_ui import descendants
+        window, Gtk = self.window, self.Gtk
 
         def convert(*args, cancel, **kwargs):
             cancel.progress(1, 4)
             self.gate.wait(15)
-            return ConversionBatch([], [])
+            return ConversionBatch([], [("broken.txt","Read failure")], warnings=[("a","Check pages")])
 
         with patch("malferma_libro.converter_ui.convert_into_library", side_effect=convert):
-            job = window.start_epub_conversion([object()], None)
-            self.wait_for(window.operation_popover.get_mapped)
+            window.show_epub_converter()
+            editor = window._converter_window
+            self.assertIsNone(editor.get_transient_for())
+            self.assertFalse(editor.get_modal())
+            job = window.start_epub_conversion([ConversionSource(Path("broken.txt"))], None)
             task = next(t for t in window._tasks.values() if t.future is job)
             self.wait_for(lambda: task.progress.get_fraction() == .25)
-            window.operation_button.popdown()
-            self.wait_for(lambda: not window.operation_popover.get_mapped())
+            self.assertIs(task.progress.get_root(),editor)
+            self.assertFalse(window.operation_button.get_mapped())
+            self.assertFalse(window.operation_popover.get_visible())
+            editor.close()
+            self.pump()
+            self.assertFalse(job.operation_token.cancelled)
+            window.show_epub_converter()
+            self.assertIs(editor,window._converter_window)
             job.operation_token.progress(3, 4)
             self.wait_for(lambda: task.progress.get_fraction() == .75)
-            self.assertFalse(window.operation_popover.get_visible())
-            self.assertFalse(job.operation_token.cancelled)
-            window.operation_button.popup()
-            self.wait_for(window.operation_popover.get_mapped)
             self.gate.set()
-            self.wait_for(lambda: job.done() and not window.operation_popover.get_visible())
+            self.wait_for(lambda: job.done() and not editor.busy)
+            self.pump()
+            self.assertIs(window._converter_window,editor)
+            labels = [v.get_text() for v in descendants(editor) if isinstance(v,Gtk.Label) and v.get_mapped()]
+            self.assertIn("Read failure",labels)
+            self.assertIn("Check pages",labels)
+            editor.show_editor()
+            self.assertEqual(editor.pages.get_visible_child_name(),"editor")
+            editor.close()
+
+    def test_converter_cancel_and_error_stay_local(self):
+        from malferma_libro.converter_batch import ConversionSource
+        window = self.window
+        def convert(*args, cancel, **kwargs):
+            cancel.progress(1, 3)
+            self.gate.wait(15)
+            cancel.check()
+
+        sources = [ConversionSource(Path("A.txt")), ConversionSource(Path("B.txt"))]
+        with patch("malferma_libro.converter_ui.convert_into_library", side_effect=convert):
+            job = window.start_epub_conversion(sources,None)
+            editor = window._converter_window
+            task = next(t for t in window._tasks.values() if t.future is job)
+            self.wait_for(lambda: task.progress.get_visible())
+            task.pause_button.emit("clicked")
+            self.assertTrue(job.operation_token.status(1,3)[0])
+            task.cancel_button.emit("clicked")
+            self.gate.set()
+            self.wait_for(lambda: not editor.busy)
+            self.assertTrue(job.operation_token.cancelled)
+            self.assertIn("cancelled",editor.job_status.get_text())
+        with patch("malferma_libro.converter_ui.convert_into_library",side_effect=OSError("disk full")):
+            window.start_epub_conversion(sources,None)
+            self.wait_for(lambda: not editor.busy)
+            self.assertFalse(window.operation_button.get_mapped())
+            self.assertIs(editor,window._converter_window)
+            editor.close()
 
     def test_fill_tracks_real_progress_without_toolbar_jitter(self):
         window = self.window

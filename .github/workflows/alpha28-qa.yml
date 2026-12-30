@@ -1,7 +1,7 @@
-name: Alpha 38 profiles
+name: Alpha 39 converter workspace
 on:
   push:
-    branches: [qa/0.10.0-alpha38-profiles]
+    branches: [qa/0.10.0-alpha39-workspace]
 permissions:
   contents: read
 jobs:
@@ -66,7 +66,10 @@ jobs:
             test_gui_ui.ReaderInterfaceTests.test_converter_drop_queue_options_and_metadata
             test_gui_ui.ReaderInterfaceTests.test_converter_library_drag_batch
             test_gui_ui.ReaderInterfaceTests.test_converter_restores_options_only_after_explicit_choice
-            test_gui_task_progress.ToolbarProgressTests.test_converter_opens_progress_once_and_dismissal_keeps_work_running
+            test_gui_task_progress.ToolbarProgressTests.test_converter_keeps_progress_and_report_in_own_window
+            test_gui_task_progress.ToolbarProgressTests.test_converter_cancel_and_error_stay_local
+            test_gui_ui.ReaderInterfaceTests.test_converter_contents_dialog
+            test_gui_ui.ReaderInterfaceTests.test_converter_preview_keeps_queue_and_opens_local_note
             test_gui_ui.ReaderInterfaceTests.test_reader_context_menu_tracks_selection
             test_gui_ui.ReaderInterfaceTests.test_accessibility_menu_fits_resized_window_and_observes_only_while_mapped
             test_gui_ui.ReaderInterfaceTests.test_escape_closes_library_and_operation_menus_without_focus

@@ -51,7 +51,7 @@ def profile_picker(owner, parent, profiles, read, apply, restored):
         try:
             action()
         except (ValueError, OSError) as exc:
-            owner.show_error(_("Conversion profile"), exc)
+            parent.show_issue(exc)
             return False
         current = profiles.selected
         refresh()

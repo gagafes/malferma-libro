@@ -1682,10 +1682,15 @@ class ReaderInterfaceTests(unittest.TestCase):
         QueueJournal(self.library, sources, options)
         with patch.object(w, "start_epub_conversion") as start:
             w.show_epub_converter()
-            w._converter_window.response(Gtk.ResponseType.CANCEL)
+            def response(text):
+                next(item for item in descendants(w._converter_window)
+                     if isinstance(item, Gtk.Button) and _(text) in
+                     (item.get_label(), item.get_tooltip_text(),
+                      *(v.get_text() for v in descendants(item) if isinstance(v, Gtk.Label)))).emit("clicked")
+            response("Cancel")
             self.assertIsNotNone(load_saved_queue(self.library))
             w.show_epub_converter()
-            w._converter_window.response(Gtk.ResponseType.ACCEPT)
+            response("Restore")
             self.pump()
             start.assert_not_called()
             resume = next(
@@ -1699,7 +1704,9 @@ class ReaderInterfaceTests(unittest.TestCase):
             resume.emit("clicked")
             start.assert_called_once_with(sources, options)
         w.show_epub_converter()
-        w._converter_window.response(Gtk.ResponseType.REJECT)
+        w._converter_window.close()
+        w.show_epub_converter()
+        response("Clear queue")
         self.assertIsNone(load_saved_queue(self.library))
         w._converter_window.close()
 

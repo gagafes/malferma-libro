@@ -753,7 +753,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
     def dialog_parent(self, source=None, *, exclude=None):
         """Use the foreground member of this reader's transient window tree."""
         root = source.get_root() if isinstance(source, Gtk.Widget) else None
-        if not isinstance(root, Gtk.Window) or self not in tuple(self._dialog_ancestry(root)):
+        if not isinstance(root, Gtk.Window) or not any(
+            item is self or item is getattr(self, "_converter_window", None)
+            for item in self._dialog_ancestry(root)
+        ):
             root = self
         if root is exclude or (root is not self and not root.get_visible()):
             root = self
@@ -4769,6 +4772,13 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.pause_auto_scroll()
         self.flush_scroll_speed()
         self.flush_speech_rate_change()
+        converter = getattr(self, "_converter_window", None)
+        if not self._exiting_tray and converter is not None and getattr(converter, "busy", False):
+            self.save_progress()
+            self.set_visible(False)
+            converter.present()
+            converter.reader_hidden = True
+            return True
         if not self._exiting_tray and self._tray is not None and self._tray.ready:
             self.save_progress()
             self.set_visible(False)
@@ -4807,6 +4817,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.close_immersive()
         self.reset_book_search()
         self.close_tasks()
+        converter = getattr(self, "_converter_window", None)
+        if converter is not None:
+            converter.destroy()
+            self._converter_window = None
         self.catalog_history.clear()
         if self._portal_chooser is not None:
             self._portal_chooser.cancel()

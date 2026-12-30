@@ -185,7 +185,7 @@ def show_contents_editor(owner, parent, source, options, apply):
         lambda: inspect_contents(source, options, token, language),
         show,
         title,
-        token=token,
+        token=token, task_box=box,
         relevant=window.get_visible,
         on_error=failed,
         on_cancel=lambda: window.close() if window.get_visible() else None,

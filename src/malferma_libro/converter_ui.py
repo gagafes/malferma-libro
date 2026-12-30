@@ -94,30 +94,19 @@ class ConverterMixin:
                 self._enable_book_drag(row, records[row.book_id])
 
     def show_epub_converter(self, *_args, book_id=None):
-        from .app import translated, translated_dialog_button
-        from .dialog_ui import style_dialog
-
+        from .app import button, label
         if self._closing:
-            return
-        job = getattr(self, "_converter_job", None)
-        if job is not None and not job.done():
-            if self.operation_button.get_mapped():
-                self.operation_button.popup()
-            else:
-                self.set_status(_("Conversion is already running."))
             return
         existing = getattr(self, "_converter_window", None)
         if existing is not None and existing.get_visible():
-            if book_id is not None and hasattr(existing, "add_books"):
+            existing.unminimize()
+            if book_id is not None and hasattr(existing, "add_books") and not existing.busy:
                 existing.add_books([book_id])
             self.dialog_parent(existing).present()
             return
         try:
             saved = load_saved_queue(self.library)
-        except OSError as error:
-            self.show_error(_("Convert to EPUB"), error)
-            return
-        except ValueError as error:
+        except (OSError, ValueError) as error:
             saved = None
             message = str(error)
         else:
@@ -128,61 +117,96 @@ class ConverterMixin:
                 count=len(saved.sources)
             )
 
-        prompt = translated(
-            Gtk.MessageDialog, transient_for=self, modal=True, destroy_with_parent=True,
-            message_type=Gtk.MessageType.QUESTION, text=_("Interrupted conversion"),
-            secondary_text=message,
-        )
-        self._converter_window = prompt
-        style_dialog(prompt, "compact")
-        translated_dialog_button(prompt, _("Cancel"), Gtk.ResponseType.CANCEL)
-        clear = translated_dialog_button(prompt, _("Clear queue"), Gtk.ResponseType.REJECT)
-        clear.add_css_class("destructive-action")
-        if saved is not None:
-            translated_dialog_button(prompt, _("Restore"), Gtk.ResponseType.ACCEPT)
-        prompt.set_default_response(Gtk.ResponseType.CANCEL)
+        window, box = self._converter_shell()
+        box.append(label(_("Interrupted conversion"), "heading", True))
+        detail = label(message, wrap=True)
+        detail.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        box.append(detail)
 
-        def respond(widget, response):
-            self._converter_window = None
-            widget.destroy()
-            if self._closing:
+        def clear(_button):
+            try:
+                clear_saved_queue(self.library)
+            except OSError as error:
+                detail.set_text(str(error))
                 return
-            if response == Gtk.ResponseType.REJECT:
-                try:
-                    clear_saved_queue(self.library)
-                except OSError as error:
-                    self.show_error(_("Convert to EPUB"), error)
-                    return
-                self._open_conversion_queue(book_id)
-            elif response == Gtk.ResponseType.ACCEPT and saved is not None:
-                self._open_conversion_queue(None, saved)
+            self._open_conversion_queue(book_id, shell=(window, box))
 
-        prompt.connect("response", respond)
-        prompt.present()
+        box.append(button(_("Clear queue"), clear))
+        if saved is not None:
+            box.append(button(_("Restore"), lambda _: self._open_conversion_queue(
+                None, saved, shell=(window, box))))
+        box.append(button(_("Cancel"), lambda _: window.close()))
+        window.present()
 
-    def _open_conversion_queue(self, book_id, saved=None):
-        from .app import accessible_label, button, label, margins, translated, translated_dropdown
-
-        from .converter_profiles import DEFAULT, Profiles
-        from .converter_profiles_ui import profile_picker
-
-        profiles = Profiles(self.library)
+    def _converter_shell(self):
         window, box = dialog(self, _("Convert to EPUB"), "converter")
         self._converter_window = window
+        window.set_modal(False)
+        window.set_destroy_with_parent(False)
+        window.set_transient_for(None)
+        window.set_application(self.get_application())
+        window.busy = False
+        window.reader_hidden = False
+
         def close_editor(*_args):
+            if window.busy:
+                window.minimize()
+                return True
+            if window.reader_hidden and not self.get_visible():
+                GLib.idle_add(self.close)
             self._converter_window = None
             self._set_book_drag_enabled(False)
             return False
 
         window.connect("close-request", close_editor)
         window.add_css_class("epub-converter")
+        return window, box
+
+    def _open_conversion_queue(self, book_id, saved=None, shell=None):
+        from .app import accessible_label, button, label, margins, translated, translated_dropdown
+        from .converter_profiles import DEFAULT, Profiles
+        from .converter_profiles_ui import profile_picker
+
+        profiles = Profiles(self.library)
+        window, box = shell or self._converter_shell()
+        while box.get_first_child() is not None:
+            box.remove(box.get_first_child())
         window.set_child(None)
         layout = Adw.BreakpointBin(child=box, width_request=300, height_request=290)
         stacked = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 820px or max-width: 820sp"))
         layout.add_breakpoint(stacked)
         compact = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 470px or max-width: 470sp"))
         layout.add_breakpoint(compact)
-        window.set_child(layout)
+        pages = Gtk.Stack(hhomogeneous=False, vhomogeneous=False)
+        pages.add_named(layout, "editor")
+        window.set_child(pages)
+        window.pages = pages
+        issue = label("", "error", True)
+        issue.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        issue.set_selectable(True)
+        issue.set_visible(False)
+        box.append(issue)
+
+        def show_issue(error):
+            if pages.get_visible_child_name() == "job":
+                window.job_status.set_text(str(error))
+                return
+            issue.set_text(str(error))
+            issue.set_visible(True)
+
+        window.show_issue = show_issue
+
+        def show_editor():
+            nonlocal saved
+            issue.set_visible(False)
+            if not window.busy and pages.get_visible_child_name() != "editor":
+                saved = None
+                resume.set_visible(False)
+                start.set_visible(True)
+                pages.set_visible_child_name("editor")
+                self._set_book_drag_enabled(True)
+
+        window.show_editor = show_editor
         box.set_spacing(12)
         outer = Gtk.ScrolledWindow(
             vexpand=True,
@@ -396,7 +420,7 @@ class ConverterMixin:
                 return False
             sources = [ConversionSource(p) for p in paths if source_suffix(p) in NATIVE_SUFFIXES]
             if len(sources) != len(paths):
-                self.show_error(_("Convert to EPUB"), _("Unsupported files: {files}").format(
+                show_issue(_("Unsupported files: {files}").format(
                     files=", ".join(p.name for p in paths if source_suffix(p) not in NATIVE_SUFFIXES)))
             if sources:
                 add_sources(sources)
@@ -405,8 +429,9 @@ class ConverterMixin:
         window.file_drop_target = file_drop_target(box, dropped)
 
         def add_books(identifiers):
-            if self._closing or self._converter_window is not window:
+            if self._closing or self._converter_window is not window or window.busy:
                 return False
+            show_editor()
             records = {book["id"]: book for book in self.library.books}
             sources = [source_from_record(records[key]) for key in identifiers
                        if key in records and source_suffix(records[key]["path"]) in NATIVE_SUFFIXES]
@@ -443,7 +468,7 @@ class ConverterMixin:
                 try:
                     clear_saved_queue(self.library)
                 except OSError as error:
-                    self.show_error(_("Convert to EPUB"), error)
+                    show_issue(error)
                     return
                 saved = None
                 resume.set_visible(False)
@@ -739,7 +764,7 @@ class ConverterMixin:
                     **(publication() if len(chosen) == 1 else {}),
                 )
             except ValueError as error:
-                self.show_error(_("Convert to EPUB"), error)
+                show_issue(error)
                 return
 
         def edit_contents(item):
@@ -787,10 +812,8 @@ class ConverterMixin:
                             launch()
                         self._choose_export_folder(window, _("Export"), selected)
                         return
-                    window.close()
                     self.start_epub_conversion(chosen, opts, folder=folder)
                     return
-                window.close()
                 if saved and saved.completed:
                     from .converter_batch import ConversionBatch
                     books = {r["id"]: r for r in self.library.books if r["format"] == "EPUB"}
@@ -833,7 +856,7 @@ class ConverterMixin:
             if record and source_suffix(record["path"]) in NATIVE_SUFFIXES:
                 add_sources([source_from_record(record)])
         sync()
-        self.present_owned_dialog(window, modeless_from_reader=True)
+        window.present()
         if not window.get_modal():
             self._set_book_drag_enabled(True)
 
@@ -993,10 +1016,71 @@ class ConverterMixin:
         chooser.show()
 
     def start_epub_conversion(self, sources, options, *, previous=None, folder=None):
-        existing = getattr(self, "_converter_job", None)
-        if existing is not None and not existing.done():
-            self.set_status(_("Conversion is already running."))
-            return existing
+        from .app import button, label
+        from .shelf_ui import column
+
+        window = getattr(self, "_converter_window", None)
+        if window is None:
+            self._open_conversion_queue(None)
+            window = self._converter_window
+        if window.busy:
+            window.present()
+            return self._converter_job
+        window.busy = True
+        self._set_book_drag_enabled(False)
+        pages = window.pages
+        previous_page = pages.get_child_by_name("job")
+        box = column()
+        pages.add_named(box, "next")
+        pages.set_visible_child(box)
+        if previous_page is not None:
+            pages.remove(previous_page)
+        pages.get_page(box).set_name("job")
+        current = label("", "heading", True)
+        current.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        window.job_status = current
+        box.append(current)
+        progress = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, vexpand=True,
+                           valign=Gtk.Align.CENTER, css_classes=["card", "epub-card"])
+        box.append(progress)
+
+        def update_name(done, total):
+            index = min(int(done or 0), len(sources) - 1) if len(sources) > 1 else 0
+            source = sources[index]
+            name = getattr(source, "title", "") or getattr(getattr(source, "path", None), "name", "")
+            current.set_text(name)
+
+        progress.progress_changed = update_name
+        update_name(0, None)
+        hint = label(_("Closing this window during conversion minimizes it. Use Stop to cancel."), "dim-label", True)
+        box.append(hint)
+
+        def finish_page(summary):
+            window.busy = False
+            progress.set_visible(False)
+            hint.set_visible(False)
+            current.set_text(summary)
+
+        def navigation():
+            actions = Gtk.Box(spacing=8, halign=Gtk.Align.END)
+            actions.append(button(_("Back to settings"), lambda _: window.show_editor()))
+            actions.append(button(_("Close"), lambda _: window.close()))
+            box.append(actions)
+
+        def failed(error):
+            if folder is None:
+                self.refresh_library()
+            finish_page(_("Convert to EPUB"))
+            detail = label(str(error), "error", True)
+            detail.set_selectable(True)
+            detail.set_wrap_mode(Pango.WrapMode.WORD_CHAR)
+            box.append(detail)
+            navigation()
+            return True
+
+        def cancelled():
+            failed(_("Action cancelled: {action}. Changes already made are preserved.").format(action=title))
+
         if getattr(self, "_converter_executor", None) is None:
             self._converter_executor = ThreadPoolExecutor(
                 max_workers=1, thread_name_prefix="epub-converter"
@@ -1018,23 +1102,14 @@ class ConverterMixin:
                 summary += " · " + _("Already in library: {count}").format(
                     count=result.duplicates
                 )
-            self.set_status(summary)
+            finish_page(summary)
             if result.imported or result.exported or result.failures or result.warnings:
-                from .app import button, label
-
-                window, box = dialog(self, _("Conversion results"), "editor")
-                box.append(
-                    label(
-                        summary,
-                        "heading",
-                    )
-                )
                 scroller = Gtk.ScrolledWindow(
                     vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER
                 )
                 rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
                 def open_result(_button, book_id):
-                    window.close()
+                    self.present()
                     self.open_library_book(book_id)
 
                 from .converter_report import report_text
@@ -1081,16 +1156,12 @@ class ConverterMixin:
                         local = options
                         if len(sources) > 1 and options is not None:
                             local = replace(options, title="", author="", cover_path="", **EMPTY)
-                        window.close()
                         self.start_epub_conversion(result.failed_sources, local, previous=result, folder=folder)
                     box.append(button(_("Retry failed books"), retry))
                 if result.imported:
                     box.append(button(_("Export all EPUBs…"),
-                                      lambda btn: self.choose_batch_export(window, result.imported, btn, bool(result.failed_sources))))
-                close = button(_("Close"), lambda _: window.close())
-                close.set_halign(Gtk.Align.END)
-                box.append(close)
-                self.present_owned_dialog(window)
+                                      lambda btn: self.choose_batch_export(window, result.imported, btn)))
+            navigation()
 
         future = self.run_task(
             lambda: convert_into_library(
@@ -1100,28 +1171,12 @@ class ConverterMixin:
             done,
             title,
             token=token,
-            on_stale=self.refresh_library if folder is None else None,
-            on_cancel=self.refresh_library if folder is None else None,
+            task_box=progress,
+            on_stale=cancelled,
+            on_error=failed,
             executor=self._converter_executor,
         )
         self._converter_job = future
-
-        frames_left = 4
-
-        def show_progress(_window, _clock):
-            nonlocal frames_left
-            # Wait for the newly visible header button to have an allocation.
-            # The first idle after closing the editor can precede Wayland layout.
-            if (self._closing or self._converter_job is not future or future.done()
-                    or token.cancelled or not self.get_mapped()):
-                return GLib.SOURCE_REMOVE
-            if not self.operation_button.get_mapped() or not self.operation_button.get_width():
-                frames_left -= 1
-                return frames_left > 0
-            self.operation_button.popup()
-            return GLib.SOURCE_REMOVE
-
-        self.add_tick_callback(show_progress)
         return future
 
     def choose_epub_export(self, book_id):
@@ -1190,33 +1245,58 @@ class ConverterMixin:
                 return
             folder = file.get_path()
             if not folder:
-                self.show_error(title, ValueError(_("Choose a local folder.")))
+                parent.show_issue(_("Choose a local folder."))
                 return
             callback(Path(folder))
 
         chooser.connect("response", selected)
         chooser.show()
 
-    def choose_batch_export(self, parent, records, control, any_failed):
+    def choose_batch_export(self, parent, records, control):
         from .converter_batch import export_batch
+        from .app import label
 
         title = _("Export all EPUBs…")
-
-        def done(result):
-            control.set_sensitive(True)
-            saved, failures = result
-            message = _("EPUB files saved: {count}").format(count=len(saved))
-            self.set_status(message)
-            if failures:
-                self.show_error(message, ValueError("\n".join(f"{name} — {error}" for name, error in failures)))
+        page = control.get_parent()
 
         def export(folder):
-            control.set_sensitive(False)
-            if not any_failed:
-                parent.close()
-            token = OperationToken()
-            self.run_task(lambda: export_batch(records, folder, cancel=token), done, title, token=token,
-                          on_cancel=lambda: control.set_sensitive(True),
-                          on_error=lambda _error: control.set_sensitive(True))
+            parent.busy = True
+            results = []
+            child = page.get_first_child()
+            while child is not None:
+                if child.get_visible():
+                    child.set_sensitive(False)
+                    results.append(child)
+                child = child.get_next_sibling()
+            host = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            page.prepend(host)
 
+            def finish(message):
+                parent.busy = False
+                page.remove(host)
+                for child in results:
+                    child.set_sensitive(True)
+                parent.job_status.set_text(str(message))
+                return True
+
+            def done(result):
+                saved, failures = result
+                finish(_("EPUB files saved: {count}").format(count=len(saved)))
+                if failures:
+                    for child in results:
+                        if isinstance(child, Gtk.ScrolledWindow):
+                            rows = child.get_child()
+                            if isinstance(rows, Gtk.Viewport):
+                                rows = rows.get_child()
+                            for name, error in failures:
+                                rows.append(label(f"{name} — {error}", "error", True))
+
+            self._converter_job = self.run_task(
+                lambda: export_batch(records, folder, cancel=token), done, title,
+                token=token, task_box=host, on_error=finish,
+                on_stale=lambda: finish(_("Action cancelled: {action}. Changes already made are preserved.").format(action=title)),
+                executor=self._converter_executor,
+            )
+
+        token = OperationToken()
         self._choose_export_folder(parent, title, export)
