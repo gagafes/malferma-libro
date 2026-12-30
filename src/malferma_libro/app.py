@@ -2236,7 +2236,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             "window label.title, window label.heading, window headerbar label, "
             "window preferencesgroup label, window viewswitcher label { font-weight: 400; }\n"
             "window.shortcuts label:not(.keycap) { min-width: 4px; margin-left: 0; margin-right: 0; }\n"
-            "popover > contents, tooltip.background { background-color: @popover_bg_color; "
+            "popover > contents, tooltip.background { margin: 6px; background-color: @popover_bg_color; "
             "color: @popover_fg_color; border-radius: 8px; }\n"
             "popover.libro-actions > contents { padding: 2px; border-radius: 12px; }\n"
             "popover.libro-actions button { padding: 4px 10px; min-height: 24px; border-radius: 7px; }\n"

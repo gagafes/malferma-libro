@@ -1,7 +1,7 @@
-name: Alpha 28 folder export and popovers
+name: Alpha 34 popup spacing
 on:
   push:
-    branches: [qa/0.10.0-alpha28-export]
+    branches: [qa/0.10.0-alpha34-popup-gap]
 permissions:
   contents: read
 jobs:
