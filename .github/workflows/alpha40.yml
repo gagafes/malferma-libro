@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     env:
+      PYTHONPATH: src
       GSK_RENDERER: cairo
       GTK_A11Y: none
       GSETTINGS_BACKEND: memory

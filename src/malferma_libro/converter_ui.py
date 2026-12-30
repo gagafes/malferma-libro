@@ -378,16 +378,17 @@ class ConverterMixin:
         metadata_key = None
         # A draft lives only while its source remains in this editor.
         drafts = {}
-        was_batch = [False]
+        was_batch = False
+        shared_before_single = None
 
         def sync(*_):
-            nonlocal metadata_key
+            nonlocal metadata_key, was_batch, shared_before_single
             chosen = selected_sources()
             number = len(chosen)
             count.set_text(str(number))
             # Recycled list rows may remain bound as the queue grows or shrinks.
-            if number <= 2 or (number > 1 and not was_batch[0]):
-                was_batch[0] = number > 1
+            if was_batch != (number > 1):
+                was_batch = number > 1
                 if number:
                     store.items_changed(0, 1, 1)
             start.set_sensitive(bool(number))
@@ -402,6 +403,17 @@ class ConverterMixin:
             listing.set_max_content_height(88 if number == 1 else 185)
             expander.set_visible(number == 1)
             key = source_key(chosen[0].path) if number == 1 else None
+            if shared_before_single is not None and key != metadata_key:
+                # A book left alone temporarily uses the full editor. Preserve
+                # its edits without making them defaults for newly added books.
+                if metadata_key in queue:
+                    row = store.get_item(0)
+                    local = read_options([row.source])
+                    if local is not None:
+                        replace_row(row, replace(row.source, overrides=local))
+                restore_fields(shared_before_single)
+                shared_before_single = None
+                metadata_key = None
             if key != metadata_key:
                 if metadata_key is not None and metadata_key in queue:
                     drafts[metadata_key] = (title.get_text(), author.get_text(), language.get_text(), cover_path, publication())
@@ -414,6 +426,8 @@ class ConverterMixin:
             if number == 1 and chosen[0].overrides is not None:
                 # The single-book editor becomes authoritative again.
                 source = chosen[0]
+                shared_before_single = replace(profile_options(), first_page=first.get_value_as_int(),
+                                               last_page=last.get_value_as_int() or None)
                 restore_fields(source.overrides)
                 replace_row(store.get_item(0), replace(source, overrides=None))
             fixed = any(
@@ -745,7 +759,8 @@ class ConverterMixin:
         box.append(separator)
         footer = Gtk.Box(spacing=8)
         selected_label = label(_("Selected books:"), "dim-label")
-        compact.add_setter(selected_label, "visible", False)
+        if save_book is None:
+            compact.add_setter(selected_label, "visible", False)
         footer.append(selected_label)
         count = Gtk.Label(label="0", valign=Gtk.Align.CENTER, css_classes=["format-badge"])
         count.set_tooltip_text(_("Selected books:"))
@@ -919,12 +934,11 @@ class ConverterMixin:
                                            apply_profile, saved.options if saved else None))
         apply_profile(saved.options if saved else profiles.items.get(profiles.selected, DEFAULT))
         if saved is not None:
+            first.set_value(saved.options.first_page)
+            last.set_value(saved.options.last_page or 0)
             add_sources(saved.sources)
-            if len(saved.sources) == 1:
-                restore_fields(saved.sources[0].overrides or saved.options)
-            else:
-                first.set_value(saved.options.first_page)
-                last.set_value(saved.options.last_page or 0)
+            if len(saved.sources) == 1 and saved.sources[0].overrides is None:
+                restore_fields(saved.options)
         elif book_id is not None:
             record = self.library.find(book_id)
             if record and source_suffix(record["path"]) in NATIVE_SUFFIXES:
