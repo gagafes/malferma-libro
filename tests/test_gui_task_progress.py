@@ -151,6 +151,9 @@ class ToolbarProgressTests(unittest.TestCase):
         with patch("malferma_libro.converter_ui.convert_into_library",side_effect=OSError("disk full")):
             window.start_epub_conversion(sources,None)
             self.wait_for(lambda: not editor.busy)
+            from test_gui_ui import descendants
+            self.assertTrue(any(isinstance(w, self.Gtk.Label) and w.get_text() == "disk full"
+                                for w in descendants(editor)))
             self.assertFalse(window.operation_button.get_mapped())
             self.assertIs(editor,window._converter_window)
             editor.close()

@@ -100,7 +100,10 @@ class ConverterMixin:
         existing = getattr(self, "_converter_window", None)
         if existing is not None and existing.get_visible():
             existing.unminimize()
-            if book_id is not None and hasattr(existing, "add_books") and not existing.busy:
+            if book_id is not None and existing.busy:
+                existing.running_hint.set_text(_("Conversion is already running."))
+                existing.running_hint.set_visible(True)
+            elif book_id is not None and hasattr(existing, "add_books"):
                 existing.add_books([book_id])
             self.dialog_parent(existing).present()
             return
@@ -204,6 +207,9 @@ class ConverterMixin:
                 resume.set_visible(False)
                 start.set_visible(True)
                 pages.set_visible_child_name("editor")
+                window.set_title(_("Convert to EPUB"))
+                pages.remove(pages.get_child_by_name("job"))
+                window.job_status = window.running_hint = None
                 self._set_book_drag_enabled(True)
 
         window.show_editor = show_editor
@@ -1027,6 +1033,7 @@ class ConverterMixin:
             window.present()
             return self._converter_job
         window.busy = True
+        window.set_title(_("Convert to EPUB"))
         self._set_book_drag_enabled(False)
         pages = window.pages
         previous_page = pages.get_child_by_name("job")
@@ -1049,17 +1056,20 @@ class ConverterMixin:
             source = sources[index]
             name = getattr(source, "title", "") or getattr(getattr(source, "path", None), "name", "")
             current.set_text(name)
+            current.set_tooltip_text(name)
 
         progress.progress_changed = update_name
         update_name(0, None)
         hint = label(_("Closing this window during conversion minimizes it. Use Stop to cancel."), "dim-label", True)
         box.append(hint)
+        window.running_hint = hint
 
         def finish_page(summary):
             window.busy = False
             progress.set_visible(False)
             hint.set_visible(False)
             current.set_text(summary)
+            current.set_tooltip_text(None)
 
         def navigation():
             actions = Gtk.Box(spacing=8, halign=Gtk.Align.END)
@@ -1079,7 +1089,21 @@ class ConverterMixin:
             return True
 
         def cancelled():
-            failed(_("Action cancelled: {action}. Changes already made are preserved.").format(action=title))
+            if folder is None:
+                self.refresh_library()
+            finish_page(_("Action cancelled: {action}. Changes already made are preserved.").format(action=title))
+            try:
+                remaining = load_saved_queue(self.library)
+            except (OSError, ValueError) as error:
+                box.append(label(str(error), "error", True))
+                remaining = None
+            if remaining is not None:
+                def restore(_button):
+                    self._open_conversion_queue(None, remaining, shell=(window, column()))
+                box.append(button(_("Restore"), restore))
+                box.append(button(_("Close"), lambda _: window.close()))
+            else:
+                navigation()
 
         if getattr(self, "_converter_executor", None) is None:
             self._converter_executor = ThreadPoolExecutor(
@@ -1102,6 +1126,7 @@ class ConverterMixin:
                 summary += " · " + _("Already in library: {count}").format(
                     count=result.duplicates
                 )
+            window.set_title(_("Conversion results"))
             finish_page(summary)
             if result.imported or result.exported or result.failures or result.warnings:
                 scroller = Gtk.ScrolledWindow(
@@ -1273,6 +1298,7 @@ class ConverterMixin:
 
             def finish(message):
                 parent.busy = False
+                parent.running_hint.set_visible(False)
                 page.remove(host)
                 for child in results:
                     child.set_sensitive(True)
