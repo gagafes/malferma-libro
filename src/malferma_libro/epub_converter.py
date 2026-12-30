@@ -2047,6 +2047,28 @@ def _txt_flows(book, cancel):
         book.chapters, book.outline = chapters, outline
 
 
+def _load_source(snapshot, directory, token, source_name):
+    suffix = source_suffix(snapshot)
+    office_html = None
+    if suffix in {".docx", ".odt", ".rtf"}:
+        from .converter_office import load_office
+        from .converter_rtf import load_rtf
+        office_dir = Path(directory) / "office"
+        office_dir.mkdir()
+        load_document = load_rtf if suffix == ".rtf" else load_office
+        book, office_html = load_document(snapshot, office_dir, token)
+    elif suffix in {".azw", ".azw3"}:
+        from .mobi import load_mobi
+        book = load_mobi(snapshot, cancel=token, for_conversion=True)
+    else:
+        book = load_book(
+            snapshot, cancel=token, source_name=source_name, for_conversion=True
+        )
+    if source_name and book.format == "TXT":
+        book.title = Path(source_name).stem
+    return book, office_html
+
+
 def _native_convert(source, destination, options, token, source_name, *, preview=None, toc=None):
     with tempfile.TemporaryDirectory(prefix="libro-source-") as directory:
         cover = None
@@ -2072,25 +2094,7 @@ def _native_convert(source, destination, options, token, source_name, *, preview
         suffix = source_suffix(source)
         digest = hashlib.sha256() if suffix == ".pdf" else None
         snapshot, info = _snapshot(source, directory, token, file_size_limit(source), digest=digest)
-        office_html = None
-        if suffix in {".docx", ".odt", ".rtf"}:
-            from .converter_office import load_office
-            from .converter_rtf import load_rtf
-
-            office_dir = Path(directory) / "office"
-            office_dir.mkdir()
-            load_document = load_rtf if suffix == ".rtf" else load_office
-            book, office_html = load_document(snapshot, office_dir, token)
-        elif suffix in {".azw", ".azw3"}:
-            from .mobi import load_mobi
-
-            book = load_mobi(snapshot, cancel=token, for_conversion=True)
-        else:
-            book = load_book(
-                snapshot, cancel=token, source_name=source_name, for_conversion=True
-            )
-        if source_name and book.format == "TXT":
-            book.title = Path(source_name).stem
+        book, office_html = _load_source(snapshot, directory, token, source_name)
         if cover is not None:
             book.cover = cover
         fixed = book.page_document is not None

@@ -30,7 +30,7 @@ def _read_cover(path, callback):
 
 
 def run_converter(
-    source, root, options, *, cancel=None, source_name=None, interface_language="en", preview_start=None, toc=None, inspect_toc=False
+    source, root, options, *, cancel=None, source_name=None, interface_language="en", preview_start=None, toc=None, inspect_toc=False, preview_cache=None
 ):
     root = Path(root).resolve()
     request = {
@@ -46,6 +46,8 @@ def run_converter(
         request.update(inspect_toc=inspect_toc, toc=toc)
     if preview_start is not None:
         request["preview_start"] = preview_start
+        if preview_cache is not None:
+            request["preview_cache"] = preview_cache
     (root / "request.json").write_text(json.dumps(request), encoding="utf-8")
     here = Path(__file__).resolve().parent
     command = [
@@ -110,7 +112,7 @@ def run_converter(
         raise TaskCancelled()
     try:
         limit = 2 * 1024 * 1024 if preview_start is not None else 65536
-        if inspect_toc:
+        if inspect_toc or preview_cache is not None:
             limit = 16 * 1024 * 1024
         with (root / "result.json").open("rb") as stream:
             data = stream.read(limit + 1)

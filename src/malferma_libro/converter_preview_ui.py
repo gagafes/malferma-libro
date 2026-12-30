@@ -3,6 +3,8 @@
 from gi.repository import Adw, Gdk, GLib, Gtk, Pango
 
 from .converter_preview import SAMPLE_PAGES, preview_markup, preview_sample
+from .converter_preview_index import PreviewSession
+from .converter_report import report_text
 from .live_i18n import localized as _
 from .shelf_ui import column, dialog
 from .tasks import OperationToken
@@ -17,13 +19,45 @@ def show_preview(owner, parent, source, options):
     current = options.first_page
     limit = options.last_page
     active = None
+    session = None
+    destinations = []
+    issues = []
 
     name = label(source.title or source.path.name, "heading")
     name.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
     name.set_xalign(0.5)
     name.set_single_line_mode(True)
     name.set_tooltip_text(source.title or source.path.name)
-    box.append(name)
+    toolbar = Gtk.Box(spacing=6)
+    name.set_hexpand(True)
+    toolbar.append(name)
+    check = button(_("Check whole book"), lambda _: check_book(), icon="emblem-ok-symbolic")
+    toolbar.append(check)
+    box.append(toolbar)
+
+    def selector(caption, callback):
+        widget = Gtk.DropDown(enable_search=True, hexpand=True, visible=False)
+        accessible_label(widget, caption)
+        owner._fit_preference_dropdown(widget)
+
+        def selected(control, _param):
+            index = control.get_selected()
+            if index not in (0, Gtk.INVALID_LIST_POSITION) and active is None:
+                control.set_selected(0)
+                epub_tab.set_active(True)
+                callback(index - 1)
+
+        widget.connect("notify::selected", selected)
+        toolbar.append(widget)
+        return widget
+
+    def go_to_chapter(index):
+        _title, page, chapter, offset = destinations[index]
+        load(page, target=(chapter, offset))
+
+    chapters = selector(_("Chapters"), go_to_chapter)
+    review = selector(_("Pages to review"), lambda i: load(issues[i]))
+
     bar = Gtk.Box(spacing=6)
     previous = button(
         "‹",
@@ -148,9 +182,32 @@ def show_preview(owner, parent, source, options):
                 break
         return True
 
+    def check_book():
+        nonlocal session
+        session = PreviewSession()
+        load(options.first_page, checking=True)
+
     def show(result):
         nonlocal limit
         limit = result["limit"]
+        if session is not None and check.get_visible():
+            destinations[:] = result["contents"]
+            issues[:] = result["issues"]
+            name.set_visible(False)
+            check.set_visible(False)
+            chapters.set_model(Gtk.StringList.new([
+                _("Chapters"), *(f"{i} · {row[0]}" for i, row in enumerate(destinations, 1))
+            ]))
+            chapters.set_visible(bool(destinations))
+            review.set_model(Gtk.StringList.new([
+                _("Pages to review") + f" ({len(issues)})",
+                *(_("Page {number}").format(number=n) for n in issues)
+            ]))
+            review.set_sensitive(bool(issues))
+            review.set_visible(True)
+            hint.set_text(_("Full preview · Temporary EPUB"))
+            hint.set_tooltip_text(source.title or source.path.name)
+
         number.set_range(options.first_page, limit)
         status.set_text(
             _("Pages {first}–{last} of {pages}").format(
@@ -181,9 +238,11 @@ def show_preview(owner, parent, source, options):
                 if cursor < len(page["text"]):
                     left.append(label(page["text"][cursor:], wrap=True))
             else:
-                left.append(
-                    label(_("Page {number}").format(number=page["number"]), "dim-label")
-                )
+                page_label = label(_("Page {number}").format(number=page["number"]), "dim-label")
+                if page["number"] in issues:
+                    page_label.add_css_class("warning")
+                    page_label.set_text("⚠ " + page_label.get_text())
+                left.append(page_label)
                 if page["image"] is not None:
                     left.append(picture(page["image"]))
         for index, chapter in enumerate(result["chapters"]):
@@ -205,6 +264,11 @@ def show_preview(owner, parent, source, options):
             scroller.set_child(content)
             scroller.get_vadjustment().set_value(0)
         messages = list(result["warnings"])
+        if session is not None:
+            if current in issues:
+                messages.insert(0, "⚠ " + _("Page {number}").format(number=current))
+            messages.append(report_text(result["quality"]))
+            warnings.get_vadjustment().set_value(0)
         if result["truncated"]:
             messages.append(_("Some content is omitted from this preview."))
         warning.set_text("\n".join(messages))
@@ -222,8 +286,12 @@ def show_preview(owner, parent, source, options):
         following.set_sensitive(limit is None or current + SAMPLE_PAGES <= limit)
         jump.set_sensitive(True)
         number.set_sensitive(True)
+        toolbar.set_sensitive(True)
 
     def failed(error):
+        nonlocal session
+        if check.get_visible():
+            session = None
         ready()
         status.set_text(_("EPUB preview"))
         warning.set_text(str(error))
@@ -231,15 +299,15 @@ def show_preview(owner, parent, source, options):
         warnings.set_visible(True)
         return True
 
-    def load(start):
+    def load(start, *, target=None, checking=False):
         nonlocal active, current
         current = start
         number.set_value(start)
-        for widget in (previous, following, jump, number):
+        for widget in (toolbar, previous, following, jump, number):
             widget.set_sensitive(False)
         spinner.set_visible(True)
         spinner.start()
-        status.set_text(_("Loading page {page}…").format(page=start))
+        status.set_text(_("Preparing contents…") if checking else _("Loading page {page}…").format(page=start))
         status.set_tooltip_text(status.get_text())
         warning.set_visible(False)
         warnings.set_visible(False)
@@ -247,8 +315,9 @@ def show_preview(owner, parent, source, options):
         original.set_child(None)
         converted.set_child(None)
         active = token = OperationToken()
+        cache = session
         owner.run_task(
-            lambda: preview_sample(source, options, start, token, language),
+            lambda: preview_sample(source, options, start, token, language, session=cache, target=target),
             show,
             title,
             token=token, task_box=box,
@@ -258,6 +327,8 @@ def show_preview(owner, parent, source, options):
         )
 
     def cancel(*_args):
+        nonlocal session
+        session = None
         if active is not None:
             active.cancel()
 

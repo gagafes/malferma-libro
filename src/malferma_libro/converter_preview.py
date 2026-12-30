@@ -56,6 +56,7 @@ def build_preview(root, request, token):
     if source_suffix(source) not in PREVIEW_SUFFIXES or type(start) is not int:
         raise ConversionError(_("Invalid conversion options."))
     result = {"original": [], "chapters": [], "rasters": [], "truncated": False}
+    cache = request.get("preview_cache")
     structured = False
     sizes = result["rasters"]
     remaining = _MAX_BYTES
@@ -81,16 +82,23 @@ def build_preview(root, request, token):
     def capture(book, options):
         nonlocal structured
         doc = book.page_document
-        if doc is None and book.format != "TXT":
+        if doc is None and (cache or book.format != "TXT"):
             # Keep full context for cross-chapter references. Only the current
             # window of the two text streams is returned to the UI.
             structured = True
             pages = list(_flow_pages(book.chapters))
-            if not 1 <= start <= len(pages):
-                raise ConversionError(_("Invalid page range."))
-            last = min(len(pages), start + SAMPLE_PAGES - 1)
-            result.update(first=start, last=last, limit=len(pages))
-            for ch, a, b in pages[start-1:last]:
+            if cache:
+                from .converter_preview_index import original_start
+
+                lo = original_start(pages, selected, start, result["limit"])
+                sample = pages[lo:lo + SAMPLE_PAGES]
+            else:
+                if not 1 <= start <= len(pages):
+                    raise ConversionError(_("Invalid page range."))
+                last = min(len(pages), start + SAMPLE_PAGES - 1)
+                result.update(first=start, last=last, limit=len(pages))
+                sample = pages[start-1:last]
+            for ch, a, b in sample:
                 item = {"text": ch.text[a:b], "images": []}
                 result["original"].append(item)
                 for image in ch.images:
@@ -136,17 +144,42 @@ def build_preview(root, request, token):
         return replace(options, first_page=start, last_page=last)
 
     with native_process_cancellation(token):
-        opened = _native_convert(
-            source,
-            root / "sample.epub",
-            ConversionOptions(**request["options"]),
-            token,
-            request.get("source_name"),
-            preview=capture,
-        )
+        if cache:
+            from .books import load_book
+            from .converter_preview_index import indexed_pages
+            from .epub_converter import _load_source, _txt_metadata
+
+            opened = load_book(Path(cache["epub"]), cancel=token)
+            book, office = _load_source(source, root, token, request.get("source_name"))
+            if office:
+                book = load_book(office, cancel=token)
+            if book.format == "TXT":
+                _txt_metadata(book)
+            fixed = book.page_document is not None
+            try:
+                selected, limit, entries, issues = indexed_pages(
+                    opened, fixed, start, SAMPLE_PAGES, cache.get("target"), token,
+                    include_index=cache["index"],
+                )
+                result.update(first=start, last=min(limit, start + SAMPLE_PAGES - 1),
+                              limit=limit, contents=entries, issues=issues)
+                capture(book, ConversionOptions(**request["options"]))
+            finally:
+                session = getattr(book.page_document, "_session", None)
+                if session is not None and hasattr(session, "close"):
+                    session.close()
+        else:
+            opened = _native_convert(
+                source,
+                root / "sample.epub",
+                ConversionOptions(**request["options"]),
+                token,
+                request.get("source_name"),
+                preview=capture,
+            )
     # Use the reader's reopened chapters, never the pre-serialization model.
     result["warnings"] = opened.conversion_warnings[:10]
-    if structured:
+    if structured and not cache:
         # Splitting at headings can change the number of virtual pages. Map
         # the selected interval proportionally so the last page stays reachable.
         pages = list(_flow_pages(opened.chapters))
@@ -160,7 +193,7 @@ def build_preview(root, request, token):
             else:
                 hi = lo + SAMPLE_PAGES
         selected = pages[lo:hi]
-    else:
+    elif not cache:
         selected = ((ch, 0, len(ch.text)) for ch in opened.chapters)
     note_budget = 64000
     for chapter, base, stop in selected:
@@ -170,6 +203,8 @@ def build_preview(root, request, token):
         if len(text) < stop - base or len(notes) > 64:
             result["truncated"] = True
         item = {"text": text, "images": [], "captions": [], "notes": []}
+        if cache:
+            item["suspect"] = [i for i, c in enumerate(text) if c == "\ufffd"][:128]
         item["headings"] = [(a-base, b-base) for a, b, _ in chapter.headings if base <= a < b <= stop][:128]
         for note in notes[:64]:
             if base <= note.start < note.end <= base + len(text):
@@ -191,26 +226,37 @@ def build_preview(root, request, token):
                 if image.caption:
                     item["captions"].append([n-base for n in image.caption])
         result["chapters"].append(item)
-    if start == request["options"]["first_page"] and opened.cover is not None:
+    if start == request["options"]["first_page"] and opened.cover is not None and not cache:
         from .covers import load_thumbnail
 
         result["cover"] = raster(load_thumbnail(opened.cover, 264, 396))
     return result
 
 
-def preview_sample(source, options, start, token, language):
+def preview_sample(source, options, start, token, language, *, session=None, target=None):
     """Return bounded text and raw pixels, without importing or keeping a file."""
     with TemporaryDirectory(prefix="libro-preview-") as directory:
         root = Path(directory)
+        path = source.path
+        params = {}
+        if session is not None:
+            initial = session.summary is None
+            path, epub = session.prepare(source, options, token, language)
+            params["preview_cache"] = dict(epub=epub, target=target, index=initial)
         result = run_converter(
-            source.path,
+            path,
             root,
             options,
             cancel=token,
             source_name=source.source_name,
             interface_language=language,
-            preview_start=start,
+            preview_start=start, **params,
         )
+        if session is not None:
+            result["warnings"] = session.summary["warnings"]
+            result["quality"] = session.summary["quality"]
+            if initial:
+                result["issues"] = sorted(set(result["issues"]) | set(result["quality"].get("review", [])))
         pixels = []
         remaining = _MAX_BYTES
         for i, (w, h, stride) in enumerate(result["rasters"]):
@@ -242,6 +288,8 @@ def preview_markup(chapter, start, end):
         (a, b, f'a href="note-{i}"', "a")
         for i, (a, b, _) in enumerate(chapter["notes"])
     )
+    spans.extend((pos, pos + 1, 'span background="#ffe29a" foreground="#332300"', "span")
+                 for pos in chapter.get("suspect", ()))
     cuts = {start, end}
     for a, b, _tag, _close in spans:
         if start < a < end:

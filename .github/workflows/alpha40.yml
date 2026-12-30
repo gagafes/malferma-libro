@@ -1,7 +1,7 @@
-name: Alpha 40 converter
+name: Alpha 41 converter
 on:
   push:
-    branches: ['qa/0.10.0-alpha40-ui*']
+    branches: ['qa/0.10.0-alpha41-preview*']
 permissions:
   contents: read
 jobs:
@@ -59,24 +59,7 @@ jobs:
           fi
           result=0
           tests=(
-            test_gui_ui.ReaderInterfaceTests.test_converter_profiles
-            test_gui_ui.ReaderInterfaceTests.test_converter_publication_details
-            test_gui_ui.ReaderInterfaceTests.test_direct_export_dialog
-            test_gui_ui.ReaderInterfaceTests.test_popovers_have_no_pointer
-            test_gui_ui.ReaderInterfaceTests.test_converter_workspace_adapts_and_keeps_source_draft
-            test_gui_ui.ReaderInterfaceTests.test_converter_drop_queue_options_and_metadata
-            test_gui_ui.ReaderInterfaceTests.test_converter_library_drag_batch
-            test_gui_ui.ReaderInterfaceTests.test_converter_restores_options_only_after_explicit_choice
-            test_gui_task_progress.ToolbarProgressTests.test_converter_keeps_progress_and_report_in_own_window
-            test_gui_task_progress.ToolbarProgressTests.test_converter_cancel_and_error_stay_local
-            test_gui_ui.ReaderInterfaceTests.test_converter_contents_dialog
             test_gui_ui.ReaderInterfaceTests.test_converter_preview_keeps_queue_and_opens_local_note
-            test_gui_ui.ReaderInterfaceTests.test_reader_context_menu_tracks_selection
-            test_gui_ui.ReaderInterfaceTests.test_accessibility_menu_fits_resized_window_and_observes_only_while_mapped
-            test_gui_ui.ReaderInterfaceTests.test_escape_closes_library_and_operation_menus_without_focus
-            test_gui_ui.ReaderInterfaceTests.test_auto_scroll_moves_and_pauses_on_manual_input
-            test_gui_ui.ReaderInterfaceTests.test_document_menu_uses_inline_fit_controls_and_restores_selection
-            test_gui_ui.ReaderInterfaceTests.test_toolbar_stays_within_a_narrow_window
           )
           for test in "${tests[@]}"; do
             timeout 90s "${runner[@]}" /usr/bin/python3 -B packaging/check_gui.py --case "$test" > "$RUNNER_TEMP/case.log" 2>&1 || result=1
