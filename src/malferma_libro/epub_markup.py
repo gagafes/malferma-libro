@@ -1053,9 +1053,12 @@ class MarkupDocument:
     def serialize(self, writer, archive, section=0):
         from .epub_converter import _text
 
-        def emit(node):
+        from .converter_typography import typography
+
+        def emit(node, literal=False):
             if isinstance(node, str):
-                return _text(node)
+                return _text(node if literal else typography(node, writer.language))
+            literal = literal or node.tag in {"code", "pre", "kbd", "samp", "math"}
             check_cancel(writer.cancel)
             a = node.attrs
             tag = node.tag
@@ -1177,7 +1180,7 @@ class MarkupDocument:
             return (
                 prefix
                 + ">"
-                + "".join(emit(c) for c in node.children)
+                + "".join(emit(c, literal) for c in node.children)
                 + "</"
                 + tag
                 + ">"

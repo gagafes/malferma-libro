@@ -47,6 +47,11 @@ class ConversionQueue:
         self._items[key] = source
         return True
 
+    def update(self, source):
+        key = source_key(source.path)
+        if key in self._items:
+            self._items[key] = source
+
     def remove(self, path):
         return self._items.pop(source_key(path), None) is not None
 

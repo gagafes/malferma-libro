@@ -39,7 +39,7 @@ def _footer(layout, blocks):
         for line, local in zip(block.lines, block.line_offsets):
             if line.y > layout.height * 0.90 and _FOLIO.fullmatch(line.text):
                 continue
-            if line.y < boundary or line.height > typical * 0.88 or block.heading:
+            if line.y < boundary or line.height > typical * 0.88 or block.heading or block.sidebar:
                 rows.clear()
             elif line.height > 0:
                 start = pos + local
@@ -145,6 +145,7 @@ def _detach(chapter, spans):
         if (
             chapter.links
             or chapter.images
+            or chapter.literary_blocks
             or any(b > start for _, b, _ in chapter.headings)
             or any(n.end > start for n in chapter.footnotes)
         ):

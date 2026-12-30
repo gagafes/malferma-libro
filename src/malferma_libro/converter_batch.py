@@ -28,6 +28,7 @@ class ConversionSource:
     title: str = ""
     author: str = ""
     source_name: str | None = None
+    toc: dict | None = None
 
 
 @dataclass
@@ -162,6 +163,7 @@ def convert_into_library(library, sources, options=None, *, cancel=None, complet
                     local,
                     cancel=progress,
                     source_name=source.source_name,
+                    **({"toc": source.toc} if source.toc else {}),
                     interface_language=library.settings.get("interface_language", "en"),
                 )
                 check_cancel(token)

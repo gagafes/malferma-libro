@@ -15,6 +15,7 @@ import tempfile
 import zipfile
 from collections import defaultdict
 
+from .converter_text_check import TextCheck, flow_signature, retained
 from .converter_report import finish_report, source_counts
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
@@ -33,10 +34,12 @@ from .books import (
     load_book,
     web_link,
 )
+from .converter_typography import literary_kind, typography
 from .converter_hyphens import join_lines, likely_verse, spellings
 from .converter_images import encode_jpeg, optimize_png, saves_space
 from .converter_navigation import (
-    NUMBERED_HEADING, heading_rank, outline_depths, outline_tree,
+    HEADING, STANDALONE, STRUCTURAL, HeadingContext, NUMBERED_HEADING, NAMED_HEADING, DECIMAL_HEADING,
+    outline_depths, outline_tree,
     legacy_ncx, navigation_html, page_marker, right_to_left, xml_text as _text,
 )
 from .i18n import _, resolve_language, translation_for
@@ -175,9 +178,10 @@ def _paragraph(value):
     return _text(value).replace("\n", "<br/>")
 
 
-def _note_html(note):
+def _note_html(note, language="und"):
+    value = typography(note.text, language)
     if not note.styles:
-        return _paragraph(note.text)
+        return _paragraph(value)
     events = defaultdict(list)
     for start, end, tag in note.styles:
         if tag in {"strong", "em"} and 0 <= start < end <= len(note.text):
@@ -187,7 +191,7 @@ def _note_html(note):
     parts = []
     pos = 0
     for boundary in sorted(events):
-        span = _paragraph(note.text[pos:boundary])
+        span = _paragraph(value[pos:boundary])
         for tag, count in active.items():
             if count and span:
                 span = f"<{tag}>{span}</{tag}>"
@@ -195,7 +199,7 @@ def _note_html(note):
         for tag, delta in events[boundary]:
             active[tag] += delta
         pos = boundary
-    return "".join(parts) + _paragraph(note.text[pos:])
+    return "".join(parts) + _paragraph(value[pos:])
 
 
 def _page_name(index):
@@ -207,6 +211,7 @@ def _document(title, body, language, *, style=True, viewport=None):
     return (
         '<?xml version="1.0" encoding="utf-8"?>'
         '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"'
+        ' epub:prefix="z3998: http://www.daisy.org/z3998/2012/vocab/structure/#"'
         f' xml:lang="{_text(language)}" lang="{_text(language)}"{direction}>'
         f"<head><title>{_text(title)}</title>"
         + ('<link rel="stylesheet" type="text/css" href="style.css"/>' if style else "")
@@ -224,13 +229,18 @@ _STYLE = """body{margin:0 5%;}p{margin:.2em 0;}
 h1,h2,h3,h4,h5,h6{margin:1em 0 .6em;break-after:avoid;font-weight:bold;font-size:1.12em;}
 h1{font-size:1.4em;}h2{font-size:1.25em;}img{max-width:100%;height:auto;}
 figure{margin:1em 0;text-align:center;break-inside:avoid;page-break-inside:avoid;}figcaption,.caption{font-size:.9em;font-style:italic;}
+section>p+p{text-indent:1.2em;}
+.stanza{margin:.6em 1em;break-inside:avoid;}.stanza p{margin:0;text-indent:0;}
+.epigraph{margin:1em 5% 1em 15%;font-style:italic;}
+aside.sidebar{margin:.7em 1em;padding-left:.8em;border-left:.12em solid;font-size:.9em;}
 blockquote{margin:.6em 1.5em;}pre{white-space:pre-wrap;overflow-wrap:anywhere;}a{color:inherit;text-decoration:underline;}
 .page-image{text-align:center;}.fixed-page{margin:0;padding:0;}.fixed-page img{display:block;width:100%;height:auto;}"""
 
 
 class _Writer:
-    def __init__(self, path, book, cancel, modified=None, fixed_layout=False):
+    def __init__(self, path, book, cancel, modified=None, fixed_layout=False, toc=None):
         self.path, self.book, self.cancel = path, book, cancel
+        self.toc = toc
         self.fixed_layout = fixed_layout
         self.language = (
             book.language
@@ -438,6 +448,12 @@ class _Writer:
         headings = {start: (end, level) for start, end, level in chapter.headings}
         code = {start: end for start, end in chapter.code_ranges}
         literary = {start: (end, kind) for start, end, kind in chapter.literary_blocks}
+        protected = sorted(
+            chapter.code_ranges + [(a, b) for a, b, tag in chapter.conversion_styles if tag == "code"],
+            reverse=True,
+        )
+        literary_end = 0
+        literary_close = ""
         styles = defaultdict(list)
         for start, end, tag in chapter.conversion_styles:
             if (
@@ -500,10 +516,28 @@ class _Writer:
                 tag = f"h{max(1, min(6, headings[start][1]))}"
             elif start in code and code[start] >= end:
                 tag = "pre"
-            elif start in literary and literary[start][0] >= end:
-                tag = (
-                    "blockquote" if literary[start][1] in {"quote", "epigraph"} else "p"
-                )
+            while protected and protected[-1][1] <= start:
+                protected.pop()
+            value = text[start:end]
+            plain = not protected or protected[-1][0] >= end
+            if plain:
+                value = typography(value, self.language)
+            if tag == "p" and not literary_close and figure_end is None:
+                stop, kind = literary.get(start, (end, None))
+                if not kind and plain and self.book.format.upper() in {"TXT", "PDF", "DJVU"}:
+                    kind = literary_kind(value.replace("\xa0", " "))
+                if kind in {"quote", "epigraph", "stanza", "verse"} and stop >= end:
+                    if kind in {"stanza", "verse"}:
+                        result.append('<div class="stanza" epub:type="z3998:stanza">')
+                        literary_close = "</div>"
+                    else:
+                        attr = ' class="epigraph" epub:type="epigraph"' if kind == "epigraph" else ""
+                        result.append(f"<blockquote{attr}>")
+                        literary_close = "</blockquote>"
+                    literary_end = stop
+            sidebar = literary.get(start) == (end, "sidebar")
+            if sidebar:
+                result.append('<aside class="sidebar" epub:type="sidebar">')
             result.append(f"<{tag}>")
             cursor = start
             points = []
@@ -518,7 +552,7 @@ class _Writer:
                 if cursor < point:
                     while ci < len(captions) and captions[ci][1] <= cursor:
                         ci += 1
-                    span = _paragraph(text[cursor:point])
+                    span = _paragraph(value[cursor - start:point - start])
                     if (
                         ci < len(captions)
                         and captions[ci][0] <= cursor < captions[ci][1]
@@ -555,9 +589,16 @@ class _Writer:
                 cursor = point
             close_link()
             result.append(f"</{tag}>")
+            if sidebar:
+                result.append("</aside>")
+            if literary_close and end >= literary_end:
+                result.append(literary_close)
+                literary_close = ""
             if end == figure_end:
                 result.append("</figcaption>" + (picture if after else "") + "</figure>")
                 figure_end = None
+        if literary_close:
+            result.append(literary_close)
         for offset in reversed(pending):
             result.extend(standalone[offset])
         while bi < len(ordered):
@@ -610,6 +651,8 @@ class _Writer:
                     body = f'<div id="p0">{markers}<img src="{filename}" alt="{_text(reference.alt or chapter.title)}"/></div>'
                 else:
                     body = self.chapter(archive, index, chapter)
+                if self.toc is not None:
+                    body = self.toc.section(_page_name(index), body, chapter.title)
                 self.item(
                     archive,
                     _page_name(index),
@@ -634,7 +677,7 @@ class _Writer:
                         for num, href in enumerate(targets, 1)
                     )
                     return (f'<aside epub:type="footnote" id="{identifier}">'
-                            f'<p>{_note_html(note)} {returns}</p></aside>')
+                            f'<p>{_note_html(note, self.language)} {returns}</p></aside>')
 
                 body = "".join(render_note(key, note) for key, note in self.notes)
                 identifier = self.item(
@@ -645,6 +688,8 @@ class _Writer:
                 )
                 self.spine.append(f'<itemref idref="{identifier}" linear="no"/>')
             tree = self.navigation()
+            if self.toc is not None:
+                tree = self.toc.navigation(tree)
             pages = [
                 (number, f"{_page_name(index)}#page-{number}", [])
                 for index, chapter in enumerate(self.book.chapters)
@@ -725,7 +770,7 @@ def _publish_no_replace(staged, destination):
 
 
 def _atomic_output(
-    destination, build, cancel, *, expected_images=None, validate_content=False
+    destination, build, cancel, *, expected_images=None, validate_content=False, text_check=None
 ):
     destination = Path(destination).expanduser().absolute()
     if destination.suffix.casefold() != ".epub":
@@ -745,10 +790,12 @@ def _atomic_output(
             )
         # Re-open using the real reader before committing. A cancelled or broken
         # job cannot publish a partially written book.
-        report = _validate_external(staged, cancel) if validate_content else None
+        report = _validate_external(staged, cancel, text_check) if validate_content else None
         opened = load_book(staged, cancel=cancel)
         if report:
             opened.conversion_report.update(report)
+        if text_check is not None:
+            text_check.finish(opened)
         if not opened.chapters:
             raise ConversionError(
                 _("The converted EPUB contains no readable chapters.")
@@ -776,7 +823,7 @@ def _atomic_output(
         return opened
 
 
-def write_epub(book, destination, *, cancel=None, modified=None, fixed_layout=False):
+def write_epub(book, destination, *, cancel=None, modified=None, fixed_layout=False, toc=None):
     if not book.chapters or sum(len(c.text) for c in book.chapters) > MAX_TEXT_CHARS:
         raise ConversionError(_("The book text exceeds the size limit"))
     if fixed_layout and not all(
@@ -786,8 +833,9 @@ def write_epub(book, destination, *, cancel=None, modified=None, fixed_layout=Fa
     counts = source_counts(book)
     opened = _atomic_output(
         destination,
-        lambda path: _Writer(path, book, cancel, modified, fixed_layout).build(),
+        lambda path: _Writer(path, book, cancel, modified, fixed_layout, toc).build(),
         cancel,
+        text_check=None if fixed_layout else TextCheck(book),
         expected_images=sum(len(ch.images) for ch in book.chapters),
         validate_content=True,
     )
@@ -795,7 +843,7 @@ def write_epub(book, destination, *, cancel=None, modified=None, fixed_layout=Fa
 
 
 def _write_markup(
-    book, source, destination, source_name, cancel, modified, asset_path, options=None
+    book, source, destination, source_name, cancel, modified, asset_path, options=None, toc=None
 ):
     from .epub_markup import MarkupDocument
 
@@ -837,7 +885,7 @@ def _write_markup(
             return document.navigation(self.book.title)
 
     def build(path):
-        writer = MarkupWriter(path, book, cancel, modified)
+        writer = MarkupWriter(path, book, cancel, modified, toc=toc)
         if document.direction in {"rtl", "ltr"}:
             writer.rtl = document.direction == "rtl"
         writer.build()
@@ -846,6 +894,7 @@ def _write_markup(
         destination,
         build,
         cancel,
+        text_check=TextCheck(book, document),
         expected_images=lambda: document.image_count,
         validate_content=True,
     )
@@ -916,18 +965,30 @@ def _raster_image(document, index, options, temporary, cancel, *, fit_budget=Fal
     return image
 
 
-def _ocr_text_from_tsv(raw):
+def _ocr_text_from_tsv(raw, *, reflow=True, sidebars=None, notes=None, margins=None):
     """Use Tesseract's word/line/paragraph layout and weighted confidence."""
     import math
 
     lines = []
     current = None
     confidence = weight = 0
+    groups = []
+    geometry = reflow or notes is not None
+    page_height = page_width = 0
     for row in raw.splitlines():
         fields = row.split("\t", 11)
-        if len(fields) != 12 or fields[0] != "5":
+        if len(fields) != 12:
+            continue
+        if fields[0] == "1" and re.fullmatch(r"[0-9]{1,5}", fields[9]):
+            page_height = int(fields[9])
+            if re.fullmatch(r"[0-9]{1,5}", fields[8]):
+                page_width = int(fields[8])
+        if fields[0] != "5":
             continue
         word = " ".join(fields[11].split())
+        if reflow:
+            # Tesseract occasionally embeds a byte-order mark in a word.
+            word = word.replace("\ufeff", "")
         if not word:
             continue
         try:
@@ -937,6 +998,17 @@ def _ocr_text_from_tsv(raw):
             continue
         if not math.isfinite(score) or not 0 <= score <= 100:
             continue
+        if geometry:
+            try:
+                x, y, width, height = map(int, fields[6:10])
+                if min(x, y) < 0 or min(width, height) <= 0 or max(x + width, y + height) > 100000:
+                    raise ValueError
+                if key != current:
+                    groups.append((key, []))
+                groups[-1][1].append((word, x, y, x + width, y + height))
+                last_score = score
+            except ValueError:
+                geometry = False
         if key != current:
             if current is not None:
                 lines.append("\n\n" if key[:3] != current[:3] else "\n")
@@ -947,10 +1019,20 @@ def _ocr_text_from_tsv(raw):
         n = max(1, len(word))
         confidence += score * n
         weight += n
-    return "".join(lines).strip(), confidence / weight if weight else 0.0
+    text = "".join(lines).strip()
+    if geometry:
+        from .converter_layout import ocr_order
+        text = ocr_order(groups, text, sidebars, notes=notes, page_height=page_height,
+                         reflow=reflow, margins=margins)
+        if margins and "bottom" in margins and page_width and page_height and len(groups[-1][1]) == 1:
+            word, x, y, right, bottom = groups[-1][1][0]
+            if word == margins["bottom"].text and y > page_height * .92:
+                bounds = (x / page_width, y / page_height, right / page_width, bottom / page_height)
+                margins["bottom"] = replace(margins["bottom"], confidence=last_score, bounds=bounds)
+    return text, confidence / weight if weight else 0.0
 
 
-def _ocr(path, language, cancel):
+def _ocr(path, language, cancel, *, reflow=True, sidebars=None, notes=None, margins=None):
     engine = external_engine("tesseract")
     if not engine:
         raise ConversionError(_("Install Tesseract to recognize scanned pages."))
@@ -969,17 +1051,23 @@ def _ocr(path, language, cancel):
     check_cancel(cancel)
     if len(result) > 4 * 1024 * 1024:
         raise ConversionError(_("Recognized page text is too large."))
-    text, confidence = _ocr_text_from_tsv(result.decode("utf-8", "replace"))
+    text, confidence = _ocr_text_from_tsv(result.decode("utf-8", "replace"), reflow=reflow, sidebars=sidebars, notes=notes, margins=margins)
     if len(text) > 1024 * 1024:
         raise ConversionError(_("Recognized page text is too large."))
-    return text if confidence >= 55 else ""
+    if confidence < 55:
+        if notes is not None:
+            notes.clear()
+        if sidebars is not None:
+            sidebars.clear()
+        return ""
+    return text
 
 
-def _recognize_page(document, index, options, directory, cancel):
+def _recognize_page(document, index, options, directory, cancel, sidebars, notes, margins):
     check_cancel(cancel)
     path = Path(directory) / "ocr-page.png"
     _render_for_conversion(document, index, max(2200, options.image_width), path)
-    return _ocr(path, options.ocr_language, cancel)
+    return _ocr(path, options.ocr_language, cancel, reflow=options.reflow, sidebars=sidebars, notes=notes, margins=margins)
 
 
 def _unwrap_txt(text):
@@ -990,7 +1078,7 @@ def _unwrap_txt(text):
                 and left.count(" ") >= 6
                 and not left.startswith(("- ", "•", "◦", "▪"))
                 and not re.match(r"(?:\d+[.)]|\[\d+\])\s", left)
-                and not re.fullmatch(NUMBERED_HEADING, left, re.I)):
+                and not STRUCTURAL.fullmatch(left)):
             return left + " "
         return match[0]
 
@@ -1027,6 +1115,11 @@ def _reflow(text, words=None, *, preserve_lines=False):
         lines = [line.strip() for line in part.splitlines() if line.strip()]
         if not lines:
             continue
+        # OCR often separates a page title from its first sentence by
+        # only one newline. Protect it before joining physical lines.
+        if not preserve_lines and len(lines) > 1 and HEADING.fullmatch(lines[0]):
+            result.append(lines[0])
+            lines = lines[1:]
         if likely_verse(lines, words):
             result.append("\n".join(lines))
         elif any(
@@ -1226,6 +1319,8 @@ def _fixed_book(book, options, cancel):
     inspect_pages = set()
     from .converter_ocr import retry_minimum, usable_retry
     from .converter_reflow import (
+        clean_plain_scan,
+        clean_scan_lines,
         combine_pages,
         linked_endnote,
         map_link_target,
@@ -1235,20 +1330,28 @@ def _fixed_book(book, options, cancel):
         paragraphs,
         read_pdf_layouts,
         remove_running_margins,
+        trim_plain_margins,
     )
     from .pdf import PdfDocument
+    from .djvu import DjvuDocument
+    from .converter_layout import read_djvu_layouts
 
     structured = (
         options.reflow
         and options.document_mode != "images"
         and isinstance(document, PdfDocument)
     )
-    layouts = (
-        read_pdf_layouts(document, first, last, _Phase(cancel, 0.0, 0.2))
-        if structured
-        else [None] * (last - first)
-    )
-    if structured and options.remove_margins:
+    djvu_layout = options.reflow and options.document_mode != "images" and isinstance(document, DjvuDocument)
+    edges = {}
+    if structured:
+        layouts = read_pdf_layouts(document, first, last, _Phase(cancel, 0.0, 0.2))
+        for page in layouts:
+            clean_scan_lines(page)
+    elif djvu_layout:
+        layouts = read_djvu_layouts(document, first, last, _Phase(cancel, 0.0, 0.2), edges)
+    else:
+        layouts = [None] * (last - first)
+    if (structured or djvu_layout) and options.remove_margins:
         remove_running_margins(layouts)
 
     def printed_lines():
@@ -1262,7 +1365,7 @@ def _fixed_book(book, options, cancel):
     words = spellings(printed_lines(), cancel) if any(
         text.endswith("-") for text in printed_lines()
     ) else set()
-    plain_pages = []
+    plain_pages = {}
     # Keep native JPEGs lossless when possible. For an oversized CBZ the
     # requested quality must still work even when no page needs resizing.
     target_bytes = options.target_mib * 1024 * 1024
@@ -1315,6 +1418,9 @@ def _fixed_book(book, options, cancel):
                     if options.document_mode == "images"
                     else document.page_text(index)
                 )
+            sidebars = set()
+            recognized_notes = []
+            margins = {}
             needs_reflow = layout is None
             minimum = retry_minimum(text) if text else 0
             missing_layer = (not text.strip() and options.document_mode != "images"
@@ -1325,7 +1431,7 @@ def _fixed_book(book, options, cancel):
                 # A second pass is optional. Do not discard usable source text
                 # on a missing language pack, timeout or inconclusive result.
                 try:
-                    candidate = _recognize_page(document, index, options, directory, cancel)
+                    candidate = _recognize_page(document, index, options, directory, cancel, sidebars, recognized_notes, margins)
                 except (OSError, ValueError, subprocess.SubprocessError):
                     candidate = ""
                 check_cancel(cancel)
@@ -1342,6 +1448,9 @@ def _fixed_book(book, options, cancel):
                         ]
                         headings, footnotes, conversion_styles, blocks, links = [], [], [], [], []
                 else:
+                    sidebars.clear()
+                    recognized_notes.clear()
+                    margins.clear()
                     review_pages.append(index + 1)
             if not text.strip():
                 if options.document_mode == "text" and not options.ocr_language:
@@ -1349,7 +1458,7 @@ def _fixed_book(book, options, cancel):
                         _("A page contains no text. Enable OCR or choose image pages.")
                     )
                 if options.document_mode != "images" and options.ocr_language:
-                    text = _recognize_page(document, index, options, directory, cancel)
+                    text = _recognize_page(document, index, options, directory, cancel, sidebars, recognized_notes, margins)
                     needs_reflow = True
                 if not text.strip():
                     if options.document_mode == "text":
@@ -1395,9 +1504,21 @@ def _fixed_book(book, options, cancel):
                 if needs_reflow:
                     text = text.strip()
                     if options.reflow:
-                        plain_pages.append(index - first)
+                        if not recognized_notes and not sidebars:
+                            text = clean_plain_scan(text).strip()
+                        plain_pages[index - first] = sidebars
+                        if margins:
+                            edges[index - first] = margins
                 if headings and headings[0][0] == 0:
                     title = text[: headings[0][1]]
+            if recognized_notes and text.strip() and needs_reflow:
+                footnotes = recognized_notes
+            literary = []
+            offset = 0
+            for block in blocks:
+                if block.sidebar:
+                    literary.append((offset, offset + len(block.text), "sidebar"))
+                offset += len(block.text) + 2
             mapped_blocks.append(blocks)
             pending_links.append(links)
             chapters.append(
@@ -1406,13 +1527,14 @@ def _fixed_book(book, options, cancel):
                     text,
                     images=images,
                     headings=headings,
+                    literary_blocks=literary,
                     footnotes=footnotes,
                     conversion_styles=conversion_styles,
                     source_pages=[(0, index + 1)],
                 )
             )
             report_progress(
-                _Phase(cancel, 0.2 if structured else 0.0, 0.8 if structured else 1.0),
+                _Phase(cancel, 0.2, 0.8) if structured or djvu_layout else cancel,
                 index - first + 1,
                 last - first,
             )
@@ -1427,13 +1549,34 @@ def _fixed_book(book, options, cancel):
             except (ValueError, OSError):
                 pass
     if plain_pages:
+        if options.remove_margins:
+            trim_plain_margins(chapters, plain_pages, edges)
         # Wait for the selected range so later pages can confirm a spelling.
         if words or any("-" in chapters[i].text for i in plain_pages):
             words = words | spellings((chapters[i].text for i in plain_pages), cancel)
-        for i in plain_pages:
+        for i, sidebars in plain_pages.items():
             check_cancel(cancel)
             chapter = chapters[i]
-            chapter.text = _reflow(chapter.text, words)
+            original = chapter.text
+            if sidebars:
+                # After dehyphenation, the character positions have changed.
+                # Map by OCR paragraph index before joining the finished text.
+                parts = []
+                offset = 0
+                for index, raw in enumerate(chapter.text.split("\n\n")):
+                    part = _reflow(raw, words)
+                    if index in sidebars:
+                        chapter.literary_blocks.append((offset, offset + len(part), "sidebar"))
+                    parts.append(part)
+                    offset += len(part) + 2
+                chapter.text = "\n\n".join(parts)
+            else:
+                chapter.text = _reflow(chapter.text, words)
+            if original != chapter.text and not retained(original, chapter.text):
+                raise ConversionError(_("Text was lost during paragraph reconstruction."))
+            if chapter.footnotes and chapter.text != original:
+                from .converter_ocr import remap_notes
+                chapter.footnotes = remap_notes(original, chapter.text, chapter.footnotes)
             chapter.images = [
                 replace(image, offset=len(chapter.text)) if image.offset else image
                 for image in chapter.images
@@ -1468,9 +1611,11 @@ def _fixed_book(book, options, cancel):
         from .converter_notes import join_printed_notes
 
         join_printed_notes(chapters, layouts, mapped_blocks, cancel, words)
-        chapters, outline = combine_pages(chapters, outline, cancel, words)
-    elif plain_pages and book.format == "DJVU":
-        chapters, outline = combine_pages(chapters, outline, cancel, words, only_broken=True)
+    if structured or djvu_layout:
+        before = flow_signature(chapters, cancel)
+        chapters, outline = combine_pages(chapters, outline, cancel, words, only_broken=not structured)
+        if before != flow_signature(chapters, cancel):
+            raise ConversionError(_("Text was lost during paragraph reconstruction."))
     warnings = []
     if review_pages:
         pages = ", ".join(map(str, review_pages[:30]))
@@ -1552,7 +1697,7 @@ def _unsafe_css(css, member):
     return False
 
 
-def _validate_external(path, cancel):
+def _validate_external(path, cancel, text_check=None):
     """Check generated EPUB 3 structure and resource safety in one archive pass."""
     from .books import BookError, _Archive, _local, _reference, _xml
     from .converter_epub3 import GeneratedPackage, InvalidEPUB
@@ -1583,6 +1728,8 @@ def _validate_external(path, cancel):
             elif media == "application/xhtml+xml":
                 root = _xml(archive.read(member), member)
                 package.document(member, root)
+                if text_check is not None:
+                    text_check.inspect(member, root)
                 for index, node in enumerate(root.iter()):
                     if index % 512 == 0:
                         check_cancel(cancel)
@@ -1698,41 +1845,36 @@ def _snapshot(source, folder, cancel, limit, *, digest=None):
     return destination, before
 
 
-# Only explicit, standalone numbered headings are inferred. Ordinary sentences,
-# tables of contents and short lists have no substantial body between headings.
+# Match whole paragraphs. A multiline title may follow a numbered marker,
+# but a named heading must stand alone to avoid consuming the opening prose.
 _TXT_HEADING = re.compile(
     r"(?im)(?:\A|(?<=\n\n))("
     + NUMBERED_HEADING
     + r"(?:\n(?!\n)[^\n]{1,150}){0,2}"
-    r"|(?P<section>[0-9]{1,4}(?:\.[0-9]{1,4}){1,3})\.?[ \t]+[^\W\d_][^\n]{0,149}"
-    r")(?=\n\n|\Z)"
+    + "|" + NAMED_HEADING
+    + "|" + DECIMAL_HEADING
+    + r"|(?P<caps>(?-i:[A-ZА-ЯЁІЇЄҐ][A-ZА-ЯЁІЇЄҐ ’'–—-]{3,70})))"
+    r"(?=\n\n|\Z)"
 )
 
 
 def _txt_candidates(text, cancel):
-    """Only admit a decimal subheading under its actual numbered ancestor."""
-    path = []
+    context = HeadingContext()
     for i, match in enumerate(_TXT_HEADING.finditer(text)):
         if i % 128 == 0:
             check_cancel(cancel)
-        # Removing hard wraps can make several lines of body text fit the
-        # heading pattern. Apply the same title bound across line breaks.
-        if "\n" in match[1] and len(match[1]) > 180:
+        if len(match[1]) > 180:
             continue
-        if match["section"]:
-            parts = match["section"].split(".")
-            if path[:len(parts) - 1] != parts[:-1]:
+        if match["caps"]:
+            # An isolated acronym, book title or "Contents" is not a section.
+            if (not match.start() or len(match[1].split()) < 2
+                    or match[1] in {"TABLE OF CONTENTS", "СОДЕРЖАНИЕ КНИГИ"}):
                 continue
-            path = parts
+            yield match, 3
         else:
-            path = [match["number"]] if heading_rank(match) == 2 else []
-        yield match
-
-
-def _txt_rank(match):
-    if match["section"]:
-        return 2 + match["section"].count(".")
-    return heading_rank(match)
+            rank = context.rank(match)
+            if rank is not None:
+                yield match, rank
 
 
 def _txt_metadata(book):
@@ -1778,10 +1920,20 @@ def _txt_outline(book, cancel):
     """Split confident plain-text chapters, never discard source characters."""
     text = book.chapters[0].text
     matches = []
-    for match in _txt_candidates(text, cancel):
+    for candidate in _txt_candidates(text, cancel):
         if len(matches) >= MAX_PAGES:
             return
-        matches.append(match)
+        matches.append(candidate)
+    # A typographic guess must not interrupt the body of a real chapter.
+    # Require two such headings with substantial text of their own.
+    supported = set()
+    for i, (match, _rank) in enumerate(matches):
+        if match["caps"]:
+            stop = matches[i + 1][0].start() if i + 1 < len(matches) else len(text)
+            if len(text[match.end():stop].strip()) >= 80:
+                supported.add(i)
+    matches = [(m, rank) for i, (m, rank) in enumerate(matches)
+               if not m["caps"] or (len(supported) >= 2 and i in supported)]
     if len(matches) < 2:
         return
     # Work backwards so a part immediately followed by a real chapter
@@ -1791,22 +1943,23 @@ def _txt_outline(book, cancel):
     for index in reversed(range(len(matches))):
         if index % 128 == 0:
             check_cancel(cancel)
-        match = matches[index]
+        match, rank = matches[index]
         body = text[match.end():end].strip()
         parent = (
-            selected and selected[-1].start() == end
-            and _txt_rank(match) < _txt_rank(selected[-1])
+            selected and selected[-1][0].start() == end
+            and rank != STANDALONE and rank < selected[-1][1]
         )
         if len(body) >= 80 or parent:
-            selected.append(match)
+            selected.append((match, rank))
         end = match.start()
     selected.reverse()
     if len(selected) < 2:
         return
+    selected, ranks = zip(*selected)
     chapters = []
     if selected[0].start():
         chapters.append(Chapter(book.title, text[: selected[0].start()].rstrip("\n")))
-    depths = outline_depths(_txt_rank(m) for m in selected)
+    depths = outline_depths(ranks)
     for index, (match, depth) in enumerate(zip(selected, depths)):
         end = selected[index + 1].start() if index + 1 < len(selected) else len(text)
         raw_title = match.group(1)
@@ -1864,7 +2017,7 @@ def _txt_flows(book, cancel):
         book.chapters, book.outline = chapters, outline
 
 
-def _native_convert(source, destination, options, token, source_name, *, preview=None):
+def _native_convert(source, destination, options, token, source_name, *, preview=None, toc=None):
     with tempfile.TemporaryDirectory(prefix="libro-source-") as directory:
         cover = None
         if options.cover_path:
@@ -1929,7 +2082,10 @@ def _native_convert(source, destination, options, token, source_name, *, preview
         if book.format == "FB2" and options.reflow:
             for chapter in book.chapters:
                 check_cancel(token)
+                original = chapter.text
                 _unwrap_fb2(chapter)
+                if original != chapter.text and not retained(original, chapter.text):
+                    raise ConversionError(_("Text was lost during paragraph reconstruction."))
         if book.format == "TXT":
             _txt_metadata(book)
             if preview is not None:
@@ -1942,12 +2098,15 @@ def _native_convert(source, destination, options, token, source_name, *, preview
             book.language = options.language
         if book.format == "TXT":
             plain = book.chapters[0]
+            before = flow_signature(book.chapters, token)
             if options.reflow and any(c + "\n" in plain.text for c in "-‐‑\u00ad"):
                 plain.text = _reflow(plain.text, spellings([plain.text], token), preserve_lines=True)
             if options.reflow and "\n" in plain.text:
                 plain.text = _unwrap_txt(plain.text)
             _txt_outline(book, token)
             _txt_flows(book, token)
+            if before != flow_signature(book.chapters, token):
+                raise ConversionError(_("Text was lost during paragraph reconstruction."))
         if book.format in {"TXT", "PDF", "DJVU"} and options.document_mode != "images":
             from .converter_navigation import style_printed_titles
             from .epub_notes import link_text_endnotes
@@ -1967,6 +2126,7 @@ def _native_convert(source, destination, options, token, source_name, *, preview
                 modified,
                 office_html,
                 options,
+                toc=toc,
             )
         if suffix in {".html", ".htm", ".xhtml", ".md", ".markdown"}:
             return _write_markup(
@@ -1978,12 +2138,14 @@ def _native_convert(source, destination, options, token, source_name, *, preview
                 modified,
                 source,
                 options,
+                toc=toc,
             )
         result = write_epub(
             book,
             destination,
             cancel=_Phase(token, 0.65, 0.35) if fixed else token,
             modified=modified,
+            toc=toc,
             fixed_layout=fixed and options.document_mode == "images",
         )
         result.conversion_warnings.extend(book.conversion_warnings)
@@ -1995,7 +2157,7 @@ def _native_convert(source, destination, options, token, source_name, *, preview
         return result
 
 
-def convert_epub(source, destination, options=None, *, cancel=None, source_name=None):
+def convert_epub(source, destination, options=None, *, cancel=None, source_name=None, toc=None):
     options = options or ConversionOptions()
     token = cancel if cancel is not None else OperationToken()
     source = Path(source).expanduser().resolve(strict=True)
@@ -2015,4 +2177,4 @@ def convert_epub(source, destination, options=None, *, cancel=None, source_name=
     with native_process_cancellation(token):
         if suffix not in NATIVE_SUFFIXES:
             raise ConversionError(_("Unsupported conversion format."))
-        return _native_convert(source, destination, options, token, source_name)
+        return _native_convert(source, destination, options, token, source_name, toc=toc)

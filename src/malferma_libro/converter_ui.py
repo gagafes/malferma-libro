@@ -225,6 +225,11 @@ class ConverterMixin:
                 line.set_single_line_mode(True)
                 details.append(line)
             row.append(details)
+            row.contents = button(_("Edit contents"), lambda _: edit_contents(item),
+                                  compact=True, icon="view-list-symbolic")
+            row.contents.set_valign(Gtk.Align.CENTER)
+            row.contents.add_css_class("flat")
+            row.append(row.contents)
             row.preview = button(_("EPUB preview"), lambda _: preview(item),
                                  compact=True, icon="view-reveal-symbolic")
             row.preview.set_valign(Gtk.Align.CENTER)
@@ -240,6 +245,10 @@ class ConverterMixin:
 
         def bind_item(_factory, item):
             row, source = item.get_child(), item.get_item()
+            if source.source.toc:
+                row.contents.add_css_class("accent")
+            else:
+                row.contents.remove_css_class("accent")
             row.preview.set_visible(source_suffix(source.source.path) in PREVIEW_SUFFIXES)
             row.badge.set_label(source.format)
             row.title.set_text(source.title)
@@ -362,7 +371,7 @@ class ConverterMixin:
             listing.set_vexpand(not fixed and number > 1)
             outer.set_vexpand(True)
             has_pdf = any(source_suffix(source.path) == ".pdf" for source in chosen)
-            margins_row.set_visible(has_pdf)
+            margins_row.set_visible(fixed)
             images_row.set_visible(has_pdf)
 
         def add_sources(sources):
@@ -669,6 +678,28 @@ class ConverterMixin:
             except ValueError as error:
                 self.show_error(_("Convert to EPUB"), error)
                 return
+
+        def edit_contents(item):
+            from dataclasses import replace
+            from .converter_toc_ui import show_contents_editor
+
+            row = item.get_item()
+            if row is None or row.key not in queue:
+                return
+            chosen = selected_sources()
+            opts = read_options(chosen)
+            if opts is None:
+                return
+
+            def apply(edits):
+                found, position = store.find(row)
+                if found:
+                    source = replace(row.source, toc=edits)
+                    queue.update(source)
+                    store.splice(position, 1, [_SourceRow(source)])
+
+            local = source_options(row.source, opts, single=len(chosen) == 1)
+            show_contents_editor(self, window, row.source, local, apply)
 
         def preview(item):
             from .converter_preview_ui import show_preview

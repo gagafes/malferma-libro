@@ -125,6 +125,9 @@ def _parse(data, library):
     for row in rows:
         if not isinstance(row, dict) or not _string(row.get("path")):
             raise ValueError
+        from .converter_toc import validate_edits
+
+        validate_edits(row.get("toc"))
         source = ConversionSource(**{**row, "path": Path(row["path"])})
         if (
             not source.path.is_absolute()

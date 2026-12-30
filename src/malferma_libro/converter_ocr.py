@@ -4,7 +4,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 """
 
 import re
+from dataclasses import replace
 from itertools import islice
+from statistics import median
 
 # Signs of missing glyphs, broken font maps or UTF-8 decoded as single-byte
 # text. Do not rely on a dictionary, script, word lengths or modern spelling.
@@ -58,3 +60,79 @@ def usable_retry(original, candidate, minimum):
         return True
     matched = anchors.intersection(m[0].casefold() for m in _WORD.finditer(candidate))
     return len(matched) * 2 >= len(anchors)
+
+
+# Tesseract can leave a callout attached to a word or separate the brackets.
+# Never infer a callout from an ordinary digit on the text baseline.
+_CALLOUT = re.compile(
+    r"\[ *([1-9][0-9]{0,3}) *\](?!\*)"
+    r"|(?<![0-9⁰¹²³⁴⁵⁶⁷⁸⁹])([¹²³⁴⁵⁶⁷⁸⁹][⁰¹²³⁴⁵⁶⁷⁸⁹]{0,3})(?![⁰¹²³⁴⁵⁶⁷⁸⁹])"
+    r"|(?<![\]*∗†‡])([*∗†‡])(?![*∗†‡])"
+)
+
+
+def match_notes(offsets, definitions, ranges):
+    """Match only on the current scan, excluding printed definitions and sidebars."""
+    from .books import Footnote
+    from .converter_reflow import _marker
+
+    if not ranges:
+        return []
+    cutoff = ranges[0][0]
+    notes = []
+    for line, offset in offsets:
+        if offset >= cutoff:
+            break
+        for match in _CALLOUT.finditer(line.text):
+            if len(notes) >= 1000:
+                return []
+            # Keep mathematical exponents, square units and multiplication
+            # signs unlinked even when the page also has matching footnotes.
+            before = line.text[max(0, match.start() - 6):match.start()].rstrip()
+            after = line.text[match.end():match.end() + 6].lstrip()
+            if match[2] and re.search(r"(?i)\b(?:[^\W\d_]|[cкkсmм][mм])$", before):
+                continue
+            if (match[3] in ("*", "∗") and before[-1:].isdigit()
+                    and after[:1].isdigit()):
+                continue
+            key = _marker(next(value for value in match.groups() if value))
+            body = definitions.get(key)
+            if body and len(body) <= 32768:
+                notes.append(Footnote(offset + match.start(), offset + match.end(), body))
+        # A standalone digit needs independent evidence of a raised baseline.
+        letters = [(y, bottom) for w, _, y, _, bottom in line.words if any(c.isalpha() for c in w)]
+        if not letters:
+            continue
+        size = median(b - y for y, b in letters)
+        baseline = median(b for _, b in letters)
+        local = 0
+        for word, _, top, _, bottom in line.words:
+            if (word in definitions and word.isdecimal() and definitions[word]
+                    and len(definitions[word]) <= 32768 and bottom - top <= size * .8
+                    and bottom <= baseline - size * .18 and local
+                    and line.text[local - 2:local] != "[ "):
+                if len(notes) >= 1000:
+                    return []
+                notes.append(Footnote(offset + local, offset + local + len(word), definitions[word]))
+            local += len(word) + 1
+    return sorted(notes, key=lambda n: n.start)
+
+
+def remap_notes(original, text, notes):
+    """Reflow changes spaces and line-end hyphens, never silently move a link."""
+    if not notes:
+        return []
+    positions = {pos for note in notes for pos in (note.start, note.end - 1)}
+    mapped = {}
+    visible = re.compile(r"[^\s‐‑\u00ad-]")
+    target = visible.finditer(text)
+    for source in visible.finditer(original):
+        dest = next(target, None)
+        if dest is None or source[0] != dest[0]:
+            return []
+        if source.start() in positions:
+            mapped[source.start()] = dest.start()
+    if next(target, None) is not None:
+        return []
+    return [replace(n, start=mapped[n.start], end=mapped[n.end - 1] + 1)
+            for n in notes if n.start in mapped and n.end - 1 in mapped]

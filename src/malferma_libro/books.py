@@ -633,6 +633,7 @@ class _TextHTML(HTMLParser):
             literary = (
                 "epigraph" if "doc-epigraph" in roles or types & {"epigraph", "z3998:epigraph"}
                 else "verse" if types & {"poem", "verse", "stanza", "z3998:poem", "z3998:verse", "z3998:stanza"}
+                else "sidebar" if tag == "aside" and "sidebar" in types
                 else "quote" if tag == "blockquote" else ""
             )
             if literary and len(self.literary_kinds) < MAX_LITERARY_BLOCKS:

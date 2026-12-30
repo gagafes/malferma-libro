@@ -77,10 +77,19 @@ def legacy_ncx(tree, uid, title, language):
     )
 
 
+# Front and back matter close the previous part without becoming a
+# container for subsequent chapters. Never written as a navigation level.
+STANDALONE = -1
+
+
 def outline_depths(ranks):
     """Attach to the nearest preceding smaller rank, even after skipped levels."""
     parents = []
     for rank in ranks:
+        if rank == STANDALONE:
+            parents.clear()
+            yield 0
+            continue
         while parents and parents[-1] >= rank:
             parents.pop()
         yield min(len(parents), 8)
@@ -100,7 +109,7 @@ def outline_tree(rows):
     return roots
 
 
-# Only explicit numbered markers. Do not treat bare years or list items as chapters.
+# Do not treat bare years or list items as chapters.
 _MARKERS = (
     "book книга livre buch libro",
     "part часть частина teil partie parte",
@@ -109,36 +118,89 @@ _MARKERS = (
     "subsection подраздел unterabschnitt",
 )
 _RANK = {word: rank for rank, words in enumerate(_MARKERS) for word in words.split()}
-_ORDINAL = (
-    "первая|вторая|третья|четв[её]ртая|пятая|шестая|седьмая|восьмая|девятая|десятая|"
-    "одиннадцатая|двенадцатая|тринадцатая|четырнадцатая|пятнадцатая|шестнадцатая|"
-    "семнадцатая|восемнадцатая|девятнадцатая|двадцатая|one|two|three|four|five|six|"
-    "seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|"
-    "eighteen|nineteen|twenty"
-)
+_RU = ("первая вторая третья четвертая пятая шестая седьмая восьмая девятая "
+       "десятая одиннадцатая двенадцатая тринадцатая четырнадцатая пятнадцатая "
+       "шестнадцатая семнадцатая восемнадцатая девятнадцатая двадцатая").split()
+_EN = ("one two three four five six seven eight nine ten eleven twelve thirteen "
+       "fourteen fifteen sixteen seventeen eighteen nineteen twenty").split()
+_ORDINALS = {word: str(i) for words in (_RU, _EN) for i, word in enumerate(words, 1)}
+_ORDINALS.update({word: str(i * 10) for i, word in enumerate(
+    "тридцатая сороковая пятидесятая шестидесятая семидесятая восьмидесятая девяностая сотая".split(), 3
+)})
+for _i, _tens in enumerate("двадцать тридцать сорок пятьдесят шестьдесят семьдесят восемьдесят девяносто".split(), 2):
+    for _j, _unit in enumerate(_RU[:9], 1):
+        _ORDINALS[f"{_tens} {_unit}"] = str(10 * _i + _j)
+_ORDINAL = "|".join(_ORDINALS).replace("четвертая", "четв[её]ртая").replace(" ", r"[ \t]+")
+_ROMAN = r"(?a:(?=[IVXLCDM])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))"
+_SUFFIX = r"(?:[ \t]*[:.\-–—][^\n]{0,180})?"
 NUMBERED_HEADING = (
-    r"(?P<marker>" + "|".join(map(re.escape, _RANK)) + r")[ \t]+"
-    r"(?P<number>[0-9]{1,4}(?:\.[0-9]{1,4}){0,3}|[IVXLCDM]{1,12}|" + _ORDINAL + r")"
-    r"(?:[ \t]*[:.\-–—][^\n]{0,180})?"
+    r"(?:(?P<marker>" + "|".join(map(re.escape, _RANK)) + r")[ \t]+"
+    r"(?P<number>[0-9]{1,4}(?:\.[0-9]{1,4}){0,3}|" + _ROMAN + "|" + _ORDINAL + r")"
+    r"|(?P<ordinal>" + _ORDINAL + r")[ \t]+(?P<reverse>книга|часть|глава)"
+    r"|(?P<paragraph>§[ \t]*[0-9]{1,4})(?:[ \t]+[^\W\d_][^\n]{0,100})?)" + _SUFFIX
 )
-HEADING = re.compile(NUMBERED_HEADING, re.IGNORECASE)
+NAMED_HEADING = (
+    r"(?P<named>предисловие|введение|пролог|эпилог|заключение|послесловие|"
+    r"передмова|вступ|епілог|післямова|preface|introduction|prologue|epilogue|"
+    r"afterword|conclusion|vorwort|einleitung|prolog|epilog|nachwort)[.:]?"
+)
+DECIMAL_HEADING = r"(?P<section>[0-9]{1,4}(?:\.[0-9]{1,4}){1,3})\.?[ \t]+[^\W\d_][^\n]{0,149}"
+HEADING = re.compile(NUMBERED_HEADING + "|" + NAMED_HEADING, re.IGNORECASE)
+STRUCTURAL = re.compile(HEADING.pattern + "|" + DECIMAL_HEADING, re.IGNORECASE)
+_ROMAN_VALUES = dict(i=1, v=5, x=10, l=50, c=100, d=500, m=1000)
+_LEADER = re.compile(r"(?:\.{2,}|…+|·{3,})\s*\d+\s*$")
 
 
-def heading_rank(match):
-    return _RANK.get(match["marker"].lower(), 2)
+def _heading_rank(match):
+    if match["named"]:
+        return STANDALONE
+    if match["paragraph"]:
+        return 3
+    return _RANK[(match["marker"] or match["reverse"]).lower()]
 
 
-# A short book may have just one heading. Styling a standalone title does
-# not require splitting the book or inventing a table of contents.
+def _chapter_number(match):
+    value = " ".join((match["number"] or match["ordinal"]).lower().split()).replace("ё", "е")
+    if value.isdecimal():
+        return str(int(value))
+    if value in _ORDINALS:
+        return _ORDINALS[value]
+    if not all(letter in _ROMAN_VALUES for letter in value):
+        return value
+    total = last = 0
+    for letter in reversed(value):
+        digit = _ROMAN_VALUES[letter]
+        total += -digit if digit < last else digit
+        last = digit
+    return str(total)
+
+
+class HeadingContext:
+    """Track numbering across physical pages, resetting at each major heading."""
+
+    def __init__(self):
+        self.path = []
+
+    def rank(self, match):
+        if _LEADER.search(match[0]):
+            return None
+        if match["section"]:
+            parts = match["section"].split(".")
+            if self.path[:len(parts) - 1] != parts[:-1]:
+                return None
+            self.path = parts
+            return len(parts) + 1
+        rank = _heading_rank(match)
+        if rank <= 2:
+            self.path = _chapter_number(match).split(".") if rank == 2 else []
+        else:
+            self.path = self.path[:1]
+        return rank
+
+
 _PRINTED_TITLE = re.compile(
-    r"(?im)^[ \t]*(?:(?P<part>книга|часть|book|part)|глава|chapter|раздел|section)"
-    r"[ \t]+(?:[0-9]{1,4}|[IVXLCDM]{1,12}|первая|вторая|третья|четв[её]ртая|"
-    r"пятая|шестая|седьмая|восьмая|девятая|десятая|одиннадцатая|двенадцатая|"
-    r"тринадцатая|четырнадцатая|пятнадцатая|шестнадцатая|семнадцатая|"
-    r"восемнадцатая|девятнадцатая|двадцатая)"
-    r"(?:[.:–—-][ \t]*[^\n]{0,80}|[ \t]+[–—-][ \t]+[^\n]{1,80})?[ \t]*$"
-    r"|^[ \t]*(?:предисловие|введение|пролог|эпилог|заключение|примечания|сноски|"
-    r"preface|prologue|epilogue|footnotes|endnotes|notes)[.:]?[ \t]*$"
+    r"(?im)^[ \t]*(?:" + HEADING.pattern +
+    r"|примечания|сноски|footnotes|endnotes|notes)[.:]?[ \t]*$"
 )
 
 
@@ -158,5 +220,8 @@ def style_printed_titles(chapters, cancel):
                 continue
             if len(chapter.headings) >= 10000:
                 break
-            chapter.headings.append((start, end, 1 if match["part"] else 2))
+            if _LEADER.search(match[0]):
+                continue
+            major = (match["marker"] or match["reverse"] or "").lower()
+            chapter.headings.append((start, end, 1 if _RANK.get(major, 2) < 2 else 2))
         chapter.headings.sort()

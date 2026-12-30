@@ -1,7 +1,7 @@
-name: Alpha 34 popup spacing
+name: Alpha 35 contents editor
 on:
   push:
-    branches: [qa/0.10.0-alpha34-popup-gap]
+    branches: [qa/0.10.0-alpha35-contents]
 permissions:
   contents: read
 jobs:
@@ -58,6 +58,7 @@ jobs:
           fi
           result=0
           tests=(
+            test_gui_ui.ReaderInterfaceTests.test_converter_contents_dialog
             test_gui_ui.ReaderInterfaceTests.test_direct_export_dialog
             test_gui_ui.ReaderInterfaceTests.test_popovers_have_no_pointer
             test_gui_ui.ReaderInterfaceTests.test_converter_workspace_adapts_and_keeps_source_draft

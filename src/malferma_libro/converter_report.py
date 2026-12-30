@@ -42,6 +42,9 @@ def report_text(report):
     text = _("EPUB / detected in source · Contents {toc} · Images {images} · Note references {notes}").format(
         toc=parts[0], images=parts[1], notes=parts[2])
     text += "\n" + _("Internal links checked: {count}").format(count=links)
+    sections = report.get("text_sections")
+    if valid(sections) and sections:
+        text += "\n" + _("EPUB sections checked for text loss: {count}").format(count=sections)
     if pages:
         text += " · " + _("Pages to review: {pages}").format(pages=page_ranges(pages))
     return text

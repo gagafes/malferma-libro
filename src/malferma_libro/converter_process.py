@@ -18,7 +18,7 @@ from .tasks import TaskCancelled, check_cancel, report_progress
 
 
 def run_converter(
-    source, root, options, *, cancel=None, source_name=None, interface_language="en", preview_start=None
+    source, root, options, *, cancel=None, source_name=None, interface_language="en", preview_start=None, toc=None, inspect_toc=False
 ):
     root = Path(root).resolve()
     request = {
@@ -27,6 +27,8 @@ def run_converter(
         "source_name": source_name,
         "interface_language": interface_language,
     }
+    if inspect_toc or toc is not None:
+        request.update(inspect_toc=inspect_toc, toc=toc)
     if preview_start is not None:
         request["preview_start"] = preview_start
     (root / "request.json").write_text(json.dumps(request), encoding="utf-8")
@@ -87,6 +89,8 @@ def run_converter(
         raise TaskCancelled()
     try:
         limit = 2 * 1024 * 1024 if preview_start is not None else 65536
+        if inspect_toc:
+            limit = 16 * 1024 * 1024
         with (root / "result.json").open("rb") as stream:
             data = stream.read(limit + 1)
         if len(data) > limit:

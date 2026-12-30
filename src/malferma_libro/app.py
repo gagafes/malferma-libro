@@ -1342,7 +1342,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                                          left_margin=20, right_margin=20,
                                          justification=Gtk.Justification.LEFT,
                                          pixels_above_lines=0, pixels_below_lines=0)
-            for kind in ("quote", "epigraph", "verse", "stanza")
+            for kind in ("quote", "epigraph", "verse", "stanza", "sidebar")
         }
         self.literary_tags["epigraph"].set_property("style", Pango.Style.ITALIC)
         for kind in ("verse", "stanza"):

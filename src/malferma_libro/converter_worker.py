@@ -62,6 +62,9 @@ def main():
 
             reply(build_preview(root, request, token))
             return 0
+        from malferma_libro.converter_toc import Contents
+
+        toc = Contents(request.get("toc")) if request.get("inspect_toc") or request.get("toc") else None
         out = root / "converted.epub"
         book = convert_epub(
             request["source"],
@@ -69,7 +72,11 @@ def main():
             ConversionOptions(**request["options"]),
             cancel=token,
             source_name=request.get("source_name"),
+            toc=toc,
         )
+        if request.get("inspect_toc"):
+            reply(toc.result())
+            return 0
         digest = hashlib.sha256()
         with out.open("rb") as stream:
             while chunk := stream.read(1024 * 1024):

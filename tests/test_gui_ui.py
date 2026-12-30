@@ -1468,6 +1468,50 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertEqual(self.library.books, before)
         editor.close()
 
+    def test_converter_contents_dialog(self):
+        from malferma_libro.i18n import _
+        w, Gtk = self.window, self.Gtk
+        text = self.root / "Book.txt"
+        text.write_text("First paragraph.\n\nSecond paragraph.")
+        w.show_epub_converter()
+        editor = w._converter_window
+        self.assertTrue(self.drop_files(editor.file_drop_target, text))
+        self.pump()
+
+        def click(win, title):
+            next(v for v in descendants(win) if isinstance(v, Gtk.Button)
+                 and _(title) in (v.get_label(), v.get_tooltip_text())).emit("clicked")
+            self.pump()
+
+        def open_editor():
+            click(editor, "Edit contents")
+            win = next(x for x in Gtk.Window.get_toplevels()
+                       if x.get_transient_for() is editor and x.get_visible())
+            win.set_default_size(420, 510)
+            self.wait_for(lambda: any(isinstance(v, Gtk.DropDown) for v in descendants(win)),
+                          "Missing contents editor", 20)
+            return win
+
+        win = open_editor()
+        entry = next(v for v in descendants(win) if isinstance(v, Gtk.Entry))
+        entry.set_text("Custom title")
+        click(win, "Add")
+        entry.set_text("New child")
+        next(v for v in descendants(win) if isinstance(v, Gtk.DropDown)).set_selected(2)
+        next(v for v in descendants(win) if isinstance(v, Gtk.SpinButton)).set_value(2)
+        click(win, "Apply")
+        self.assertFalse(win.get_visible())
+        win = open_editor()
+        self.assertEqual(next(v for v in descendants(win) if isinstance(v, Gtk.Entry)).get_text(),
+                         "Custom title")
+        click(win, "Remove")
+        self.assertEqual(next(v for v in descendants(win) if isinstance(v, Gtk.Entry)).get_text(),
+                         "New child")
+        click(win, "Reset")
+        click(win, "Apply")
+        self.assertFalse(self.library.books)
+        editor.close()
+
     def test_direct_export_dialog(self):
         from malferma_libro.i18n import _
 
