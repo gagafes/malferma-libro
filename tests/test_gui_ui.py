@@ -1534,7 +1534,12 @@ class ReaderInterfaceTests(unittest.TestCase):
                         and v.get_label() == _("Publication details"))
         advanced.set_expanded(True)
         self.pump()
-        style = next(v for v in descendants(editor) if isinstance(v, Gtk.DropDown)
+        covers = next(v for v in descendants(editor) if isinstance(v, Gtk.Expander)
+                      and any(isinstance(k, Gtk.Label) and k.get_text() == _("Cover design")
+                              for k in descendants(v.get_label_widget())))
+        covers.set_expanded(True)
+        self.pump()
+        style = next(v for v in descendants(covers) if isinstance(v, Gtk.DropDown)
                      and v.get_model().get_n_items() == 5
                      and v.get_model().get_string(2) == _("Midnight"))
         style.set_selected(2)
