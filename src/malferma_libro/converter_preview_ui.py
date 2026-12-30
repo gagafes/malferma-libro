@@ -166,6 +166,10 @@ def show_preview(owner, parent, source, options):
             return Gtk.Picture(paintable=texture, can_shrink=True)
 
         left, right = column(), column()
+        if result.get("cover") is not None:
+            jacket = picture(result["cover"])
+            jacket.set_halign(Gtk.Align.CENTER)
+            right.append(jacket)
         for page in result["original"]:
             if "text" in page:
                 cursor = 0

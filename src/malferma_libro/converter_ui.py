@@ -5,6 +5,7 @@ from pathlib import Path
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango
 
+from .converter_cover import STYLES
 from .converter_metadata import EMPTY
 from .converter_batch import BatchToken, ConversionSource, convert_into_library, source_options
 from .converter_preview import PREVIEW_SUFFIXES
@@ -563,6 +564,15 @@ class ConverterMixin:
         page_range.append(Gtk.Label(label="–"))
         page_range.append(last)
         row(_("Page range (0 = last page)"), page_range, document_fields)
+        covers, cover_fields = section(_("Cover design"), "image-x-generic-symbolic")
+        cover_style = translated_dropdown([
+            _("Automatic"), _("Original only"), _("Midnight"), _("Linen"), _("Garnet"),
+        ])
+        self._fit_preference_dropdown(cover_style)
+        row(_("Style"), cover_style, cover_fields)
+        cover_fields.append(label(
+            _("Automatic keeps existing covers. Choose a design to replace them. A selected image takes priority."),
+            "dim-label", True))
         expander, meta = section(_("Metadata (single book)"), "document-edit-symbolic")
         title = Gtk.Entry()
         author = Gtk.Entry()
@@ -585,6 +595,7 @@ class ConverterMixin:
             cover_name.set_text(Path(path).name if path else _("Automatic"))
             cover_name.set_tooltip_text(path or None)
             reset_cover.set_sensitive(bool(path))
+            cover_style.set_sensitive(not path)
 
         def choose_cover(_button):
             key = metadata_key
@@ -717,6 +728,7 @@ class ConverterMixin:
                     author=author.get_text().strip() if len(chosen) == 1 else "",
                     language=language.get_text().strip() if len(chosen) == 1 else "",
                     cover_path=cover_path if len(chosen) == 1 else "",
+                    cover_style=STYLES[cover_style.get_selected()],
                     **(publication() if len(chosen) == 1 else {}),
                 )
             except ValueError as error:
@@ -785,6 +797,7 @@ class ConverterMixin:
             opts = saved.options
             mode.set_selected(("auto", "text", "images").index(opts.document_mode))
             quality.set_selected(presets.index(preset))
+            cover_style.set_selected(STYLES.index(opts.cover_style))
             target_size.set_value(opts.target_mib)
             reflow.set_active(opts.reflow)
             remove_margins.set_active(opts.remove_margins)

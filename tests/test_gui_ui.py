@@ -1534,6 +1534,10 @@ class ReaderInterfaceTests(unittest.TestCase):
                         and v.get_label() == _("Publication details"))
         advanced.set_expanded(True)
         self.pump()
+        style = next(v for v in descendants(editor) if isinstance(v, Gtk.DropDown)
+                     and v.get_model().get_n_items() == 5
+                     and v.get_model().get_string(2) == _("Midnight"))
+        style.set_selected(2)
         fields = [v for v in descendants(advanced) if isinstance(v, Gtk.Entry)]
         self.assertEqual(len(fields), 6)
         for field, value in zip(fields, ("Cycle", "2", "Press", "2020", "0-306-40615-2", "Novel")):
@@ -1559,6 +1563,8 @@ class ReaderInterfaceTests(unittest.TestCase):
             chooser.call_args.args[-1](self.root)
         self.wait_for(lambda: bool(list(self.root.glob("*.epub"))), "Missing metadata export", 20)
         book = load_book(next(self.root.glob("*.epub")))
+        from malferma_libro.converter_cover import generate_cover
+        self.assertEqual(book.cover, generate_cover(book.title, book.author, book.publication, "night"))
         self.assertEqual(book.publication, dict(series="Cycle", volume="2", publisher="Press",
                          year="2020", isbn="0306406152", genre="Novel", description="One\nTwo"))
 

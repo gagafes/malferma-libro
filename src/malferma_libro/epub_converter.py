@@ -15,7 +15,7 @@ import tempfile
 import zipfile
 from collections import defaultdict
 
-from . import converter_metadata
+from . import converter_cover, converter_metadata
 from .converter_text_check import TextCheck, flow_signature, retained
 from .converter_report import finish_report, source_counts
 from dataclasses import dataclass, replace
@@ -103,6 +103,7 @@ class ConversionOptions:
     author: str = ""
     language: str = ""
     cover_path: str | Path = ""
+    cover_style: str = "source"
     target_mib: int = 0
     series: str = ""
     volume: str = ""
@@ -120,6 +121,8 @@ class ConversionOptions:
             converter_metadata.clean(vars(self))
         except ValueError as error:
             raise ConversionError(str(error)) from error
+        if self.cover_style not in converter_cover.STYLES:
+            raise ConversionError(_("Invalid conversion options."))
         if isinstance(self.cover_path, Path):
             object.__setattr__(self, "cover_path", str(self.cover_path))
         if not isinstance(self.cover_path, str) or "\0" in self.cover_path:
@@ -887,6 +890,7 @@ def _write_markup(
             book.language = document.language
     if book.cover is None:
         book.cover = document.cover()
+    converter_cover.apply_cover(book, options)
     counts = source_counts(book)
     counts["toc"] = len(document.explicit_contents() or document.headings) or None
     if len(document.sections) > 1:
@@ -2158,6 +2162,7 @@ def _native_convert(source, destination, options, token, source_name, *, preview
                 toc=toc,
             )
         book.publication = converter_metadata.merge(book.publication, options)
+        converter_cover.apply_cover(book, options)
         result = write_epub(
             book,
             destination,

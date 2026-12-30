@@ -104,7 +104,7 @@ def _parse(data, library):
     settings = data["options"]
     if isinstance(settings, dict):
         # Queues written before the optional size target used automatic mode.
-        settings = {"target_mib": 0, **EMPTY, **settings}
+        settings = {"cover_style": "source", "target_mib": 0, **EMPTY, **settings}
     if (
         not isinstance(settings, dict)
         or settings.keys() != asdict(ConversionOptions()).keys()

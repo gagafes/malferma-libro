@@ -191,6 +191,10 @@ def build_preview(root, request, token):
                 if image.caption:
                     item["captions"].append([n-base for n in image.caption])
         result["chapters"].append(item)
+    if start == request["options"]["first_page"] and opened.cover is not None:
+        from .covers import load_thumbnail
+
+        result["cover"] = raster(load_thumbnail(opened.cover, 264, 396))
     return result
 
 

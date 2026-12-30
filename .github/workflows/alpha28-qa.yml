@@ -1,7 +1,7 @@
-name: Alpha 36 metadata
+name: Alpha 37 cover generator
 on:
   push:
-    branches: [qa/0.10.0-alpha36-metadata]
+    branches: [qa/0.10.0-alpha37-covers]
 permissions:
   contents: read
 jobs:
