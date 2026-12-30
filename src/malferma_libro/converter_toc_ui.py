@@ -101,12 +101,7 @@ def show_contents_editor(owner, parent, source, options, apply):
             name, target, depth = rows[pos]
             entry.set_text(name)
             targets.set_selected(target)
-            level.set_range(
-                1,
-                rows[pos - 1][2] + 2
-                if pos and rows[pos - 1][2] < 8
-                else (9 if pos else 1),
-            )
+            level.set_range(1, min(9, rows[pos - 1][2] + 2) if pos else 1)
             level.set_value(depth + 1)
             remove.set_sensitive(len(rows) > 1)
             busy = False
@@ -167,7 +162,7 @@ def show_contents_editor(owner, parent, source, options, apply):
             apply(edits)
             window.close()
 
-        remove = button(_("Remove"), delete, compact=True, icon="list-remove-symbolic")
+        remove = button(_("Remove contents entry"), delete, compact=True, icon="list-remove-symbolic")
         save = button(_("Apply"), finish)
         save.add_css_class("suggested-action")
         for child in (

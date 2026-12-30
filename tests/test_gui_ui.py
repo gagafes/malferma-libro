@@ -1504,7 +1504,14 @@ class ReaderInterfaceTests(unittest.TestCase):
         win = open_editor()
         self.assertEqual(next(v for v in descendants(win) if isinstance(v, Gtk.Entry)).get_text(),
                          "Custom title")
-        click(win, "Remove")
+        selection = next(v for v in descendants(win) if isinstance(v, Gtk.ListView)
+                         and v.get_mapped()).get_model()
+        selection.set_selected(1)
+        self.pump()
+        self.assertEqual(next(v for v in descendants(win) if isinstance(v, Gtk.SpinButton)).get_value_as_int(), 2)
+        self.assertEqual(next(v for v in descendants(win) if isinstance(v, Gtk.DropDown)).get_selected(), 2)
+        selection.set_selected(0)
+        click(win, "Remove contents entry")
         self.assertEqual(next(v for v in descendants(win) if isinstance(v, Gtk.Entry)).get_text(),
                          "New child")
         click(win, "Reset")
