@@ -1519,6 +1519,49 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertFalse(self.library.books)
         editor.close()
 
+    def test_converter_publication_details(self):
+        from malferma_libro.i18n import _
+        from malferma_libro.books import load_book
+        w, Gtk = self.window, self.Gtk
+        text = self.root / "Book.txt"
+        text.write_text("A story.")
+        w.show_epub_converter()
+        editor = w._converter_window
+        editor.set_default_size(420, 510)
+        self.assertTrue(self.drop_files(editor.file_drop_target, text))
+        self.pump()
+        advanced = next(v for v in descendants(editor) if isinstance(v, Gtk.Expander)
+                        and v.get_label() == _("Publication details"))
+        advanced.set_expanded(True)
+        self.pump()
+        fields = [v for v in descendants(advanced) if isinstance(v, Gtk.Entry)]
+        self.assertEqual(len(fields), 6)
+        for field, value in zip(fields, ("Cycle", "2", "Press", "2020", "0-306-40615-2", "Novel")):
+            field.set_text(value)
+        note = next(v for v in descendants(advanced) if isinstance(v, Gtk.TextView))
+        note.get_buffer().set_text("One\nTwo")
+        self.assertTrue(self.drop_files(editor.file_drop_target, self.root / "Other.pdf"))
+        self.pump()
+        remove = next(v for v in descendants(editor) if isinstance(v, Gtk.Button)
+                      and v.get_tooltip_text() == _("Remove from queue")
+                      and "Other" in v.get_parent().get_tooltip_text())
+        remove.emit("clicked")
+        self.pump()
+        self.assertEqual(fields[0].get_text(), "Cycle")
+        self.assertTrue(advanced.get_expanded())
+        export = next(v for v in descendants(editor) if isinstance(v, Gtk.CheckButton)
+                      and v.get_label() == _("Export"))
+        export.set_active(True)
+        convert = next(v for v in descendants(editor) if isinstance(v, Gtk.Button)
+                       and _("Convert") in (v.get_label(), v.get_tooltip_text()))
+        with patch.object(w, "_choose_export_folder") as chooser:
+            convert.emit("clicked")
+            chooser.call_args.args[-1](self.root)
+        self.wait_for(lambda: bool(list(self.root.glob("*.epub"))), "Missing metadata export", 20)
+        book = load_book(next(self.root.glob("*.epub")))
+        self.assertEqual(book.publication, dict(series="Cycle", volume="2", publisher="Press",
+                         year="2020", isbn="0306406152", genre="Novel", description="One\nTwo"))
+
     def test_direct_export_dialog(self):
         from malferma_libro.i18n import _
 

@@ -11,6 +11,7 @@ from threading import Condition
 
 LOG = logging.getLogger(__name__)
 
+from .converter_metadata import EMPTY
 from .converter_process import run_converter
 from .converter_resume import QueueJournal, QueueWriteError, clear_saved_queue
 from .epub_converter import (
@@ -123,6 +124,7 @@ def source_options(source, options, *, single):
         title=(options.title if single else "") or source.title,
         author=(options.author if single else "") or source.author,
         cover_path=options.cover_path if single else "",
+        **({} if single else EMPTY),
     )
     if source_suffix(source.path) not in FIXED_SUFFIXES:
         local = replace(

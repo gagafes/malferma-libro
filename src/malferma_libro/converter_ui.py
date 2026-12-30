@@ -5,6 +5,7 @@ from pathlib import Path
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango
 
+from .converter_metadata import EMPTY
 from .converter_batch import BatchToken, ConversionSource, convert_into_library, source_options
 from .converter_preview import PREVIEW_SUFFIXES
 from .converter_resume import clear_saved_queue, load_saved_queue
@@ -351,11 +352,12 @@ class ConverterMixin:
             key = source_key(chosen[0].path) if number == 1 else None
             if key != metadata_key:
                 if metadata_key is not None and metadata_key in queue:
-                    drafts[metadata_key] = (title.get_text(), author.get_text(), language.get_text(), cover_path)
-                fields = drafts.pop(key, ("", "", "", ""))
+                    drafts[metadata_key] = (title.get_text(), author.get_text(), language.get_text(), cover_path, publication())
+                fields = drafts.pop(key, ("", "", "", "", {}))
                 for field, value in zip((title, author, language), fields[:3]):
                     field.set_text(value)
                 set_cover(fields[3])
+                restore_publication(fields[4])
                 metadata_key = key
             fixed = any(
                 source_suffix(source.path) in FIXED_SUFFIXES for source in chosen
@@ -612,6 +614,47 @@ class ConverterMixin:
         set_cover("")
         meta.append(cover_row)
 
+        advanced = Gtk.Expander(label=_("Publication details"))
+        details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8)
+        advanced.set_child(details)
+        meta.append(advanced)
+        details.append(label(_("Leave fields blank to keep available source metadata."), "dim-label", True))
+        extra = {}
+        for key, caption in (
+            ("series", _("Series")), ("volume", _("Volume number")),
+            ("publisher", _("Publisher")), ("year", _("Publication year")),
+            ("isbn", _("ISBN")), ("genre", _("Genre")),
+        ):
+            entry = Gtk.Entry(hexpand=True, max_length=512, width_chars=8)
+            accessible_label(entry, caption)
+            if key == "year":
+                entry.set_max_length(4)
+                entry.set_input_purpose(Gtk.InputPurpose.DIGITS)
+            elif key == "isbn":
+                entry.set_placeholder_text("ISBN-10 / ISBN-13")
+            extra[key] = entry
+            field = row(caption, entry, details).get_first_child()
+            field.set_hexpand(False)
+            field.set_width_chars(9)
+            captions.add_widget(field)
+        summary = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, left_margin=8,
+                               right_margin=8, top_margin=6, bottom_margin=6)
+        accessible_label(summary, _("Book description"))
+        details.append(label(_("Book description")))
+        details.append(Gtk.ScrolledWindow(child=summary, min_content_height=100,
+                                          hscrollbar_policy=Gtk.PolicyType.NEVER, has_frame=True))
+
+        def publication():
+            buffer = summary.get_buffer()
+            return dict({key: entry.get_text() for key, entry in extra.items()},
+                        description=buffer.get_text(*buffer.get_bounds(), False))
+
+        def restore_publication(values):
+            for key, entry in extra.items():
+                entry.set_text(values.get(key, ""))
+            summary.get_buffer().set_text(values.get("description", ""))
+            advanced.set_expanded(any(values.get(key) for key in EMPTY))
+
         def mode_changed(*_):
             text_mode = mode.get_selected() != 2
             ocr_changed()
@@ -674,6 +717,7 @@ class ConverterMixin:
                     author=author.get_text().strip() if len(chosen) == 1 else "",
                     language=language.get_text().strip() if len(chosen) == 1 else "",
                     cover_path=cover_path if len(chosen) == 1 else "",
+                    **(publication() if len(chosen) == 1 else {}),
                 )
             except ValueError as error:
                 self.show_error(_("Convert to EPUB"), error)
@@ -757,6 +801,7 @@ class ConverterMixin:
                 author.set_text(opts.author)
                 language.set_text(opts.language)
                 set_cover(opts.cover_path)
+                restore_publication(vars(opts))
         elif book_id is not None:
             record = self.library.find(book_id)
             if record and source_suffix(record["path"]) in NATIVE_SUFFIXES:
@@ -1009,7 +1054,7 @@ class ConverterMixin:
                         from dataclasses import replace
                         local = options
                         if len(sources) > 1 and options is not None:
-                            local = replace(options, title="", author="", cover_path="")
+                            local = replace(options, title="", author="", cover_path="", **EMPTY)
                         window.close()
                         self.start_epub_conversion(result.failed_sources, local, previous=result, folder=folder)
                     box.append(button(_("Retry failed books"), retry))

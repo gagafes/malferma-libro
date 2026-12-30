@@ -10,6 +10,7 @@ import stat
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from .converter_metadata import EMPTY
 from .epub_converter import NATIVE_SUFFIXES, ConversionOptions, source_suffix
 from .i18n import _
 from .storage import _atomic_write, _sync_directory
@@ -51,7 +52,7 @@ class QueueJournal:
         # A batch may shrink to one book on restart. Never activate ignored
         # single-book overrides on that remaining source.
         if len(sources) > 1:
-            self.options.update(title="", author="", cover_path="")
+            self.options.update(title="", author="", cover_path="", **EMPTY)
         elif options.cover_path:
             self.options["cover_path"] = os.path.abspath(options.cover_path)
         self.rows = [dict(asdict(s), path=os.path.abspath(s.path)) for s in sources]
@@ -103,7 +104,7 @@ def _parse(data, library):
     settings = data["options"]
     if isinstance(settings, dict):
         # Queues written before the optional size target used automatic mode.
-        settings = {"target_mib": 0, **settings}
+        settings = {"target_mib": 0, **EMPTY, **settings}
     if (
         not isinstance(settings, dict)
         or settings.keys() != asdict(ConversionOptions()).keys()

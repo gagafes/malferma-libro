@@ -85,7 +85,10 @@ def _metadata(package, member):
         "package",
     )
     meta = _one(package, _OPF + "metadata", member)
-    identifier = _one(meta, _DC + "identifier", member)
+    identifiers = meta.findall(_DC + "identifier")
+    primary = [node for node in identifiers if node.get("id") == package.get("unique-identifier")]
+    _require(len(primary) == 1, member, "unique-identifier")
+    identifier = primary[0]
     _require(
         identifier.get("id")
         and identifier.get("id") == package.get("unique-identifier")

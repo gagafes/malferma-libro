@@ -15,6 +15,7 @@ import tempfile
 import zipfile
 from collections import defaultdict
 
+from . import converter_metadata
 from .converter_text_check import TextCheck, flow_signature, retained
 from .converter_report import finish_report, source_counts
 from dataclasses import dataclass, replace
@@ -103,10 +104,22 @@ class ConversionOptions:
     language: str = ""
     cover_path: str | Path = ""
     target_mib: int = 0
+    series: str = ""
+    volume: str = ""
+    publisher: str = ""
+    year: str = ""
+    isbn: str = ""
+    description: str = ""
+    genre: str = ""
+
 
     def __post_init__(self):
         # The isolated converter receives a JSON request, never a GTK file
         # object or an image decoded in the main process.
+        try:
+            converter_metadata.clean(vars(self))
+        except ValueError as error:
+            raise ConversionError(str(error)) from error
         if isinstance(self.cover_path, Path):
             object.__setattr__(self, "cover_path", str(self.cover_path))
         if not isinstance(self.cover_path, str) or "\0" in self.cover_path:
@@ -713,6 +726,8 @@ class _Writer:
             )
             # Freeze the publication identifier before writing either of
             # the two files that refer to it.
+            publication = converter_metadata.publication_xml(self.book.publication)
+            self.digest.update(publication.encode("utf-8"))
             uid = f"urn:sha256:{self.digest.hexdigest()}"
             ncx = self.item(archive, "toc.ncx", legacy_ncx(tree, uid, title, self.language),
                             "application/x-dtbncx+xml")
@@ -723,6 +738,7 @@ class _Writer:
                 '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
                 f'<dc:identifier id="bookid">{uid}</dc:identifier>'
                 f"<dc:title>{_text(title)}</dc:title>{author}<dc:language>{_text(self.language)}</dc:language>"
+                f'{publication}'
                 f'<meta property="dcterms:modified">{_text(self.modified)}</meta>'
                 + (
                     '<meta property="rendition:layout">pre-paginated</meta>'
@@ -850,6 +866,7 @@ def _write_markup(
     document = MarkupDocument(source, source_name, cancel, asset_path=asset_path)
     options = options or ConversionOptions()
     meta = document.metadata
+    book.publication = converter_metadata.merge(converter_metadata.html_publication(meta), options)
     if not options.title:
         titles = (
             meta.get("dc.title") or meta.get("dcterms.title") or meta.get("og:title")
@@ -2140,6 +2157,7 @@ def _native_convert(source, destination, options, token, source_name, *, preview
                 options,
                 toc=toc,
             )
+        book.publication = converter_metadata.merge(book.publication, options)
         result = write_epub(
             book,
             destination,

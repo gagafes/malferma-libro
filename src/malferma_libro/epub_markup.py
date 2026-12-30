@@ -188,6 +188,9 @@ class SafeMarkup(HTMLParser):
             ).casefold()
             value = " ".join((attributes.get("content") or "").split())[:1024]
             if value and key in {
+                "dc.publisher", "dc.date", "dc.subject", "dc.identifier", "dc.description",
+                "dcterms.publisher", "dcterms.date", "dcterms.subject", "dcterms.identifier", "dcterms.description",
+                "description", "isbn", "genre", "year", "publisher", "series", "volume",
                 "dc.title",
                 "dc.creator",
                 "dc.language",

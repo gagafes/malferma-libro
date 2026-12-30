@@ -147,6 +147,7 @@ class Book:
     conversion_report: dict = field(default_factory=dict)
     source_pdf_id: str = ""
     linked_position: tuple | None = None
+    publication: dict[str, str] = field(default_factory=dict)
 
     @property
     def page_document(self) -> PdfDocument | DjvuDocument | CbzDocument | None:
@@ -1280,7 +1281,8 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive, for_conversion: boo
 
             style_printed_titles(chapters, cancel)
             link_text_endnotes(chapters, cancel)
-        return Book(title, author, chapters, "EPUB", outline=outline, cover=cover, language=language,
+        from .converter_metadata import epub_publication
+        return Book(title, author, chapters, "EPUB", publication=epub_publication(metadata), outline=outline, cover=cover, language=language,
                     conversion_warnings=warnings, compact_paragraphs=compact,
                     conversion_report={"missing": artwork.missing} if artwork.missing else {})
     finally:
@@ -1595,8 +1597,9 @@ def _fb2(data: bytes, path: Path, *, cancel=None, for_conversion=False) -> Book:
         pass
     language = _inline(_child(info, "lang")) if info is not None else ""
     warnings = [_("Illustrations not preserved: {count}").format(count=artwork.missing)] if for_conversion and artwork.missing else []
+    from .converter_metadata import fb2_publication
     return Book(title or path.stem.removesuffix(".fb2"), ", ".join(filter(None, authors)), chapters,
-                "FB2", outline=outline, cover=cover, language=language, conversion_warnings=warnings,
+                "FB2", outline=outline, cover=cover, language=language, publication=fb2_publication(description), conversion_warnings=warnings,
                 conversion_report={"missing": artwork.missing} if artwork.missing else {})
 
 
