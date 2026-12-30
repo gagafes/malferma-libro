@@ -1,0 +1,87 @@
+name: Alpha 40 converter
+on:
+  push:
+    branches: ['qa/0.10.0-alpha40-ui*']
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        backend: [x11, wayland]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GSK_RENDERER: cairo
+      GTK_A11Y: none
+      GSETTINGS_BACKEND: memory
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install native dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=2 update
+          sudo apt-get -o Acquire::Retries=2 install -y --no-install-recommends \
+            python3 python3-gi python3-gi-cairo python3-markdown-it python3-mdit-py-plugins python3-defusedxml \
+            gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 gir1.2-gdkpixbuf-2.0 librsvg2-common \
+            poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools weston xvfb xauth dbus-x11 xdotool
+      - name: Check native layouts and interaction
+        env:
+          GDK_BACKEND: ${{ matrix.backend }}
+        run: |
+          set -eu
+          if [[ "$GDK_BACKEND" == wayland ]]; then
+            export XDG_RUNTIME_DIR=$(mktemp -d)
+            export WAYLAND_DISPLAY=malferma-test
+            # A headless Weston backend has no input seat for grabbing popups.
+            export DISPLAY=:92
+            Xvfb "$DISPLAY" -screen 0 2048x1280x24 -nolisten tcp &
+            server=$!
+            for i in {1..100}; do
+              xdotool getmouselocation >/dev/null 2>&1 && break
+              sleep .1
+            done
+            weston --backend=x11-backend.so --socket="$WAYLAND_DISPLAY" --width=1920 --height=1200 --idle-time=0 --no-config &
+            compositor=$!
+            trap 'kill "$compositor" "$server" || true' EXIT
+            for i in {1..100}; do
+              [[ -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" ]] && break
+              sleep .1
+            done
+            sleep 1
+            xdotool mousemove 1860 1140
+            runner=(dbus-run-session --)
+          else
+            runner=(xvfb-run -a --server-args="-screen 0 1920x1200x24" dbus-run-session --)
+          fi
+          result=0
+          tests=(
+            test_gui_ui.ReaderInterfaceTests.test_converter_profiles
+            test_gui_ui.ReaderInterfaceTests.test_converter_publication_details
+            test_gui_ui.ReaderInterfaceTests.test_direct_export_dialog
+            test_gui_ui.ReaderInterfaceTests.test_popovers_have_no_pointer
+            test_gui_ui.ReaderInterfaceTests.test_converter_workspace_adapts_and_keeps_source_draft
+            test_gui_ui.ReaderInterfaceTests.test_converter_drop_queue_options_and_metadata
+            test_gui_ui.ReaderInterfaceTests.test_converter_library_drag_batch
+            test_gui_ui.ReaderInterfaceTests.test_converter_restores_options_only_after_explicit_choice
+            test_gui_task_progress.ToolbarProgressTests.test_converter_keeps_progress_and_report_in_own_window
+            test_gui_task_progress.ToolbarProgressTests.test_converter_cancel_and_error_stay_local
+            test_gui_ui.ReaderInterfaceTests.test_converter_contents_dialog
+            test_gui_ui.ReaderInterfaceTests.test_converter_preview_keeps_queue_and_opens_local_note
+            test_gui_ui.ReaderInterfaceTests.test_reader_context_menu_tracks_selection
+            test_gui_ui.ReaderInterfaceTests.test_accessibility_menu_fits_resized_window_and_observes_only_while_mapped
+            test_gui_ui.ReaderInterfaceTests.test_escape_closes_library_and_operation_menus_without_focus
+            test_gui_ui.ReaderInterfaceTests.test_auto_scroll_moves_and_pauses_on_manual_input
+            test_gui_ui.ReaderInterfaceTests.test_document_menu_uses_inline_fit_controls_and_restores_selection
+            test_gui_ui.ReaderInterfaceTests.test_toolbar_stays_within_a_narrow_window
+          )
+          for test in "${tests[@]}"; do
+            timeout 90s "${runner[@]}" /usr/bin/python3 -B packaging/check_gui.py --case "$test" > "$RUNNER_TEMP/case.log" 2>&1 || result=1
+            cat "$RUNNER_TEMP/case.log"
+            if grep -Eq '(Gtk|Adwaita|Gdk|GLib(-GObject)?)-(WARNING|CRITICAL)|Traceback \(most recent call last\)' "$RUNNER_TEMP/case.log"; then
+              result=1
+            fi
+          done
+          exit "$result"
