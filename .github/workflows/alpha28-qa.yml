@@ -1,7 +1,7 @@
-name: Alpha 37 cover generator
+name: Alpha 38 profiles
 on:
   push:
-    branches: [qa/0.10.0-alpha37-covers]
+    branches: [qa/0.10.0-alpha38-profiles]
 permissions:
   contents: read
 jobs:
@@ -58,6 +58,7 @@ jobs:
           fi
           result=0
           tests=(
+            test_gui_ui.ReaderInterfaceTests.test_converter_profiles
             test_gui_ui.ReaderInterfaceTests.test_converter_publication_details
             test_gui_ui.ReaderInterfaceTests.test_direct_export_dialog
             test_gui_ui.ReaderInterfaceTests.test_popovers_have_no_pointer

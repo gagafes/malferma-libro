@@ -163,6 +163,10 @@ class ConverterMixin:
     def _open_conversion_queue(self, book_id, saved=None):
         from .app import accessible_label, button, label, margins, translated, translated_dropdown
 
+        from .converter_profiles import DEFAULT, Profiles
+        from .converter_profiles_ui import profile_picker
+
+        profiles = Profiles(self.library)
         window, box = dialog(self, _("Convert to EPUB"), "converter")
         self._converter_window = window
         def close_editor(*_args):
@@ -370,7 +374,7 @@ class ConverterMixin:
             if fixed and not document_options.get_visible():
                 document_options.set_expanded(True)
             document_options.set_visible(fixed)
-            outer.set_visible(fixed or number == 1)
+            outer.set_visible(bool(number))
             listing.set_vexpand(not fixed and number > 1)
             outer.set_vexpand(True)
             has_pdf = any(source_suffix(source.path) == ".pdf" for source in chosen)
@@ -492,8 +496,8 @@ class ConverterMixin:
             )
         )
         presets = [(900, 75), (1200, 85), (1600, 90), (2000, 95)]
-        if saved:
-            preset = (saved.options.image_width, saved.options.jpeg_quality)
+        for config in [*profiles.items.values(), *([saved.options] if saved else [])]:
+            preset = (config.image_width, config.jpeg_quality)
             if preset not in presets:
                 presets.append(preset)
         quality = translated_dropdown(
@@ -701,34 +705,37 @@ class ConverterMixin:
         start.set_visible(saved is None)
         box.append(footer)
 
-        def read_options(chosen):
+        def profile_options(*, use_ocr=True):
             width, level = presets[quality.get_selected()]
+            return ConversionOptions(
+                document_mode=("auto", "text", "images")[min(2, mode.get_selected())],
+                image_width=width, jpeg_quality=level,
+                target_mib=target_size.get_value_as_int(),
+                ocr_language=(ocr_codes[ocr_choice.get_selected()]
+                              if ocr_choice.get_selected() < len(ocr_codes)
+                              else ocr.get_text().strip()) if use_ocr else "",
+                reflow=reflow.get_active(),
+                remove_margins=remove_margins.get_active(),
+                include_images=include_images.get_active(),
+                cover_style=STYLES[cover_style.get_selected()],
+            )
+
+        def read_options(chosen):
+            from dataclasses import replace
             fixed = any(source_suffix(source.path) in FIXED_SUFFIXES for source in chosen)
             try:
-                return ConversionOptions(
-                    document_mode=("auto", "text", "images")[
-                        min(2, mode.get_selected())
-                    ] if fixed else "auto",
-                    image_width=width,
-                    jpeg_quality=level,
-                    target_mib=target_size.get_value_as_int() if fixed and mode.get_selected() != 1 else 0,
-                    ocr_language=(
-                        ocr_codes[ocr_choice.get_selected()]
-                        if ocr_choice.get_selected() < len(ocr_codes)
-                        else ocr.get_text().strip()
-                    )
-                    if fixed and mode.get_selected() != 2
-                    else "",
-                    reflow=reflow.get_active(),
-                    remove_margins=remove_margins.get_active(),
-                    include_images=include_images.get_active(),
+                opts = profile_options(use_ocr=fixed and mode.get_selected() != 2)
+                return replace(
+                    opts,
+                    document_mode=opts.document_mode if fixed else "auto",
+                    target_mib=opts.target_mib if fixed and opts.document_mode != "text" else 0,
+                    ocr_language=opts.ocr_language if fixed and opts.document_mode != "images" else "",
                     first_page=first.get_value_as_int() if fixed else 1,
                     last_page=(last.get_value_as_int() or None) if fixed else None,
                     title=title.get_text().strip() if len(chosen) == 1 else "",
                     author=author.get_text().strip() if len(chosen) == 1 else "",
                     language=language.get_text().strip() if len(chosen) == 1 else "",
                     cover_path=cover_path if len(chosen) == 1 else "",
-                    cover_style=STYLES[cover_style.get_selected()],
                     **(publication() if len(chosen) == 1 else {}),
                 )
             except ValueError as error:
@@ -792,23 +799,29 @@ class ConverterMixin:
                 else:
                     self.start_epub_conversion(chosen, opts)
 
-        if saved is not None:
-            add_sources(saved.sources)
-            opts = saved.options
+        def apply_profile(opts):
             mode.set_selected(("auto", "text", "images").index(opts.document_mode))
-            quality.set_selected(presets.index(preset))
+            quality.set_selected(presets.index((opts.image_width, opts.jpeg_quality)))
             cover_style.set_selected(STYLES.index(opts.cover_style))
             target_size.set_value(opts.target_mib)
             reflow.set_active(opts.reflow)
             remove_margins.set_active(opts.remove_margins)
             include_images.set_active(opts.include_images)
-            first.set_value(opts.first_page)
-            last.set_value(opts.last_page or 0)
+            ocr.set_text("")
             if opts.ocr_language in ocr_codes:
                 ocr_choice.set_selected(ocr_codes.index(opts.ocr_language))
             else:
                 ocr.set_text(opts.ocr_language)
                 ocr_choice.set_selected(len(ocr_codes))
+
+        content.prepend(profile_picker(self, window, profiles, profile_options,
+                                       apply_profile, saved is not None))
+        apply_profile(saved.options if saved else profiles.items.get(profiles.selected, DEFAULT))
+        if saved is not None:
+            add_sources(saved.sources)
+            opts = saved.options
+            first.set_value(opts.first_page)
+            last.set_value(opts.last_page or 0)
             if len(saved.sources) == 1:
                 title.set_text(opts.title)
                 author.set_text(opts.author)

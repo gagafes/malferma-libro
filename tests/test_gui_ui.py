@@ -1519,6 +1519,62 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertFalse(self.library.books)
         editor.close()
 
+    def test_converter_profiles(self):
+        from malferma_libro.i18n import _
+        from malferma_libro.converter_profiles import Profiles
+
+        w, Gtk = self.window, self.Gtk
+        pdf = self.root / "Book.pdf"
+
+        def open_queue():
+            w.show_epub_converter()
+            editor = w._converter_window
+            editor.set_default_size(420, 510)
+            self.assertTrue(self.drop_files(editor.file_drop_target, pdf))
+            self.pump()
+            return editor
+
+        def click(win, text):
+            next(v for v in descendants(win) if isinstance(v, Gtk.Button)
+                 and _(text) in (v.get_label(), v.get_tooltip_text())).emit("clicked")
+            self.pump()
+
+        def name_profile(action, name):
+            click(editor, action)
+            dialog = next(v for v in Gtk.Window.get_toplevels()
+                          if v.get_transient_for() is editor and v.get_visible())
+            next(v for v in descendants(dialog) if isinstance(v, Gtk.Entry)).set_text(name)
+            click(dialog, "Save")
+            self.assertFalse(dialog.get_visible())
+
+        editor = open_queue()
+        reflow = next(v for v in descendants(editor) if isinstance(v, Gtk.Switch))
+        reflow.set_active(False)
+        name_profile("Save as new profile", "Paper")
+        self.assertFalse(Profiles(w.library).items["Paper"].reflow)
+        name_profile("Rename profile", "Scan")
+        click(editor, "Restore defaults")
+        self.assertTrue(reflow.get_active())
+        picker = next(v for v in descendants(editor) if isinstance(v, Gtk.DropDown)
+                      and v.get_model().get_n_items() == 2 and v.get_model().get_string(1) == "Scan")
+        picker.set_selected(1)
+        self.pump()
+        self.assertFalse(reflow.get_active())
+        editor.close()
+        self.pump()
+        editor = open_queue()
+        reflow = next(v for v in descendants(editor) if isinstance(v, Gtk.Switch))
+        self.assertFalse(reflow.get_active())
+        reflow.set_active(True)
+        click(editor, "Update profile")
+        self.assertTrue(Profiles(w.library).items["Scan"].reflow)
+        click(editor, "Delete profile")
+        dialog = next(v for v in Gtk.Window.get_toplevels()
+                      if v.get_transient_for() is editor and v.get_visible())
+        click(dialog, "Delete profile")
+        self.assertEqual(Profiles(w.library).items, {})
+        editor.close()
+
     def test_converter_publication_details(self):
         from malferma_libro.i18n import _
         from malferma_libro.books import load_book
