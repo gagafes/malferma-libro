@@ -1,7 +1,7 @@
-name: Alpha 40 converter
+name: Alpha 41 converter
 on:
   push:
-    branches: ['qa/0.10.0-alpha40-ui*']
+    branches: ['qa/0.10.0-alpha41-preview*']
 permissions:
   contents: read
 jobs:

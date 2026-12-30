@@ -94,6 +94,7 @@ def main():
             cancel=token,
             source_name=request.get("source_name"),
             toc=toc,
+            snapshot_dir=root / "input" if request.get("retain_input") else None,
         )
         if request.get("inspect_toc"):
             reply(toc.result())

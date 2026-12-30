@@ -2047,7 +2047,29 @@ def _txt_flows(book, cancel):
         book.chapters, book.outline = chapters, outline
 
 
-def _native_convert(source, destination, options, token, source_name, *, preview=None, toc=None):
+def _load_source(snapshot, directory, token, source_name):
+    suffix = source_suffix(snapshot)
+    office_html = None
+    if suffix in {".docx", ".odt", ".rtf"}:
+        from .converter_office import load_office
+        from .converter_rtf import load_rtf
+        office_dir = Path(directory) / "office"
+        office_dir.mkdir()
+        load_document = load_rtf if suffix == ".rtf" else load_office
+        book, office_html = load_document(snapshot, office_dir, token)
+    elif suffix in {".azw", ".azw3"}:
+        from .mobi import load_mobi
+        book = load_mobi(snapshot, cancel=token, for_conversion=True)
+    else:
+        book = load_book(
+            snapshot, cancel=token, source_name=source_name, for_conversion=True
+        )
+    if source_name and book.format == "TXT":
+        book.title = Path(source_name).stem
+    return book, office_html
+
+
+def _native_convert(source, destination, options, token, source_name, *, preview=None, toc=None, snapshot_dir=None):
     with tempfile.TemporaryDirectory(prefix="libro-source-") as directory:
         cover = None
         if options.cover_path:
@@ -2071,26 +2093,10 @@ def _native_convert(source, destination, options, token, source_name, *, preview
                 )
         suffix = source_suffix(source)
         digest = hashlib.sha256() if suffix == ".pdf" else None
-        snapshot, info = _snapshot(source, directory, token, file_size_limit(source), digest=digest)
-        office_html = None
-        if suffix in {".docx", ".odt", ".rtf"}:
-            from .converter_office import load_office
-            from .converter_rtf import load_rtf
-
-            office_dir = Path(directory) / "office"
-            office_dir.mkdir()
-            load_document = load_rtf if suffix == ".rtf" else load_office
-            book, office_html = load_document(snapshot, office_dir, token)
-        elif suffix in {".azw", ".azw3"}:
-            from .mobi import load_mobi
-
-            book = load_mobi(snapshot, cancel=token, for_conversion=True)
-        else:
-            book = load_book(
-                snapshot, cancel=token, source_name=source_name, for_conversion=True
-            )
-        if source_name and book.format == "TXT":
-            book.title = Path(source_name).stem
+        # In full preview, retain the exact input while still resolving HTML
+        # assets relative to the real source and preserving the original mtime.
+        snapshot, info = _snapshot(source, snapshot_dir or directory, token, file_size_limit(source), digest=digest)
+        book, office_html = _load_source(snapshot, directory, token, source_name)
         if cover is not None:
             book.cover = cover
         fixed = book.page_document is not None
@@ -2200,7 +2206,7 @@ def _native_convert(source, destination, options, token, source_name, *, preview
         return result
 
 
-def convert_epub(source, destination, options=None, *, cancel=None, source_name=None, toc=None):
+def convert_epub(source, destination, options=None, *, cancel=None, source_name=None, toc=None, snapshot_dir=None):
     options = options or ConversionOptions()
     token = cancel if cancel is not None else OperationToken()
     source = Path(source).expanduser().resolve(strict=True)
@@ -2220,4 +2226,4 @@ def convert_epub(source, destination, options=None, *, cancel=None, source_name=
     with native_process_cancellation(token):
         if suffix not in NATIVE_SUFFIXES:
             raise ConversionError(_("Unsupported conversion format."))
-        return _native_convert(source, destination, options, token, source_name, toc=toc)
+        return _native_convert(source, destination, options, token, source_name, toc=toc, snapshot_dir=snapshot_dir)

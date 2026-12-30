@@ -37,6 +37,80 @@ class PreviewTests(unittest.TestCase):
             "en",
         )
 
+    def test_full_review_uses_original_page_numbers_and_cached_result(self):
+        from malferma_libro.converter_preview_index import PreviewSession
+
+        make_pdf(self.source, [line(55, 650, f"Source {i}.") if i != 5 else ""
+                               for i in range(1, 8)])
+        session = PreviewSession()
+        self.addCleanup(session.close)
+        source = ConversionSource(self.source)
+        opts = ConversionOptions(first_page=2, last_page=6)
+        first = preview_sample(source, opts, 2, OperationToken(), "en", session=session)
+        self.assertIn(5, first["issues"])
+        self.assertEqual(first["limit"], 6)
+        self.assertIn("links", first["quality"])
+        self.source.unlink()
+        with patch("malferma_libro.converter_preview_index.run_converter", side_effect=AssertionError):
+            last = preview_sample(source, opts, 5, OperationToken(), "en", session=session)
+        self.assertEqual([p["number"] for p in last["original"]], [5, 6])
+        self.assertIn("Source 6.", last["chapters"][-1]["text"])
+        self.assertTrue(last["chapters"][0]["images"])
+        self.assertEqual(last["contents"], [])
+        session.close()
+        self.assertFalse(session.snapshot.exists())
+
+    def test_full_preview_honours_edited_toc_paragraph_and_checks_notes(self):
+        from malferma_libro.converter_preview_index import PreviewSession
+        from malferma_libro.converter_toc import inspect_contents
+
+        path = self.root / "example.txt"
+        path.write_text("Первый абзац.\n\nВторой абзац.\n\nПоследняя строка.")
+        opts = ConversionOptions()
+        data = inspect_contents(ConversionSource(path), opts, OperationToken(), "en")
+        target = next(i for i, t in enumerate(data["labels"]) if "Второй" in t)
+        source = ConversionSource(path, toc=dict(signature=data["signature"],
+                                  rows=[["Начало", 0, 0], ["Финал", target, 1]]))
+        session = PreviewSession()
+        self.addCleanup(session.close)
+        result = preview_sample(source, opts, 1, OperationToken(), "en", session=session)
+        title, page, chapter, offset = result["contents"][1]
+        self.assertEqual(title, "Финал")
+        result = preview_sample(source, opts, page, OperationToken(), "en",
+                                session=session, target=(chapter, offset))
+        self.assertTrue(result["chapters"][0]["text"].startswith("Второй абзац."))
+        self.assertEqual(result["quality"]["notes"], 0)
+
+    def test_full_review_marks_only_suspect_character_and_escapes_text(self):
+        from malferma_libro.converter_preview_index import PreviewSession
+
+        path = self.root / "example.txt"
+        path.write_text("Some words <b> & more. " * 480 + "Damaged: \ufffd.")
+        session = PreviewSession()
+        self.addCleanup(session.close)
+        source = ConversionSource(path)
+        opts = ConversionOptions()
+        result = preview_sample(source, opts, 1, OperationToken(), "en", session=session)
+        self.assertGreater(result["issues"][0], 3)
+        last = preview_sample(source, opts, result["issues"][0], OperationToken(), "en", session=session)
+        chapter = last["chapters"][0]
+        markup = preview_markup(chapter, 0, len(chapter["text"]))
+        self.assertIn(">\ufffd</span>", markup)
+        self.assertIn("&lt;b&gt;", markup)
+
+    def test_full_preview_resolves_companion_image_next_to_html(self):
+        from malferma_libro.converter_preview_index import PreviewSession
+
+        session = PreviewSession()
+        self.addCleanup(session.close)
+        path = self.root / "example.html"
+        (self.root / "photo.png").write_bytes(png(32, 48))
+        path.write_text('<html><body><p>Example.</p><img src="photo.png"/></body></html>')
+        result = preview_sample(ConversionSource(path), ConversionOptions(), 1,
+                                OperationToken(), "en", session=session)
+        self.assertEqual(result["quality"]["images"], 1)
+        self.assertTrue(any(c["images"] for c in result["chapters"]))
+
     def test_selected_three_pages_match_real_epub_and_leave_no_files(self):
         make_pdf(
             self.source, [line(55, 650, f"Original passage {i}.") for i in range(1, 9)]

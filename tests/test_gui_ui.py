@@ -1407,6 +1407,7 @@ class ReaderInterfaceTests(unittest.TestCase):
             page("The second page.", "on the following page."),
             line(55, 650, "Third page."),
             line(55, 650, "Last fragment."),
+            "",
         ])
         w.show_epub_converter()
         editor = w._converter_window
@@ -1459,6 +1460,26 @@ class ReaderInterfaceTests(unittest.TestCase):
         self.assertIsNotNone(with_text(preview, "A note that continues on the following page."))
         click(preview, "Next page")
         self.wait_for(lambda: with_text(preview, "Last fragment."), "Missing next sample", 15)
+        self.assertIsNone(with_text(preview, "See [7]"))
+        preview.set_default_size(420, 510)
+        self.pump(.4)
+        control = next(x for x in descendants(preview) if isinstance(x, Gtk.Button)
+                       and any(isinstance(v, Gtk.Label) and v.get_text() == _("Check whole book")
+                               for v in descendants(x)))
+        control.emit("clicked")
+        self.wait_for(lambda: with_text(preview, _("Full preview · Temporary EPUB")),
+                      "Full preview not ready", 20)
+        self.pump()
+        pickers = [v for v in descendants(preview) if isinstance(v, Gtk.DropDown) and v.get_mapped()]
+        self.assertEqual(len(pickers), 2)
+        self.assertLessEqual(preview.get_width(), 420)
+        self.assertGreater(pickers[0].get_model().get_n_items(), 1)
+        pickers[0].set_selected(1)
+        self.wait_for(lambda: with_text(preview, "See [7]"), "Chapter jump failed", 15)
+        self.assertTrue(pickers[1].get_sensitive())
+        pickers[1].set_selected(pickers[1].get_model().get_n_items() - 1)
+        self.wait_for(lambda: with_text(preview, "⚠ " + _("Page {number}").format(number=5)),
+                      "Review jump failed", 15)
         self.assertIsNone(with_text(preview, "See [7]"))
         preview.close()
         self.pump()
