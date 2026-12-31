@@ -10,6 +10,7 @@ build/
 dist/
 performance-results/
 *.deb
+*.apk
 *.zip
 *.tar.gz
 *.log

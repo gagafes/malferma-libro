@@ -443,23 +443,24 @@ jobs:
           persist-credentials: false
       - name: Build native APK with Alpine apk-tools
         run: |
+          version=$(python3 -B -c 'import sys; sys.path.insert(0,"packaging"); import build; print(build.package_version())')
+          if [[ "$GITHUB_REF" == refs/heads/testing ]]; then version=0.10.0_alpha64-0; fi
+          echo "NURA_VERSION=$version" >> "$GITHUB_ENV"
           mkdir dist-nura
           docker run --rm -v "$PWD:/src:ro" -v "$PWD/dist-nura:/out" -w /src "$ALPINE" \
-            sh packaging/build_nura.sh /out
+            sh packaging/build_nura.sh /out "$version"
       - name: Install in a clean ARM64 container and open a book
         run: |
           docker run --rm -v "$PWD/dist-nura:/packages:ro" -v "$PWD/packaging/check_portable.sh:/check.sh:ro" \
-            -w /packages "$ALPINE" sh -ec '
+            -w /packages -e NURA_VERSION "$ALPINE" sh -ec '
               sha256sum -c SHA256SUMS
-              apk add --no-cache --allow-untrusted ./malferma-libro-*.apk
+              apk add --no-cache --allow-untrusted "./malferma-libro_${NURA_VERSION}_nura_aarch64.apk"
               cd /
               python3 -c "import gi, cairo, defusedxml, markdown_it, mdit_py_plugins; gi.require_version(\"Poppler\", \"0.18\"); from gi.repository import Poppler"
               apk add --no-cache bash coreutils xvfb xdotool dbus util-linux
               Xvfb :99 -screen 0 1280x900x24 -nolisten tcp &
               export DISPLAY=:99 GSK_RENDERER=cairo
-              set -- /packages/malferma-libro-*.apk
-              version=${1##*/malferma-libro-}
-              dbus-run-session -- bash /check.sh /usr/bin/malferma-libro "$version"
+              dbus-run-session -- bash /check.sh /usr/bin/malferma-libro "$NURA_VERSION"
             '
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
@@ -521,7 +522,7 @@ jobs:
 
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref == 'refs/heads/main' && github.ref_protected
-    needs: [linux, debian, ubuntu, portable, rpm]
+    needs: [linux, debian, ubuntu, portable, rpm, nura]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: github-release
@@ -563,7 +564,11 @@ jobs:
         with:
           name: malferma-libro-rpm
           path: rpm
-      - name: Collect verified portable and RPM assets
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: malferma-libro-nura-edge-aarch64
+          path: nura
+      - name: Collect verified portable, RPM and Nura assets
         run: |
           set -euo pipefail
           version=$(/usr/bin/python3 -B -c 'import runpy; print(runpy.run_path("packaging/build.py")["package_version"]())')
@@ -578,12 +583,13 @@ jobs:
               mv -- "$directory/$file" dist/
             done
           done
-          file="malferma-libro-${version}.noarch.rpm"
-          test -f "rpm/$file"
-          expected=$(awk -v file="$file" '$2 == file { print $1 }' rpm/SHA256SUMS)
-          [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
-          printf '%s  %s\n' "$expected" "rpm/$file" | sha256sum --check --strict
-          mv -- "rpm/$file" dist/
+          for asset in "rpm/malferma-libro-${version}.noarch.rpm" "nura/malferma-libro_${version}_nura_aarch64.apk"; do
+            test -f "$asset" && test ! -L "$asset" || exit 1
+            expected=$(awk -v file="${asset##*/}" '$2 == file { print $1 }' "${asset%/*}/SHA256SUMS")
+            [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
+            printf '%s  %s\n' "$expected" "$asset" | sha256sum --check --strict
+            mv -- "$asset" dist/
+          done
           /usr/bin/python3 -B -c 'import sys; sys.path.insert(0,"packaging"); import build; build.write_checksums(build.ROOT / "dist", build.package_version())'
           (cd dist && sha256sum --check --strict SHA256SUMS)
       - name: Publish checked release files
@@ -612,6 +618,7 @@ jobs:
             "dist/malferma-libro_${version}_all.deb" \
             "dist/malferma-libro-${version}-any.pkg.tar.zst" \
             "dist/malferma-libro-${version}.noarch.rpm" \
+            "dist/malferma-libro_${version}_nura_aarch64.apk" \
             "dist/malferma-libro_${version}_x86_64.AppImage" \
             "dist/malferma-libro_${version}_aarch64.AppImage" \
             "dist/malferma-libro_${version}_x86_64.run" \

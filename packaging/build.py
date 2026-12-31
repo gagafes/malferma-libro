@@ -38,7 +38,7 @@ DEB_DOCS = (
     "FONT_LICENSES.md", "LOGO_LICENSE.md", "PIPER_LICENSES.md",
 )
 IGNORED_DIRECTORIES = {"__pycache__", ".git", ".venv", "venv", "build", "dist", ".pytest_cache"}
-IGNORED_SUFFIXES = {".pyc", ".pyo", ".deb", ".rpm", ".run", ".AppImage"}
+IGNORED_SUFFIXES = {".pyc", ".pyo", ".deb", ".apk", ".rpm", ".run", ".AppImage"}
 
 
 def ignored_input(relative: Path) -> bool:
@@ -235,7 +235,7 @@ def build_deb(root: Path, output: Path, epoch: int) -> Path:
 
 
 def write_checksums(output: Path, release_version: str):
-    suffixes = ("all.deb", "source.tar.gz", "source.zip", "x86_64.run",
+    suffixes = ("all.deb", "nura_aarch64.apk", "source.tar.gz", "source.zip", "x86_64.run",
                 "x86_64.AppImage", "aarch64.run", "aarch64.AppImage")
     paths = [output / f"malferma-libro_{release_version}_{suffix}"
              for suffix in suffixes]

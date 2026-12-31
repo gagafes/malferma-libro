@@ -136,6 +136,18 @@ class ReleaseBuildTests(unittest.TestCase):
         self.assertEqual((output / "SHA256SUMS").read_text(),
                          f"{hashlib.sha256(b'release').hexdigest()}  {artifact.name}\n")
 
+    def test_nura_checksum_matches_release_and_architecture(self):
+        output = self.root / "dist"
+        output.mkdir()
+        selected = output / "malferma-libro_0.10.0-1_nura_aarch64.apk"
+        selected.write_bytes(b"Nura")
+        (output / "malferma-libro_0.10.0-2_nura_aarch64.apk").write_bytes(b"other")
+        (output / "malferma-libro_0.10.0-1_nura_x86_64.apk").write_bytes(b"other")
+        builder.write_checksums(output, "0.10.0-1")
+        self.assertEqual((output / "SHA256SUMS").read_text(),
+                         f"{hashlib.sha256(b'Nura').hexdigest()}  {selected.name}\n")
+        self.assertTrue(builder.ignored_input(Path("packaging/leftover.apk")))
+
     def test_checksums_include_only_the_matching_rpm(self):
         output = self.root / "dist"
         output.mkdir()
