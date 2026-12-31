@@ -454,7 +454,7 @@ jobs:
               apk add --no-cache --allow-untrusted ./malferma-libro-*.apk
               cd /
               python3 -c "import gi, cairo, defusedxml, markdown_it, mdit_py_plugins; gi.require_version(\"Poppler\", \"0.18\"); from gi.repository import Poppler"
-              apk add --no-cache bash xvfb xdotool dbus util-linux
+              apk add --no-cache bash coreutils xvfb xdotool dbus util-linux
               Xvfb :99 -screen 0 1280x900x24 -nolisten tcp &
               export DISPLAY=:99 GSK_RENDERER=cairo
               set -- /packages/malferma-libro-*.apk
