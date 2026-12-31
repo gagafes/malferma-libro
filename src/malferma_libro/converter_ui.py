@@ -441,7 +441,7 @@ class ConverterMixin:
                    lambda _: self._choose_conversion_books(window, queue, add_sources))
         add_button(_("Add files…"), "document-open-symbolic",
                    lambda _: self._choose_conversion_files(window, add_sources))
-        controls.append(button(_("Add folder…"), lambda _: self._choose_export_folder(
+        controls.append(button(_("Add folder…"), lambda _button: self._choose_export_folder(
             window, _("Add folder…"), lambda path: scan([path]), accept=_("Add")),
             compact=True, icon="folder-open-symbolic"))
         clear = button(_("Clear queue"), lambda _: clear_queue(), compact=True, icon="edit-clear-all-symbolic")
@@ -1005,22 +1005,19 @@ class ConverterMixin:
                 self._choose_export_folder(window, _("Export"), selected)
                 return
 
-            previous = volumes = None
-            collection = combine.get_active() and collection_box.get_visible()
+            job = {"folder": folder} if exporting else {}
             if split.get_active() and split_box.get_visible():
-                volumes = volume_count.get_value_as_int()
-            elif collection:
+                job["volumes"] = volume_count.get_value_as_int()
+            elif combine.get_active() and collection_box.get_visible():
+                job["collection"] = True
                 opts = replace(opts, title=collection_title.get_text().strip() or _("Collection"))
             elif not exporting and saved and saved.completed:
                 from .converter_batch import ConversionBatch
 
                 books = {r["id"]: r for r in self.library.books if r["format"] == "EPUB"}
-                previous = ConversionBatch([books[key] for key in saved.completed if key in books], [])
+                job["previous"] = ConversionBatch([books[key] for key in saved.completed if key in books], [])
 
-            self.start_epub_conversion(
-                chosen, opts, folder=folder if exporting else None,
-                volumes=volumes, collection=collection, previous=previous,
-            )
+            self.start_epub_conversion(chosen, opts, **job)
 
         def apply_profile(opts):
             css.restore(opts.css_template)
@@ -1518,7 +1515,7 @@ class ConverterMixin:
             token = OperationToken()
             self.run_task(
                 lambda: export_epub(Path(record["path"]), destination, cancel=token),
-                lambda _: self.set_status(_("EPUB copy saved.")),
+                lambda _result: self.set_status(_("EPUB copy saved.")),
                 title,
                 token=token,
             )

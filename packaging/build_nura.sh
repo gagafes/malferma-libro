@@ -3,7 +3,7 @@
 # Run from a clean checkout in the disposable Alpine ARM64 build container.
 set -eu
 test "$(apk --print-arch)" = aarch64
-version=0.10.0_alpha63
+version=0.10.0_alpha64
 out=${1:-dist-nura}
 mkdir -p "$out"
 root=$(mktemp -d)
