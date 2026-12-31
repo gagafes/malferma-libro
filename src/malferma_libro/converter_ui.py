@@ -316,12 +316,12 @@ class ConverterMixin:
             except OSError as error:
                 detail.set_text(str(error))
                 return
-            self._open_conversion_queue(book_id, shell=(window, box))
+            self._open_conversion_queue(book_id, editor_shell=(window, box))
 
         box.append(button(_("Clear queue"), clear))
         if saved is not None:
             box.append(button(_("Restore"), lambda _: self._open_conversion_queue(
-                None, saved, shell=(window, box))))
+                None, saved, editor_shell=(window, box))))
         box.append(button(_("Cancel"), lambda _: window.close()))
         window.present()
 
@@ -352,13 +352,13 @@ class ConverterMixin:
         window.add_css_class("epub-converter")
         return window, box
 
-    def _open_conversion_queue(self, book_id, saved=None, shell=None, *, save_book=None):
+    def _open_conversion_queue(self, book_id, saved=None, editor_shell=None, *, save_book=None):
         from .app import accessible_label, button, label, translated, translated_dropdown
         from .converter_profiles import DEFAULT, Profiles
         from .converter_profiles_ui import profile_picker
 
         profiles = Profiles(self.library)
-        window, box = shell or self._converter_shell()
+        window, box = editor_shell or self._converter_shell()
         while box.get_first_child() is not None:
             box.remove(box.get_first_child())
         window.set_child(None)
@@ -948,14 +948,14 @@ class ConverterMixin:
             if opts is None:
                 return
             source = replace(row.source, overrides=None)
-            shell = dialog(window, row.title, "converter")
-            shell[0].add_css_class("epub-converter")
-            shell[0].busy = False
+            editor_shell = dialog(window, row.title, "converter")
+            editor_shell[0].add_css_class("epub-converter")
+            editor_shell[0].busy = False
 
             def apply(value):
                 replace_row(row, replace(source, overrides=value))
 
-            self._open_conversion_queue(None, SavedQueue([source], opts), shell, save_book=apply)
+            self._open_conversion_queue(None, SavedQueue([source], opts), editor_shell, save_book=apply)
 
         def edit_contents(item):
             from .converter_toc_ui import show_contents_editor
@@ -1361,7 +1361,7 @@ class ConverterMixin:
                 remaining = None
             if remaining is not None:
                 def restore(_button):
-                    self._open_conversion_queue(None, remaining, shell=(window, column()))
+                    self._open_conversion_queue(None, remaining, editor_shell=(window, column()))
                 box.append(button(_("Restore"), restore))
                 box.append(button(_("Close"), lambda _: window.close()))
             else:

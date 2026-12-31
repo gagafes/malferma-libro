@@ -431,6 +431,43 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+  nura:
+    name: Nura Linux edge (aarch64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    env:
+      ALPINE: alpine:edge@sha256:2dea97a48e36f00d50cb2bb9dda99384da355affd1e2041e85dcf20321d9cc83
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build native APK with Alpine apk-tools
+        run: |
+          mkdir dist-nura
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/dist-nura:/out" -w /src "$ALPINE" \
+            sh packaging/build_nura.sh /out
+      - name: Install in a clean ARM64 container and open a book
+        run: |
+          docker run --rm -v "$PWD/dist-nura:/packages:ro" -v "$PWD/packaging/check_portable.sh:/check.sh:ro" \
+            -w /packages "$ALPINE" sh -ec '
+              sha256sum -c SHA256SUMS
+              apk add --no-cache --allow-untrusted ./malferma-libro-*.apk
+              cd /
+              python3 -c "import gi, cairo, defusedxml, markdown_it, mdit_py_plugins; gi.require_version(\"Poppler\", \"0.18\"); from gi.repository import Poppler"
+              apk add --no-cache bash xvfb xdotool dbus util-linux
+              Xvfb :99 -screen 0 1280x900x24 -nolisten tcp &
+              export DISPLAY=:99 GSK_RENDERER=cairo
+              set -- /packages/malferma-libro-*.apk
+              version=${1##*/malferma-libro-}
+              dbus-run-session -- bash /check.sh /usr/bin/malferma-libro "$version"
+            '
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: malferma-libro-nura-edge-aarch64
+          path: dist-nura/*
+          if-no-files-found: error
+          compression-level: 0
+
   rpm:
     name: Build and install RPM on Fedora 45
     runs-on: ubuntu-24.04
