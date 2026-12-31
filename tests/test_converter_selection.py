@@ -127,3 +127,43 @@ class SelectionTests(unittest.TestCase):
         self.assertFalse(self.queue.add(one))
         self.queue.clear()
         self.assertEqual(self.queue.sources(), [])
+
+
+class QueueOptionsTests(unittest.TestCase):
+    def test_hidden_page_controls_do_not_block_text_books(self):
+        from malferma_libro.converter_selection import queue_options
+        from malferma_libro.epub_converter import ConversionOptions
+
+        profile = ConversionOptions(document_mode="images", target_mib=8, ocr_language="rus")
+        options = queue_options(profile, fixed=False, first=40, last=3,
+                                metadata={"title": "Книга", "series": "Серия"})
+        self.assertEqual(options, ConversionOptions(title="Книга", series="Серия"))
+        self.assertEqual(profile.target_mib, 8)
+
+    def test_fixed_modes_and_open_ended_range(self):
+        from malferma_libro.converter_selection import queue_options
+        from malferma_libro.epub_converter import ConversionOptions
+
+        for mode, target, ocr in (("auto", 8, "rus"), ("text", 0, "rus"), ("images", 8, "")):
+            with self.subTest(mode=mode):
+                profile = ConversionOptions(document_mode=mode, target_mib=8, ocr_language="rus")
+                options = queue_options(profile, fixed=True, first=4, last=0, metadata={})
+                self.assertEqual(options, ConversionOptions(
+                    document_mode=mode, first_page=4, target_mib=target, ocr_language=ocr,
+                ))
+                with self.assertRaises(ValueError):
+                    queue_options(profile, fixed=True, first=4, last=2, metadata={})
+
+    def test_individual_edits_stay_with_the_book_in_a_batch(self):
+        from malferma_libro.converter_batch import source_options
+        from malferma_libro.converter_selection import queue_options
+        from malferma_libro.epub_converter import ConversionOptions
+
+        profile = ConversionOptions()
+        edits = dict(author="Автор", language="ru", cover_path="cover.png", year="1998")
+        single = queue_options(profile, fixed=True, first=4, last=8, metadata=edits)
+        batch = queue_options(profile, fixed=True, first=1, last=0, metadata={})
+        original = ConversionSource(Path("one.pdf"), overrides=single)
+        added = ConversionSource(Path("two.pdf"))
+        self.assertEqual(source_options(original, batch, single=False), single)
+        self.assertEqual(source_options(added, batch, single=False), profile)

@@ -5,6 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 import os
 import stat
+from dataclasses import replace
 from os.path import abspath
 from pathlib import Path
 from unicodedata import combining, normalize
@@ -12,6 +13,20 @@ from unicodedata import combining, normalize
 from .converter_batch import ConversionSource
 from .epub_converter import NATIVE_SUFFIXES, source_suffix
 from .tasks import check_cancel
+
+
+def queue_options(profile, *, fixed, first, last, metadata):
+    """Apply visible book fields and ignore inactive document controls."""
+    mode = profile.document_mode if fixed else "auto"
+    return replace(
+        profile,
+        document_mode=mode,
+        target_mib=profile.target_mib if fixed and mode != "text" else 0,
+        ocr_language=profile.ocr_language if fixed and mode != "images" else "",
+        first_page=first if fixed else 1,
+        last_page=(last or None) if fixed else None,
+        **metadata,
+    )
 
 
 def source_key(path):

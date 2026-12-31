@@ -14,6 +14,7 @@ from .converter_resume import clear_saved_queue, load_saved_queue
 from .converter_selection import (
     ConversionQueue,
     LibraryPicker,
+    queue_options,
     scan_sources,
     source_description,
     source_from_record,
@@ -52,6 +53,185 @@ class _SourceRow(GObject.Object):
         self.description = source_description(source)
         if not source.title:
             self.description += "\n" + str(source.path.parent)
+
+
+def _queue_listing(queue, store, combine, *, edit_book, edit_contents, preview, remove_source):
+    """Build the virtual list. Resolve each recycled item's position at click time."""
+    from .app import button, label, margins
+
+    factory = Gtk.SignalListItemFactory()
+
+    def move_up(item):
+        position = item.get_position()
+        if queue.move_up(position):
+            store.splice(position - 1, 2, [store.get_item(position), store.get_item(position - 1)])
+
+    def setup(_factory, item):
+        row = margins(Gtk.Box(spacing=5, css_classes=["epub-queue-row"]), 6)
+        row.badge = Gtk.Label(valign=Gtk.Align.CENTER, css_classes=["format-badge"])
+        row.append(row.badge)
+        details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2,
+                          hexpand=True, valign=Gtk.Align.CENTER)
+        row.title = label("", "heading")
+        row.detail = label("", "dim-label")
+        row.detail.add_css_class("caption")
+        for line in (row.title, row.detail):
+            line.set_ellipsize(Pango.EllipsizeMode.END)
+            line.set_single_line_mode(True)
+            details.append(line)
+        row.append(details)
+
+        def action(caption, icon, callback):
+            control = button(caption, lambda _: callback(item), compact=True, icon=icon)
+            control.set_valign(Gtk.Align.CENTER)
+            control.add_css_class("flat")
+            row.append(control)
+            return control
+
+        move = action(_("Move up"), "go-up-symbolic", move_up)
+        combine.bind_property("active", move, "visible", GObject.BindingFlags.SYNC_CREATE)
+        item.connect("notify::position", lambda *_args: move.set_sensitive(item.get_position() > 0))
+        move.set_sensitive(item.get_position() > 0)
+        row.settings = action(_("Settings"), "preferences-system-symbolic", edit_book)
+        row.contents = action(_("Edit contents"), "view-list-symbolic", edit_contents)
+        row.preview = action(_("EPUB preview"), "view-reveal-symbolic", preview)
+        remove = action(_("Remove from queue"), "window-close-symbolic", remove_source)
+        remove.add_css_class("circular")
+        item.set_child(row)
+
+    def bind_item(_factory, item):
+        row, source = item.get_child(), item.get_item()
+        if source.source.overrides:
+            row.settings.add_css_class("accent")
+        else:
+            row.settings.remove_css_class("accent")
+        row.settings.set_visible(store.get_n_items() > 1)
+        row.contents.set_visible(source.format != "EPUB")
+        if source.source.toc:
+            row.contents.add_css_class("accent")
+        else:
+            row.contents.remove_css_class("accent")
+        row.preview.set_visible(source_suffix(source.source.path) in PREVIEW_SUFFIXES)
+        row.badge.set_label(source.format)
+        row.title.set_text(source.title)
+        row.detail.set_text(source.detail)
+        row.detail.set_visible(bool(source.detail))
+        row.set_tooltip_text(source.description)
+
+    factory.connect("setup", setup)
+    factory.connect("bind", bind_item)
+    list_box = Gtk.ListView(model=Gtk.NoSelection(model=store), factory=factory)
+    list_box.add_css_class("boxed-list")
+    return Gtk.ScrolledWindow(
+        min_content_height=88,
+        max_content_height=185,
+        vexpand=True,
+        propagate_natural_height=True,
+        hscrollbar_policy=Gtk.PolicyType.NEVER,
+        child=list_box,
+    )
+
+
+class _BookFields:
+    """Metadata for the sole selected book, including its pending cover choice."""
+
+    def __init__(self, owner, window, section, row, cover_style):
+        from .app import accessible_label, button, label
+
+        self.key = None
+        self.cover_style = cover_style
+        self.fields = {}
+        self.panel, meta = section(_("Metadata (single book)"), "document-edit-symbolic")
+        captions = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
+
+        def field(parent, key, caption, **kwargs):
+            entry = Gtk.Entry(hexpand=True, width_chars=8, **kwargs)
+            self.fields[key] = entry
+            name = row(caption, entry, parent).get_first_child()
+            name.set_hexpand(False)
+            name.set_width_chars(9)
+            captions.add_widget(name)
+            return entry
+
+        field(meta, "title", _("Title"))
+        field(meta, "author", _("Author"))
+        field(meta, "language", _("Language"), placeholder_text="ru / en / de / uk")
+
+        def choose_cover(_button):
+            key = self.key
+
+            def selected(paths):
+                if key is not None and key == self.key:
+                    self.set_cover(paths[0])
+
+            images = Gtk.FileFilter()
+            images.set_name("PNG / JPEG")
+            for suffix in ("png", "jpg", "jpeg"):
+                images.add_suffix(suffix)
+            owner._choose_local_files(
+                window, _("Choose cover…"), _("Open"), images, selected, multiple=False
+            )
+
+        cover_row = Gtk.Box(spacing=6)
+        cover_row.append(button(_("Choose cover…"), choose_cover))
+        self.cover_name = label("", "dim-label")
+        self.cover_name.set_hexpand(True)
+        self.cover_name.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
+        cover_row.append(self.cover_name)
+        self.reset_cover = button(
+            _("Reset"), lambda _: self.set_cover(""), compact=True, icon="edit-undo-symbolic"
+        )
+        cover_row.append(self.reset_cover)
+        self.set_cover("")
+        meta.append(cover_row)
+
+        self.advanced = Gtk.Expander(label=_("Publication details"))
+        details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8)
+        self.advanced.set_child(details)
+        meta.append(self.advanced)
+        details.append(label(_("Leave fields blank to keep available source metadata."), "dim-label", True))
+        for key, caption in (
+            ("series", _("Series")), ("volume", _("Volume number")),
+            ("publisher", _("Publisher")), ("year", _("Publication year")),
+            ("isbn", _("ISBN")), ("genre", _("Genre")),
+        ):
+            entry = field(details, key, caption, max_length=512)
+            accessible_label(entry, caption)
+            if key == "year":
+                entry.set_max_length(4)
+                entry.set_input_purpose(Gtk.InputPurpose.DIGITS)
+            elif key == "isbn":
+                entry.set_placeholder_text("ISBN-10 / ISBN-13")
+        self.summary = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, left_margin=8,
+                               right_margin=8, top_margin=6, bottom_margin=6)
+        accessible_label(self.summary, _("Book description"))
+        details.append(label(_("Book description")))
+        details.append(Gtk.ScrolledWindow(child=self.summary, min_content_height=100,
+                                          hscrollbar_policy=Gtk.PolicyType.NEVER, has_frame=True))
+
+    def set_cover(self, path):
+        self.cover_path = path
+        self.cover_name.set_text(Path(path).name if path else _("Automatic"))
+        self.cover_name.set_tooltip_text(path or None)
+        self.reset_cover.set_sensitive(bool(path))
+        self.cover_style.set_sensitive(not path)
+
+    def read(self):
+        buffer = self.summary.get_buffer()
+        values = {key: entry.get_text() for key, entry in self.fields.items()}
+        for key in ("title", "author", "language"):
+            values[key] = values[key].strip()
+        values["description"] = buffer.get_text(*buffer.get_bounds(), False)
+        values["cover_path"] = self.cover_path
+        return values
+
+    def restore(self, options=None):
+        values = vars(options) if options is not None else {}
+        for key, entry in self.fields.items():
+            entry.set_text(values.get(key, ""))
+        self.set_cover(values.get("cover_path", ""))
+        self.summary.get_buffer().set_text(values.get("description", ""))
+        self.advanced.set_expanded(any(values.get(key) for key in EMPTY))
 
 
 class ConverterMixin:
@@ -173,7 +353,7 @@ class ConverterMixin:
         return window, box
 
     def _open_conversion_queue(self, book_id, saved=None, shell=None, *, save_book=None):
-        from .app import accessible_label, button, label, margins, translated, translated_dropdown
+        from .app import accessible_label, button, label, translated, translated_dropdown
         from .converter_profiles import DEFAULT, Profiles
         from .converter_profiles_ui import profile_picker
 
@@ -270,88 +450,6 @@ class ConverterMixin:
         box.append(controls)
 
         combine = Gtk.Switch()
-        factory = Gtk.SignalListItemFactory()
-
-        def move_up(item):
-            position = item.get_position()
-            if queue.move_up(position):
-                store.splice(position - 1, 2, [store.get_item(position), store.get_item(position - 1)])
-
-        def setup(_factory, item):
-            row = margins(Gtk.Box(spacing=5, css_classes=["epub-queue-row"]), 6)
-            row.badge = Gtk.Label(valign=Gtk.Align.CENTER, css_classes=["format-badge"])
-            row.append(row.badge)
-            details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2,
-                              hexpand=True, valign=Gtk.Align.CENTER)
-            row.title = label("", "heading")
-            row.detail = label("", "dim-label")
-            row.detail.add_css_class("caption")
-            for line in (row.title, row.detail):
-                line.set_ellipsize(Pango.EllipsizeMode.END)
-                line.set_single_line_mode(True)
-                details.append(line)
-            row.append(details)
-            move = button(_("Move up"), lambda _: move_up(item), compact=True, icon="go-up-symbolic")
-            move.set_valign(Gtk.Align.CENTER)
-            move.add_css_class("flat")
-            combine.bind_property("active", move, "visible", GObject.BindingFlags.SYNC_CREATE)
-            item.connect("notify::position", lambda *_args: move.set_sensitive(item.get_position() > 0))
-            move.set_sensitive(item.get_position() > 0)
-            row.append(move)
-            row.settings = button(_("Settings"), lambda _: edit_book(item),
-                                  compact=True, icon="preferences-system-symbolic")
-            row.settings.set_valign(Gtk.Align.CENTER)
-            row.settings.add_css_class("flat")
-            row.append(row.settings)
-            row.contents = button(_("Edit contents"), lambda _: edit_contents(item),
-                                  compact=True, icon="view-list-symbolic")
-            row.contents.set_valign(Gtk.Align.CENTER)
-            row.contents.add_css_class("flat")
-            row.append(row.contents)
-            row.preview = button(_("EPUB preview"), lambda _: preview(item),
-                                 compact=True, icon="view-reveal-symbolic")
-            row.preview.set_valign(Gtk.Align.CENTER)
-            row.preview.add_css_class("flat")
-            row.append(row.preview)
-            remove = button(_("Remove from queue"), lambda _: remove_source(item),
-                            compact=True, icon="window-close-symbolic")
-            remove.set_valign(Gtk.Align.CENTER)
-            remove.add_css_class("flat")
-            remove.add_css_class("circular")
-            row.append(remove)
-            item.set_child(row)
-
-        def bind_item(_factory, item):
-            row, source = item.get_child(), item.get_item()
-            if source.source.overrides:
-                row.settings.add_css_class("accent")
-            else:
-                row.settings.remove_css_class("accent")
-            row.settings.set_visible(store.get_n_items() > 1)
-            row.contents.set_visible(source.format != "EPUB")
-            if source.source.toc:
-                row.contents.add_css_class("accent")
-            else:
-                row.contents.remove_css_class("accent")
-            row.preview.set_visible(source_suffix(source.source.path) in PREVIEW_SUFFIXES)
-            row.badge.set_label(source.format)
-            row.title.set_text(source.title)
-            row.detail.set_text(source.detail)
-            row.detail.set_visible(bool(source.detail))
-            row.set_tooltip_text(source.description)
-
-        factory.connect("setup", setup)
-        factory.connect("bind", bind_item)
-        list_box = Gtk.ListView(model=Gtk.NoSelection(model=store), factory=factory)
-        list_box.add_css_class("boxed-list")
-        listing = Gtk.ScrolledWindow(
-            min_content_height=88,
-            max_content_height=185,
-            vexpand=True,
-            propagate_natural_height=True,
-            hscrollbar_policy=Gtk.PolicyType.NEVER,
-            child=list_box,
-        )
         empty = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True,
                         css_classes=["epub-drop-zone"])
         welcome = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10,
@@ -371,7 +469,6 @@ class ConverterMixin:
         accessible_label(empty, _("The queue is empty. Add books or files."))
         box.append(empty)
         workspace = Gtk.Box(spacing=10, homogeneous=True, vexpand=True)
-        workspace.append(listing)
         workspace.append(outer)
         for breakpoint in (stacked, compact):
             breakpoint.add_setter(workspace, "orientation", Gtk.Orientation.VERTICAL)
@@ -416,16 +513,33 @@ class ConverterMixin:
         export_choice.bind_property("active", folder_button, "visible", GObject.BindingFlags.SYNC_CREATE)
         folder_button.connect("clicked", choose_folder)
 
-        def selected_sources():
-            return queue.sources()
-
-        metadata_key = None
         was_batch = False
         shared_before_single = None
 
+        def sync_book(chosen):
+            nonlocal shared_before_single
+            key = source_key(chosen[0].path) if len(chosen) == 1 else None
+            if key != book.key:
+                if shared_before_single is not None:
+                    restore_fields(shared_before_single)
+                    shared_before_single = None
+                book.restore()
+                book.key = key
+            if len(chosen) == 1 and chosen[0].overrides is not None:
+                # The single-book editor becomes authoritative again.
+                source = chosen[0]
+                try:
+                    shared_before_single = replace(profile_options(), first_page=first.get_value_as_int(),
+                                                   last_page=last.get_value_as_int() or None)
+                except ValueError as error:
+                    show_issue(error)
+                    shared_before_single = DEFAULT
+                restore_fields(source.overrides)
+                replace_row(store.get_item(0), replace(source, overrides=None))
+
         def sync(*_):
-            nonlocal metadata_key, was_batch, shared_before_single
-            chosen = selected_sources()
+            nonlocal was_batch
+            chosen = queue.sources()
             number = len(chosen)
             count.set_text(str(number))
             # Recycled list rows may remain bound as the queue grows or shrinks.
@@ -443,40 +557,20 @@ class ConverterMixin:
             listing.set_visible(bool(number) and save_book is None)
             listing.set_min_content_height(62 if number == 1 else 88)
             listing.set_max_content_height(88 if number == 1 else 185)
-            expander.set_visible(number == 1)
+            book.panel.set_visible(number == 1)
             collection_box.set_visible(number > 1 and saved is None and save_book is None)
             split_box.set_visible(number == 1 and saved is None and save_book is None)
             if number != 1:
                 split.set_active(False)
             if number < 2:
                 combine.set_active(False)
-            key = source_key(chosen[0].path) if number == 1 else None
-            if key != metadata_key:
-                if shared_before_single is not None:
-                    restore_fields(shared_before_single)
-                    shared_before_single = None
-                for field in (title, author, language):
-                    field.set_text("")
-                set_cover("")
-                restore_publication({})
-                metadata_key = key
-            if number == 1 and chosen[0].overrides is not None:
-                # The single-book editor becomes authoritative again.
-                source = chosen[0]
-                try:
-                    shared_before_single = replace(profile_options(), first_page=first.get_value_as_int(),
-                                                   last_page=last.get_value_as_int() or None)
-                except ValueError as error:
-                    show_issue(error)
-                    shared_before_single = DEFAULT
-                restore_fields(source.overrides)
-                replace_row(store.get_item(0), replace(source, overrides=None))
+            sync_book(chosen)
             suffixes = {source_suffix(source.path) for source in chosen}
             fixed = bool(suffixes & FIXED_SUFFIXES)
-            if not number or number > 1:
-                expander.set_expanded(False)
+            if number != 1:
+                book.panel.set_expanded(False)
             elif not fixed:
-                expander.set_expanded(True)
+                book.panel.set_expanded(True)
             if fixed and not document_options.get_visible():
                 document_options.set_expanded(True)
             document_options.set_visible(fixed)
@@ -490,9 +584,8 @@ class ConverterMixin:
 
         def add_sources(sources):
             # Preserve single-book edits when a second book joins the queue.
-            if metadata_key is not None and any(s.path not in queue for s in sources):
-                if (shared_before_single is not None or cover_path or any(publication().values())
-                        or any(entry.get_text() for entry in (title, author, language))):
+            if book.key is not None and any(s.path not in queue for s in sources):
+                if shared_before_single is not None or any(book.read().values()):
                     row = store.get_item(0)
                     opts = read_options([row.source])
                     if opts is None:
@@ -742,98 +835,7 @@ class ConverterMixin:
         cover_fields.append(label(
             _("Automatic keeps existing covers. Choose a design to replace them. A selected image takes priority."),
             "dim-label", True))
-        expander, meta = section(_("Metadata (single book)"), "document-edit-symbolic")
-        title = Gtk.Entry()
-        author = Gtk.Entry()
-        language = Gtk.Entry(placeholder_text="ru / en / de / uk")
-        captions = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
-        for text, entry in ((_("Title"), title), (_("Author"), author), (_("Language"), language)):
-            entry.set_hexpand(True)
-            entry.set_width_chars(8)
-            line = row(text, entry, meta)
-            field = line.get_first_child()
-            field.set_hexpand(False)
-            field.set_width_chars(9)
-            captions.add_widget(field)
-
-        cover_path = ""
-
-        def set_cover(path):
-            nonlocal cover_path
-            cover_path = path
-            cover_name.set_text(Path(path).name if path else _("Automatic"))
-            cover_name.set_tooltip_text(path or None)
-            reset_cover.set_sensitive(bool(path))
-            cover_style.set_sensitive(not path)
-
-        def choose_cover(_button):
-            key = metadata_key
-
-            def selected(paths):
-                if key is not None and key == metadata_key:
-                    set_cover(paths[0])
-
-            images = Gtk.FileFilter()
-            images.set_name("PNG / JPEG")
-            for suffix in ("png", "jpg", "jpeg"):
-                images.add_suffix(suffix)
-            self._choose_local_files(
-                window, _("Choose cover…"), _("Open"), images, selected, multiple=False
-            )
-
-        cover_row = Gtk.Box(spacing=6)
-        cover_row.append(button(_("Choose cover…"), choose_cover))
-        cover_name = label("", "dim-label")
-        cover_name.set_hexpand(True)
-        cover_name.set_ellipsize(Pango.EllipsizeMode.MIDDLE)
-        cover_row.append(cover_name)
-        reset_cover = button(
-            _("Reset"), lambda _: set_cover(""), compact=True, icon="edit-undo-symbolic"
-        )
-        cover_row.append(reset_cover)
-        set_cover("")
-        meta.append(cover_row)
-
-        advanced = Gtk.Expander(label=_("Publication details"))
-        details = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, margin_top=8)
-        advanced.set_child(details)
-        meta.append(advanced)
-        details.append(label(_("Leave fields blank to keep available source metadata."), "dim-label", True))
-        extra = {}
-        for key, caption in (
-            ("series", _("Series")), ("volume", _("Volume number")),
-            ("publisher", _("Publisher")), ("year", _("Publication year")),
-            ("isbn", _("ISBN")), ("genre", _("Genre")),
-        ):
-            entry = Gtk.Entry(hexpand=True, max_length=512, width_chars=8)
-            accessible_label(entry, caption)
-            if key == "year":
-                entry.set_max_length(4)
-                entry.set_input_purpose(Gtk.InputPurpose.DIGITS)
-            elif key == "isbn":
-                entry.set_placeholder_text("ISBN-10 / ISBN-13")
-            extra[key] = entry
-            field = row(caption, entry, details).get_first_child()
-            field.set_hexpand(False)
-            field.set_width_chars(9)
-            captions.add_widget(field)
-        summary = Gtk.TextView(wrap_mode=Gtk.WrapMode.WORD_CHAR, left_margin=8,
-                               right_margin=8, top_margin=6, bottom_margin=6)
-        accessible_label(summary, _("Book description"))
-        details.append(label(_("Book description")))
-        details.append(Gtk.ScrolledWindow(child=summary, min_content_height=100,
-                                          hscrollbar_policy=Gtk.PolicyType.NEVER, has_frame=True))
-
-        def publication():
-            buffer = summary.get_buffer()
-            return dict({key: entry.get_text() for key, entry in extra.items()},
-                        description=buffer.get_text(*buffer.get_bounds(), False))
-
-        def restore_publication(values):
-            for key, entry in extra.items():
-                entry.set_text(values.get(key, ""))
-            summary.get_buffer().set_text(values.get("description", ""))
-            advanced.set_expanded(any(values.get(key) for key in EMPTY))
+        book = _BookFields(self, window, section, row, cover_style)
 
         collection_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, css_classes=["card", "epub-card"])
         row(_("Combine into one EPUB"), combine, collection_box)
@@ -861,7 +863,7 @@ class ConverterMixin:
 
         def sync_css(suffixes=None):
             if suffixes is None:
-                suffixes = {source_suffix(source.path) for source in selected_sources()}
+                suffixes = {source_suffix(source.path) for source in queue.sources()}
             css_panel.set_visible(bool(suffixes - FIXED_SUFFIXES) or
                                   (mode.get_selected() != 2 and bool(suffixes - {".cbz"})))
 
@@ -919,22 +921,12 @@ class ConverterMixin:
             )
 
         def read_options(chosen):
-            from dataclasses import replace
             fixed = any(source_suffix(source.path) in FIXED_SUFFIXES for source in chosen)
             try:
                 opts = profile_options(use_ocr=fixed and mode.get_selected() != 2)
-                return replace(
-                    opts,
-                    document_mode=opts.document_mode if fixed else "auto",
-                    target_mib=opts.target_mib if fixed and opts.document_mode != "text" else 0,
-                    ocr_language=opts.ocr_language if fixed and opts.document_mode != "images" else "",
-                    first_page=first.get_value_as_int() if fixed else 1,
-                    last_page=(last.get_value_as_int() or None) if fixed else None,
-                    title=title.get_text().strip() if len(chosen) == 1 else "",
-                    author=author.get_text().strip() if len(chosen) == 1 else "",
-                    language=language.get_text().strip() if len(chosen) == 1 else "",
-                    cover_path=cover_path if len(chosen) == 1 else "",
-                    **(publication() if len(chosen) == 1 else {}),
+                return queue_options(
+                    opts, fixed=fixed, first=first.get_value_as_int(), last=last.get_value_as_int(),
+                    metadata=book.read() if len(chosen) == 1 else {},
                 )
             except ValueError as error:
                 show_issue(error)
@@ -952,7 +944,7 @@ class ConverterMixin:
             row = item.get_item()
             if row is None or row.key not in queue:
                 return
-            opts = row.source.overrides or read_options(selected_sources())
+            opts = row.source.overrides or read_options(queue.sources())
             if opts is None:
                 return
             source = replace(row.source, overrides=None)
@@ -966,13 +958,12 @@ class ConverterMixin:
             self._open_conversion_queue(None, SavedQueue([source], opts), shell, save_book=apply)
 
         def edit_contents(item):
-            from dataclasses import replace
             from .converter_toc_ui import show_contents_editor
 
             row = item.get_item()
             if row is None or row.key not in queue:
                 return
-            chosen = selected_sources()
+            chosen = queue.sources()
             opts = read_options(chosen)
             if opts is None:
                 return
@@ -987,7 +978,7 @@ class ConverterMixin:
             from .converter_preview_ui import show_preview
 
             row = item.get_item()
-            chosen = selected_sources()
+            chosen = queue.sources()
             if row is None or row.key not in queue:
                 return
             opts = read_options(chosen)
@@ -996,38 +987,40 @@ class ConverterMixin:
                 show_preview(self, window, row.source, local)
 
         def launch():
-            chosen = selected_sources()
+            chosen = queue.sources()
             opts = read_options(chosen) if chosen else None
-            if opts is not None:
-                if save_book:
-                    save_book(opts)
-                    window.close()
-                    return
-                if export_choice.get_active() and folder is None:
-                    def selected(path):
-                        set_folder(path)
-                        launch()
-                    self._choose_export_folder(window, _("Export"), selected)
-                    return
-                if split.get_active() and split_box.get_visible():
-                    self.start_epub_conversion(chosen, opts, volumes=volume_count.get_value_as_int(),
-                                               folder=folder if export_choice.get_active() else None)
-                    return
-                if combine.get_active() and collection_box.get_visible():
-                    opts = replace(opts, title=collection_title.get_text().strip() or _("Collection"))
-                    self.start_epub_conversion(chosen, opts, collection=True,
-                                               folder=folder if export_choice.get_active() else None)
-                    return
-                if export_choice.get_active():
-                    self.start_epub_conversion(chosen, opts, folder=folder)
-                    return
-                if saved and saved.completed:
-                    from .converter_batch import ConversionBatch
-                    books = {r["id"]: r for r in self.library.books if r["format"] == "EPUB"}
-                    imported = [books[key] for key in saved.completed if key in books]
-                    self.start_epub_conversion(chosen, opts, previous=ConversionBatch(imported, []))
-                else:
-                    self.start_epub_conversion(chosen, opts)
+            if opts is None:
+                return
+            if save_book:
+                save_book(opts)
+                window.close()
+                return
+
+            exporting = export_choice.get_active()
+            if exporting and folder is None:
+                def selected(path):
+                    set_folder(path)
+                    launch()
+
+                self._choose_export_folder(window, _("Export"), selected)
+                return
+
+            previous = volumes = None
+            collection = combine.get_active() and collection_box.get_visible()
+            if split.get_active() and split_box.get_visible():
+                volumes = volume_count.get_value_as_int()
+            elif collection:
+                opts = replace(opts, title=collection_title.get_text().strip() or _("Collection"))
+            elif not exporting and saved and saved.completed:
+                from .converter_batch import ConversionBatch
+
+                books = {r["id"]: r for r in self.library.books if r["format"] == "EPUB"}
+                previous = ConversionBatch([books[key] for key in saved.completed if key in books], [])
+
+            self.start_epub_conversion(
+                chosen, opts, folder=folder if exporting else None,
+                volumes=volumes, collection=collection, previous=previous,
+            )
 
         def apply_profile(opts):
             css.restore(opts.css_template)
@@ -1049,16 +1042,16 @@ class ConverterMixin:
             apply_profile(opts)
             first.set_value(opts.first_page)
             last.set_value(opts.last_page or 0)
-            title.set_text(opts.title)
-            author.set_text(opts.author)
-            language.set_text(opts.language)
-            set_cover(opts.cover_path)
-            restore_publication(vars(opts))
+            book.restore(opts)
+
+        listing = _queue_listing(queue, store, combine, edit_book=edit_book,
+                                 edit_contents=edit_contents, preview=preview, remove_source=remove_source)
+        workspace.prepend(listing)
 
         # Put book-specific details above visual refinements. Keep the same
         # widgets on resize so edits, focus and selections survive reflow.
-        content.reorder_child_after(expander.get_parent(), document_options.get_parent())
-        content.reorder_child_after(collection_box, expander.get_parent())
+        content.reorder_child_after(book.panel.get_parent(), document_options.get_parent())
+        content.reorder_child_after(collection_box, book.panel.get_parent())
         content.reorder_child_after(split_box, collection_box)
         if not save_book:
             content.prepend(profile_picker(self, window, profiles, profile_options,
