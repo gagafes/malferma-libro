@@ -98,7 +98,7 @@ class ToolbarLogicTests(unittest.TestCase):
             w.restore_position.assert_called_with(73)
 
     def test_save_errors_do_not_interrupt_close(self):
-        w = MagicMock(_save_source=None, _last_page="reader", record={"id": "removed"},
+        w = MagicMock(_closing=False, _save_source=None, _progress_future=None, _last_page="reader", record={"id": "removed"},
                       _document_ready=False)
         w.library.save.side_effect = ValueError("unsupported schema")
         self.Window.safe_save(w)
@@ -108,3 +108,88 @@ class ToolbarLogicTests(unittest.TestCase):
             w.library.update_reading_progress.side_effect = error
             self.assertFalse(self.Window.save_progress(w))
             w.show_error.assert_called_once()
+
+    def progress_window(self):
+        w = MagicMock(_closing=False, _save_source=None, _progress_future=None, _last_page="reader",
+                      record={"id": "a"}, _document_ready=False, chapter_index=3)
+        w.is_paged.return_value = False
+        w.current_offset.return_value = 10
+        w._reading_progress_index.percent.return_value = 12
+        w._finish_progress_save.side_effect = lambda future: self.Window._finish_progress_save(w, future)
+        w.save_progress.side_effect = lambda **kw: self.Window.save_progress(w, **kw)
+        return w
+
+    def test_slow_save_does_not_block_or_queue_stale_positions(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event, get_ident
+
+        w = self.progress_window()
+        entered, release = Event(), Event()
+        saved = []
+        ui_thread = get_ident()
+
+        def write(book, chapter, offset, percent, **options):
+            if not saved:
+                entered.set()
+                if not release.wait(5):
+                    raise AssertionError("UI was blocked while saving")
+            saved.append((book, offset, get_ident()))
+
+        w.library.update_reading_progress.side_effect = write
+        with ThreadPoolExecutor(1) as w.executor:
+            try:
+                self.Window._auto_save_progress(w)
+                self.assertTrue(entered.wait(2))
+                pending = w._progress_future
+                w.current_offset.return_value = 20
+                self.Window._auto_save_progress(w)
+                w.queue_progress_save.assert_called_once()
+                self.assertIs(w._progress_future, pending)
+            finally:
+                release.set()
+            w.current_offset.return_value = 30
+            w.save_progress()
+            self.assertIsNone(w._progress_future)
+            self.assertEqual([(key, pos) for key, pos, _ in saved], [("a", 10), ("a", 30)])
+            self.assertNotEqual(saved[0][2], ui_thread)
+            self.Window._finish_progress_save(w, pending)
+            w.show_error.assert_not_called()
+
+    def test_pending_autosave_is_superseded_on_close(self):
+        from concurrent.futures import Future
+
+        w = self.progress_window()
+        queued = w.executor.submit.return_value = Future()
+        self.Window._auto_save_progress(w)
+        w.current_offset.return_value = 40
+        w.save_progress()
+        self.assertTrue(queued.cancelled())
+        w.library.update_reading_progress.assert_called_once_with("a", 3, 40, 12, scan_half=None, continuous=None)
+        self.Window._finish_progress_save(w, queued)
+        w.show_error.assert_not_called()
+
+    def test_background_save_error_reported_once_and_retry_possible(self):
+        from concurrent.futures import Future
+
+        w = self.progress_window()
+        failed = w.executor.submit.return_value = Future()
+        self.Window._auto_save_progress(w)
+        failed.set_exception(OSError("disk full"))
+        self.Window._finish_progress_save(w, failed)
+        self.Window._finish_progress_save(w, failed)
+        w.show_error.assert_called_once()
+        w.save_progress()
+        w.library.update_reading_progress.assert_called_once()
+
+    def test_continuous_scroll_keeps_a_periodic_checkpoint(self):
+        from unittest.mock import patch
+
+        w = self.progress_window()
+        with patch("malferma_libro.app.GLib") as glib:
+            glib.timeout_add.return_value = 5
+            glib.get_monotonic_time.side_effect = [0, 100_000, 9_200_000, 9_400_000, 9_800_000]
+            for _ in range(5):
+                self.Window.queue_progress_save(w)
+            self.assertEqual(glib.timeout_add.call_count, 3)
+            self.assertEqual(glib.source_remove.call_count, 2)
+            self.assertEqual(w._save_source, 5)

@@ -399,6 +399,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self._speech_completion_intent = 0
         self._restore_mark = None
         self._save_source = None
+        self._progress_future = None
+        self._save_deadline = 0
         self._closing = False
         self._tray = None
         self._exiting_tray = False
@@ -3957,28 +3959,74 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.queue_progress_save()
 
     def queue_progress_save(self):
+        if self._closing:
+            return
+        # Debounce bursts, but keep a checkpoint during continuous scrolling.
+        now = GLib.get_monotonic_time()
         if self._save_source:
+            if now + 700_000 >= self._save_deadline:
+                return
             GLib.source_remove(self._save_source)
-        self._save_source = GLib.timeout_add(700, self.save_progress)
+        else:
+            self._save_deadline = now + 10_000_000
+        self._save_source = GLib.timeout_add(700, self._auto_save_progress)
 
-    def save_progress(self):
+    def _auto_save_progress(self):
+        self._save_source = None
+        if self._closing:
+            return GLib.SOURCE_REMOVE
+        return self.save_progress(background=True)
+
+    def _finish_progress_save(self, future):
+        # A forced save may already have consumed this completion before idle.
+        if self._progress_future is future:
+            self._progress_future = None
+            try:
+                future.result()
+            except (OSError, ValueError, KeyError) as error:
+                self.show_error(_("Could not save the reading position"), error)
+        return GLib.SOURCE_REMOVE
+
+    def save_progress(self, *, background=False):
         if self._save_source:
             GLib.source_remove(self._save_source)
             self._save_source = None
-        # page_changed saves on leaving the reader. A hidden text view may
-        # subsequently lose its allocation and report a spurious offset of 0.
-        if self.record and self.book and (self._last_page == "reader" or self._speech_offset is not None):
-            if self._legacy_continuous_record is self.record and self._restoring:
+        # Hidden text views may lose their allocation and report a false zero.
+        has_position = (self.record and self.book
+                        and (self._last_page == "reader" or self._speech_offset is not None)
+                        and not (self._legacy_continuous_record is self.record and self._restoring))
+        pending = self._progress_future
+        if pending is not None:
+            if background and not pending.done():
+                # Keep at most one write in flight. Sample the latest position on retry.
+                self.queue_progress_save()
                 return GLib.SOURCE_REMOVE
+            if not background and has_position and pending.cancel():
+                self._progress_future = None
+            else:
+                # A book switch or close must not be overtaken by an older write.
+                self._finish_progress_save(pending)
+        if has_position:
             try:
                 offset = self.current_offset()
                 chapter = self._layout_page_anchor if self.is_paged() else self.chapter_index
-                self.library.update_reading_progress(self.record["id"], chapter, offset,
-                                                     self._reading_progress_index.percent(chapter, offset),
-                                                     scan_half=self._scan_half if self.is_paged() else None,
-                                                     continuous=True if (self._document_ready and self._strip is not None
-                                                         and "document_continuous" not in self.record
-                                                         and self._legacy_continuous_record is not self.record) else None)
+                # Snapshot all GTK state here. Only the locked library operation
+                # runs on the worker, using immutable arguments.
+                args = (self.record["id"], chapter, offset,
+                        self._reading_progress_index.percent(chapter, offset))
+                options = dict(
+                    scan_half=self._scan_half if self.is_paged() else None,
+                    continuous=True if (self._document_ready and self._strip is not None
+                                        and "document_continuous" not in self.record
+                                        and self._legacy_continuous_record is not self.record) else None,
+                )
+                write = self.library.update_reading_progress
+                if background:
+                    self._progress_future = self.executor.submit(write, *args, **options)
+                    self._progress_future.add_done_callback(
+                        lambda future: GLib.idle_add(self._finish_progress_save, future))
+                else:
+                    write(*args, **options)
             except (OSError, ValueError, KeyError) as error:
                 self.show_error(_("Could not save the reading position"), error)
         return GLib.SOURCE_REMOVE
