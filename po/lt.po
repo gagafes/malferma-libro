@@ -48,6 +48,10 @@ msgstr ""
 msgid "A page image cannot replace the book file"
 msgstr "Negalima pakeisti knygos failo puslapio vaizdu"
 
+#: src/malferma_libro/converter_profiles.py:92 src/malferma_libro/converter_profiles.py:94
+msgid "A profile with this name already exists."
+msgstr ""
+
 #: src/malferma_libro/app.py:591
 msgid "About"
 msgstr "Apie programą"
@@ -240,6 +244,10 @@ msgstr "Automatinis slinkimas"
 msgid "Automatic"
 msgstr "Automatiškai"
 
+#: src/malferma_libro/converter_ui.py:574
+msgid "Automatic keeps existing covers. Choose a design to replace them. A selected image takes priority."
+msgstr ""
+
 #: src/malferma_libro/reader_preferences.py:83
 msgid "Automatic mode adjusts the page count to the reading area."
 msgstr "Automatinė veiksena pritaiko puslapių skaičių prie skaitymo srities."
@@ -263,6 +271,10 @@ msgstr "Vidutinis greitis, žodžiai/min."
 #: src/malferma_libro/app.py:1157 src/malferma_libro/app.py:3755
 msgid "Back"
 msgstr "Atgal"
+
+#: src/malferma_libro/converter_ui.py:1066
+msgid "Back to settings"
+msgstr ""
 
 #: src/malferma_libro/app.py:582 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Back up library"
@@ -295,6 +307,10 @@ msgstr "Knyga"
 #: src/malferma_libro/library_ui.py:487 src/malferma_libro/library_ui.py:489
 msgid "Book actions"
 msgstr "Knygos veiksmai"
+
+#: src/malferma_libro/converter_ui.py:642 src/malferma_libro/converter_ui.py:643
+msgid "Book description"
+msgstr ""
 
 #: src/malferma_libro/app.py:1771 src/malferma_libro/print_ui.py:254
 msgid "Book font"
@@ -355,6 +371,10 @@ msgstr "Pridėta knygų: {count}"
 #: src/malferma_libro/stats_ui.py:109
 msgid "Books finished"
 msgstr "Perskaitytos knygos"
+
+#: src/malferma_libro/converter_ui.py:69
+msgid "Books remaining: {count}. Review the queue before continuing."
+msgstr ""
 
 #: src/malferma_libro/library_backup_ui.py:104
 msgid "Books restored: {count}"
@@ -456,6 +476,10 @@ msgstr "Patikrinkite prieigą prie failo ar aplanko ir bandykite dar kartą."
 msgid "Check name and conditions"
 msgstr "Patikrinkite pavadinimą ir sąlygas"
 
+#: src/malferma_libro/converter_preview_ui.py:34
+msgid "Check whole book"
+msgstr "Tikrinti visą knygą"
+
 #: src/malferma_libro/task_ui.py:298 src/malferma_libro/task_ui.py:298
 msgid "Choose a book…"
 msgstr "Pasirinkti knygą…"
@@ -524,6 +548,10 @@ msgstr "Užverti meniu, atšaukti gestą arba išjungti viso ekrano veikseną"
 msgid "Close main window"
 msgstr "Užverti pagrindinį langą"
 
+#: src/malferma_libro/converter_ui.py:1055
+msgid "Closing this window during conversion minimizes it. Use Stop to cancel."
+msgstr ""
+
 #: src/malferma_libro/shelf_ui.py:206
 msgid "Collection"
 msgstr "Kolekcija"
@@ -570,6 +598,10 @@ msgstr "Nepertraukiamas slinkimas"
 
 #: src/malferma_libro/converter_ui.py:43 src/malferma_libro/converter_ui.py:525
 msgid "Conversion is already running."
+msgstr ""
+
+#: src/malferma_libro/converter_profiles_ui.py:19 src/malferma_libro/converter_profiles_ui.py:25 src/malferma_libro/converter_profiles_ui.py:51
+msgid "Conversion profile"
 msgstr ""
 
 #: src/malferma_libro/converter_ui.py:547
@@ -648,6 +680,10 @@ msgstr "Nepavyko išskleisti failo iš knygos archyvo: {name}"
 msgid "Could not find an available filename."
 msgstr "Nepavyko parinkti laisvo failo vardo."
 
+#: src/malferma_libro/converter_cover.py:205
+msgid "Could not generate the book cover."
+msgstr ""
+
 #: src/malferma_libro/app.py:3324 src/malferma_libro/document_links_ui.py:308
 msgid "Could not load page {page}"
 msgstr "Nepavyko įkelti puslapio {page}"
@@ -720,6 +756,10 @@ msgstr "Nepavyko perskaityti PDF: failas sugadintas arba jo struktūra nepalaiko
 msgid "Could not read the book: {exc}"
 msgstr "Nepavyko perskaityti knygos: {exc}"
 
+#: src/malferma_libro/converter_resume.py:141 src/malferma_libro/converter_resume.py:148
+msgid "Could not read the conversion queue."
+msgstr ""
+
 #: src/malferma_libro/speech.py:453
 msgid "Could not read the text aloud: {error}"
 msgstr "Nepavyko perskaityti teksto balsu: {error}"
@@ -768,6 +808,10 @@ msgstr "Nepavyko išsaugoti žymelės"
 msgid "Could not save the catalog list"
 msgstr "Nepavyko išsaugoti katalogų sąrašo"
 
+#: src/malferma_libro/converter_resume.py:74
+msgid "Could not save the conversion queue."
+msgstr ""
+
 #: src/malferma_libro/illustration_ui.py:534 src/malferma_libro/region_ui.py:446
 msgid "Could not save the illustration."
 msgstr "Nepavyko išsaugoti iliustracijos."
@@ -799,6 +843,10 @@ msgstr "Nepavyko sintezuoti kalbos naudojant Piper."
 #: src/malferma_libro/app.py:1812
 msgid "Counterclockwise"
 msgstr "Prieš laikrodžio rodyklę"
+
+#: src/malferma_libro/converter_ui.py:567
+msgid "Cover design"
+msgstr ""
 
 #: src/malferma_libro/catalog_tools.py:159
 msgid "Cover grid"
@@ -844,17 +892,9 @@ msgstr "Dienos tikslas"
 msgid "Damaged ZIP book archive"
 msgstr "Sugadintas knygos ZIP archyvas"
 
-#: src/malferma_libro/app.py:1694
-msgid "Dark"
-msgstr "Tamsi"
-
 #: src/malferma_libro/app.py:1753
 msgid "Day"
 msgstr "Dieninė"
-
-#: src/malferma_libro/reader_preferences.py:116 src/malferma_libro/shortcuts.py:48
-msgid "Day / night mode"
-msgstr "Dieninė / naktinė veiksena"
 
 #: src/malferma_libro/app.py:1419 src/malferma_libro/app.py:1427 src/malferma_libro/app.py:722
 msgid "Decrease text size"
@@ -876,9 +916,17 @@ msgstr "Numatytasis teksto dydis"
 msgid "Delete book"
 msgstr "Ištrinti knygą"
 
+#: src/malferma_libro/converter_profiles_ui.py:128 src/malferma_libro/converter_profiles_ui.py:98 src/malferma_libro/converter_profiles_ui.py:110
+msgid "Delete profile"
+msgstr ""
+
 #: src/malferma_libro/library_ui.py:534
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "Ištrinti knygos „{title}“ bibliotekos kopiją, žymeles ir skaitymo vietą?"
+
+#: src/malferma_libro/converter_profiles_ui.py:100
+msgid "Delete the profile “{name}”?"
+msgstr ""
 
 #: src/malferma_libro/app.py:1842
 msgid "Detect from chapter text"
@@ -968,12 +1016,28 @@ msgstr "Pasikartojantis identifikatorius EPUB failų sąraše"
 msgid "Duplicate filenames in the book archive"
 msgstr "Pasikartojantys failų vardai knygos archyve"
 
+#: src/malferma_libro/converter_epub3.py:40
+msgid "EPUB 3 validation failed in {file} ({field})."
+msgstr ""
+
 #: src/malferma_libro/converter_ui.py:496
 msgid "EPUB conversion"
 msgstr ""
 
+#: src/malferma_libro/shelf_ui.py:190
+msgid "EPUB converter"
+msgstr "EPUB keitiklis"
+
 #: src/malferma_libro/converter_ui.py:623
 msgid "EPUB copy saved."
+msgstr ""
+
+#: src/malferma_libro/converter_preview_ui.py:14 src/malferma_libro/converter_preview_ui.py:179 src/malferma_libro/converter_ui.py:122
+msgid "EPUB preview"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py:47
+msgid "EPUB sections checked for text loss: {count}"
 msgstr ""
 
 #: src/malferma_libro/library_ui.py:111
@@ -984,6 +1048,10 @@ msgstr "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown
 msgid "Economy mode"
 msgstr "Taupymo veiksena"
 
+#: src/malferma_libro/converter_toc_ui.py:14 src/malferma_libro/converter_ui.py:228
+msgid "Edit contents"
+msgstr ""
+
 #: src/malferma_libro/quote_ui.py:396
 msgid "Edit note and color"
 msgstr "Keisti pastabą ir spalvą"
@@ -991,14 +1059,6 @@ msgstr "Keisti pastabą ir spalvą"
 #: src/malferma_libro/converter_office.py:244 src/malferma_libro/converter_office.py:375 src/malferma_libro/converter_office.py:492
 msgid "Embedded Office document objects are not supported."
 msgstr ""
-
-#: src/malferma_libro/app.py:670
-msgid "Enable day mode"
-msgstr "Įjungti dieninę veikseną"
-
-#: src/malferma_libro/app.py:670
-msgid "Enable night mode"
-msgstr "Įjungti naktinę veikseną"
 
 #: src/malferma_libro/books.py:891
 msgid "Encrypted book archives are not supported"
@@ -1015,6 +1075,26 @@ msgstr "Skyriaus arba puslapio pabaiga"
 #: src/malferma_libro/storage.py:1164
 msgid "Enter a catalog name."
 msgstr "Nurodykite katalogo pavadinimą."
+
+#: src/malferma_libro/converter_metadata.py:50
+msgid "Enter a four-digit publication year."
+msgstr ""
+
+#: src/malferma_libro/converter_metadata.py:56
+msgid "Enter a numeric volume number."
+msgstr ""
+
+#: src/malferma_libro/converter_profiles.py:34
+msgid "Enter a profile name of up to 80 characters."
+msgstr ""
+
+#: src/malferma_libro/converter_metadata.py:74
+msgid "Enter a series name for this volume."
+msgstr ""
+
+#: src/malferma_libro/converter_metadata.py:62
+msgid "Enter a valid ISBN-10 or ISBN-13."
+msgstr ""
 
 #: src/malferma_libro/storage.py:318
 msgid "Enter the full OPDS catalog address: https://example.org/opds."
@@ -1112,6 +1192,10 @@ msgstr "Išnaša"
 msgid "Footnotes"
 msgstr "Išnašos"
 
+#: src/malferma_libro/converter_text_check.py:101
+msgid "Footnotes with possible text loss: {count}."
+msgstr ""
+
 #: src/malferma_libro/narration_ui.py:66
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "Savo balsui pasirinkite .onnx failą, šalia kurio tame pačiame aplanke yra atitinkamas .onnx.json failas. Naudojimo sąlygas nustato modelio autorius."
@@ -1132,6 +1216,10 @@ msgstr "Rasta puslapio tekste: {query}"
 msgid "Found: {query}"
 msgstr "Rasta: {query}"
 
+#: src/malferma_libro/converter_preview_ui.py:208
+msgid "Full preview · Temporary EPUB"
+msgstr "Visa peržiūra · Laikinas EPUB"
+
 #: src/malferma_libro/reader_preferences.py:117
 msgid "Fullscreen button"
 msgstr "Viso ekrano mygtukas"
@@ -1143,6 +1231,14 @@ msgstr "Viso ekrano veiksena"
 #: src/malferma_libro/__main__.py:115
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "Programai paleisti reikia GTK 4, libadwaita ir PyGObject. Debian 13 sistemoje vykdykite:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nPaleiskite programą per /usr/bin/python3.\nIšsamiau: {error}"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Garnet"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:626
+msgid "Genre"
+msgstr ""
 
 #: src/malferma_libro/pagination.py:344
 msgid "Go to page"
@@ -1175,6 +1271,10 @@ msgstr "Laikykite nuspaustą dešinįjį pelės mygtuką ir judinkite pelę į k
 #: src/malferma_libro/reader_preferences.py:98
 msgid "Hyphenate long words"
 msgstr "Kelti ilgus žodžius skiemenimis"
+
+#: src/malferma_libro/converter_ui.py:626
+msgid "ISBN"
+msgstr ""
 
 #: src/malferma_libro/search_ui.py:31
 msgid "Ignore diacritics"
@@ -1244,6 +1344,10 @@ msgstr "Sąsaja"
 msgid "Interface language"
 msgstr "Sąsajos kalba"
 
+#: src/malferma_libro/converter_ui.py:75
+msgid "Interrupted conversion"
+msgstr ""
+
 #: src/malferma_libro/cbz.py:336 src/malferma_libro/cbz.py:437
 msgid "Invalid CBZ page parameters."
 msgstr "Netinkami CBZ puslapio parametrai."
@@ -1259,6 +1363,14 @@ msgstr "Neleistinas DjVu puslapio dydis"
 #: src/malferma_libro/djvu.py:440
 msgid "Invalid DjVu zoom"
 msgstr "Neleistinas DjVu mastelis"
+
+#: src/malferma_libro/converter_epub3.py:268
+msgid "Invalid EPUB link."
+msgstr ""
+
+#: src/malferma_libro/converter_epub3.py:116
+msgid "Invalid EPUB modification date."
+msgstr ""
 
 #: src/malferma_libro/epub_converter.py:120
 msgid "Invalid OCR language."
@@ -1396,9 +1508,17 @@ msgstr "Gulsčiai"
 msgid "Language"
 msgstr "Kalba"
 
+#: src/malferma_libro/converter_ui.py:621
+msgid "Leave fields blank to keep available source metadata."
+msgstr ""
+
 #: src/malferma_libro/scan_ui.py:171
 msgid "Left"
 msgstr "Kairė"
+
+#: src/malferma_libro/converter_toc_ui.py:75 src/malferma_libro/converter_toc_ui.py:76
+msgid "Level"
+msgstr ""
 
 #: src/malferma_libro/app.py:579 src/malferma_libro/shelf_ui.py:162
 msgid "Library"
@@ -1420,13 +1540,17 @@ msgstr "Biblioteka atkurta."
 msgid "Library sort order"
 msgstr "Bibliotekos rikiavimas"
 
-#: src/malferma_libro/app.py:1694
-msgid "Light"
-msgstr "Šviesi"
-
 #: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1797 src/malferma_libro/print_ui.py:261
 msgid "Line spacing"
 msgstr "Tarpai tarp eilučių"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Linen"
+msgstr ""
+
+#: src/malferma_libro/converter_toc_ui.py:86 src/malferma_libro/converter_toc_ui.py:79
+msgid "Link to paragraph or section"
+msgstr ""
 
 #: src/malferma_libro/catalog_tools.py:159
 msgid "List view"
@@ -1498,6 +1622,10 @@ msgstr "Didžiausias teksto plotis"
 
 #: src/malferma_libro/converter_ui.py:298
 msgid "Metadata (single book)"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Midnight"
 msgstr ""
 
 #: src/malferma_libro/shelf_ui.py:210
@@ -1676,6 +1804,10 @@ msgstr "Pastaba {number}"
 msgid "Notes"
 msgstr "Pastabos"
 
+#: src/malferma_libro/epub_converter.py:1325
+msgid "OCR could not improve the text. Original text kept. Check pages {pages}."
+msgstr ""
+
 #: src/malferma_libro/epub_converter.py:1136
 msgid "OCR found no reliable text. Choose automatic or image mode."
 msgstr ""
@@ -1763,6 +1895,10 @@ msgstr "Atverti…"
 #: src/malferma_libro/scan_ui.py:161
 msgid "Original"
 msgstr "Originalas"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Original only"
+msgstr ""
 
 #: src/malferma_libro/converter_ui.py:266
 msgid "Other languages…"
@@ -1912,6 +2048,10 @@ msgstr "Puslapiai"
 msgid "Pages side by side"
 msgstr "Puslapiai greta"
 
+#: src/malferma_libro/converter_preview_ui.py:59 src/malferma_libro/converter_preview_ui.py:203
+msgid "Pages to review"
+msgstr "Tikrintini puslapiai"
+
 #: src/malferma_libro/pagination.py:599
 msgid "Pages {first}–{last} of {pages}"
 msgstr "Puslapiai {first}–{last} iš {pages}"
@@ -1947,6 +2087,14 @@ msgstr "Piper modelis (*.onnx)"
 #: src/malferma_libro/app.py:2497
 msgid "Piper voices"
 msgstr "Piper balsai"
+
+#: src/malferma_libro/converter_text_check.py:95
+msgid "Possible text loss in EPUB sections: {sections}."
+msgstr ""
+
+#: src/malferma_libro/converter_toc_ui.py:18
+msgid "Preparing contents…"
+msgstr ""
 
 #: src/malferma_libro/converter_ui.py:249
 msgid "Preserve PDF illustrations"
@@ -1991,6 +2139,22 @@ msgstr "Spaudinio peržiūra"
 #: src/malferma_libro/print_ui.py:103 src/malferma_libro/print_ui.py:57 src/malferma_libro/printing.py:269 src/malferma_libro/printing.py:91
 msgid "Printing is not allowed for this document."
 msgstr "Šio dokumento spausdinti neleidžiama."
+
+#: src/malferma_libro/converter_profiles_ui.py:75 src/malferma_libro/converter_profiles_ui.py:76
+msgid "Profile name"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:617
+msgid "Publication details"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:625
+msgid "Publication year"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:625
+msgid "Publisher"
+msgstr ""
 
 #: src/malferma_libro/app.py:4588
 msgid "Quit application"
@@ -2096,6 +2260,10 @@ msgstr "Pašalinti katalogą"
 msgid "Remove catalogue…"
 msgstr "Pašalinti katalogą…"
 
+#: src/malferma_libro/converter_toc_ui.py:165
+msgid "Remove contents entry"
+msgstr ""
+
 #: src/malferma_libro/converter_ui.py:106
 msgid "Remove from queue"
 msgstr ""
@@ -2119,6 +2287,10 @@ msgstr ""
 #: src/malferma_libro/shelf_ui.py:292
 msgid "Remove shelf"
 msgstr "Pašalinti lentyną"
+
+#: src/malferma_libro/converter_profiles_ui.py:127 src/malferma_libro/converter_profiles_ui.py:72
+msgid "Rename profile"
+msgstr ""
 
 #: src/malferma_libro/scan_ui.py:332
 msgid "Reset"
@@ -2144,6 +2316,10 @@ msgstr "Atkurti knygas, žymeles, lentynas ir skaitymo statistiką iš šios kop
 msgid "Restore default colors"
 msgstr "Atkurti numatytąsias spalvas"
 
+#: src/malferma_libro/converter_profiles_ui.py:130
+msgid "Restore defaults"
+msgstr ""
+
 #: src/malferma_libro/library_backup.py:202 src/malferma_libro/library_backup_ui.py:28
 msgid "Restore is only available in an empty library."
 msgstr "Atkurti galima tik į tuščią biblioteką."
@@ -2151,6 +2327,10 @@ msgstr "Atkurti galima tik į tuščią biblioteką."
 #: src/malferma_libro/app.py:583 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Restore library from backup"
 msgstr "Atkurti biblioteką iš atsarginės kopijos"
+
+#: src/malferma_libro/converter_profiles_ui.py:39
+msgid "Restored queue"
+msgstr ""
 
 #: src/malferma_libro/search_ui.py:366
 msgid "Result {number} of {count}"
@@ -2203,6 +2383,10 @@ msgstr ""
 #: src/malferma_libro/app.py:576 src/malferma_libro/pdf_export.py:92 src/malferma_libro/print_ui.py:155
 msgid "Save as PDF…"
 msgstr "Įrašyti kaip PDF…"
+
+#: src/malferma_libro/converter_profiles_ui.py:121 src/malferma_libro/converter_profiles_ui.py:72
+msgid "Save as new profile"
+msgstr ""
 
 #: src/malferma_libro/illustration_ui.py:455 src/malferma_libro/illustration_ui.py:520 src/malferma_libro/region_ui.py:433 src/malferma_libro/region_ui.py:454
 msgid "Save illustration…"
@@ -2328,6 +2512,10 @@ msgstr "Pasirinkimas persidengia su citata"
 msgid "Sepia"
 msgstr "Sepija"
 
+#: src/malferma_libro/converter_ui.py:624
+msgid "Series"
+msgstr ""
+
 #: src/malferma_libro/app.py:1682 src/malferma_libro/app.py:586 src/malferma_libro/print_ui.py:239 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "Nuostatos"
@@ -2388,6 +2576,10 @@ msgstr "Sklandi"
 msgid "Some books could not be opened"
 msgstr "Kai kurių knygų nepavyko atverti"
 
+#: src/malferma_libro/converter_preview_ui.py:164
+msgid "Some content is omitted from this preview."
+msgstr ""
+
 #: src/malferma_libro/app.py:1847
 msgid "Speed, %"
 msgstr "Greitis, %"
@@ -2440,6 +2632,10 @@ msgstr "Stabdyti skaitymą balsu"
 msgid "Stops narration and auto-scroll."
 msgstr "Sustabdo skaitymą balsu ir automatinį slinkimą."
 
+#: src/malferma_libro/converter_ui.py:572
+msgid "Style"
+msgstr ""
+
 #: src/malferma_libro/books.py:1631
 msgid "Supported formats: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, and CBZ"
 msgstr "Palaikomi EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown ir CBZ"
@@ -2479,6 +2675,10 @@ msgstr "Teksto dydis"
 #: src/malferma_libro/speech.py:235
 msgid "Text to read aloud must be a string."
 msgstr "Balsu skaitomas tekstas turi būti simbolių eilutė."
+
+#: src/malferma_libro/epub_converter.py:1613 src/malferma_libro/epub_converter.py:1571 src/malferma_libro/epub_converter.py:2104 src/malferma_libro/epub_converter.py:2083
+msgid "Text was lost during paragraph reconstruction."
+msgstr ""
 
 #: src/malferma_libro/cbz.py:408
 msgid "The CBZ archive contains no supported images."
@@ -2608,6 +2808,10 @@ msgstr "PDF apdorojimo programa sukūrė netinkamą vaizdą"
 msgid "The Piper voice files failed verification."
 msgstr "Piper balso failai nepraėjo patikros."
 
+#: src/malferma_libro/converter_rtf.py:124
+msgid "The RTF document is damaged or unsupported."
+msgstr ""
+
 #: src/malferma_libro/books.py:1652
 msgid "The TXT file contains binary data"
 msgstr "TXT yra dvejetainių duomenų"
@@ -2635,6 +2839,14 @@ msgstr "Knygoje trūksta failo: {name}"
 #: src/malferma_libro/app.py:1068 src/malferma_libro/app.py:4461
 msgid "The book is ready to read in your library."
 msgstr "Knyga paruošta skaityti bibliotekoje."
+
+#: src/malferma_libro/converter_toc.py:103
+msgid "The book layout changed. Reopen the contents editor."
+msgstr ""
+
+#: src/malferma_libro/converter_toc_ui.py:33
+msgid "The book layout changed. Review the new contents."
+msgstr ""
 
 #: src/malferma_libro/storage.py:514 src/malferma_libro/storage.py:534
 msgid "The book list and settings were restored from the latest backup."
@@ -2747,6 +2959,10 @@ msgstr "Atsakymo dydis viršija leistiną ribą."
 #: src/malferma_libro/opds.py:981
 msgid "The response format does not match the book format."
 msgstr "Atsakymo formatas neatitinka knygos formato."
+
+#: src/malferma_libro/converter_preview_ui.py:100
+msgid "The sample may differ from the full book. Nothing is added to the library."
+msgstr ""
 
 #: src/malferma_libro/opds.py:295
 msgid "The server returned HTTP error {code}."
@@ -2864,6 +3080,10 @@ msgstr "Norėdami skaityti balsu, įdiekite Piper pagal naudotojo vadove pateikt
 msgid "Today"
 msgstr "Šiandien"
 
+#: src/malferma_libro/converter_toc.py:60
+msgid "Too many destinations for the contents editor."
+msgstr ""
+
 #: src/malferma_libro/books.py:864
 msgid "Too many files in the book archive"
 msgstr "Knygos archyve per daug failų"
@@ -2948,6 +3168,10 @@ msgstr "Nepalaikomi failai: {files}"
 msgid "Untitled"
 msgstr "Be pavadinimo"
 
+#: src/malferma_libro/converter_profiles_ui.py:123
+msgid "Update profile"
+msgstr ""
+
 #: src/malferma_libro/keybindings_ui.py:171
 msgid "Use Ctrl, Alt or a function key."
 msgstr "Naudokite Ctrl, Alt arba funkcinį klavišą."
@@ -2988,6 +3212,10 @@ msgstr "Balso modelis neįdiegtas"
 msgid "Voice ready: {voice}"
 msgstr "Balsas paruoštas: {voice}"
 
+#: src/malferma_libro/converter_ui.py:624
+msgid "Volume number"
+msgstr ""
+
 #: src/malferma_libro/app.py:2442 src/malferma_libro/auto_scroll_ui.py:104
 msgid "Wait for the page to load."
 msgstr "Palaukite, kol puslapis bus įkeltas."
@@ -2999,10 +3227,6 @@ msgstr "Laukiama duomenų…"
 #: src/malferma_libro/app.py:1190
 msgid "Whole page"
 msgstr "Visas puslapis"
-
-#: src/malferma_libro/app.py:1740
-msgid "Window appearance"
-msgstr "Lango išvaizda"
 
 #: src/malferma_libro/shelf_ui.py:112 src/malferma_libro/shelf_ui.py:212
 msgid "With notes"
@@ -3124,3 +3348,187 @@ msgstr "＋ Žymelė"
 
 #~ msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 #~ msgstr "Puslapyje nėra teksto sluoksnio. Nuskaitytą vaizdą galima peržiūrėti; OCR dar nepalaikomas."
+
+#: src/malferma_libro/converter_report.py
+msgid "EPUB / detected in source · Contents {toc} · Images {images} · Note references {notes}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Internal links checked: {count}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Pages to review: {pages}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Image pages · target MiB (0 = automatic)"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "EPUB exceeds the size target. Resolution was preserved."
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Unresolved source links: {count}"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py
+msgid "Retry failed books"
+msgstr "Kartoti nepavykusias konversijas"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Save to…"
+msgstr "Įrašyti į…"
+
+#: src/malferma_libro/converter_ui.py
+msgid "EPUB files saved: {count}"
+msgstr "Įrašyta EPUB failų: {count}"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Choose a local folder."
+msgstr "Pasirinkite vietinį aplanką."
+
+#: src/malferma_libro/task_ui.py
+msgid "Paused"
+msgstr "Pristabdyta"
+
+#: src/malferma_libro/task_ui.py
+msgid "Pausing after this book"
+msgstr "Pauzė po šios knygos"
+
+#: src/malferma_libro/task_ui.py
+msgid "About {time} left"
+msgstr "Liko apie {time}"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Add folder…"
+msgstr "Pridėti aplanką…"
+
+#: src/malferma_libro/library_ui.py
+msgid "Reprocess EPUB"
+msgstr "Iš naujo apdoroti EPUB"
+
+#: src/malferma_libro/converter_recovery.py
+msgid "EPUB container repaired."
+msgstr "EPUB konteineris pataisytas."
+
+#: src/malferma_libro/converter_recovery.py
+msgid "EPUB rebuilt from available content. Check completeness and formatting."
+msgstr "EPUB atkurtas iš turimo turinio. Patikrinkite, ar nieko netrūksta, ir peržiūrėkite formatavimą."
+
+#: src/malferma_libro/converter_recovery.py
+msgid "Check the recovered chapter order."
+msgstr "Patikrinkite atkurtų skyrių eilę."
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "CSS templates"
+msgstr "CSS šablonai"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Classic"
+msgstr "Klasikinis"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Compact"
+msgstr "Kompaktiškas"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Spacious"
+msgstr "Erdvus"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Modern"
+msgstr "Modernus"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "First-line indent, em"
+msgstr "Pirmos eilutės įtrauka, em"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Paragraph spacing, em"
+msgstr "Tarpai tarp pastraipų, em"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Invalid CSS template (maximum {limit} characters)."
+msgstr "Netinkamas CSS (≤ {limit} ženklų)."
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Unsupported CSS or invalid value on line {line}."
+msgstr "Netinkamas CSS · eilutė {line}."
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Page texture"
+msgstr "Puslapio tekstūra"
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Heading color"
+msgstr "Antraščių spalva"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Combine into one EPUB"
+msgstr "Sujungti į vieną EPUB"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Move up"
+msgstr "Perkelti aukštyn"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Split into volumes"
+msgstr "Skaidyti į tomus"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Number of volumes"
+msgstr "Tomų skaičius"
+
+#: src/malferma_libro/converter_volumes.py
+msgid "Volume {number}"
+msgstr "Tomas {number}"
+
+#: src/malferma_libro/converter_volumes.py
+msgid "Not enough sections or paragraphs for this many volumes."
+msgstr "Nepakanka skyrių ar pastraipų tokiam tomų skaičiui."
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Parchment"
+msgstr "Pergamentas"
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Canvas"
+msgstr "Drobė"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "Reading style"
+msgstr "Skaitymo stilius"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "This book"
+msgstr "Ši knyga"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "Use global style"
+msgstr "Naudoti bendrą stilių"
+
+#: src/malferma_libro/app.py
+msgid "Theme"
+msgstr "Tema"
+
+#: src/malferma_libro/app.py
+msgid "User settings"
+msgstr "Naudotojo nuostatos"
+
+#: src/malferma_libro/app.py
+msgid "Previous footnote"
+msgstr "Ankstesnė išnaša"
+
+#: src/malferma_libro/app.py
+msgid "Next footnote"
+msgstr "Kita išnaša"
+
+#: src/malferma_libro/app.py
+msgid "Link history: back"
+msgstr "Atgal nuorodų istorijoje"
+
+#: src/malferma_libro/app.py
+msgid "Link history: forward"
+msgstr "Pirmyn nuorodų istorijoje"

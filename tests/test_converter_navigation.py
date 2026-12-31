@@ -119,3 +119,176 @@ class NavigationTests(unittest.TestCase):
             name, anchor = link.get("href").split("#")
             self.assertIsNotNone(self.read(name).find(f".//*[@id='{anchor}']"))
         self.verify_tocs()
+
+    def assert_tree(self, expected):
+        ncx = self.verify_tocs()
+
+        def walk(parent, depth, modern):
+            for item in parent.findall("{*}ol/{*}li" if modern else "{*}navPoint"):
+                title = item.find("{*}a" if modern else "{*}navLabel/{*}text").text
+                yield title, depth
+                yield from walk(item, depth + 1, modern)
+
+        self.assertEqual(list(walk(self.nav("toc"), 0, True)), expected)
+        self.assertEqual(list(walk(ncx.find("{*}navMap"), 0, False)), expected)
+        depth = ncx.find(".//{*}meta[@name='dtb:depth']").get("content")
+        self.assertEqual(int(depth), max(d for _, d in expected) + 1)
+
+    def test_russian_hierarchy_and_decimal_parents(self):
+        from malferma_libro.books import load_book
+
+        path = self.root / "hierarchy.txt"
+        titles = ["Пролог", "Первая часть", "Глава I", "1.1 Истоки", "1.1.1 Карта",
+                  "§ 2 Пути сообщения", "Глава двадцать первая", "21.1 Возвращение",
+                  "Вторая часть", "Первая глава", "1.1 Встреча", "Эпилог"]
+        depths = [0, 0, 1, 2, 3, 2, 1, 2, 0, 1, 2, 0]
+        body = "Перед путниками открылась широкая долина. " * 4
+        blocks = []
+        for title in titles:
+            blocks.append(title)
+            if not title.endswith("часть"):
+                blocks.append(body.strip())
+        path.write_text("\n\n".join(blocks))
+        result = convert_epub(path, self.output)
+        self.assertEqual("\n\n".join(c.text for c in result.chapters), load_book(path).chapters[0].text)
+        self.assert_tree(list(zip(titles, depths)))
+        for link, depth in zip(self.nav("toc").findall(".//{*}a"), depths):
+            chapter = self.read(link.get("href").split("#")[0])
+            heading = chapter.find(".//{*}h" + str(depth + 1))
+            self.assertEqual("".join(heading.itertext()), link.text)
+
+    def test_caps_need_repeated_evidence_and_contents_are_not_chapters(self):
+        path = self.root / "printed.txt"
+        body = ("Это основной текст главы с несколькими предложениями. " * 3).strip()
+        titles = ["Глава 1", "ПЕРВАЯ ВСТРЕЧА", "В ПУТИ", "Глава 2"]
+        path.write_text("\n\n".join([titles[0], body, "Глава III ........ 17", body,
+                                     titles[1], body, titles[2], body, titles[3], body]))
+        convert_epub(path, self.output)
+        self.assert_tree(list(zip(titles, [0, 1, 1, 0])))
+
+    def test_isolated_notice_and_wrong_decimal_parent_remain_body_text(self):
+        path = self.root / "notice.txt"
+        body = "The road along the river led through a quiet town. " * 3
+        path.write_text("\n\n".join(["Chapter IV", "IMPORTANT NOTICE", body,
+                                     "4.1 The crossing", body, "Chapter V", body,
+                                     "4.2 Wrong chapter", body, "Chapter IIII", body]))
+        convert_epub(path, self.output)
+        self.assert_tree([("Chapter IV", 0), ("4.1 The crossing", 1), ("Chapter V", 0)])
+
+    def test_pdf_named_sections_and_numbered_subheadings(self):
+        from test_converter_quality import line, make_pdf
+
+        path = self.root / "structure.pdf"
+        labels = ["Prologue", "Part I", "Chapter II", "2.1 Journey", "Epilogue"]
+        make_pdf(path, [line(32, 710, title, 18, True) + line(32, 620, "Body of page " + str(i))
+                        for i, title in enumerate(labels)])
+        convert_epub(path, self.output)
+        self.assert_tree(list(zip(labels, [0, 0, 1, 2, 0])))
+
+    def test_ocr_titles_survive_line_joining(self):
+        from unittest.mock import patch
+        from test_converter_quality import make_pdf
+
+        path = self.root / "scans.pdf"
+        make_pdf(path, ["", "", ""])
+        labels = ["Часть первая", "Глава двадцать четвёртая", "Эпилог"]
+        pages = [title + "\nИ здесь начинается текст страницы." for title in labels]
+        with patch("malferma_libro.epub_converter._ocr", side_effect=pages):
+            book = convert_epub(path, self.output, ConversionOptions(ocr_language="rus"))
+        self.assert_tree(list(zip(labels, [0, 1, 0])))
+        self.assertEqual(sum(c.text.count("И здесь") for c in book.chapters), 3)
+
+    def test_author_outline_has_priority_over_inferred_pdf_sections(self):
+        from malferma_libro.converter_reflow import combine_pages
+
+        pages = [Chapter("Page", "Part I\n\nChapter I\n\nText."),
+                 Chapter("Page", "Epilogue\n\nFinal words.")]
+        outline = [NavigationEntry("Publisher title", 0), NavigationEntry("End", 1)]
+        _, entries = combine_pages(pages, outline, None)
+        self.assertEqual([e.title for e in entries], ["Publisher title", "End"])
+
+    def test_prologue_does_not_become_a_parent_of_all_chapters(self):
+        path = self.root / "novel.txt"
+        titles = ["Пролог", "Глава первая", "Глава вторая", "Эпилог"]
+        body = ("Здесь начинается рассказ о долгом путешествии. " * 4).strip()
+        path.write_text("\n\n".join(part for title in titles for part in (title, body)))
+        convert_epub(path, self.output)
+        self.assert_tree([(title, 0) for title in titles])
+
+    def test_txt_preserves_parts_and_subchapters_across_flow_splits(self):
+        from unittest.mock import patch
+
+        source = self.root / "parts.txt"
+        body = "Длинный абзац с описанием событий. " * 7
+        expected = [("Часть I", 0), ("Глава 1", 1), ("Подглава 1.1", 2),
+                    ("Подглава 1.2", 2), ("Глава 2", 1), ("Часть II", 0),
+                    ("Глава 1", 1)]
+        text = "\n\n".join(["Часть I", "Глава 1", "Подглава 1.1", body, body,
+                            "Подглава 1.2", body, "Глава 2", body, "Часть II", "Глава 1", body]).strip()
+        source.write_text(text)
+        from malferma_libro.books import load_book
+        original = load_book(source).chapters[0].text
+        with patch("malferma_libro.epub_converter.TXT_FLOW_BYTES", 640):
+            book = convert_epub(source, self.output)
+        self.assertEqual("\n\n".join(ch.text for ch in book.chapters), original)
+        self.assertGreater(len(book.chapters), len(expected))
+        self.assert_tree(expected)
+        for link, (_, level) in zip(self.nav("toc").findall(".//{*}a"), expected):
+            chapter = self.read(link.get("href").split("#")[0])
+            self.assertIsNotNone(chapter.find(".//{*}h" + str(level + 1)))
+
+    def test_html_skipped_levels_do_not_create_false_children(self):
+        path = self.root / "skipped.html"
+        path.write_text("<h1>A</h1><h3>B</h3><h3>C</h3><h2>D</h2><h4>E</h4><h1>F</h1>")
+        convert_epub(path, self.output)
+        self.assert_tree(list(zip("ABCDEF", [0, 1, 1, 1, 2, 0])))
+
+    def test_publisher_labels_keep_target_heading_levels(self):
+        path = self.root / "contents.html"
+        path.write_text('<table summary="Contents"><tr><td><a href="#a">Main</a></td></tr>'
+                        '<tr><td><a href="#b">Sub</a></td></tr></table>'
+                        '<h1 id="a">A</h1><p>Text</p><h3 id="b">B</h3><p>End</p>')
+        convert_epub(path, self.output)
+        self.assert_tree([("Main", 0), ("Sub", 1)])
+
+    def test_pdf_infer_parts_without_bookmarks(self):
+        from test_converter_quality import line, make_pdf
+
+        path = self.root / "parts.pdf"
+        labels = ["Part I", "Chapter 1", "Section 1", "Section 2", "Chapter 2"]
+        make_pdf(path, [line(32, 710, title, 18, True) + line(32, 620, "Body of page " + str(i))
+                        for i, title in enumerate(labels)])
+        convert_epub(path, self.output)
+        self.assert_tree(list(zip(labels, [0, 1, 2, 2, 1])))
+
+    def test_outline_beginning_inside_a_part(self):
+        labels = ["A", "B", "C", "D", "E"]
+        book = Book("Title", "", [Chapter(s, s + " text") for s in labels], "TXT",
+                    outline=[NavigationEntry(s, i, level=d)
+                             for i, (s, d) in enumerate(zip(labels, [3, 3, 1, 4, 4]))])
+        write_epub(book, self.output)
+        self.assert_tree(list(zip(labels, [0, 0, 0, 1, 1])))
+
+    def test_txt_decimal_subheadings_require_their_parent(self):
+        path = self.root / "sections.txt"
+        titles = ["Глава 1. Начало", "1.1 Истоки", "1.1.1 Подробности", "1.2 Дорога", "Глава 2"]
+        body = "Длинный фрагмент основного текста книги. " * 5
+        text = "\n\n".join(part for label in titles for part in (label, body.strip()))
+        path.write_text(text + "\n\n8.5 Ложная ссылка\n\n" + body.strip())
+        book = convert_epub(path, self.output)
+        self.assertIn("8.5 Ложная ссылка", book.chapters[-1].text)
+        self.assert_tree(list(zip(titles, [0, 1, 2, 1, 0])))
+
+    def test_markdown_levels_reset_after_skipped_headings(self):
+        path = self.root / "work.md"
+        path.write_text("# A\n\n### B\n\n### C\n\n# D\n\nText.")
+        convert_epub(path, self.output)
+        self.assert_tree(list(zip("ABCD", [0, 1, 1, 0])))
+
+    def test_plain_numbered_examples_are_not_a_table_of_contents(self):
+        path = self.root / "list.txt"
+        text = ("1.1 Один пример\n\n" + "Пример текста. " * 10 +
+                "\n\n1.2 Другой пример\n\n" + "Пример текста. " * 10)
+        path.write_text(text)
+        book = convert_epub(path, self.output)
+        self.assertEqual(len(book.chapters), 1)

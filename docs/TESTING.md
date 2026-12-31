@@ -54,3 +54,21 @@ See [Reader performance and memory](PERFORMANCE.md) for reproducible measurement
 - Load a DRM-free MOBI, follow an internal link and return. Change the text size and alternate between one page, facing pages and continuous reading. Toggle auto-scroll with F8 and interrupt it by hand.
 - Check rotation and page seeking with PDF, DjVu and CBZ. Import and remove a test font, restart, and check that system fonts remain available.
 - Switch between English, Cyrillic, Japanese, Chinese and Korean. Check the translated auto-scroll, page layout and font controls. Test English fallback with a missing catalog in a disposable profile.
+
+## EPUB 3 conformance
+
+The converter checks its own output before publication. Legacy EPUB imports and
+exports of existing files keep their normal compatibility rules. The built-in
+checks cover the structure emitted by the writers. For independent validation,
+CI runs EPUBCheck 5.4.0 on fresh samples with notes and cross-chapter links,
+illustrated HTML, RTF and fixed-layout pages. Errors and warnings fail this check.
+
+To repeat the check offline, set `EPUBCHECK_JAR` to the absolute path of
+`epubcheck.jar` from the extracted [EPUBCheck distribution](https://github.com/w3c/epubcheck/releases/tag/v5.4.0).
+Keep its adjacent `lib` directory and use a Java runtime. From the repository root run
+
+```sh
+PYTHONPATH=src:tests python3 -m unittest -v test_converter_epub3
+```
+
+Without `EPUBCHECK_JAR` the tests exercise only the local structural checks.

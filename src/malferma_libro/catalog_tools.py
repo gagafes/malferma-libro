@@ -27,7 +27,7 @@ class CatalogToolsMixin:
         self.catalog_grid = Gtk.ToggleButton(active=self.library.settings.get("catalog_grid", False))
         self.catalog_grid.connect("toggled", self.toggle_catalog_layout)
         self.catalog_layout_icon()
-        menu = Gtk.Popover()
+        menu = Gtk.Popover(has_arrow=False)
         menu.connect("show", self.populate_recent)
         self.catalog_recent = Gtk.MenuButton(icon_name="document-open-recent-symbolic", popover=menu)
         bind(self.catalog_recent, tooltip_text=_("Recent sections"))

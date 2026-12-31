@@ -44,7 +44,7 @@ class FontCoverageTests(unittest.TestCase):
             description.set_size(20 * self.Pango.SCALE)
             for sample in samples:
                 with self.subTest(font=family, text=sample):
-                    layout = self.Pango.Layout.new(self.font_map.create_context())
+                    layout = self.Pango.Layout.new(self.Pango.FontMap.create_context(self.font_map))
                     layout.set_font_description(description)
                     layout.set_text(sample, -1)
                     self.assertEqual(layout.get_unknown_glyphs_count(), 0)

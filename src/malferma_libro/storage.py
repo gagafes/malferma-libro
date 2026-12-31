@@ -17,8 +17,9 @@ from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
-from .appearance import DEFAULT_PAGE_THEME, PAGE_THEMES
+from .appearance import DEFAULT_PAGE_THEME, PAGE_TEXTURES, PAGE_THEMES, PARAGRAPH_GAPS, QUICK_THEMES
 from .i18n import _, N_, INTERFACE_LANGUAGE_CODES, LANGUAGE_CHOICES, SPEECH_LANGUAGE_CODES
+from .reading_styles import normalize_style
 from .shortcuts import normalize_custom_shortcuts
 from .tasks import check_cancel
 
@@ -50,6 +51,7 @@ DOCUMENT_ROTATIONS = (0, 90, 180, 270)
 LINE_SPACING_MIN, LINE_SPACING_MAX = 1.0, 2.0
 READER_ELEMENTS = frozenset({
     "open", "contents", "navigation", "title", "search", "bookmarks", "appearance", "fullscreen", "page_layout", "rotation",
+    "converter", "notes", "note_previous", "note_next", "link_back", "link_forward", "auto_scroll", "accessibility",
     "sidebar_title", "sidebar_groups", "sidebar_notes", "slider", "page_count", "percentage", "narration", "sleep_timer",
 })
 PANEL_SIZE_LIMITS = {
@@ -64,7 +66,12 @@ DEFAULT_SETTINGS = {
     "font_size": 20,
     "auto_scroll_speed": 14,
     "theme": DEFAULT_PAGE_THEME,
+    "quick_theme": "user",
     "reader_page_color": "",
+    "reader_heading_color": "",
+    "reader_texture": "none",
+    "reading_style": normalize_style(None),
+    "paragraph_gap": -1,
     "reader_surround_color": "",
     "rotation_direction": "clockwise",
     "interface_theme": "system",
@@ -137,6 +144,8 @@ def _normalize_settings(settings: dict[str, Any]) -> dict[str, Any]:
     for key, allowed in (
         ("page_turn_animation", PAGE_TURN_DURATIONS_US),
         ("theme", PAGE_THEMES),
+        ("quick_theme", QUICK_THEMES),
+        ("reader_texture", PAGE_TEXTURES),
         ("rotation_direction", {"clockwise", "counterclockwise"}),
         ("interface_theme", {"system", "light", "dark"}),
         ("interface_language", INTERFACE_LANGUAGE_CODES),
@@ -147,7 +156,11 @@ def _normalize_settings(settings: dict[str, Any]) -> dict[str, Any]:
     ):
         if not isinstance(settings[key], str) or settings[key] not in allowed:
             settings[key] = "en" if key == "interface_language" else DEFAULT_SETTINGS[key]
-    for key in ("reader_page_color", "reader_surround_color"):
+    settings["reading_style"] = normalize_style(settings["reading_style"])
+    gap = settings["paragraph_gap"]
+    if type(gap) is not int or gap not in PARAGRAPH_GAPS:
+        settings["paragraph_gap"] = DEFAULT_SETTINGS["paragraph_gap"]
+    for key in ("reader_page_color", "reader_surround_color", "reader_heading_color"):
         value = settings[key]
         settings[key] = value.lower() if isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value) else ""
     from .user_fonts import valid_font_key
@@ -274,6 +287,15 @@ def _source_name(name: Any, format_name: str) -> str | None:
 def _book_metadata(book: dict[str, Any]) -> dict[str, Any]:
     """Normalize optional additions without invalidating an older library."""
     result = dict(book)
+    if "reading_style" in book:
+        result["reading_style"] = normalize_style(book["reading_style"], book=True)
+    if "format_copies" in book:
+        copies = book["format_copies"]
+        result["format_copies"] = ([v for v in copies if isinstance(v, str) and len(v) <= 128]
+                                   if isinstance(copies, list) else [])
+    if (book["format"] != "EPUB" or not isinstance(book.get("source_pdf_id"), str)
+            or not re.fullmatch("[0-9a-f]{64}", book["source_pdf_id"])):
+        result.pop("source_pdf_id", None)
     if "catalog_keys" in book:
         keys = book["catalog_keys"]
         result["catalog_keys"] = [k for k in keys[:8] if isinstance(k, str) and len(k) == 64
@@ -360,7 +382,7 @@ def _validate_document(value: Any) -> dict[str, Any]:
         seen.add(book_id)
         if not all(isinstance(book.get(key), str) for key in ("title", "author", "format", "path", "added_at")):
             raise LibraryError(_("Invalid book metadata."))
-        if not Path(book["path"]).is_absolute():
+        if not os.path.isabs(book["path"]):
             raise LibraryError(_("Invalid book path."))
         _position(book.get("chapter"))
         _position(book.get("offset"))
@@ -586,7 +608,7 @@ class Library:
                         bookmark["note"] = normalized_mark["note"]
                     if "page" not in normalized_mark:
                         bookmark.pop("page", None)
-            serialized = (json.dumps(self._data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            serialized = (json.dumps(self._data, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
             # Never replace a known-good backup with damaged metadata.
             try:
                 previous = self.path.read_bytes()
@@ -729,8 +751,10 @@ class Library:
                 self.save_feature(book_id, "catalog_keys", [key, *keys[:7]])
 
     def save_feature(self, book_id, key, value):
-        if key not in (("favorite", "quotes", "collections", "catalog_keys", "document_night", "document_continuous", "document_scan") if book_id else ("shelves", "reading_stats")):
+        if key not in (("favorite", "quotes", "collections", "catalog_keys", "document_night", "document_continuous", "document_scan", "reading_style") if book_id else ("shelves", "reading_stats")):
             raise ValueError(key)
+        if key == "reading_style":
+            value = normalize_style(value, book=True)
         if key == "document_scan":
             from .scan_view import normalize_scan
             value = normalize_scan(value)
@@ -829,6 +853,9 @@ class Library:
                 or Path(path).suffix.casefold() != ".epub"):
             raise ValueError(_("Invalid converted EPUB metadata."))
         book = Book(title, author, [], "EPUB")
+        origin = summary.get("source_pdf_id")
+        if isinstance(origin, str) and re.fullmatch("[0-9a-f]{64}", origin):
+            book.source_pdf_id = origin
         record, _content = self._import_book(path, book, cancel=cancel,
                                              verified_digest=digest, verified_pages=pages)
         return record
@@ -943,6 +970,15 @@ class Library:
                 check_cancel(cancel)
                 existing = self.find(book_id)
                 if existing is not None:
+                    if book.source_pdf_id and existing["format"] == "EPUB" and not existing.get("source_pdf_id"):
+                        existing["source_pdf_id"] = book.source_pdf_id
+                        try:
+                            self.save()
+                        except _CommittedSaveError:
+                            raise
+                        except Exception:
+                            existing.pop("source_pdf_id", None)
+                            raise
                     # Repair a missing managed copy when the user imports it again.
                     managed = Path(existing["path"])
                     if not managed.is_file():
@@ -990,6 +1026,8 @@ class Library:
                     "last_opened_at": "",
                     "progress_percent": 0.0,
                 }
+                if book.format == "EPUB" and book.source_pdf_id:
+                    record["source_pdf_id"] = book.source_pdf_id
                 if source_name := _source_name(source.name, book.format):
                     record["source_name"] = source_name
                 self.books.append(record)
@@ -1080,6 +1118,47 @@ class Library:
                     book["document_scan_half"] = previous_half
                 if adopt_continuous:
                     book.pop("document_continuous", None)
+                raise
+
+    def merge_format_marks(self, target, transfer):
+        """One transaction. Existing annotations, including edited notes, win."""
+        with self._lock:
+            if self.find(target["id"]) is not target:
+                return
+            marks = list(target["bookmarks"])
+            quotes = list(target.get("quotes", []))
+            positions = {(m["chapter"], m["offset"]) for m in marks}
+            seen = set(target.get("format_copies", ()))
+            for mark in transfer.bookmarks:
+                if mark.get("paired_key") in seen:
+                    continue
+                key = mark["chapter"], mark["offset"]
+                if key not in positions:
+                    marks.append(mark)
+                    positions.add(key)
+                    if "paired_key" in mark:
+                        seen.add(mark["paired_key"])
+            for quote in transfer.quotes:
+                if quote.get("paired_key") in seen:
+                    continue
+                a = quote["start"]
+                b = a + len(quote["text"])
+                if not any(q["chapter"] == quote["chapter"] and "box" not in q
+                           and q["start"] < b and a < q["start"] + len(q["text"]) for q in quotes):
+                    quotes.append(quote)
+                    if "paired_key" in quote:
+                        seen.add(quote["paired_key"])
+            if marks == target["bookmarks"] and quotes == target.get("quotes", []):
+                return
+            previous = dict(target)
+            target.update(bookmarks=marks, quotes=quotes, format_copies=sorted(seen))
+            try:
+                self.save()
+            except _CommittedSaveError:
+                raise
+            except Exception:
+                target.clear()
+                target.update(previous)
                 raise
 
     def add_bookmark(

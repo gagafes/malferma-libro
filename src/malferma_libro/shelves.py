@@ -63,8 +63,9 @@ def valid_marks(book):
     return True
 
 
-def collection_counts(books):
-    """Count each book once per collection, with the same case folding as matches()."""
+def collection_counts(books, families=None):
+    """Count a PDF and its EPUBs once per collection, including disjoint memberships."""
+    grouped = {}
     names = {}
     counts = Counter()
     for book in books:
@@ -75,6 +76,11 @@ def collection_counts(books):
                 key = name.casefold()
                 names.setdefault(key, name)
                 seen.add(key)
+        family = families.get(book["id"]) if families else None
+        if family:
+            previous = grouped.setdefault(family[0]["id"], set())
+            seen.difference_update(previous)
+            previous.update(seen)
         counts.update(seen)
     return {names[key]: counts[key] for key in sorted(names)}
 

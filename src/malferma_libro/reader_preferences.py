@@ -2,22 +2,25 @@
 
 from gi.repository import Adw, Gdk, Gtk, Pango
 
-from .appearance import PAGE_THEMES, reading_palette
+from .appearance import PAGE_TEXTURES, PAGE_THEMES, PARAGRAPH_GAPS, reading_palette
 from .live_i18n import localized as _
 from .page_text_view import PageTextView
+from .reader_styles_ui import ReadingStylesMixin
+from .reading_styles import typography
 from .storage import DEFAULT_SETTINGS, PAGE_TURN_DURATIONS_US, PANEL_SIZE_LIMITS, READER_MARGIN_MAX
 
 
 AUTOMATIC_PAGE_OPTION = 2
 PAGE_TURN_MODES = tuple(PAGE_TURN_DURATIONS_US)
-PAGE_GUTTER = 14
+PAGE_SIDE_MARGIN = 14
+PAGE_GUTTER = 10
 PAGE_PADDING = 12
 TEXT_MEASURE_CHARACTERS = 68
 CJK_MEASURE_CHARACTERS = 36
 CJK_MEASURE_SAMPLES = {"ja": "読みやすい文章", "ko": "편안한독서", "zh": "舒適的閱讀體驗"}
 
 
-class ReaderPreferencesMixin:
+class ReaderPreferencesMixin(ReadingStylesMixin):
     @staticmethod
     def page_layout_names():
         return (_("One page"), _("Two pages"), _("Automatic page layout"))
@@ -52,7 +55,7 @@ class ReaderPreferencesMixin:
         continuous_row.append(title)
         continuous_row.append(self.continuous_switch)
         options.append(continuous_row)
-        menu.set_popover(Gtk.Popover(child=margins(options, 8)))
+        menu.set_popover(Gtk.Popover(has_arrow=False, child=margins(options, 8)))
         return menu
 
     def choose_toolbar_page_layout(self, option, index, menu):
@@ -68,7 +71,7 @@ class ReaderPreferencesMixin:
         finally:
             self._syncing_page_layout_menu = False
 
-    def add_reader_layout_preferences(self, page, reading, row):
+    def add_reader_layout_preferences(self, page, reading, fonts, navigation, row):
         from .app import translated, translated_dropdown
 
         settings = self.library.settings
@@ -84,18 +87,23 @@ class ReaderPreferencesMixin:
         self.turn_animation_selector = translated_dropdown(
             [_("Disabled"), _("Fast"), _("Smooth"), _("Slow")])
         self.turn_animation_selector.set_selected(PAGE_TURN_MODES.index(settings["page_turn_animation"]))
-        row(reading, _("Page turn animation"), self.turn_animation_selector)
+        row(navigation, _("Page turn animation"), self.turn_animation_selector)
         self.turn_animation_selector.connect("notify::selected", self.turn_animation_changed)
         row(reading, _("Automatic page margins"), self.auto_text_layout_switch)
         row(reading, _("Page margins, px"), self.reader_margin)
         self.indent_size = Gtk.SpinButton.new_with_range(0, 120, 1)
         self.indent_size.set_value(settings["paragraph_indent"])
         self.justify_switch = Gtk.Switch(active=settings["justify_text"])
-        row(reading, _("First-line indent, px"), self.indent_size)
-        row(reading, _("Justify text"), self.justify_switch)
+        row(fonts, _("First-line indent, px"), self.indent_size)
+        self.paragraph_gap = translated_dropdown([_("Automatic"), *(f"{n / 10:.1f}" for n in PARAGRAPH_GAPS[1:])])
+        self.paragraph_gap.set_selected(PARAGRAPH_GAPS.index(settings["paragraph_gap"]))
+        self._fit_preference_dropdown(self.paragraph_gap)
+        row(fonts, _("Paragraph spacing, em"), self.paragraph_gap)
+        self.paragraph_gap.connect("notify::selected", self.change_paragraph_gap)
+        row(fonts, _("Justify text"), self.justify_switch)
         self.indent_size.connect("value-changed", self.reader_layout_preferences_changed)
         self.justify_switch.connect("notify::active", self.reader_layout_preferences_changed)
-        row(reading, _("Hyphenate long words"), self.text_hyphenation_switch)
+        row(fonts, _("Hyphenate long words"), self.text_hyphenation_switch)
         self.page_layout_selector.connect("notify::selected", self.reader_layout_preferences_changed)
         self.auto_text_layout_switch.connect("notify::active", self.reader_layout_preferences_changed)
         self.reader_margin.connect("value-changed", self.reader_layout_preferences_changed)
@@ -106,6 +114,8 @@ class ReaderPreferencesMixin:
         for title, size_key, size_label, elements in (
             (_("Reading toolbar"), "reader_header_height", _("Top bar height, px"), (
                 ("open", _("Open file button")),
+                ("converter", _("EPUB converter")),
+                ("accessibility", _("Accessibility")),
                 ("contents", _("Contents button")),
                 ("navigation", _("Reading navigation")),
                 ("title", _("Book title")),
@@ -113,7 +123,7 @@ class ReaderPreferencesMixin:
                 ("bookmarks", _("Bookmarks")),
                 ("page_layout", _("Pages side by side")),
                 ("rotation", _("Page rotation button")),
-                ("appearance", _("Day / night mode")),
+                ("appearance", _("Theme")),
                 ("fullscreen", _("Fullscreen button")),
             )),
             (_("Contents sidebar"), "reader_sidebar_width", _("Sidebar width, px"), (
@@ -122,6 +132,12 @@ class ReaderPreferencesMixin:
                 ("sidebar_notes", _("Notes")),
             )),
             (_("Reading bottom bar"), "reader_footer_height", _("Bottom bar height, px"), (
+                ("link_back", _("Link history: back")),
+                ("note_previous", _("Previous footnote")),
+                ("notes", _("Notes")),
+                ("note_next", _("Next footnote")),
+                ("link_forward", _("Link history: forward")),
+                ("auto_scroll", _("Auto-scroll")),
                 ("slider", _("Page slider")),
                 ("page_count", _("Page counter")),
                 ("percentage", _("Reading percentage")),
@@ -164,6 +180,7 @@ class ReaderPreferencesMixin:
         self.reader_margin.set_value(settings["reader_margin"])
         self.indent_size.set_value(settings["paragraph_indent"])
         self.justify_switch.set_active(settings["justify_text"])
+        self.paragraph_gap.set_selected(PARAGRAPH_GAPS.index(settings["paragraph_gap"]))
         self.text_hyphenation_switch.set_active(settings["text_hyphenation"])
         self.sync_page_layout_menu()
         for key, switch in self.reader_element_switches.items():
@@ -171,15 +188,47 @@ class ReaderPreferencesMixin:
         for key, size in self.reader_panel_sizes.items():
             size.set_value(settings[key])
 
+    def change_paragraph_gap(self, picker, _param):
+        index = picker.get_selected()
+        if self._syncing_preferences or not 0 <= index < len(PARAGRAPH_GAPS):
+            return
+        offset = self.current_offset() if self.book else None
+        previous = self.library.settings["paragraph_gap"]
+        gap = PARAGRAPH_GAPS[index]
+        if self.save_settings({"paragraph_gap": gap}):
+            if (self.book and not self.is_paged() and not self.book.compact_paragraphs
+                    and (previous < 0) != (gap < 0)):
+                self.sync_prose_separators(self.book.chapters[self.chapter_index])
+            self.refresh_reader_style()
+            if offset is not None:
+                self.restore_position(offset)
+
+    def change_texture(self, picker, _param):
+        index = picker.get_selected()
+        if not self._syncing_preferences and 0 <= index < len(PAGE_TEXTURES):
+            texture = PAGE_TEXTURES[index]
+            if texture != self.library.settings["reader_texture"]:
+                self.set_background("reader_texture", texture)
+
     def add_background_preferences(self, group, row):
-        from .app import accessible_label, button
+        from .app import accessible_label, button, translated_dropdown
+
+        self.texture_picker = translated_dropdown([
+            _("Disabled"), _("Paper"), _("Linen"), _("Parchment"), _("Canvas"),
+        ])
+        self.texture_picker.set_selected(PAGE_TEXTURES.index(self.library.settings["reader_texture"]))
+        self._fit_preference_dropdown(self.texture_picker)
+        row(group, _("Page texture"), self.texture_picker)
+        self.texture_picker.connect("notify::selected", self.change_texture)
 
         self.background_controls = {}
         for key, title in (("reader_page_color", _("Custom page color")),
-                           ("reader_surround_color", _("Background around the page"))):
+                           ("reader_surround_color", _("Background around the page")),
+                           ("reader_heading_color", _("Heading color"))):
             control = Gtk.ColorButton(use_alpha=False)
             accessible_label(control, title)
-            reset = button(_("Use theme background"), lambda _button, name=key: self.set_background(name, ""),
+            reset = button(_("Reset") if key == "reader_heading_color" else _("Use theme background"),
+                           lambda _button, name=key: self.set_background(name, ""),
                            compact=True, icon="edit-undo-symbolic")
             fields = Gtk.Box(spacing=4)
             fields.append(control)
@@ -199,24 +248,27 @@ class ReaderPreferencesMixin:
         self.set_background(key, colour)
 
     def set_background(self, key, colour):
-        self.save_settings({key: colour})
-        self.refresh_reader_style()
+        self.save_settings({key: colour, "quick_theme": "user"})
+        self.apply_style()
 
     def reset_background_colors(self, _button):
-        defaults = {key: DEFAULT_SETTINGS[key] for key in ("theme", *self.background_controls)}
+        defaults = {key: DEFAULT_SETTINGS[key] for key in ("theme", "reader_texture", *self.background_controls)}
+        defaults["quick_theme"] = "user"
         if self.save_settings(defaults):
             self._syncing_preferences = True
             try:
                 self.theme_selector.set_selected(PAGE_THEMES.index(defaults["theme"]))
             finally:
                 self._syncing_preferences = False
-        self.refresh_reader_style()
+        self.apply_style()
 
     def sync_background_controls(self, theme):
         settings = self.library.settings
-        page, _text, surround = reading_palette(theme, 1.0, False, settings["reader_page_color"],
+        page, text, surround = reading_palette(theme, 1.0, False, settings["reader_page_color"],
                                                 settings["reader_surround_color"])
-        for key, colour in (("reader_page_color", page), ("reader_surround_color", surround)):
+        self.texture_picker.set_selected(PAGE_TEXTURES.index(settings["reader_texture"]))
+        for key, colour in (("reader_page_color", page), ("reader_surround_color", surround),
+                            ("reader_heading_color", settings["reader_heading_color"] or text)):
             control, reset = self.background_controls[key]
             rgba = Gdk.RGBA()
             rgba.parse(colour)
@@ -224,6 +276,7 @@ class ReaderPreferencesMixin:
             reset.set_sensitive(bool(settings[key]))
         self.reset_background_button.set_sensitive(
             settings["theme"] != DEFAULT_SETTINGS["theme"]
+            or settings["reader_texture"] != "none"
             or any(settings[key] for key in self.background_controls)
         )
 
@@ -260,7 +313,7 @@ class ReaderPreferencesMixin:
         self.header_end.set_spacing(spacing)
         for control in self.header_buttons:
             control.set_size_request(top, top)
-        for control in (self.speech_play, self.speech_stop, self.speech_menu_button):
+        for control in (*self.link_controls, self.speech_play, self.speech_stop, self.speech_menu_button, self.sleep_button):
             control.set_size_request(bottom, bottom)
         self.auto_scroll_toggle.set_size_request(max(24, bottom), bottom)
         self.auto_scroll_menu.set_size_request(max(20, bottom // 2), bottom)
@@ -296,17 +349,17 @@ class ReaderPreferencesMixin:
         settings = self.library.settings
         if not settings["auto_page_layout"]:
             return settings["pages_per_view"]
-        width = self.reader_surface.get_width() - 3 * PAGE_GUTTER
+        width = self.reader_surface.get_width() - 2 * PAGE_SIDE_MARGIN - PAGE_GUTTER
         minimum = 360 if self.is_paged() else max(320, settings["font_size"] * 21)
         return 2 if width >= 2 * minimum else 1
 
     def update_page_insets(self):
-        self.text_columns.set_margin_start(PAGE_GUTTER)
-        self.text_columns.set_margin_end(PAGE_GUTTER)
+        self.text_columns.set_margin_start(PAGE_SIDE_MARGIN)
+        self.text_columns.set_margin_end(PAGE_SIDE_MARGIN)
         self.text_columns.set_margin_top(PAGE_GUTTER)
         self.text_columns.set_margin_bottom(PAGE_GUTTER)
-        self.reader_footer.set_margin_start(PAGE_GUTTER)
-        self.reader_footer.set_margin_end(PAGE_GUTTER)
+        self.reader_footer.set_margin_start(PAGE_SIDE_MARGIN)
+        self.reader_footer.set_margin_end(PAGE_SIDE_MARGIN)
 
     def refresh_reader_layout(self, offset):
         previous = self.reading_spread_size()
@@ -330,6 +383,8 @@ class ReaderPreferencesMixin:
             return
         hidden = sorted(key for key, switch in self.reader_element_switches.items() if not switch.get_active())
         if self.save_settings({"hidden_reader_elements": hidden}):
+            if "auto_scroll" in hidden and self._auto_scroll_tick is not None:
+                self.pause_auto_scroll(keep_viewport=True)
             self.update_header()
             self.toc.invalidate_headers()
             self.toc.invalidate_filter()
@@ -340,11 +395,17 @@ class ReaderPreferencesMixin:
             ("open", self.open_button), ("contents", self.toc_button),
             ("navigation", self.book_start), ("navigation", self.page_jump), ("navigation", self.book_end),
             ("title", self.reader_title), ("search", self.search_button),
-            ("bookmarks", self.bookmarks_button), ("appearance", self.day_night_button),
+            ("bookmarks", self.bookmarks_button),
             ("fullscreen", self.fullscreen_button),
         ):
             widget.set_visible(not reading or key not in hidden)
+        for key, widget in (("converter", self.converter_button), ("accessibility", self.accessibility_button),
+                            ("appearance", self.day_night_button)):
+            widget.set_visible(key not in hidden)
+        self.update_link_buttons()
+        self.auto_scroll_controls.set_visible(bool(self.book) and "auto_scroll" not in hidden)
         self.contents_heading.set_visible("sidebar_title" not in hidden)
+        self.place_compact_title(self.stack.get_visible_child_name())
 
     def init_text_spread(self):
         from .app import accessible_label
@@ -383,9 +444,19 @@ class ReaderPreferencesMixin:
         self.reader_hyphens_tag = self.buffer.create_tag("reader-hyphens")
         self.apply_reader_layout()
 
+    def apply_paragraph_style(self, settings, paged):
+        # GTK mirrors LEFT (start) automatically for RTL paragraphs.
+        for tag in self._reader_direction_tags.values():
+            alignment = Gtk.Justification.LEFT
+            tag.set_property("justification", Gtk.Justification.FILL if settings["justify_text"] and not paged else alignment)
+            tag.set_property("indent", 0 if paged else settings["paragraph_indent"])
+
     def apply_reader_layout(self):
-        settings = self.library.settings
-        count = self._reading_spread_size = self.preferred_spread_size()
+        settings = typography(self.library.settings, self.record, fixed=self.is_paged())
+        count = self.preferred_spread_size()
+        if count != getattr(self, "_reading_spread_size", count):
+            self.pause_auto_scroll()
+        self._reading_spread_size = count
         paged = self.is_paged()
         self.sync_auto_scroll()
         self.text_view.whole_lines = not paged
@@ -416,11 +487,7 @@ class ReaderPreferencesMixin:
         self.update_page_insets()
         if hasattr(self, "reader_margin"):
             self.reader_margin.set_sensitive(not settings["auto_text_layout"])
-        # GTK mirrors LEFT (start) automatically for RTL paragraphs.
-        for tag in self._reader_direction_tags.values():
-            alignment = Gtk.Justification.LEFT
-            tag.set_property("justification", Gtk.Justification.FILL if settings["justify_text"] and not paged else alignment)
-            tag.set_property("indent", 0 if paged else settings["paragraph_indent"])
+        self.apply_paragraph_style(settings, paged)
         self.reader_hyphens_tag.set_property("insert-hyphens", settings["text_hyphenation"])
         self._reader_layout_key = None
         self.request_reader_layout()
@@ -448,6 +515,9 @@ class ReaderPreferencesMixin:
         positions = []
         has_more = True
         for scroller, view in active:
+            if view.continuous_scroll != first.continuous_scroll:
+                view.continuous_scroll = first.continuous_scroll
+                view.queue_draw()
             if has_more:
                 _first, iterator, _top, _bottom = previous.page_lines()
                 has_more = not iterator.is_end()
@@ -457,6 +527,10 @@ class ReaderPreferencesMixin:
             scroller.set_can_target(has_more)
             if has_more:
                 target = view.get_iter_location(iterator).y
+                if first.continuous_scroll:
+                    # Follow the same pixel inside a partially visible line
+                    # instead of jumping a full line on every wrap.
+                    target += _bottom - previous.get_iter_location(iterator).y
                 adjustment = scroller.get_vadjustment()
                 top = view.get_visible_rect().y
                 adjustment.set_value(adjustment.get_value() + target - top)

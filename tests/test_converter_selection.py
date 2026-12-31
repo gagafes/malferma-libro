@@ -31,6 +31,27 @@ class SelectionTests(unittest.TestCase):
         )
         self.queue = ConversionQueue()
 
+    def test_background_index_observes_cancellation_and_queue_snapshot(self):
+        from malferma_libro.tasks import OperationToken, TaskCancelled
+
+        rows = records(500)
+        token = OperationToken()
+        self.queue.add(ConversionSource(Path(rows[0]["path"])))
+        excluded = self.queue.keys_snapshot()
+        self.queue.clear()
+
+        def feed():
+            yield rows[0]
+            token.cancel()
+            yield rows[1]
+            self.fail("Indexing continued after cancellation")
+
+        with self.assertRaises(TaskCancelled):
+            LibraryPicker(feed(), excluded, cancel=token)
+        picker = LibraryPicker(rows, excluded)
+        self.assertEqual(picker.total, 499)
+        self.assertEqual(picker.page()[0].title, rows[1]["title"])
+
     def test_initial_queue_is_empty_and_deduplicates(self):
         self.assertEqual(self.queue.sources(), [])
         source = ConversionSource(Path("/books/1.fb2"), "Original", "A")
@@ -87,10 +108,10 @@ class SelectionTests(unittest.TestCase):
         )
         self.queue.add(ConversionSource(Path(rows[0]["path"]), "Already queued"))
         picker = LibraryPicker(rows, self.queue)
-        self.assertEqual(picker.total, 19)
+        self.assertEqual(picker.total, 20)
         picker.set_query("existing EPUB")
-        self.assertEqual(picker.total, 0)
-        self.assertEqual(picker.page(), [])
+        self.assertEqual(picker.total, 1)
+        self.assertEqual(picker.page()[0].path, Path("/books/epub.epub"))
         picker.set_query("")
         self.assertNotIn(rows[0]["path"], [str(x.path) for x in picker.page()])
 
@@ -99,5 +120,10 @@ class SelectionTests(unittest.TestCase):
         self.queue.add(one)
         self.queue.add(two)
         self.assertEqual(self.queue.sources(), [one, two])
+        self.assertFalse(self.queue.move_up(0))
+        self.assertFalse(self.queue.move_up(2))
+        self.assertTrue(self.queue.move_up(1))
+        self.assertEqual(self.queue.sources(), [two, one])
+        self.assertFalse(self.queue.add(one))
         self.queue.clear()
         self.assertEqual(self.queue.sources(), [])

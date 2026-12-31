@@ -283,7 +283,7 @@ class AccessibilityMixin:
         # keep labels and controls clear of the scrollbar in both LTR and RTL.
         self.accessibility_scroll.set_overlay_scrolling(False)
         self.accessibility_scroll.set_child(content)
-        self.accessibility_popover = Gtk.Popover(child=self.accessibility_scroll)
+        self.accessibility_popover = Gtk.Popover(has_arrow=False, child=self.accessibility_scroll)
         self._accessibility_connect(self.accessibility_popover, "notify::visible", self._accessibility_popover_changed)
         self._accessibility_connect(self.accessibility_popover, "map", self._accessibility_mapped)
         self._accessibility_connect(self.accessibility_popover, "unmap", self._accessibility_unmapped)

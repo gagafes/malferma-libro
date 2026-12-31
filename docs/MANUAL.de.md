@@ -112,6 +112,8 @@ In der Mitte der Titelleiste stehen Buchtitel und Autor. Die untere Leiste
 enthält den Seitenschieber, die Seitenanzeige, den prozentualen Lesefortschritt
 und die Vorlesesteuerung. Statusmeldungen erscheinen kurz über dem Fensterinhalt.
 
+In schmalen Fenstern stehen Titel und Autor zwischen den Schaltflächen für Navigation und Leseeinstellungen. Zeigen Sie mit der Maus auf einen gekürzten Titel, um ihn vollständig zu lesen. Bei wenig Platz zeigt die untere Leiste die Kurzform „12–13 / 320“. Der vollständige Text bleibt als Kurzinfo und für Screenreader verfügbar.
+
 ## Weiterlesen und Ordnung in der Bibliothek
 
 Ziehen Sie ein oder mehrere Bücher aus dem Dateimanager in „Meine Bücher“. Die Anwendung speichert eigene Kopien und lässt die Bibliothek geöffnet. Dieselbe Datei wird nur einmal hinzugefügt. FB2.ZIP gilt als Buch.
@@ -235,15 +237,9 @@ nach Wörtern durchsuchen.
 
 ## Textgröße und Darstellung
 
-Die Tag-/Nacht-Schaltfläche in der oberen Leiste oder Ctrl+Shift+D schaltet
-Fenster und Buchseite gemeinsam zwischen heller und dunkler Darstellung um.
-Bei russischer Tastaturbelegung funktioniert auch Ctrl+Shift+В. Die Auswahl
-wird gespeichert. Die Leseposition bleibt erhalten; pausiertes Vorlesen
-wird nicht selbstständig fortgesetzt. Ursprüngliche Schriften und Farben
-von PDF-/DjVu-Seiten und die ursprünglichen Bildfarben von CBZ bleiben
-unverändert. Systemdarstellung und Sepia
-sind weiterhin in den vollständigen Einstellungen verfügbar; die
-Schaltfläche wählt ausdrücklich den Tag- oder Nachtmodus.
+Die Schaltfläche „Design“ bietet Tag, Nacht, Benutzereinstellungen und Standard. Die Benutzereinstellungen stellen Farben, Helligkeit, Kontrast und Struktur wieder her. Der Standardmodus behält die persönlichen Einstellungen bei. Ctrl+Shift+D wechselt zwischen den vier Modi. Die Leseposition bleibt erhalten.
+
+Unten links blättern einfache Pfeile durch die Fußnoten. Die mittlere Schaltfläche öffnet die Anmerkungen. Doppelpfeile navigieren im Linkverlauf. Die Schaltflächen lassen sich einzeln ausblenden.
 
 Im Menü „Barrierefreiheit“ der oberen Leseleiste stehen drei Größenbefehle
 zur Verfügung: Text verkleinern, Standardgröße wiederherstellen und Text
@@ -253,9 +249,8 @@ Für PDF, DjVu und CBZ ändern dieselben Schaltflächen den Seitenzoom: Der
 Standardwert ist 100 %, der verfügbare Bereich reicht von 25 bis 300 %.
 
 Öffnen Sie „Einstellungen“ im Hauptmenü oder drücken Sie Ctrl+,.
-Fensterdarstellung und Buchseite lassen sich getrennt anpassen:
 
-- Das Fenster folgt standardmäßig dem Systemthema. In den Einstellungen können Sie eine helle oder dunkle Darstellung wählen.
+- Das Fenster folgt standardmäßig dem Systemthema. Wechseln Sie den Modus über „Design“ in der oberen Leiste.
 - Symbolische Icons folgen dem Systemthema.
 - Eine neue Bibliothek zeigt weiße Seiten mit einem Hintergrund in Ceratopsian. Beide Farben sind unter „Lesen“ einzeln einstellbar. Mit **Standardfarben wiederherstellen** setzen Sie beide Farben zurück. Die Farbschemata „Wie im System“, „Tag“, „Sepia“ und „Nacht“ stehen ebenfalls zur Verfügung.
 - Buchschriftart: Systemschrift, Noto Serif, Noto Sans oder Liberation Serif.
@@ -490,7 +485,7 @@ Bei Textbüchern lassen sich Seitenränder, maximale Textbreite und Silbentrennu
 
 Bei PDF, DjVu und CBZ wählt der gemeinsame Schieberegler eine Seitenansicht. Im Menü **Buchseite** können Sie die Ansicht an die Breite anpassen, die ganze Seite einpassen und um 90° drehen. Die Schaltfläche in der oberen Leiste dreht das Dokument um 90°. In den Einstellungen für Seitendrehung lassen sich die Drehrichtung der Schaltfläche und der aktuelle Winkel einstellen. Die Seitenanpassung und Drehung werden pro Buch gespeichert. Einzelne Bedienelemente lassen sich in den Einstellungen ausblenden.
 
-Bei PDF, DjVu und CBZ ist fortlaufendes Scrollen im Einzelseitenmodus mit angepasster Breite standardmäßig aktiv. Halten Sie ↑ oder ↓ gedrückt, um fließend über Seitengrenzen hinweg zu scrollen. Die Einstellung finden Sie unter **Seitenlayout**. Die Seitenzahl steht in der unteren Leiste. Die Wahl wird pro Buch gespeichert und bei Doppelseiten oder ganzen Seiten ausgesetzt. Automatisches Scrollen funktioniert bei allen drei Formaten im Einzelseitenmodus. Beim Wechsel zur Doppelseite stoppt es und die Schaltfläche in der unteren Leiste wird ausgeblendet.
+Bei PDF, DjVu und CBZ ist fortlaufendes Scrollen im Einzelseitenmodus mit angepasster Breite standardmäßig aktiv. Halten Sie ↑ oder ↓ gedrückt, um fließend über Seitengrenzen hinweg zu scrollen. Die Einstellung finden Sie unter **Seitenlayout**. Die Seitenzahl steht in der unteren Leiste. Die Wahl wird pro Buch gespeichert und bei Doppelseiten oder ganzen Seiten ausgesetzt. Automatisches Scrollen ist auch bei Doppelseiten verfügbar. Sind beide Seiten vollständig sichtbar, bleibt doppelt so viel Zeit wie für eine Seite.
 
 Bei PDF, DjVu und CBZ startet oder pausiert die **Leertaste** im Lesebereich oder **F8** das automatische Scrollen. Ändern Sie die Geschwindigkeit in der unteren Leiste. Am Ende folgt die nächste Seite. Passt die Seite vollständig ins Fenster, ergibt sich die Wartezeit in Sekunden aus der Höhe des Lesebereichs in Pixeln geteilt durch die Geschwindigkeit. Beim manuellen Blättern bleibt der automatische Bildlauf aktiv. Das Mausrad blättert am unteren Rand weiter oder am oberen Rand zum Ende der vorherigen Seite zurück.
 
@@ -595,7 +590,7 @@ Strg-Taste, Shift der Umschalttaste.
 | Ctrl+F | Suche im aktuellen Bereich |
 | Ctrl+, | Einstellungen |
 | Ctrl+Shift+A | Barrierefreiheit öffnen; bei kyrillischer Belegung auch Ctrl+Shift+Ф |
-| Ctrl+Shift+D | Zwischen Tag- und Nachtmodus wechseln |
+| Ctrl+Shift+D | Design wechseln |
 | Ctrl+1 | Meine Bücher |
 | Ctrl+2 | Lesen |
 | Ctrl+3 | Online-Bibliotheken |
@@ -607,14 +602,14 @@ Strg-Taste, Shift der Umschalttaste.
 | F11 | Vollbildmodus ein- oder ausschalten |
 | F10 | Ausgeblendete obere Leiste zeigen und ihre Schaltflächen fokussieren |
 | Escape | Menü schließen, Geste abbrechen oder Vollbildmodus verlassen |
-| Leertaste / F8 | Automatisches Scrollen im Einzelseitenmodus für Text, PDF, DjVu und CBZ starten oder pausieren |
+| Leertaste / F8 | Automatisches Scrollen bei Einzel- und Doppelseiten für Text, PDF, DjVu und CBZ starten oder pausieren |
 | Umschalt+Leertaste | Vorlesen / pausieren / fortsetzen bei Fokus im Lesebereich |
 | Ctrl+Shift+S | Vorlesen beenden |
 | F1 | Dieses Handbuch öffnen |
 | Ctrl+? (Ctrl+Shift+/) | Tastaturbefehle anzeigen |
 | Ctrl+Q | Hauptfenster schließen |
 
-Stellen Sie vor dem Start, beim Scrollen oder in einer Pause mit dem Regler oder per Zahleneingabe 8 bis 160 Pixel pro Sekunde ein. Die Geschwindigkeit gilt für alle Bücher und bleibt nach einem Neustart erhalten.
+Stellen Sie vor dem Start, beim Scrollen oder in einer Pause mit + und − oder per Zahleneingabe 8 bis 160 Pixel pro Sekunde ein. Die Geschwindigkeit gilt für alle Bücher und bleibt nach einem Neustart erhalten.
 
 In der Leseansicht funktionieren die Pfeiltasten auch nach einem Klick auf eine
 Schaltfläche, einen Eintrag im Inhaltsverzeichnis oder den Seitenregler.
@@ -843,11 +838,11 @@ Die Einstellung „Buchschrift“ zeigt installierte Schriftfamilien mit Suchfun
 
 ## Automatischer Bildlauf
 
-Die Taste für den automatischen Bildlauf in der unteren Leiste startet oder stoppt den Bildlauf sofort. Der Pfeil daneben öffnet einen vertikalen Regler. Die Geschwindigkeit lässt sich von 8 bis 160 Pixel pro Sekunde einstellen und wird gespeichert. Im Einzelseitenmodus können Sie auch die Leertaste im Lesebereich oder F8 drücken. Für MOBI ohne DRM ist libmobi-tools erforderlich.
+Die Taste für den automatischen Bildlauf in der unteren Leiste startet oder stoppt den Bildlauf sofort. Klicken Sie auf die Zahl daneben. Verwenden Sie + und − oder geben Sie einen Wert ein. Die Geschwindigkeit lässt sich von 8 bis 160 Pixel pro Sekunde einstellen und wird gespeichert. In beiden Ansichten können Sie auch die Leertaste im Lesebereich oder F8 drücken. Für MOBI ohne DRM ist libmobi-tools erforderlich.
 
 ## Lesewerkzeuge in Version 0.8
 
-Wählen Sie in der Seitenleiste der Bibliothek ein intelligentes Regal oder eine Sammlung. Mit dem Stern markieren Sie Favoriten. In der Onlinebibliothek können Sie häufig genutzte Kataloge oben anheften.
+Öffnen Sie die Regale über die Schaltfläche neben dem Bibliotheksfilter. In schmalen Fenstern liegt die Seitenleiste über den Büchern und schließt sich nach der Auswahl. Der Regalname erscheint in der Kopfzeile. Zitate, Statistik und EPUB-Konverter bleiben beim Scrollen unten in der Seitenleiste sichtbar. Mit dem Stern markieren Sie Favoriten. In der Onlinebibliothek können Sie häufig genutzte Kataloge oben anheften.
 
 Markieren Sie eine Passage und wählen Sie eine Farbe. In der Zitatliste können Sie Notizen suchen und zur Textstelle springen. PDF und DjVu benötigen dafür eine Textebene. Den Seitentext für Zitate finden Sie in der Suche. Wenn das Kopieren erlaubt ist, markieren Sie verfügbaren Text direkt auf der PDF-Seite und drücken Sie **Strg+C**. Mit **Esc** heben Sie die Auswahl auf. Für einen Bildausschnitt halten Sie die **Umschalttaste** gedrückt oder aktivieren **Bereich auswählen** im Kontextmenü der PDF-Seite. Ziehen Sie in PDF, DjVu oder CBZ einen Rahmen, um den Ausschnitt als PNG zu speichern oder mit Tesseract und den passenden Sprachdaten Text zu erkennen.
 
@@ -894,22 +889,98 @@ Die obere Leiste hebt den aktuellen Bereich hervor. Das Hauptmenü gliedert sich
 
 Die Einstellungen sind in Oberfläche, Lesen, Barrierefreiheit, Vorlesen und Tastenkürzel gegliedert. Unter Lesen befinden sich Seitengestaltung, Typografie, Layout, Gesten und Drehung. Helligkeit und Kontrast verwenden einheitliche Schieberegler. Zitate und Statistik stehen unterhalb der Regale.
 
+Bis zum Beenden der Anwendung öffnen sich die Einstellungen auf dem zuletzt verwendeten Reiter. Unter „Lesen“ finden Sie Erstzeileneinzug, Blocksatz und Silbentrennung in der Gruppe „Typografie“. Die Gruppe „Lesenavigation“ enthält die Blätteranimation und Mausgesten.
+
+**Lesestil.** Wählen Sie einen Stil für alle Textbücher oder nur für das aktuelle Buch. „Allgemeinen Stil verwenden“ übernimmt den gemeinsamen Stil. Der Standardstil nutzt die normalen Schrifteinstellungen. Im eigenen Stil lassen sich Zeilenabstand, Einzug, Absatzabstand und Ausrichtung anpassen. Die Vorschau ist beispielhaft. Dateien und Seiten mit festem Layout bleiben unverändert.
+
+**Textbücher.** Stellen Sie unter Schrift den Absatzabstand in em ein. Bei 20 px fügt 0,5 nach jedem Absatz 10 px hinzu. Automatisch stellt den ursprünglichen Abstand wieder her. Wählen Sie unter Darstellung die Überschriftenfarbe und Papier, Leinen, Pergament oder Leinwand als Seitenstruktur. Bei geringem Kontrast zum Hintergrund passt das Programm die Überschriftenfarbe an. Hoher Kontrast deaktiviert beide Anpassungen vorübergehend.
+
 ## In EPUB konvertieren
 
 Ziehen Sie Dateien ins Konverterfenster. Bei einem Buch können Sie Titel, Autor, Sprache und Cover ändern. Bei PDF, DjVu und CBZ erscheinen die Seitenoptionen.
 
-Öffnen Sie in „Meine Bücher“ das Aktionsmenü eines Buches und wählen Sie **In EPUB konvertieren**. Im Hauptmenü unter Bibliothek steht die Stapelkonvertierung zur Verfügung. Der Konverter zeigt nur die Warteschlange. Wählen Sie **Aus der Bibliothek…**, suchen Sie nach Titel oder Autor und markieren Sie Bücher. Pro Seite werden zehn Treffer angezeigt; die Auswahl bleibt beim Blättern und Suchen erhalten. **Dateien hinzufügen…** öffnet die Dateiauswahl mit Mehrfachauswahl. Einträge können entfernt werden, ohne Originale zu löschen. Fertige EPUBs erscheinen in „Meine Bücher“; Originale, Lesezeichen und Lesefortschritt bleiben unverändert. Über **EPUB-Kopie speichern…** im Buchmenü lässt sich eine separate Datei speichern.
+Öffnen Sie in „Meine Bücher“ das Aktionsmenü eines Buches und wählen Sie **In EPUB konvertieren**. Im Hauptmenü unter Bibliothek steht die Stapelkonvertierung zur Verfügung. Der Konverter zeigt nur die Warteschlange. Wählen Sie **Aus der Bibliothek…**, suchen Sie nach Titel oder Autor und markieren Sie Bücher. Pro Seite werden zehn Treffer angezeigt; die Auswahl bleibt beim Blättern und Suchen erhalten. **Dateien hinzufügen…** öffnet die Dateiauswahl mit Mehrfachauswahl. Einträge können entfernt werden, ohne Originale zu löschen. Originale, Lesezeichen und Lesefortschritt bleiben unverändert.
+
+Wählen Sie **Ordner hinzufügen…** oder ziehen Sie einen Ordner in den Konverter. Auch Unterordner werden durchsucht. Versteckte Dateien und Ordner sowie symbolische Links werden übersprungen. Ein Abbruch der Suche lässt die Warteschlange unverändert. Prüfen Sie die Liste und starten Sie die Konvertierung. Pro Buch entsteht eine EPUB-Datei.
+
+Standardmäßig landen EPUBs in „Meine Bücher“. Um sie ohne Bibliothekseintrag zu speichern, wählen Sie **Exportieren**, geben Sie einen Ordner für die gesamte Warteschlange an und starten Sie die Konvertierung. Bei gleichen Namen erhält die neue Datei eine Nummer, etwa „Buch (2).epub“. Die Ergebnisse zeigen die Dateipfade. Über **EPUB-Kopie speichern…** im Buchmenü lässt sich eine separate Datei speichern.
 
 Für ein einzelnes Buch können Sie ein PNG- oder JPEG-Titelbild mit bis zu 4 MiB und 4 Megapixeln auswählen. Beim Zurücksetzen wird das ursprüngliche Titelbild verwendet, falls vorhanden. Abbildungen im Text bleiben erhalten.
 
 Das EPUB enthält ein EPUB-3-Inhaltsverzeichnis und eine entsprechende NCX-Datei für ältere Geräte. Lesegeräte mit Unterstützung für EPUB-Seitenlisten können auch nach der Bereichsauswahl und dem Zusammenführen von Absätzen zu den ursprünglichen Seitenzahlen von PDF, DjVu und CBZ springen. Bei Sprachen mit Schreibrichtung von rechts nach links wird von rechts nach links geblättert.
 
+**Buchstruktur.** Bei TXT sowie PDF und DjVu ohne vorgegebenes Inhaltsverzeichnis sucht der Konverter nach eigenständigen Teil-, Kapitel- und Abschnittsüberschriften. So kann „4.1 Anfänge“ unter „Kapitel IV“ stehen. In TXT können auch mehrere kurze Überschriften in Großbuchstaben mit längerem Folgetext ins Inhaltsverzeichnis aufgenommen werden. Prüfen Sie unklare Fälle von Hand.
+
+**Spalten und Randnotizen.** Beim Textumbruch in PDF und DjVu nutzt der Konverter verfügbare Zeilenkoordinaten. Er liest Spalten nacheinander bis zu einer spaltenübergreifenden Überschrift oder einem breiten Textblock. Schmale Randnotizen in kleiner Schrift folgen dem nächsten Absatz. Bei der OCR bestimmen die Wortpositionen die Spaltenfolge. Prüfen Sie komplexe Tabellen und Seiten mit unklaren Spaltenabständen. Für ein exaktes Layout wählen Sie Bildseiten.
+
+Beim Neuumbruch von PDF und DjVu erkennt der Konverter Tabellen ab drei ausgerichteten Zeilen mit Zahlen oder bekannten Spaltennamen. Einzelne Formeln aus erkannten Zeichen erhalten eigene Blöcke. Prüfen Sie verbundene Zellen, mehrzeilige Brüche und Scans ohne Textebene. Bei der OCR kann ein ähnlicher lateinischer Buchstabe, 0 oder 3 in einem kleingeschriebenen russischen Wort korrigiert werden, wenn das Wort auf derselben Seite sicher erkannt wurde.
+
+**Fußnoten nach der OCR.** Der Konverter ordnet Zahlen in eckigen Klammern, hochgestellte Ziffern, Sternchen, † und ‡ den kleingedruckten Fußnoten derselben Seite zu. Jeder Verweis hat einen Rücksprung. Bei mehrdeutiger Nummerierung bleibt der Text ohne automatisch erzeugten Verweis erhalten. Prüfen Sie Seiten mit fehlenden Fußnotenzeichen von Hand.
+
+Beim Neuumbruch von PDF und DjVu prüft der Konverter auch die erste Fußnote der Folgeseite. Gibt es auf der vorigen Seite ein eindeutiges Verweiszeichen und auf der aktuellen Seite keinen eigenen Verweis, kann er Hin- und Rückverweis erstellen. Dazu sind Zeilenkoordinaten und beide Seiten im ausgewählten Bereich erforderlich. Beim Zusammenfügen von Absätzen berücksichtigt er Satzzeichen und Präpositionen vor Namen und Datumsangaben.
+
+**Scanbereinigung.** Bei aktiviertem „Dokumenttext neu umbrechen“ entfernt der Konverter einzelne Zeilen mit Scanartefakten und störende Byte-Reihenfolgezeichen im OCR-Text. „Wiederholte Kopf- und Fußzeilen entfernen“ löscht auch wiederkehrende Randtexte und fortlaufende Seitenzahlen in PDF, DjVu und OCR-Ergebnissen. Dafür sind Textkoordinaten und mindestens drei ausgewählte Seiten erforderlich. Die ursprünglichen Seitenzahlen bleiben in der EPUB-Navigation erhalten. Deaktivieren Sie die zweite Option, um gedruckte Seitenzahlen im Text zu behalten.
+
+Bei russischen Texten formatiert der Konverter paarige gerade Anführungszeichen, Gedankenstriche und geschützte Leerzeichen. Fehlt die Sprachangabe, dient kyrillische Schrift als Hinweis. Im EPUB erhalten aufeinanderfolgende Prosaabsätze einen Erstzeileneinzug. Strophen und Mottos aus FB2 bleiben gruppiert. In TXT, PDF und DjVu hängt die Erkennung kurzer Strophen und Zitate mit eigener Autorenzeile wie „— А. Пушкин“ von erhaltenen Zeilenumbrüchen ab.
+
+Vor dem Speichern vergleicht der Konverter den aufbereiteten Text mit den EPUB-Abschnitten und prüft separat gespeicherte Fußnoten. Abstände, Zeilenumbrüche, Anführungszeichen und Striche bleiben unberücksichtigt. Warnungen nennen betroffene EPUB-Abschnitte oder die Anzahl auffälliger Fußnoten. Abschnittsnummern können von Kapitel- und Seitenzahlen abweichen. Ändert sich der Text beim Zusammenfügen der Absätze, stoppt die Konvertierung. Von der OCR übersehene Texte werden nicht erkannt.
+
+Wählen Sie in der Warteschlange „Inhaltsverzeichnis bearbeiten“. Der Konverter erstellt eine temporäre EPUB-Datei für den gewählten Bereich. Ändern Sie Titel, Ebene oder Ziel eines Eintrags. Fügen Sie nach der Auswahl einen Eintrag ein und geben Sie Titel und Zielabsatz an. Entfernen löscht nur den Eintrag. Mindestens ein Eintrag muss bleiben. Zurücksetzen stellt das automatische Verzeichnis wieder her. Übernehmen speichert die Änderungen für dieses Buch. Schließen ohne Übernahme verwirft sie. Prüfen Sie nach einer Änderung des Seitenbereichs oder der Struktur das Verzeichnis erneut.
+
+Öffnen Sie bei einem einzelnen Buch unter Metadaten die Publikationsdaten. Geben Sie Reihe, Bandnummer, Verlag, Erscheinungsjahr, ISBN, Genre und eine mehrzeilige Beschreibung ein. Leere Felder übernehmen vorhandene Daten aus FB2 und HTML. Geben Sie bei einem Reihenwechsel die Bandnummer erneut ein. Verwenden Sie eine vierstellige Jahreszahl. ISBN-10 und ISBN-13 werden anhand der Prüfziffer geprüft. Leerzeichen und Bindestriche sind erlaubt. Bei der Stapelkonvertierung bleiben die Angaben der Bücher getrennt.
+
+Unter Covergestaltung behält Automatisch vorhandene Cover bei und erstellt fehlende im gleichen Stil für eine Reihe. Nur Original deaktiviert den Generator. Mitternacht, Leinen und Granat ersetzen das Cover in der EPUB-Datei. Ein manuell ausgewähltes Bild hat Vorrang. Sie können den Stil pro Buch ändern. Das Cover erscheint am Anfang der EPUB-Vorschau. Die Bilder entstehen lokal mit 1200 × 1800 Pixeln.
+
+Unter „Konvertierungsprofil“ speichern Sie die aktuellen Einstellungen mit + unter einem Namen. Die letzte Auswahl bleibt gespeichert. Sie können Profile aktualisieren, umbenennen oder löschen und die Standardeinstellungen wiederherstellen. Profile enthalten Modus, Bildqualität, Zielgröße, OCR-Sprache, Text- und Bildeinstellungen sowie den Coverstil. Metadaten, eigene Coverdatei, Inhaltsverzeichnis, Seitenbereich und Exportordner bleiben getrennt. Wiederhergestellte Warteschlangen behalten ihre Einstellungen.
+
 Lange TXT-Kapitel werden an Absatzgrenzen in Dateien mit einer Zielgröße von 240 KiB aufgeteilt. Die Gliederung bleibt erhalten. Einzelne überlange Absätze bleiben ungeteilt.
 
-Der integrierte Konverter arbeitet lokal ohne externen Konverter. Unterstützt werden FB2/FB2.ZIP, MOBI und AZW/AZW3 ohne DRM, TXT, HTML, Markdown, DOCX, ODT, PDF, DjVu und CBZ. Er erstellt EPUB 3 mit verfügbaren Überschriften, Inhaltsverzeichnissen, Fußnoten, internen Links, Bildern und Metadaten. Unterstützte semantische Formatierung, Listen und Tabellen bleiben in HTML-, Markdown- und Office-Dokumenten erhalten; lange Dokumente werden an Überschriften aufgeteilt. Bei HTML oder Markdown mit separaten Bildern wählen Sie die Originaldatei über Dateien hinzufügen…; lokale Bilder werden nur aus ihrem Verzeichnis und Unterverzeichnissen gelesen. Entfernte Ressourcen werden nicht geladen; eingebettete ausführbare Office-Objekte werden nicht unterstützt.
+Der integrierte Konverter arbeitet lokal ohne externen Konverter. Unterstützt werden FB2/FB2.ZIP, MOBI und AZW/AZW3 ohne DRM, TXT, HTML, Markdown, DOCX, ODT, RTF, PDF, DjVu und CBZ. Er erstellt EPUB 3 mit verfügbaren Überschriften, Inhaltsverzeichnissen, Fußnoten, internen Links, Bildern und Metadaten. Unterstützte semantische Formatierung, Listen und Tabellen bleiben in HTML-, Markdown- und Office-Dokumenten erhalten; lange Dokumente werden an Überschriften aufgeteilt. Bei HTML oder Markdown mit separaten Bildern wählen Sie die Originaldatei über Dateien hinzufügen…; lokale Bilder werden nur aus ihrem Verzeichnis und Unterverzeichnissen gelesen. Entfernte Ressourcen werden nicht geladen; eingebettete ausführbare Office-Objekte werden nicht unterstützt.
+
+**EPUB erneut verarbeiten.** Wählen Sie diese Aktion im Buchmenü oder ziehen Sie die Datei in den Konverter. Ändern Sie Metadaten oder das Cover und speichern Sie eine eigene Kopie. Leere Felder behalten die ursprünglichen Werte. EPUB-Version (2 oder 3), Kapitel, Stile, Schriften, Bilder und Navigation bleiben erhalten. Die Inhaltsverzeichnisbearbeitung ist deaktiviert. Signierte und verschlüsselte Bücher sowie Ausgaben mit mehreren Fassungen werden nicht unterstützt.
+
+**Sammelband.** Fügen Sie einer neuen Warteschlange mindestens zwei Bücher hinzu und wählen Sie „Zu einer EPUB-Datei zusammenfügen“. Geben Sie einen Titel ein und ändern Sie die Reihenfolge mit dem Pfeil nach oben. Jedes Buch erhält einen Abschnitt im Inhaltsverzeichnis. Wählen Sie die Bibliothek oder einen Exportordner. Das gemeinsame flexible Layout kann von der Vorlage abweichen. Die Originale bleiben erhalten. Nach dem Schließen des Programms müssen Sie die Erstellung neu starten.
+
+**Aufteilen in Bände.** Fügen Sie einer neuen Warteschlange ein Buch hinzu, aktivieren Sie „In Bände aufteilen“ und wählen Sie 2 bis 20 Bände. Der Konverter nutzt zuerst das Inhaltsverzeichnis, dann Kapitel und bei Bedarf Absätze. Wählen Sie bei zu wenigen Trennstellen weniger Bände. Jeder Band erhält ein Inhaltsverzeichnis und eine Nummer. Verweise auf andere Bände werden zu Fußnoten mit Bandnummer und Abschnitt. Die Formatierung kann sich ändern. Alle Bände werden vor dem Speichern geprüft. Bei Abbruch bleiben bereits gespeicherte Bände erhalten.
+
+**EPUB-Wiederherstellung.** Fügen Sie die beschädigte Datei direkt im Konverter hinzu und öffnen Sie die Vorschau. Ein eindeutiger Verweis auf die Paketdatei lässt sich ohne Änderungen an den Kapiteln wiederherstellen. Bei größeren Schäden versucht der Konverter, aus verfügbaren Kapiteln eine EPUB-3-Datei zu erstellen. Prüfen Sie Warnungen, Reihenfolge und Layout. Fehlt die Lesereihenfolge, dienen Inhaltsverzeichnis und Dateinamen als Orientierung. Fehlender Text bleibt verloren. Bei unlesbaren oder unsicheren Archiven wird keine Kopie erstellt.
+
+**CSS-Vorlagen.** Wählen Sie im Konverter einen von vier Stilen oder behalten Sie die Standardoption bei, um die EPUB-Gestaltung zu erhalten. Passen Sie Zeilenabstand, Erstzeileneinzug, Absatzabstand und Blocksatz an. Das Beispiel ist eine Annäherung. Leseeinstellungen können die Darstellung ändern. Öffnen Sie CSS zum Bearbeiten und speichern Sie Ihre Einstellungen in einem Profil. Seiten mit festem Layout bleiben unverändert. Erlaubt ist eine Auswahl an CSS-Regeln mit bis zu 4096 Zeichen ohne Importe oder externe Ressourcen.
+
+```css
+body { font-family: serif; line-height: 1.3; }
+p { text-indent: 1.2em; margin-bottom: 0.1em; }
+h1, h2 { text-align: center; }
+```
+
+Klicken Sie in der Seitenleiste der Bibliothek unter der Statistik auf „EPUB-Konverter“. Sie öffnen damit dieselbe Warteschlange wie über das Hauptmenü.
+
+Das Leseprogramm bestimmt den Zeilenabstand im konvertierten EPUB. Klicken Sie in Malferma Libro auf die Nummer einer erkannten Fußnote. Nach dem Schließen des Fensters lesen Sie an derselben Stelle weiter. Wenn ein anderes Leseprogramm die Anmerkungen auf einer eigenen Seite öffnet, führt ↩ oder die verlinkte Nummer zurück. Für mehrere Verweise kann es mehrere Rücksprünge geben. In TXT, PDF und DjVu ordnet der Konverter Nummern in eckigen Klammern eindeutigen Einträgen unter der Überschrift „Anmerkungen“ oder „Fußnoten“ zu. Reine Bildseiten haben keine Textlinks.
+
+Wählen Sie eine RTF-Datei im Konverter aus oder ziehen Sie sie in die Warteschlange. Absätze, ausgewiesene Überschriftenebenen, einfache Hervorhebungen, Fußnotentexte, gewöhnliche Weblinks und eingebettete PNG- und JPEG-Bilder bleiben erhalten. Unicode und Windows-1251 werden unterstützt. Tabellen werden zeilenweise in Text umgewandelt. Seitenlayout, Schriften und komplexe Zeichnungen können abweichen. Externe Dateien werden nicht geladen und eingebettete Objekte nicht ausgeführt.
+
+**Ein Buch in zwei Formaten.** Neu konvertierte und zur Bibliothek hinzugefügte EPUBs teilen sich eine Karte mit der exakt gleichen PDF-Quelldatei in der Bibliothek. Wählen Sie das Format im Kartenmenü. Standardmäßig öffnet sich das zuletzt verwendete Format. Beim Wechsel sucht das Programm die passende Textstelle oder den Seitenanfang. Fehlt die Seite im EPUB, bleibt die bisherige EPUB-Position erhalten. Lesezeichen und Textzitate samt Notizen werden nur bei eindeutiger Textübereinstimmung kopiert. Sie können Kopien unabhängig bearbeiten und löschen. Die Originale bleiben erhalten. Bildausschnitte werden nicht übertragen.
+
+**Einstellungen für einzelne Bücher.** Die zweite Schaltfläche von links in der oberen Leiste (Buch mit Pfeil) öffnet den EPUB-Konverter. Bei mehreren Büchern in der Warteschlange klicken Sie auf das Zahnrad neben einem Buch. Ändern Sie die Einstellungen und klicken Sie auf „Anwenden“. Ein hervorgehobenes Zahnrad zeigt individuelle Einstellungen an. Mit „Zurücksetzen“ gelten wieder die gemeinsamen Einstellungen. Der Zielordner gilt für alle Bücher.
+
+Unter dem Fortschrittsbalken erscheint das Cover des aktuellen Buchs, sofern verfügbar. Die Pause beginnt nach dem aktuellen Buch. Mit „Fortsetzen“ läuft die Warteschlange weiter. Die Schätzung in HH:MM:SS beginnt nach dem ersten Buch und schließt Pausen aus. In den Ergebnissen können Sie nur fehlgeschlagene Aufgaben wiederholen oder mit „Speichern in…“ alle EPUBs in einen Ordner kopieren. Jedes Buch wird einmal kopiert, einschließlich verfügbarer Ergebnisse der wiederhergestellten Warteschlange. Bei gleichen Namen wird eine Nummer angehängt. Beim Abbrechen bleiben fertige Dateien erhalten.
+
+Öffnen Sie den EPUB-Konverter und ziehen Sie eine Buchkarte aus der Bibliothek in sein Fenster. Für mehrere Bücher markieren Sie die Kontrollkästchen und ziehen eine der markierten Karten. Die Warteschlange enthält jedes Buch nur einmal. Die Originale bleiben in der Bibliothek.
+
+In breiten Fenstern stehen die Einstellungen neben der Warteschlange, in schmalen darunter. Wenn Sie ein zweites Buch hinzufügen, bleiben Titel, Autor, Sprache und Cover des ersten Buchs erhalten. Sie erscheinen wieder, sobald nur noch das erste Buch in der Warteschlange steht. Wenn Sie es entfernen, wird der Entwurf gelöscht. In der schmalen Vorschau wechseln Sie ohne erneute Konvertierung zwischen Original und EPUB.
+
+Die Vorschau ist für alle Eingabeformate verfügbar. Textdokumente verwenden ungefähre Seiten. Für strukturierte Dateien wird vor der Vorschau ein temporäres EPUB erstellt.
+
+**Vollständige Vorschau.** „Ganzes Buch prüfen“ erstellt eine temporäre EPUB-Datei mit den aktuellen Einstellungen und dem bearbeiteten Inhaltsverzeichnis. Bei PDF, DjVu und CBZ gilt der gewählte Seitenbereich. Die Erkennung von Scans kann einige Zeit dauern. Unter „Kapitel“ führt die Suche nach einer Überschrift zum Zielabsatz. Bei Fließtext ist die Position im Original ein Näherungswert.
+
+„Seiten prüfen“ führt zu auffälligen Seiten und markierten Ersatzzeichen (�). Der Bericht zählt geprüfte interne Links und Fußnotenverweise. Beim Wechsel der Seiten wird dieselbe temporäre EPUB-Datei verwendet. Beim Schließen der Vorschau wird sie gelöscht. Prüfen Sie nach Änderungen erneut.
+
+Das Ergebnis vergleicht das EPUB mit den vor dem Export erkannten Inhaltseinträgen, Bildern und Fußnotenverweisen. Mehrfachverweise zählen einzeln. Ein Strich bedeutet eine unbekannte Ausgangszahl. Gleiche Zahlen garantieren keine vollständige Erkennung. Die Linkprüfung umfasst die EPUB-Navigation. Prüfen Sie die genannten PDF- oder DjVu-Seiten bei unklarer Struktur oder fehlendem bzw. beschädigtem Text auch nach der OCR. Bei Bildseiten bedeutet Null automatische Größe. Für ein Ziel in MiB passt das Programm die JPEG-Qualität der verbleibenden Seiten an und warnt bei Überschreitung.
 
 Für PDF, DjVu und CBZ gibt es Automatik-, Textmodus (ohne Ersatz durch Bildseiten bei fehlendem Text) und Bildseitenmodus (EPUB mit festem Layout). Bei PDF-Dateien mit Textschicht werden Spaltenreihenfolge, Absätze und Zeilenumbrüche rekonstruiert und unterstützte semantische Schriftstile übernommen. Wiederholte Kopf- und Fußzeilen können entfernt werden. Bei aktivierter Bildübernahme werden Rasterbilder und erkennbare grafische Bereiche einschließlich Diagrammen und Tabellen extrahiert. Zuverlässig zugeordnete Textlinks, Lesezeichen und erkennbare gedruckte Fußnoten bleiben erhalten. Links zu ausdrücklich bezeichneten Anmerkungen werden Fußnoten, Literaturverweise bleiben Navigationslinks. Komplexe Grafiken, Tabellen und ungewöhnliche Fußnoten müssen ggf. geprüft werden. Bildseiten erhalten das genaue visuelle Layout. OCR verwendet installiertes Tesseract mit erhöhter Auflösung; bei unzuverlässiger Erkennung behält die Automatik die Originalseite als Bild.
 
-Die Konvertierung läuft im Hintergrund; die Schaltfläche für Hintergrundvorgänge füllt sich mit dem Fortschritt. Bereits fertige Bücher bleiben bei Abbruch erhalten. Identische EPUBs werden nicht erneut hinzugefügt und separat gezählt. Jedes EPUB wird erneut geöffnet und geprüft; Fehler einzelner Dateien stoppen die anderen nicht. Fehlende oder nicht unterstützte Quellbilder werden gemeldet. Große Scans können kleinere Seitenbereiche oder geringere Bildqualität erfordern: 64 MiB EPUB, 32 MiB eingebettete Rasterbilder. Eine zu große Datei wird nicht teilweise importiert.
+**Automatische OCR-Sprachwahl.** Wählen Sie bei der OCR-Sprache „Automatisch“. OCR ist standardmäßig deaktiviert. Der Konverter berücksichtigt die Buchsprache, vorhandenen Text und mit dem Modell osd die Schrift des Scans. Pro Durchlauf verwendet er bis zu drei installierte Tesseract-Modelle. Der Bericht zeigt die Sprachcodes. Fehlt das angegebene Modell, bleibt eine Seite ohne Text im Automatikmodus als Bild erhalten. Im Textmodus stoppt die Konvertierung. Bei seltenen Sprachen oder zweisprachigen Büchern können Sie die Codes manuell angeben, etwa `rus+eng`.
 
-TXT behält den Ausgangstext und erzeugt bei eindeutigen Kapitelüberschriften ein Inhaltsverzeichnis. Eindeutige Metadaten oder Benutzereingaben liefern Titel und Autor. HTML übernimmt markierte Inhaltsverzeichnisse, unterstützte Links und Fußnoten, auch ältere Project-Gutenberg-Anmerkungen. MOBI behält unterstützte semantische Stile. DRM, RTF und CBR werden vom integrierten Konverter nicht unterstützt. Quelldateien bleiben unverändert.
+Das separate Konvertierungsfenster zeigt Buch, Fortschritt, Warnungen und Ergebnisse an. Lesen und Bibliothek bleiben verfügbar. Beim Schließen während der Arbeit wird das Fenster minimiert. Öffnen Sie es über die Bibliothek erneut. Stopp bricht den Vorgang ab. Eine Pause beginnt nach dem aktuellen Buch. Über „Zu den Einstellungen“ gelangen Sie zur Warteschlange. Bereits fertige Bücher bleiben bei Abbruch erhalten. Identische EPUBs werden nicht erneut hinzugefügt und separat gezählt. Jedes EPUB wird erneut geöffnet und geprüft; Fehler einzelner Dateien stoppen die anderen nicht. Fehlende oder nicht unterstützte Quellbilder werden gemeldet. Große Scans können kleinere Seitenbereiche oder geringere Bildqualität erfordern: 64 MiB EPUB, 32 MiB eingebettete Rasterbilder. Eine zu große Datei wird nicht teilweise importiert.
+
+TXT behält den Ausgangstext und erzeugt bei eindeutigen Kapitelüberschriften ein Inhaltsverzeichnis. Eindeutige Metadaten oder Benutzereingaben liefern Titel und Autor. HTML übernimmt markierte Inhaltsverzeichnisse, unterstützte Links und Fußnoten, auch ältere Project-Gutenberg-Anmerkungen. MOBI behält unterstützte semantische Stile. DRM und CBR werden vom integrierten Konverter nicht unterstützt. Quelldateien bleiben unverändert.

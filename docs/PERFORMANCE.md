@@ -8,10 +8,16 @@ network catalogs or additional Python dependencies are required.
 
 ## Workloads
 
-- EPUB: a substantial multilingual book in facing-page mode.
+- EPUB: a substantial multilingual book with eight PNG illustrations in facing-page mode.
 - FB2 and TXT: substantial multilingual text in one-page mode.
 - PDF: 16 document pages with text and vector graphics.
 - CBZ: 16 distinct 1000×1400 raster pages.
+- DjVu: 16 different pages generated locally with DjVuLibre (c44 and djvm).
+
+After the navigation sweeps, EPUB, FB2 and TXT exercise 12 scroll steps in
+each direction. The test checks the visible text at the turning point and
+on return. The JSON scroll metrics measure the time until a frame is painted
+after each adjustment. These measurements do not measure display refresh rate.
 
 Each scenario times native test-window initialization (including GTK initialization
 and the harness's short initial settling period), import of the managed library
@@ -41,6 +47,12 @@ including Xvfb and dbus-x11. Run from the repository root:
 xvfb-run -a --server-args='-screen 0 1920x1200x24' dbus-run-session -- make performance-test
 ```
 
+For a separate native Wayland check, install Weston and run
+`bash tests/check_wayland.sh`. This creates a temporary headless compositor
+and runs the EPUB and DjVu scenarios with X11 disabled. The worker verifies
+the GDK backend. CI retains the report and compositor log in
+`performance-results/wayland/`.
+
 For a smaller diagnostic run:
 
 ```sh
@@ -60,5 +72,5 @@ These are emergency regression ceilings, not performance or memory targets.
 Collect a baseline from successful runs on the same runner before tightening
 them; compare the raw medians, p95 and RSS across commits under equivalent
 conditions. The comparison is not a substitute for profiling the actual
-desktop on slower hardware, nor does it test Wayland, HiDPI, all ebook formats,
+desktop on slower hardware, nor does it test HiDPI, all ebook formats,
 OPDS network speed, or translation/packaging performance.

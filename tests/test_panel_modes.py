@@ -1,0 +1,110 @@
+"""Reader toolbar state and GTK styling independent of a window server."""
+
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+from unittest.mock import MagicMock, Mock
+
+from malferma_libro.appearance import QUICK_THEMES, theme_settings
+from malferma_libro.storage import Library, _normalize_settings
+
+
+class PanelPreferencesTests(unittest.TestCase):
+    def test_quick_modes_never_overwrite_user_colors(self):
+        custom = {"theme": "sepia", "interface_theme": "dark", "reader_page_color": "#abcabc",
+                  "reader_texture": "canvas", "reader_surround_color": "#345678", "brightness": 0.6,
+                  "reader_heading_color": "#556677", "page_contrast": 80}
+        with TemporaryDirectory() as tmp:
+            lib = Library(Path(tmp))
+            lib.update_settings(custom)
+            for mode in ("light", "dark", "default", "user"):
+                lib.update_settings({"quick_theme": mode})
+                saved = Library(lib.root).settings
+                self.assertEqual({key: saved[key] for key in custom}, custom)
+                view = theme_settings(saved)
+                self.assertEqual(view["reader_surround_color"], custom["reader_surround_color"])
+                if mode == "user":
+                    self.assertEqual(view, saved)
+                else:
+                    self.assertEqual(view["theme"], mode)
+                    self.assertEqual(view["interface_theme"], "system" if mode == "default" else mode)
+                    self.assertEqual(view["reader_texture"], "none")
+                    self.assertFalse(view["reader_page_color"])
+            self.assertEqual(_normalize_settings({"quick_theme": []})["quick_theme"], "user")
+
+    def test_panel_keys_are_independent(self):
+        keys = ["appearance", "converter", "auto_scroll", "notes", "note_previous", "note_next",
+                "link_back", "link_forward", "accessibility"]
+        settings = _normalize_settings({"hidden_reader_elements": [*keys, "invalid"]})
+        self.assertCountEqual(settings["hidden_reader_elements"], keys)
+
+
+class ToolbarLogicTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        try:
+            import gi
+            gi.require_version("Gtk", "4.0")
+            gi.require_version("Adw", "1")
+            gi.require_version("Gdk", "4.0")
+            from gi.repository import Gtk
+
+            from malferma_libro.app import ReaderWindow
+        except (ValueError, ImportError) as error:
+            raise unittest.SkipTest(str(error)) from error
+        cls.Window = ReaderWindow
+        cls.Gtk = Gtk
+
+    def test_css_for_all_modes_and_bar_sizes(self):
+        w = MagicMock(_closing=False, record=None, css=self.Gtk.CssProvider())
+        errors = []
+        w.css.connect("parsing-error", lambda _p, _s, error: errors.append(str(error)))
+        w.is_paged.return_value = False
+        w.style_manager.get_high_contrast.return_value = False
+        w.panel_button_sizes.side_effect = lambda: self.Window.panel_button_sizes(w)
+        for mode in QUICK_THEMES:
+            for top, bottom in ((18, 20), (32, 36), (80, 80)):
+                w._compact_header = top == 18
+                w.library.settings = _normalize_settings({"quick_theme": mode, "reader_texture": "canvas",
+                                                        "reader_header_height": top, "reader_footer_height": bottom})
+                w._resolved_reader_theme.return_value = theme_settings(w.library.settings)["theme"]
+                w.style_manager.get_dark.return_value = mode == "dark"
+                self.Window.refresh_reader_style(w)
+        self.assertEqual(errors, [])
+
+    def test_notes_follow_cursor_then_restart_at_new_position(self):
+        w = Mock(_restoring=False, chapter_index=0, _note_cursor=None)
+        w.is_paged.return_value = False
+        w.visible_offset.return_value = 0
+        notes = [SimpleNamespace(start=i, end=i+1, text=str(i)) for i in (10, 40, 100)]
+        w.book.chapters = [SimpleNamespace(footnotes=notes)]
+        for direction, expected in (("following", "10"), ("following", "40"), ("previous", "10")):
+            self.Window.browse_notes(w, **{direction: True})
+            self.assertEqual(w.show_footnote.call_args.args[0], expected)
+        w.visible_offset.return_value = 80
+        self.Window.browse_notes(w)
+        self.assertEqual(w.show_footnote.call_args.args[0], "100")
+
+    def test_shortcut_cycles_four_modes_at_same_offset(self):
+        w = Mock()
+        w.library.settings = _normalize_settings({"quick_theme": "light"})
+        w.current_offset.return_value = 73
+        w.save_settings.side_effect = lambda changes: w.library.settings.update(changes) or True
+        w.select_theme.side_effect = lambda mode: self.Window.select_theme(w, mode)
+        for expected in ("dark", "user", "default", "light"):
+            self.Window.toggle_day_night(w)
+            self.assertEqual(w.library.settings["quick_theme"], expected)
+            w.restore_position.assert_called_with(73)
+
+    def test_save_errors_do_not_interrupt_close(self):
+        w = MagicMock(_save_source=None, _last_page="reader", record={"id": "removed"},
+                      _document_ready=False)
+        w.library.save.side_effect = ValueError("unsupported schema")
+        self.Window.safe_save(w)
+        w.show_error.assert_called_once()
+        for error in (KeyError("removed"), ValueError("unsupported schema"), OSError("disk")):
+            w.show_error.reset_mock()
+            w.library.update_reading_progress.side_effect = error
+            self.assertFalse(self.Window.save_progress(w))
+            w.show_error.assert_called_once()

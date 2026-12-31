@@ -16,6 +16,29 @@ import unicodedata
 _PARAGRAPH_END = re.compile(r"\r\n|[\n\r\x1c-\x1e\x85\u2029]")
 
 
+def compact_separators(chapter) -> Iterator[int]:
+    """Extra display breaks in Libro prose, in original character offsets."""
+    protected = sorted([
+        *((a, b) for a, b, _ in chapter.headings),
+        *((a, b) for a, b, _ in chapter.literary_blocks),
+        *chapter.code_ranges,
+        *((image.offset, image.offset) for image in chapter.images),
+    ])
+    i = previous = 0
+    for gap in re.finditer(r"(?<!\n)\n\n(?!\n)", chapter.text):
+        # A run of explicit line breaks followed by a blank line (stanza,
+        # list, address) already carries its own vertical rhythm.
+        multiline = chapter.text.count("\n", previous, gap.start()) >= 2
+        previous = gap.end()
+        if multiline:
+            continue
+        while i < len(protected) and protected[i][1] < gap.start():
+            i += 1
+        if i < len(protected) and protected[i][0] <= gap.end():
+            continue
+        yield gap.start() + 1
+
+
 def first_strong_direction(text: str, fallback: str = "ltr") -> str:
     """Return the first strong Unicode direction, ignoring isolated content.
 

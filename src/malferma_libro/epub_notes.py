@@ -1,14 +1,18 @@
-"""Conservative fallback for EPUBs with printed, chapter-scoped endnotes."""
+"""Conservative matching of printed endnotes during EPUB import and export."""
 import re
 from collections import defaultdict
 from itertools import islice
 
+from .converter_science import in_formula
 from .tasks import check_cancel
 
 # Some converters put the translator's star outside the brackets, or even
 # give it a pair of its own. Never conflate starred and unstarred series.
 _MARK = re.compile(r"\[ *([1-9][0-9]{0,4}) *(?:(\*) *\]|\](\*|\[ *\* *\])?)")
-_SOURCE = re.compile(_MARK.pattern + r"|\[(?P<left>[1-9][0-9]{0,3}) +(?P<right>[1-9][0-9]{0,3})(?:\*\]|\]\*)")
+_SUPER = "⁰¹²³⁴⁵⁶⁷⁸⁹"
+_DIGITS = str.maketrans(_SUPER, "0123456789")
+_SUPER_REF = rf"(?<![{_SUPER}0-9])(?P<sup>[¹²³⁴⁵⁶⁷⁸⁹][{_SUPER}]{{0,3}})(?![{_SUPER}])"
+_SOURCE = re.compile(_MARK.pattern + "|" + _SUPER_REF + r"|\[(?P<left>[1-9][0-9]{0,3}) +(?P<right>[1-9][0-9]{0,3})(?:\*\]|\]\*)")
 _MAX_MARKS = 20000
 
 
@@ -17,6 +21,8 @@ def _key(title):
 
 
 def _number(match):
+    if match.lastgroup == "sup":
+        return int(match["sup"].translate(_DIGITS)), False
     return (int(match[1]), bool(match[2] or match[3])) if match[1] else None
 
 
@@ -50,6 +56,9 @@ def _references(text, notes):
     i = 0
     while i < len(marks):
         m = marks[i]
+        if m["sup"] and in_formula(text, m.start()):
+            i += 1
+            continue
         if m["left"]:
             left, right = int(m["left"]), int(m["right"])
             combined = int(m["left"] + m["right"]), True
@@ -61,7 +70,7 @@ def _references(text, notes):
                 yield m.start(), m.end("left"), (left, False)
                 yield m.start("right"), m.end(), (right, True)
         elif (0 < i < len(marks)-2 and m.end() == marks[i+1].start()
-              and marks[i+1][1] and not _number(m)[1]
+              and m[1] and marks[i+1][1] and not _number(m)[1]
               and (key := (int(m[1] + marks[i+1][1]), _number(marks[i+1])[1])) in notes
               and _number(marks[i-1]) == (key[0]-1, key[1])
               and _number(marks[i+2]) == (key[0]+1, key[1])):
@@ -72,8 +81,94 @@ def _references(text, notes):
         i += 1
 
 
+def _attach_references(chapter, text, table, remaining):
+    from .books import Footnote
+
+    occupied = sorted((item.start, item.end) for item in (*chapter.links, *chapter.footnotes))
+    cursor = 0
+    for start, end, number in _references(text, table):
+        body = table.get(number)
+        if not body:
+            continue
+        while cursor < len(occupied) and occupied[cursor][1] <= start:
+            cursor += 1
+        if cursor < len(occupied) and occupied[cursor][0] < end:
+            continue
+        if not remaining:
+            break
+        remaining -= 1
+        chapter.footnotes.append(Footnote(start, end, body))
+    chapter.footnotes.sort(key=lambda note: note.start)
+    return remaining
+
+
+_NOTE_HEADING = re.compile(
+    r"(?im)^[ \t]*(?:примечания|примѣчанія|сноски|примітки|виноски|"
+    r"notes|footnotes|endnotes|anmerkungen|fußnoten)[.:]?[ \t]*$"
+)
+
+
+def link_text_endnotes(chapters, cancel):
+    """Pair bracketed callouts with one explicit notes section in plain text.
+
+    Run on the final chapter offsets. Never move or remove the printed notes,
+    infer from bare numbers, overwrite an existing link, or guess between
+    duplicate definitions or several independently numbered sections.
+    """
+    heading = None
+    for i, ch in enumerate(chapters):
+        check_cancel(cancel)
+        for match in _NOTE_HEADING.finditer(ch.text):
+            if heading is not None:
+                return
+            heading = (i, match.start(), match.end())
+    if heading is None:
+        return
+    last, stop, start = heading
+    definitions = {}
+    linked = set()
+    for ch in chapters[last:]:
+        check_cancel(cancel)
+        # Explicit return links take precedence over guessed callouts.
+        # A printed page number can otherwise match a linked definition.
+        for link in ch.links:
+            if link.chapter is None or link.start < start or link.end - link.start > 12:
+                continue
+            if link.start and ch.text[link.start - 1] != "\n":
+                continue
+            marker = _MARK.fullmatch(ch.text[link.start:link.end])
+            if marker:
+                linked.add(_number(marker))
+        text = ch.text[start:].lstrip()
+        start = 0
+        if not text:
+            continue
+        # Normalise only our private definition copy, never reader offsets.
+        text = re.sub(
+            rf"(?m)^[ \t]*(?:([1-9][0-9]{{0,3}})[.)]|([¹²³⁴⁵⁶⁷⁸⁹][{_SUPER}]{{0,3}})[.)]?)(?=[ \t])",
+            lambda m: "[" + (m[1] or m[2].translate(_DIGITS)) + "]", text,
+        )
+        if not text.startswith("["):
+            break
+        for key, body in _definitions(text):
+            if len(definitions) >= _MAX_MARKS:
+                return
+            definitions[key] = None if key in definitions else body
+    for key in linked:
+        definitions.pop(key, None)
+    if not definitions:
+        return
+    remaining = _MAX_MARKS
+    for i, ch in enumerate(chapters[:last + 1]):
+        check_cancel(cancel)
+        text = ch.text[:stop] if i == last else ch.text
+        remaining = _attach_references(ch, text, definitions, remaining)
+        if not remaining:
+            return
+
+
 def add_printed_notes(chapters, cancel=None):
-    from .books import Footnote, _title_kind
+    from .books import _title_kind
 
     def section_heading(c):
         # The table of contents can use a different label from the heading.
@@ -118,18 +213,6 @@ def add_printed_notes(chapters, cancel=None):
     for index, table in tables.items():
         check_cancel(cancel)
         chapter = chapters[index]
-        occupied = sorted((item.start, item.end) for item in (*chapter.links, *chapter.footnotes))
-        cursor = 0
-        for start, end, number in _references(chapter.text, table):
-            body = table.get(number)
-            if not body:
-                continue
-            while cursor < len(occupied) and occupied[cursor][1] <= start:
-                cursor += 1
-            if cursor < len(occupied) and occupied[cursor][0] < end:
-                continue
-            if not remaining:
-                return
-            remaining -= 1
-            chapter.footnotes.append(Footnote(start, end, body))
-        chapter.footnotes.sort(key=lambda note: note.start)
+        remaining = _attach_references(chapter, chapter.text, table, remaining)
+        if not remaining:
+            return
