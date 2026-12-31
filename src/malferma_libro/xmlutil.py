@@ -3,10 +3,19 @@
 from __future__ import annotations
 
 from defusedxml.ElementTree import DefusedXMLParser
-# The standard library is used only for bounded tree construction and types.
+# The standard library is used only for tree construction, serialization and types.
 import xml.etree.ElementTree as ET  # nosemgrep: python.lang.security.use-defused-xml.use-defused-xml
 
 from .i18n import _
+
+
+# Expose only construction and output operations to EPUB repair.
+Element = ET.Element
+SubElement = ET.SubElement
+
+
+def xml_bytes(root: ET.Element) -> bytes:
+    return ET.tostring(root, encoding="utf-8")
 
 
 class XMLLimitError(ValueError):

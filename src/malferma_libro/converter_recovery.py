@@ -5,7 +5,6 @@ import re
 from contextlib import closing
 from pathlib import PurePosixPath
 from urllib.parse import quote
-from xml.etree import ElementTree as ET
 
 from .books import (
     BookError,
@@ -21,6 +20,7 @@ from .books import (
 from .covers import epub_cover
 from .i18n import _
 from .tasks import check_cancel
+from .xmlutil import Element, SubElement, xml_bytes
 
 CONTAINER = "META-INF/container.xml"
 XHTML = "application/xhtml+xml"
@@ -53,11 +53,11 @@ def package_location(archive):
     if not candidates and CONTAINER not in archive.names and "mimetype" not in archive.names:
         raise BookError(_("The EPUB contains no book description"))
     path = candidates[0] if candidates else "recovered.opf"
-    root = ET.Element("container", version="1.0", xmlns="urn:oasis:names:tc:opendocument:xmlns:container")
-    ET.SubElement(ET.SubElement(root, "rootfiles"), "rootfile", {
+    root = Element("container", version="1.0", xmlns="urn:oasis:names:tc:opendocument:xmlns:container")
+    SubElement(SubElement(root, "rootfiles"), "rootfile", {
         "full-path": path, "media-type": "application/oebps-package+xml",
     })
-    return path, {CONTAINER: ET.tostring(root, encoding="utf-8")}
+    return path, {CONTAINER: xml_bytes(root)}
 
 
 def _natural(path):
@@ -124,7 +124,7 @@ def _recover_structure(archive, opf, root, token):
         check_cancel(token)
         try:
             item = (name, media, "" if media == NCX else "nav")
-            links = _epub_navigation(archive, {"nav": item}, ET.Element("spine"))
+            links = _epub_navigation(archive, {"nav": item}, Element("spine"))
         except BookError:
             lost.append(name)
             continue
@@ -138,16 +138,16 @@ def _recover_structure(archive, opf, root, token):
                 order = nav_order
         order.extend(sorted(candidates.difference(order), key=lambda p: (_natural(p), p)))
 
-    package = ET.Element("package")
+    package = Element("package")
     metadata = _child(root, "metadata")
-    package.append(metadata if metadata is not None else ET.Element("metadata"))
-    listing = ET.SubElement(package, "manifest")
-    reading = ET.SubElement(package, "spine")
+    package.append(metadata if metadata is not None else Element("metadata"))
+    listing = SubElement(package, "manifest")
+    reading = SubElement(package, "spine")
     # Archive-relative references are written into an in-memory
     # package at the archive root. The reader still enforces local paths.
     if valid_nav:
         path, media, props = valid_nav
-        ET.SubElement(listing, "item", id="nav", href=quote(path),
+        SubElement(listing, "item", id="nav", href=quote(path),
                       properties=props, **{"media-type": media})
     linear = set(order)
     for i, path in enumerate(dict.fromkeys([*order, *docs.values()])):
@@ -160,9 +160,9 @@ def _recover_structure(archive, opf, root, token):
             lost.append(path)
             continue
         key = f"doc{i}"
-        ET.SubElement(listing, "item", id=key, href=quote(path), **{"media-type": XHTML})
+        SubElement(listing, "item", id=key, href=quote(path), **{"media-type": XHTML})
         if path in linear:
-            ET.SubElement(reading, "itemref", idref=key)
+            SubElement(reading, "itemref", idref=key)
     if not len(reading):
         raise BookError(_("No chapters with text were found in the EPUB file"))
     return package, lost, inferred
@@ -198,7 +198,7 @@ def open_source(path, token):
         try:
             root = _xml(archive.read(opf), opf, allow_doctype=True)
         except BookError:
-            root = ET.Element("package")
+            root = Element("package")
 
         class View(_Archive):
             def read(self, name, **kwargs):
@@ -217,7 +217,7 @@ def open_source(path, token):
         except BookError:
             package, lost, inferred = _recover_structure(archive, opf, root, token)
             updates[CONTAINER] = b'<container><rootfiles><rootfile full-path="recovered.opf"/></rootfiles></container>'
-            updates["recovered.opf"] = ET.tostring(package, encoding="utf-8")
+            updates["recovered.opf"] = xml_bytes(package)
             book = _epub(path, cancel=token, archive_type=View, for_conversion=True)
             book.cover = epub_cover(archive, root, posixpath.dirname(opf)) or book.cover
             book.conversion_report["rebuilt"] = True
