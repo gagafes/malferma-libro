@@ -218,6 +218,31 @@ class BookLoadingTests(unittest.TestCase):
         self.assertEqual(len(first.footnotes), 1)
         self.assertEqual((second.links[0].chapter, second.links[0].offset), (0, jump.offset))
 
+    def test_epub_note_ref_to_numbered_section(self):
+        path = write_epub(self.root / "sections.epub", overrides={
+            "OPS/nav.xhtml": '<nav xmlns:epub="http://www.idpf.org/2007/ops" epub:type="toc"><ol><li><a href="chapter.xhtml">Text</a></li></ol></nav>',
+            "OPS/chapter.xhtml": (
+                '<p>Read<a id="ref_N1" class="extra note-ref" href="notes.xhtml#N1"><sup>[1]</sup></a>'
+                ' <a href="notes.xhtml#N1">jump</a> <a class="note-ref" href="notes.xhtml#N2">[2]</a>'
+                ' <a class="note-ref" href="notes.xhtml#N3">[3]</a>'
+                ' <a class="note-ref" href="notes.xhtml#N4">[4]</a>'
+                ' <a class="note-ref" href="notes.xhtml#N5">[5]</a>'
+                ' <a class="note-ref" href="notes.xhtml#N2">[9]</a></p>'),
+            "OPS/notes.xhtml": (
+                '<section><h2 id="N1">1</h2><p>First.</p><p>More.</p></section>'
+                '<p class="note-back"><a href="chapter.xhtml#ref_N1">Return</a></p>'
+                '<section><h2 id="N2">2</h2><p>Second.</p></section>'
+                '<section><h2 id="N3">Chapter</h2><p>Ordinary prose.</p></section>'
+                '<section><h2 id="N4">4</h2></section>'
+                '<section><h2 id="N5">5</h2><p>A</p><h2>6</h2><p>B</p></section>'),
+        })
+        first, notes = load_book(path).chapters
+        self.assertEqual([(first.text[n.start:n.end], n.text.split()) for n in first.footnotes],
+                         [("[1]", ["First.", "More."]), ("[2]", ["Second."])])
+        self.assertEqual([first.text[x.start:x.end] for x in first.links], ["jump", "[3]", "[4]", "[5]", "[9]"])
+        self.assertEqual((notes.links[0].chapter, notes.links[0].offset), (0, first.text.index("[1]")))
+        self.assertFalse(notes.footnotes)
+
     def test_fb2_links_only_resolve_known_destinations(self):
         book = load_book(self.write("links.fb2", """<FictionBook xmlns:l="http://www.w3.org/1999/xlink">
             <body><section><p>A <a l:href="#n">jump</a> <a l:href="https://example.org">site</a>

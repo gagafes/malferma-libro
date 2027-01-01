@@ -480,6 +480,7 @@ class _TextHTML(HTMLParser):
         self.note_positions: dict[object, int] = {}
         self.note_frames: dict[int, list[object]] = {}
         self.note_links: list[tuple[str, bool]] = []
+        self.css_note_refs: set[int] = set()
         self.backlink_indices: set[int] = set()
         self._legacy_note_anchor: str | None = None
         self._last_text_end = 0
@@ -597,12 +598,19 @@ class _TextHTML(HTMLParser):
                     self._legacy_note_anchor = anchor
                 if tag not in self._void:
                     depth = len(self.elements)
+                    # Some EPUBs link to a numbered heading, with the note in
+                    # the rest of its section and a return link outside it.
+                    if (depth > 1 and self.elements[-2][0] == "section"
+                            and tag in {"h1", "h2", "h3", "h4", "h5", "h6"}):
+                        self.note_frames.setdefault(depth - 1, []).append(("section-end", anchor))
                     if return_number and anchor == "fn-" + return_number[1]:
                         depth -= 1
                     self.note_frames.setdefault(depth, []).append(("target", anchor))
         if tag == "a" and (href := attributes.get("href")):
             tokens = (attributes.get("epub:type") or "").split() + (attributes.get("role") or "").split()
             index = len(self.note_links)
+            if "note-ref" in classes:
+                self.css_note_refs.add(index)
             legacy_ref = False
             if self.conversion_kinds is not None:
                 marker = re.fullmatch(r"linknoteref-([0-9.]+[a-zA-Z]?)", attributes.get("id") or "")
@@ -731,8 +739,9 @@ class _HTMLContent:
     anchor_kinds: dict[str, str]
     kind: str
     images: list[_ImageReference] = field(default_factory=list)
-    note_links: list[tuple[int, int, str, bool]] = field(default_factory=list)
+    note_links: list[tuple[int, int, str, bool, bool]] = field(default_factory=list)
     note_ends: dict[str, int] = field(default_factory=dict)
+    section_notes: dict[str, tuple[str, str]] = field(default_factory=dict)
     headings: list[tuple[int, int, int]] = field(default_factory=list)
     literary_blocks: list[tuple[int, int, str]] = field(default_factory=list)
     backlinks: list[tuple[int, int]] = field(default_factory=list)
@@ -754,6 +763,29 @@ def _styled_ranges(text, positions, kinds, prefix):
 
 def heading_ranges(text, positions, levels):
     return _styled_ranges(text, positions, levels, "heading")
+
+
+def _numbered_sections(text, positions, anchors, ends, headings):
+    """Match only a numbered heading followed by prose in its own section."""
+    sections = {}
+    starts = [start for start, _, _ in headings]
+    for key, right in positions.items():
+        if not isinstance(key, tuple) or key[0] != "section-end":
+            continue
+        anchor = key[1]
+        left, body = anchors[anchor], ends[anchor]
+        if not (0 < body - left <= 32 and 0 < right - body <= 32768):
+            continue
+        number = text[left:body].strip()
+        if not number.isdecimal():
+            continue
+        # A section containing several headings may combine unrelated notes.
+        next_heading = bisect_left(starts, body)
+        if next_heading < len(starts) and starts[next_heading] < right:
+            continue
+        if note := text[body:right].strip():
+            sections[anchor] = (number, note)
+    return sections
 
 
 def _html_details(data: bytes, label: str, *, image_limit: int = 0, for_conversion: bool = False) -> _HTMLContent:
@@ -794,12 +826,14 @@ def _html_details(data: bytes, label: str, *, image_limit: int = 0, for_conversi
               for index, image in enumerate(parser.images)]
     anchors = {key: offset for key, offset in mapped.items() if isinstance(key, str)}
     kind = parser.root_kind or ("notes" if parser.note_text and not parser.main_text else "")
-    links = [(mapped[("start", i)], mapped[("end", i)], href, explicit)
+    links = [(mapped[("start", i)], mapped[("end", i)], href, explicit, i in parser.css_note_refs)
              for i, (href, explicit) in enumerate(parser.note_links) if ("end", i) in mapped]
     ends = {key[1]: offset for key, offset in mapped.items()
             if isinstance(key, tuple) and key[0] == "target"}
-    return _HTMLContent(text, parser.heading, anchors, parser.anchor_kinds, kind, images, links, ends,
-                        heading_ranges(text, mapped, parser.heading_levels),
+    headings = heading_ranges(text, mapped, parser.heading_levels)
+    sections = _numbered_sections(text, mapped, anchors, ends, headings)
+    return _HTMLContent(text, parser.heading, anchors, parser.anchor_kinds, kind, images, links, ends, sections,
+                        headings,
                         _styled_ranges(text, mapped, parser.literary_kinds, "literary"),
                         parser.popup_backlinks(text, mapped),
                         _styled_ranges(text, mapped, parser.conversion_kinds or (), "conversion"),
@@ -1187,7 +1221,7 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive, for_conversion: boo
         for source_path, content in details.items():
             chapter = chapters[locations[source_path]]
             backlinks = set(content.backlinks)
-            for start, end, href, explicit in content.note_links:
+            for start, end, href, explicit, css_ref in content.note_links:
                 if start >= end:
                     continue
                 if web_link(href):
@@ -1218,6 +1252,11 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive, for_conversion: boo
                     continue
                 target_index = locations.get(target_path)
                 in_notes_chapter = target_index is not None and chapters[target_index].kind == "notes"
+                if css_ref and (start, end) not in backlinks and end - start <= 16:
+                    section = target.section_notes.get(fragment)
+                    if section and chapter.text[start:end].strip() in (section[0], f"[{section[0]}]"):
+                        chapter.footnotes.append(Footnote(start, end, section[1]))
+                        continue
                 if (start, end) in backlinks or not (
                         explicit or target.kind == "notes" or in_notes_chapter
                         or target.anchor_kinds.get(fragment) == "notes"):
