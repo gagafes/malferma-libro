@@ -1,4 +1,4 @@
-![Malferma Libro displaying an illustrated spread from Herman Melville’s Moby-Dick, with a whale illustration on the left and footnote 22 on the right](docs/screenshots/moby-dick.png)
+![Malferma Libro 0.10.0 showing an illustrated spread from Walter Scott’s Ivanhoe, with a jousting scene on the left and text on the right](docs/screenshots/ivanhoe.webp)
 
 # Malferma Libro
 
@@ -10,7 +10,7 @@ Malferma Libro is a GTK 4 reader for Linux. Read offline, organize your books, d
 
 - **Compare a book with its EPUB.** Drop books or a folder into the converter, edit the contents, inspect the preview and check the whole book. Export to a folder or add the result to your library.
 - **Work with scanned books.** Reflow columns, join paragraphs across pages and recover clearly matched notes. Optional Tesseract OCR uses installed language data.
-- **Return to a passage.** The clock on the bottom bar opens up to 128 locations per book. Use Backspace or Shift+Backspace in the reading area. Opening a pop-up footnote pauses auto-scroll without adding a jump.
+- **Return to a passage.** After your first jump, the clock appears between the double arrows on the bottom bar. It opens up to 128 locations per book. Use Backspace or Shift+Backspace in the reading area. Opening a pop-up footnote pauses auto-scroll without adding a jump.
 - **Set up your reading view.** Edit the Day, Evening and Night profiles. Choose paper, linen, parchment or canvas and adjust the surround separately. Auto-scroll works in spreads.
 - **Use Nura on ARM64.** A native Linux APK joins the existing packages and portable builds.
 
