@@ -3213,6 +3213,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         height = limit if len(value) > 4096 else min(limit, layout.get_pixel_size()[1] + 24)
         scroll = Gtk.ScrolledWindow(child=text, hscrollbar_policy=Gtk.PolicyType.NEVER,
                                     min_content_width=width, min_content_height=height)
+        scroll.set_size_request(width, -1)
         box.append(scroll)
         pop.set_child(box)
 
