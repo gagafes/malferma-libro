@@ -38,7 +38,20 @@ Use the [test report form](https://github.com/gagafes/malferma-libro/issues/new?
 
 See [Reader performance and memory](PERFORMANCE.md) for reproducible measurements and CI reports.
 
-## 0.8 upgrade and reading checks
+## Release 0.10.0
+
+| ID | Action and expected result |
+| --- | --- |
+| R01 | Open an EPUB footnote while auto-scrolling in a spread. Check that the note fits at narrow widths, scrolling pauses and the history does not grow. |
+| R02 | Jump via contents, search and bookmarks in two books. Restart, revisit jumps using the clock and move back and forward. A new jump replaces the forward path for that book only. |
+| R03 | Edit Evening, cycle all five modes and restore user settings. Verify the page surround stays independent. Check the compact footer and Breeze scrollbars under X11 and Wayland. |
+| R04 | Drop a folder and multiple library cards into the converter. Set a cover for one book, pause, cancel and restore the pending queue. Check that completed exports are not duplicated. |
+| R05 | Compare the preview and whole-book check with a two-column scan. Inspect notes, tables, formulas and page joins. Export to a folder and confirm the library count does not change. |
+| R06 | Add the converted copy of a matching library PDF. Check format switching, anchors and independent copies of matched bookmarks and quotations. |
+| R07 | Reopen a large library after rapid scrolling, switching books and closing the application. Check the last saved location and responsiveness during background saves. |
+| R08 | On Nura edge ARM64, verify the release digest, install the APK and open a book from the launcher. Record the device and display backend separately from the Alpine container run. |
+
+## Upgrade and reading checks
 
 - Compare shelf counts after changing collections. Export and restore a ZIP with highlights, notes, a reading goal and statistics.
 - Check light, dark and right-to-left layouts. Test a narrow quote list, calendar and print preview at both 100% and 200%.
@@ -54,3 +67,21 @@ See [Reader performance and memory](PERFORMANCE.md) for reproducible measurement
 - Load a DRM-free MOBI, follow an internal link and return. Change the text size and alternate between one page, facing pages and continuous reading. Toggle auto-scroll with F8 and interrupt it by hand.
 - Check rotation and page seeking with PDF, DjVu and CBZ. Import and remove a test font, restart, and check that system fonts remain available.
 - Switch between English, Cyrillic, Japanese, Chinese and Korean. Check the translated auto-scroll, page layout and font controls. Test English fallback with a missing catalog in a disposable profile.
+
+## EPUB 3 conformance
+
+The converter checks its own output before publication. Legacy EPUB imports and
+exports of existing files keep their normal compatibility rules. The built-in
+checks cover the structure emitted by the writers. For independent validation,
+CI runs EPUBCheck 5.4.0 on fresh samples with notes and cross-chapter links,
+illustrated HTML, RTF and fixed-layout pages. Errors and warnings fail this check.
+
+To repeat the check offline, set `EPUBCHECK_JAR` to the absolute path of
+`epubcheck.jar` from the extracted [EPUBCheck distribution](https://github.com/w3c/epubcheck/releases/tag/v5.4.0).
+Keep its adjacent `lib` directory and use a Java runtime. From the repository root run
+
+```sh
+PYTHONPATH=src:tests python3 -m unittest -v test_converter_epub3
+```
+
+Without `EPUBCHECK_JAR` the tests exercise only the local structural checks.

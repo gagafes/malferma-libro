@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.10.0 (packages 0.10.0-1)
+
+### EPUB conversion
+
+- Open the converter in a separate window from the toolbar or library. Drag several books or a folder into the queue. Follow progress, pause, cancel or restore unfinished work.
+- Set options per book, save profiles, edit the table of contents and preview the result next to the source. Check the complete conversion for missing text, illustrations and note links.
+- Save directly to a folder, create a collection, split a book into volumes or try to recover a damaged EPUB. The source stays intact.
+- Improve chapter detection, paragraph joins, typography and handling of columns, notes, simple tables and standalone formulas in PDF and DjVu. Choose OCR languages from installed Tesseract data.
+- Customize covers, publication metadata and CSS. Keep linked PDF and EPUB copies together on one library card when the original PDF matches.
+
+### Reading and navigation
+
+- Open footnotes beside their markers. Browse up to 128 jumps per book and go back or forward from the bottom bar.
+- Edit Day, Evening and Night profiles. Apply reading styles globally or per text book. Set the page texture independently of the surrounding area.
+- Use auto-scroll in facing pages. Improve paragraph breaks, optical margins and optional Russian hyphenation.
+- Save reading progress in the background. Improve compact panels, Breeze scrollbar sizing and page turns in PDF and DjVu.
+
+### Packages
+
+- Add a native Nura Linux edge package for aarch64. Keep DEB, Arch Linux, Fedora RPM, AppImage, .run and source archives.
+
 ## 0.9.0 (packages 0.9.0-2)
 
 - Add an Arch Linux package alongside the DEB, RPM and portable builds.

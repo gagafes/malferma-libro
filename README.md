@@ -1,37 +1,38 @@
-![Malferma Libro displaying an illustrated spread from Herman Melville’s Moby-Dick, with a whale illustration on the left and footnote 22 on the right](docs/screenshots/moby-dick.png)
+![Malferma Libro 0.10.0 showing an illustrated spread from Walter Scott’s Ivanhoe, with a jousting scene on the left and text on the right](docs/screenshots/ivanhoe.webp)
 
 # Malferma Libro
 
-Free GTK 4 ebook reader for Linux, with DEB packages for Debian 13 and Ubuntu 24.04, an Arch Linux package, an RPM for Fedora 45, and portable bundles. Read offline, organize a local library, and download books from OPDS catalogs.
+Malferma Libro is a GTK 4 reader for Linux. Read offline, organize your books, download titles from OPDS catalogs and convert books to EPUB locally.
 
-**Formats** · EPUB, MOBI (DRM-free), FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, XHTML, Markdown and CBZ.
+**Reading formats** · EPUB, DRM-free MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, XHTML, Markdown and CBZ. The converter also accepts DOCX, ODT and RTF.
 
-## What's new in 0.9
+## What's new in 0.10.0
 
-- **Read scans and comics.** Use continuous scrolling or night mode with PDF, DjVu and CBZ. Crop margins, split spreads and adjust brightness and contrast for each book.
-- **Convert books to EPUB.** Add files to a batch, choose how to handle document pages and set a cover for individual books. The converter supports DOCX and ODT, with optional OCR for scanned pages.
-- **Add books by dragging them into the library.** Drop a backup separately to restore missing books and keep the progress and bookmarks for titles you already have.
-- **Start and stop auto-scroll from the bottom bar.** Use the adjacent vertical slider to set the speed. The release also improves page rendering and toolbar layout on KDE Plasma under X11 and Wayland.
+- **Compare a book with its EPUB.** Drop books or a folder into the converter, edit the contents, inspect the preview and check the whole book. Export to a folder or add the result to your library.
+- **Work with scanned books.** Reflow columns, join paragraphs across pages and recover clearly matched notes. Optional Tesseract OCR uses installed language data.
+- **Return to a passage.** After your first jump, the clock appears between the double arrows on the bottom bar. It opens up to 128 locations per book. Use Backspace or Shift+Backspace in the reading area. Opening a pop-up footnote pauses auto-scroll without adding a jump.
+- **Set up your reading view.** Edit the Day, Evening and Night profiles. Choose paper, linen, parchment or canvas and adjust the surround separately. Auto-scroll works in spreads.
+- **Use Nura on ARM64.** A native Linux APK joins the existing packages and portable builds.
 
-The interface is available in English and 30 translations. See the [release notes](packaging/release-notes.md), [changelog](CHANGELOG.md) and [latest release].
+The interface has 30 translations. See the [release notes](packaging/release-notes.md), [changelog](CHANGELOG.md) and [latest release].
 
 ## Installation and launch
 
-**Malferma Libro 0.9.0** · [DEB][deb] · [Arch Linux][arch] · [RPM][rpm] · [SHA256SUMS][checksums].
+Download the package and `SHA256SUMS` from the **same** [GitHub release][latest release]. The examples below use the 0.10.0-1 filenames. Use the exact name from your download if the package revision differs. Close the reader before upgrading and keep a backup of your library.
 
-On Debian 13 or Ubuntu 24.04, save the DEB and `SHA256SUMS` to the same directory:
+On Debian 13 or Ubuntu 24.04, save the DEB and `SHA256SUMS` to the same directory.
 
 ```sh
-file=malferma-libro_0.9.0-2_all.deb
+file=malferma-libro_0.10.0-1_all.deb
 awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
   sudo apt install "./$file" &&
   malferma-libro
 ```
 
-On Arch Linux, download the package and `SHA256SUMS` to the same directory.
+On Arch Linux or Manjaro, download the package and `SHA256SUMS` to the same directory.
 
 ```sh
-file=malferma-libro-0.9.0-2-any.pkg.tar.zst
+file=malferma-libro-0.10.0-1-any.pkg.tar.zst
 awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
   sudo pacman -U "./$file" &&
   malferma-libro
@@ -40,14 +41,23 @@ awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
 On Fedora 45, download the RPM and `SHA256SUMS` to the same directory.
 
 ```sh
-file=malferma-libro-0.9.0-2.noarch.rpm
+file=malferma-libro-0.10.0-1.noarch.rpm
 awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
   sudo dnf install "./$file" &&
   malferma-libro
 ```
 
-The Fedora RPM needs `mobitool` for DRM-free MOBI; use a portable bundle if
+The Fedora RPM needs `mobitool` for DRM-free MOBI. Use a portable bundle if
 that helper is unavailable. The portable bundles include it.
+
+On **Nura Linux edge (aarch64)**, use the native APK for apk-tools 3. It uses system Python and GTK on musl. The glibc portable builds target other systems. The local APK is unsigned. Only install it from a trusted release after checking its digest. The option below applies to this installation only.
+
+```sh
+file=malferma-libro_0.10.0-1_nura_aarch64.apk
+awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
+  sudo apk add --allow-untrusted "./$file" &&
+  malferma-libro
+```
 
 For a portable installation, download the **AppImage** or **.run** for your
 architecture (`x86_64` or `aarch64`). These builds include Python, GTK and the
@@ -55,7 +65,7 @@ document tools. Portable editions bundle markdown-it-py 4.4.0 and mdit-py-plugin
 DEB and RPM packages use the distribution libraries. CI builds target glibc 2.39 or later. Local Debian 13 builds may require glibc 2.41.
 
 ```sh
-file=malferma-libro_0.9.0-2_x86_64.AppImage
+file=malferma-libro_0.10.0-1_x86_64.AppImage
 awk -v file="$file" '$2 == file' SHA256SUMS | sha256sum --check --strict - &&
   chmod +x "$file" && "./$file"
 ```
@@ -82,7 +92,3 @@ make run
 Project by Andrey Popovich, developed with assistance from OpenAI Codex.
 
 [latest release]: https://github.com/gagafes/malferma-libro/releases/latest
-[deb]: https://github.com/gagafes/malferma-libro/releases/download/v0.9.0-2/malferma-libro_0.9.0-2_all.deb
-[arch]: https://github.com/gagafes/malferma-libro/releases/download/v0.9.0-2/malferma-libro-0.9.0-2-any.pkg.tar.zst
-[rpm]: https://github.com/gagafes/malferma-libro/releases/download/v0.9.0-2/malferma-libro-0.9.0-2.noarch.rpm
-[checksums]: https://github.com/gagafes/malferma-libro/releases/download/v0.9.0-2/SHA256SUMS

@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from .books import Book, Chapter, _Archive, _local, _reference, _xml, web_link
+from .converter_captions import office_caption
 from .i18n import _
 from .illustrations import (
     MAX_IMAGE_BYTES,
@@ -286,6 +287,8 @@ class OfficeDocument:
             return ""
         if level:
             return _wrap(f"h{level}", body)
+        if office_caption(style_name) or office_caption(style_id):
+            return _wrap("p", body, ' class="caption"')
         return _wrap("p", body)
 
     def word_number(self, node):
@@ -552,6 +555,8 @@ class OfficeDocument:
             "table-header-rows": "thead",
             "frame": "span",
         }
+        if tag == "p" and office_caption(_attr(node, "style-name")):
+            return _wrap("p", body, ' class="caption"')
         if tag in tags:
             if tag in {"table-cell", "table-row"}:
                 attrs = ""

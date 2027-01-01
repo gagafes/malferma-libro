@@ -1,6 +1,6 @@
 # Screenshots
 
-The [README screenshot](moby-dick.png) shows an illustrated spread from Herman Melville’s *Moby-Dick* with an illustration by A. Burnham Shute. The [earlier screenshot](facing-pages.png) shows William Shakespeare’s *Romeo and Juliet*. The maintainer supplied both PNG files. The [library view](library-light.png) uses a temporary demonstration library. See the [dimensions and checksums](capture-manifest.json).
+The [README screenshot](ivanhoe.webp) shows Walter Scott’s *Ivanhoe* in facing pages in Malferma Libro 0.10.0. The [previous screenshot](moby-dick.png) shows an illustrated spread from Herman Melville’s *Moby-Dick* with an illustration by A. Burnham Shute. The [earlier screenshot](facing-pages.png) shows William Shakespeare’s *Romeo and Juliet*. The maintainer supplied all three reading views. The [library view](library-light.png) uses a temporary demonstration library. See the [dimensions and checksums](capture-manifest.json).
 
 ## Capture demo screenshots
 

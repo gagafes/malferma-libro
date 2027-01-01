@@ -95,6 +95,7 @@ class PageNumberMixin:
         from .app import accessible_label, bind
         from .live_i18n import localized as _
 
+        self._compact_footer = False
         self.page_number_label = Gtk.Label(
             halign=Gtk.Align.CENTER,
             can_focus=False,
@@ -128,8 +129,13 @@ class PageNumberMixin:
         self._page_scale_handler = self.page_scale.connect("value-changed", self.queue_page_seek)
         self.reader_footer = Gtk.Box(spacing=10, visible=False)
         self.reader_footer.add_css_class("reader-footer")
-        self.reader_footer.append(self.page_scale)
-        self.reader_footer.append(position)
+        self.reader_footer.append(self.link_navigation)
+        self.footer_main = Gtk.Box(spacing=10, hexpand=True)
+        self.reader_footer.append(self.footer_main)
+        self.footer_main.append(self.page_scale)
+        self.footer_main.append(position)
+        self.footer_space = Gtk.Box(hexpand=True, visible=False)
+        self.footer_main.append(self.footer_space)
         self.bottom_bars = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.bottom_bars.append(self.reader_footer)
         reader_overlay.set_child(None)
@@ -297,7 +303,8 @@ class PageNumberMixin:
                 target = self.chapter_index // size * size
             if 0 <= target < len(self.book.chapters):
                 self.start_page_transition(direction)
-                self.display_chapter(target, 0, auto_scroll=True)
+                self.display_chapter(target, 0, save=False, auto_scroll=True)
+                self.queue_progress_save()
             return
 
         start, end = self.visible_text_offsets()
@@ -340,7 +347,7 @@ class PageNumberMixin:
         from .live_i18n import localized as _
 
         title = _("Go to page")
-        popup = self.page_jump_popover = Gtk.Popover()
+        popup = self.page_jump_popover = Gtk.Popover(has_arrow=False)
         menu = translated(Gtk.MenuButton, icon_name="go-jump-symbolic", tooltip_text=title, popover=popup)
         accessible_label(menu, title)
         box = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8), 6)
@@ -416,6 +423,7 @@ class PageNumberMixin:
         destination = (chapter, offset)
         origin = (self.chapter_index, self.visible_offset())
         if destination != origin:
+            self.remember_jump(chapter, offset)
             self.start_page_transition(1 if destination > origin else -1)
         if chapter != self.chapter_index:
             self.display_chapter(chapter, offset, auto_scroll=True)
@@ -657,6 +665,7 @@ class PageNumberMixin:
         hidden = self.library.settings["hidden_reader_elements"]
         slider, counter, percent, speech = (key not in hidden for key in ("slider", "page_count", "percentage", "narration"))
         self.page_scale.set_visible(slider)
+        self.footer_space.set_visible(not slider)
         self.page_number_label.set_visible(counter)
         self.page_number_separator.set_visible(counter and percent)
         self.reading_progress.set_visible(percent)
@@ -666,17 +675,47 @@ class PageNumberMixin:
         timer = "sleep_timer" not in hidden
         self.sleep_button.set_visible(timer)
         self.reader_footer.set_visible(slider or counter or percent or speech or timer
-                                       or self.auto_scroll_toggle.get_sensitive())
+                                       or self.auto_scroll_controls.get_visible() or self.link_navigation.get_visible())
+
+    def fit_reader_footer(self):
+        # The outline can occupy up to 360 px even in a wide window.
+        # Measure the actual page area and leave space for seeking.
+        width = self.bottom_bars.get_width()
+        if width <= 0:
+            return
+        from gi.repository import Gtk
+
+        stacked = self.link_navigation.get_visible() and width < 650
+        orientation = Gtk.Orientation.VERTICAL if stacked else Gtk.Orientation.HORIZONTAL
+        if self.reader_footer.get_orientation() != orientation:
+            self.reader_footer.set_orientation(orientation)
+        self.set_footer_compact(self._compact_header or width < 720)
+
+    def set_footer_compact(self, compact):
+        if self._compact_footer == compact:
+            return
+        self._compact_footer = compact
+        self.reader_footer.set_spacing(3 if compact else 10)
+        self.footer_main.set_spacing(5 if compact else 10)
+        self.page_position.set_spacing(3 if compact else 6)
+        self.page_number_label.set_width_chars(9 if compact else 22)
+        self.page_number_label.set_max_width_chars(18 if compact else 22)
+        if self._current_page_span is not None and self._page_seek_source is None:
+            self.bind_page_number(self._current_page_span, self.is_paged())
 
     def bind_page_number(self, span, paged):
         from .app import accessible_label, bind
         from .live_i18n import localized as _, localized_join
 
         text = self.page_number_text(span)
-        if paged and self.scan_split_active():
-            text = text + f" · {self._scan_half+1}/2"
+        suffix = f" · {self._scan_half+1}/2" if paged and self.scan_split_active() else ""
+        if suffix:
+            text = text + suffix
         hint = None if paged else _("Reference pages for the whole book")
         description = text if paged else localized_join(" · ", (text, hint))
+        if self._compact_footer:
+            current = str(span.first) if span.first == span.last else f"{span.first}–{span.last}"
+            text = f"{current} / {span.pages}{suffix}"
         bind(self.page_number_label, label=text, tooltip_text=description)
         accessible_label(self.page_number_label, description)
 

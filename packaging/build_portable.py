@@ -22,7 +22,7 @@ import tempfile
 import zipfile
 from urllib.parse import quote
 
-from build import ROOT, package_version, source_epoch, source_files, write_checksums
+from build import ROOT, package_version, source_epoch, source_files, stage_version, write_checksums
 
 
 APP_ID = "io.github.malferma_libro.Reader"
@@ -186,6 +186,7 @@ def stage_app(stage, triplet):
             target = application / path.relative_to(source)
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(path, target)
+    stage_version(application)
     for directory in ("applications", "icons", "metainfo"):
         shutil.copytree(ROOT / "data" / directory, stage / "usr/share" / directory, dirs_exist_ok=True)
     (stage / f"{APP_ID}.desktop").symlink_to(f"usr/share/applications/{APP_ID}.desktop")

@@ -6,15 +6,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 import math
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from statistics import median
 
 from .books import NavigationEntry, _local, _xml
+from .converter_captions import pdf_captions
+from .converter_hyphens import likely_verse, word_break
+from .converter_navigation import HEADING as _HEADING, STRUCTURAL, HeadingContext, outline_depths
+from .converter_science import formula, table
 from .tasks import check_cancel, report_progress
 
-_HEADING = re.compile(
-    r"(?i)^(?:chapter|part|book|section|глава|часть|розділ|частина|kapitel|teil|chapitre|partie|cap[ií]tulo)\s+(?:\d{1,4}|[IVXLCDM]{1,12})(?:\s*[:.\-–—].{0,180})?$"
-)
 _LIST = re.compile(r"^(?:[•◦▪‣⁃–—]|\d{1,4}[.)]|[a-zA-Zа-яА-Я][.)])\s")
 _FOLIO = re.compile(r"^(?:[-–—]\s*)?([0-9]{1,5})(?:\s*[-–—])?$")
 
@@ -53,6 +54,7 @@ class Paragraph:
     x: float = 0.0
     lines: tuple = ()
     line_offsets: tuple = ()
+    sidebar: bool = False
 
 
 def _bounds(node, keys):
@@ -158,72 +160,188 @@ def _margin(page, block):
     return None
 
 
-def remove_running_margins(pages):
-    """Remove only recurring margin labels and a consistent folio sequence."""
-    present = sum(page is not None and bool(page.blocks) for page in pages)
-    if present < 3:
+_NUMBER_LABEL = re.compile(
+    r"(?:(?:стр(?:аница)?\.?|с\.|page|p\.|seite|стор\.?)\s*|[-–—]\s*)?"
+    r"([0-9]{1,5})(?:\s*[-–—])?", re.I
+)
+_COMBINED = re.compile(
+    r"(?:(?P<first>[0-9]{1,5})\s+[|¦–—-]\s+(?P<right>.+)|"
+    r"(?P<left>.+)\s+[|¦–—-]\s+(?P<last>[0-9]{1,5}))"
+)
+_NOISE = re.compile(r"(?:[\ufffd\ufeff\x00-\x08\x0b\x0c\x0e-\x1f]\s*)+|(?:[|¦│┃]\s*){3,}")
+
+
+def clean_plain_scan(text):
+    """Plain DjVu layers may lack usable coordinates. Remove only entire noise lines."""
+    if not any(c in text for c in "�\ufeff|¦│┃"):
+        return text
+    lines = [line for line in text.split("\n") if not _NOISE.fullmatch(line.strip())]
+    cleaned = "\n".join(lines)
+    return cleaned if any(c.isalnum() for c in cleaned) else text
+
+
+def clean_scan_lines(page):
+    """Discard isolated decoding debris, never guess inside a word or clear a page."""
+    if not page:
         return
-    repeated = Counter()
-    folios = Counter()
-    candidates = []
-    for index, page in enumerate(pages):
-        if page is None:
+    blocks = []
+    for block in page.blocks:
+        kept = [line for line in block if not _NOISE.fullmatch(line.text)]
+        if kept:
+            blocks.append(kept)
+    if any(c.isalnum() for block in blocks for line in block for c in line.text):
+        page.blocks = blocks
+
+
+@dataclass(frozen=True)
+class MarginLine:
+    text: str
+    confidence: float = 0
+    bounds: tuple = ()
+
+
+def edge_lines(page):
+    """Keep only the two edge strings, not whole OCR pages, between passes."""
+    lines = page.lines()
+    if len(lines) < 2:
+        return {}
+    result = {}
+    for region, line in (("top", lines[0]), ("bottom", lines[-1])):
+        if _margin(page, [line]) == region:
+            result[region] = MarginLine(line.text)
+    return result
+
+
+def _confirmed_margins(candidates, present):
+    """Count evidence by physical page, including alternating running titles."""
+    from .epub_notes import _NOTE_HEADING
+
+    counts = Counter()
+    parity = Counter()
+    rows = []
+    for index, region, text, target in candidates:
+        label = " ".join(text.split()).casefold()
+        if not label or STRUCTURAL.fullmatch(label) or _NOTE_HEADING.fullmatch(label):
             continue
-        seen = set()
-        seen_folios = set()
-        for block in page.blocks:
-            region = _margin(page, block)
-            if region is None:
+        number = _NUMBER_LABEL.fullmatch(label)
+        if number:
+            value = int(number[1])
+            # An unlabelled year is ambiguous, even in a chronology.
+            if label.isdecimal() and 1000 <= value <= 2099:
                 continue
-            line = block[0]
-            text = line.text.casefold()
-            key = (region, text)
-            # Do not delete numbered chapter labels or other changing text.
-            if _HEADING.fullmatch(line.text):
+            key = (region, value - index)
+        else:
+            combined = _COMBINED.fullmatch(label)
+            if combined:
+                label = combined["left"] or combined["right"]
+                if STRUCTURAL.fullmatch(label) or _NOTE_HEADING.fullmatch(label):
+                    continue
+            if (len(label) < 2 or not any(c.isalpha() for c in label) or any(c.isdigit() for c in label)
+                    or label.startswith(("*", "†", "‡", "[", "–", "—"))
+                    or label.endswith((".", "!", "?", "…"))):
                 continue
-            number = _FOLIO.fullmatch(text)
-            if number:
-                sequence = (region, int(number.group(1)) - index)
-                seen_folios.add(sequence)
-                candidates.append((index, block, sequence, True))
-            else:
-                seen.add(key)
-                candidates.append((index, block, key, False))
-        repeated.update(seen)
-        folios.update(seen_folios)
-    threshold = max(3, math.ceil(present * 0.66))
-    for index, block, key, numeric in candidates:
-        if (folios if numeric else repeated)[key] >= threshold:
+            key = (region, label)
+            if combined:
+                key += (int(combined["first"] or combined["last"]) - index,)
+        counts[key] += 1
+        parity[key, index % 2] += 1
+        rows.append((index, key, target))
+    threshold = max(3, math.ceil(present * .66))
+    for index, key, target in rows:
+        if (counts[key] >= threshold or
+                parity[key, index % 2] >= max(3, math.ceil(present * .4))):
+            yield index, target
+
+
+def remove_running_margins(pages):
+    """Use one candidate per edge and page. Protect the only block of text."""
+    candidates = []
+    present = 0
+    for index, page in enumerate(pages):
+        if not page or not page.blocks:
+            continue
+        present += 1
+        if len(page.blocks) < 2:
+            continue
+        for region, block in (("top", page.blocks[0]), ("bottom", page.blocks[-1])):
+            if _margin(page, block) == region:
+                candidates.append((index, region, block[0].text, block))
+    for index, block in _confirmed_margins(candidates, present):
+        if len(pages[index].blocks) > 1:
             pages[index].blocks.remove(block)
 
 
-def _make_paragraph(lines, *, heading=False, literal=False):
-    """Join physical hyphenated lines while keeping exact offset mapping.
+def _folio_evidence(edges, index, line):
+    """Allow one OCR miss in a run of three identically positioned folios."""
+    if not (line.bounds and line.confidence < 45 and len(line.text) <= 3
+            and line.text.isalpha() and not line.text.isupper()):
+        return line.text
+    for start in range(index - 2, index + 1):
+        bases = []
+        for i in range(start, start + 3):
+            if i == index:
+                continue
+            other = edges.get(i, {}).get("bottom")
+            if (not other or not other.bounds or other.confidence < 85
+                    or not re.fullmatch(r"[1-9][0-9]{0,2}", other.text)
+                    or any(abs(a - b) > .005 for a, b in zip(line.bounds, other.bounds))):
+                break
+            bases.append(int(other.text) - i)
+        if len(bases) == 2 and bases[0] == bases[1] and bases[0] + index > 0:
+            return str(bases[0] + index)
+    return line.text
 
-    A real hard hyphen remains, and a discretionary soft hyphen disappears.
-    No dictionary guess is allowed to silently change a printed word.
-    """
-    parts, offsets = [], []
+
+def trim_plain_margins(chapters, plain_pages, edges):
+    """Trim verified edge lines before reflow, keeping every mapped position valid."""
+    candidates = []
+    for index in plain_pages:
+        text = chapters[index].text
+        for region, printed in edges.get(index, {}).items():
+            line = text.partition("\n")[0] if region == "top" else text.rpartition("\n")[2]
+            if " ".join(line.split()) == " ".join(printed.text.split()):
+                evidence = _folio_evidence(edges, index, printed) if region == "bottom" else line
+                candidates.append((index, region, evidence, region))
+    for index, region in _confirmed_margins(candidates, len(plain_pages)):
+        chapter = chapters[index]
+        text = chapter.text
+        if region == "top":
+            kept = text.partition("\n")[2].lstrip("\n")
+            shift = len(text) - len(kept)
+        else:
+            kept = text.rpartition("\n")[0].rstrip("\n")
+            shift = 0
+        if not kept.strip() or any(n.start < shift or n.end > shift + len(kept) for n in chapter.footnotes):
+            continue
+        if shift:
+            removed = text[:shift].count("\n\n")
+            plain_pages[index] = {i - removed for i in plain_pages[index] if i >= removed}
+            chapter.footnotes = [replace(n, start=n.start - shift, end=n.end - shift) for n in chapter.footnotes]
+        chapter.text = kept
+
+
+def _make_paragraph(lines, *, heading=False, literal=False, words=()):
+    """Keep the geometry, text offsets and final glyph ranges in sync."""
+    parts, offsets, mapped = [], [], []
     length = 0
-    for index, line in enumerate(lines):
-        if index:
-            previous = parts[-1]
-            join = (
-                not literal
-                and line.text
-                and line.text[0].islower()
-                and previous
-                and previous[-1] in {"-", "\u00ad", "\u2010"}
-            )
-            if join and previous.endswith("\u00ad"):
-                parts[-1] = previous[:-1]
+    for line in lines:
+        if mapped:
+            previous = mapped[-1]
+            cut = None if literal else word_break(previous.text, line.text, words)
+            if cut:
+                parts[-1] = previous.text[:-1]
                 length -= 1
-            separator = "\n" if literal else "" if join else " "
-            if separator:
-                parts.append(separator)
-                length += len(separator)
+                boxes = previous.words
+                if boxes:
+                    last, *rect = boxes[-1]
+                    boxes = boxes[:-1] + ((last[:-1], *rect),)
+                mapped[-1] = replace(previous, text=parts[-1], words=boxes)
+            elif cut is None:
+                parts.append("\n" if literal else " ")
+                length += 1
         offsets.append(length)
         parts.append(line.text)
+        mapped.append(line)
         length += len(line.text)
     return Paragraph(
         "".join(parts),
@@ -232,12 +350,91 @@ def _make_paragraph(lines, *, heading=False, literal=False):
         lines[0].y,
         lines[-1].bottom,
         lines[0].x,
-        tuple(lines),
+        tuple(mapped),
         tuple(offsets),
     )
 
 
-def paragraphs(page):
+def _prose_wrap(last, line, height, max_gap):
+    """Recognize long typeset lines even when Poppler separated their blocks."""
+    return (
+        0 <= line.y - last.bottom <= max_gap
+        and -2.5 * height <= line.x - last.x <= height * .4
+        and abs(line.height - last.height) <= height * .1
+        and last.right - last.x >= 18 * height
+        and len(last.text) >= 43 and last.text.count(" ") >= 5
+        and not _HEADING.fullmatch(last.text) and not _HEADING.fullmatch(line.text)
+        and not _LIST.match(line.text) and not line.text.startswith(("- ", "["))
+        and (line.text[0].islower() or last.text.endswith((",", "-", "‐", "‑", "\u00ad"))
+             or (len(line.text) >= 43 and not last.text.endswith((".", "!", "?", ":"))))
+    )
+
+
+def _line_groups(page, height, max_gap):
+    """Some producers put every printed line in a separate Poppler block."""
+    i = 0
+    while i < len(page.blocks):
+        block = page.blocks[i]
+        i += 1
+        if len(block) != 1 or not 0.9 * height <= block[0].height <= 1.1 * height:
+            yield block, False
+            continue
+        first = block[0]
+        rows = [first]
+        while i < len(page.blocks) and len(page.blocks[i]) == 1:
+            line = page.blocks[i][0]
+            if not _prose_wrap(rows[-1], line, height, max_gap):
+                break
+            rows.append(line)
+            i += 1
+        if len(rows) > 1:
+            yield rows, False
+            continue
+        while i < len(page.blocks) and len(page.blocks[i]) == 1:
+            last, line = rows[-1], page.blocks[i][0]
+            gap = line.y - last.bottom
+            if (len(last.text) > 42 or len(line.text) > 42
+                    or not 0 <= gap <= height * 0.85
+                    or (len(rows) > 1 and abs(gap - (rows[1].y - first.bottom)) > height * 0.2)
+                    or abs(line.height - first.height) > height * 0.08
+                    or not -height * 0.4 <= line.x - first.x <= page.width * 0.25
+                    or (line.x - first.x > height * 0.5
+                        and (len(rows) < 2 or line.right - line.x > (first.right - first.x) * 0.7))
+                    or formula(last.text) or formula(line.text)
+                    or _HEADING.fullmatch(last.text) or _HEADING.fullmatch(line.text)
+                    or _LIST.match(last.text) or _LIST.match(line.text)
+                    or last.text.endswith(("-", "‐", "‑", "\u00ad"))):
+                break
+            rows.append(line)
+            i += 1
+        if len(rows) < 3:
+            for line in rows:
+                yield [line], False
+        else:
+            # Keep each line, including an indented last verse. A physical
+            # gap, a second column or a change of type size ends this run.
+            yield rows, True
+
+
+def paragraphs(page, words=()):
+    from .converter_layout import ordered_paragraphs
+
+    return ordered_paragraphs(page, lambda region: _paragraphs(region, words))
+
+
+def note_body_height(page, lines):
+    """Small footer type must not make a short page look like a heading."""
+    boundary = page.height * 0.68
+    heights = [line.height for line in lines if line.bottom < boundary]
+    if heights:
+        typical = median(heights)
+        if any(line.y >= boundary and line.height <= typical * 0.88
+               and _NOTE_DEFINITION.match(line.text) for line in lines):
+            return typical
+    return None
+
+
+def _paragraphs(page, words):
     """Reconstruct paragraphs without silently rewriting words.
 
     Respect explicit blocks, indent, vertical gaps, list marks, short verse,
@@ -246,9 +443,19 @@ def paragraphs(page):
     lines = page.lines()
     if not lines:
         return []
-    body_height = median(line.height for line in lines)
+    body_height = note_body_height(page, lines) or median(line.height for line in lines)
     result = []
-    for block in page.blocks:
+    # Allow double-spaced body text only with repeated evidence on this page.
+    gaps = [b.y - a.bottom for a, b in zip(lines, lines[1:])
+            if abs(a.x - b.x) <= body_height * .4 and len(a.text) >= 43
+            and 0 <= b.y - a.bottom <= 1.8 * body_height]
+    max_gap = 1.25 * body_height
+    if len(gaps) >= 3:
+        max_gap = min(1.8 * body_height, median(gaps) + .25 * body_height)
+    for block, isolated in _line_groups(page, body_height, max_gap):
+        if isolated:
+            result.append(_make_paragraph(block, literal=True))
+            continue
         left = min(line.x for line in block)
         right = max(line.right for line in block)
         width = max(right - left, 1)
@@ -256,10 +463,10 @@ def paragraphs(page):
         if (
             len(block) >= 3
             and max(line.x for line in block) - left < typical
-            and all(
-                len(line.text) <= 42 and not _LIST.match(line.text) for line in block
-            )
             and max(line.right - line.x for line in block) < page.width * 0.42
+            and all(not _LIST.match(line.text) for line in block)
+            and not any(formula(line.text) for line in block)
+            and likely_verse([line.text for line in block], words)
         ):
             result.append(_make_paragraph(block, literal=True))
             continue
@@ -268,17 +475,19 @@ def paragraphs(page):
         for line in block:
             explicit = bool(_HEADING.fullmatch(line.text))
             large = line.height > body_height * 1.28 and len(line.text) <= 160
-            if explicit or large:
+            equation = formula(line.text)
+            if explicit or large or equation:
                 if buffer:
-                    result.append(_make_paragraph(buffer))
+                    result.append(_make_paragraph(buffer, words=words))
                     buffer = []
-                result.append(_make_paragraph([line], heading=True))
+                result.append(_make_paragraph([line], heading=not equation))
                 previous = None
                 continue
             # A paragraph may start indented but its continuation returns to
             # the column margin. A later indent marks a new paragraph.
             split = previous and (
-                line.y - previous.bottom > typical * 0.72
+                (line.y - previous.bottom > typical * 0.72
+                 and not _prose_wrap(previous, line, typical, max_gap))
                 or (
                     line.x - left > typical * 0.65
                     and line.x - previous.x > typical * 0.55
@@ -290,12 +499,12 @@ def paragraphs(page):
                 )
             )
             if split and buffer:
-                result.append(_make_paragraph(buffer))
+                result.append(_make_paragraph(buffer, words=words))
                 buffer = []
             buffer.append(line)
             previous = line
         if buffer:
-            result.append(_make_paragraph(buffer))
+            result.append(_make_paragraph(buffer, words=words))
     return result
 
 
@@ -310,7 +519,15 @@ def _marker(value):
     return value.replace("∗", "*").translate(_SUPER)
 
 
-def _printed_footnotes(page, blocks, text):
+@dataclass
+class PageFooter:
+    """Evidence from the page geometry, retained after OCR text reflow."""
+    key: str = ""
+    body: str = ""
+    unresolved: set[str] | None = None
+
+
+def _printed_footnotes(page, blocks, text, *, ocr=False, footer=None):
     """Match unambiguous numbered/symbol references to small-font bottom notes.
     Original note bodies remain in the document. No inference from bare
     ordinary numbers, ambiguous duplicate definitions or bibliography alone.
@@ -329,16 +546,25 @@ def _printed_footnotes(page, blocks, text):
     offsets = []
     offset = 0
     for block in blocks:
+        if block.sidebar:
+            offset += len(block.text) + 2
+            continue
         for line, local in zip(block.lines, block.line_offsets):
             offsets.append((line, offset + local))
         offset += len(block.text) + 2
     current = None
     prev = None
     for line, offset in offsets:
-        match = _NOTE_DEFINITION.match(line.text)
+        printed = line.text
+        if ocr:
+            # Work on the marker only. Printed text and its offsets stay intact.
+            printed = re.sub(r"^\[ *([1-9][0-9]{0,3}) *\]", r"[\1]", printed)
+            printed = re.sub(r"^[¹²³⁴⁵⁶⁷⁸⁹][⁰¹²³⁴⁵⁶⁷⁸⁹]{0,3}(?=[.) ]|$)",
+                             lambda m: m[0].translate(_SUPER), printed)
+        match = _NOTE_DEFINITION.match(printed)
         small = line.y >= page.height * 0.68 and line.height <= typical * 0.88
         marker_only = re.fullmatch(
-            r"[*∗†‡§¶]|\[([1-9][0-9]{0,3})\]|[1-9][0-9]{0,3}", line.text
+            r"[*∗†‡§¶]|\[([1-9][0-9]{0,3})\]|[1-9][0-9]{0,3}", printed
         )
         if small and marker_only:
             number = _marker(marker_only[1] or marker_only[0])
@@ -365,11 +591,22 @@ def _printed_footnotes(page, blocks, text):
             )
         ):
             if definitions.get(current) is not None:
-                definitions[current] = (definitions[current] + " " + line.text).strip()
+                separator = "" if ranges[-1][1] == offset else " "
+                definitions[current] = (definitions[current] + separator + line.text).strip()
             ranges.append((offset, offset + len(line.text)))
         else:
             current = None
         prev = line
+    if footer is not None and definitions:
+        # Only the first definition can have overflowed from the previous page.
+        from .converter_ocr import callouts
+
+        marks = {number for _, number in callouts(text[:ranges[0][0]])}
+        footer.unresolved = marks.difference(definitions)
+        footer.key = next(iter(definitions))
+        body = definitions[footer.key]
+        if body and len(body) <= 32768 and footer.key not in marks:
+            footer.body = body
     notes = []
 
     def add(a, b, key):
@@ -379,10 +616,14 @@ def _printed_footnotes(page, blocks, text):
         if note:
             notes.append(Footnote(a, b, note))
 
+    if ocr:
+        from .converter_ocr import match_notes
+        return match_notes(offsets, definitions, ranges)
+
     for match in _NOTE_REFERENCE.finditer(text):
         add(match.start(), match.end(), match[1])
     for line, offset in offsets:
-        if not line.words or line.y >= page.height * 0.68:
+        if not line.words or line.y >= page.height * 0.68 or formula(line.text):
             continue
         base = median(b - y for word, x, y, r, b in line.words)
         baseline = max(b for word, x, y, r, b in line.words)
@@ -403,16 +644,45 @@ def _printed_footnotes(page, blocks, text):
 
 
 def _continuation(previous, current):
-    return (
-        previous
-        and current
-        and not previous.endswith((".", "!", "?", ":", ";", "»", "”", '"'))
-        and current[0].islower()
-        and not _LIST.match(current)
-    )
+    if not previous or not current or _LIST.match(current):
+        return False
+    tail = previous[-128:].rstrip()
+    if not tail or tail.endswith((".", "!", "?", "…", ":", "»", "”", '"')):
+        return False
+    if current[0].islower():
+        return True
+    # A name, quotation or date can start mid-sentence after a page turn.
+    if not re.match(r"(?:[«“‘\"]?[^\W\d_]|[0-9])", current):
+        return False
+    return tail.endswith((",", ";", "«", "“", "(")) or bool(re.search(
+        r"(?i)\b(?:в|во|к|ко|у|из|от|до|для|на|под|над|через|между|при|о|об|по|"
+        r"the|of|from|in|to|with|by|at)\Z", tail
+    ))
 
 
-def combine_pages(chapters, outline, cancel):
+def _page_titles(page, context):
+    """Recognize standalone titles even on OCR pages with no font metrics."""
+    known = {start for start, _, _ in page.headings}
+    excluded = {start for start, _, _ in page.literary_blocks}
+    titles = []
+    for block in re.finditer(r"(?:\A|(?<=\n\n))[^\n]{1,200}(?=\n\n|\Z)", page.text):
+        if block.start() in excluded:
+            continue
+        match = STRUCTURAL.fullmatch(block[0])
+        if match is None:
+            continue
+        rank = context.rank(match)
+        if rank is not None:
+            titles.append((block.start(), block[0], rank))
+            if block.start() not in known:
+                page.headings.append((*block.span(), 1))
+            if len(titles) >= 10000:
+                break
+    page.headings.sort()
+    return titles
+
+
+def combine_pages(chapters, outline, cancel, words=(), *, only_broken=False):
     """Group adjacent physical text pages into readable logical chapters.
 
     Bookmarks and detected headings start new chapter files; a bounded chunk
@@ -423,13 +693,30 @@ def combine_pages(chapters, outline, cancel):
     original_links = [list(ch.links) for ch in chapters]
     starts = {entry.chapter for entry in outline if entry.offset == 0}
     output, mapping, inferred = [], {}, []
+    context = HeadingContext()
     length_limit = 100000
     for index, page in enumerate(chapters):
         check_cancel(cancel)
+        titles = [] if outline else _page_titles(page, context)
+        for part in re.finditer(r"[^\n].*?(?=\n\n|\Z)", page.text, re.S):
+            kind = "table" if table(part[0]) else "formula" if formula(part[0]) else None
+            if kind:
+                page.literary_blocks.append((*part.span(), kind))
+        block_boundary = any(a == 0 for a, _, _ in page.literary_blocks)
+        if output:
+            previous = output[-1]
+            block_boundary |= any(
+                end == len(previous.text)
+                for spans in (previous.literary_blocks, previous.headings)
+                for _, end, _ in spans
+            )
+        continued = bool(output and not block_boundary and _continuation(output[-1].text, page.text))
+        cut = word_break(output[-1].text, page.text, words) if output and not block_boundary else None
         heading_at_start = bool(page.headings and page.headings[0][0] == 0)
         if (
             not output
             or index in starts
+            or (only_broken and cut is None and not continued)
             or heading_at_start
             or page.images
             or output[-1].images
@@ -441,15 +728,28 @@ def combine_pages(chapters, outline, cancel):
             output.append(page)
         else:
             current = output[-1]
-            separator = (
-                ("" if current.text.endswith(("-", "\u2010", "\u00ad")) else " ")
-                if _continuation(current.text, page.text)
-                else "\n\n"
-            )
+            if cut:
+                current.text = current.text[:-1]
+                end = len(current.text)
+                current.conversion_styles = [
+                    (a, min(b, end), tag) for a, b, tag in current.conversion_styles if a < end
+                ]
+                # Link ranges still use their original, page-local offsets.
+                local_end = end - mapping[index - 1][1]
+                original_links[index - 1] = [
+                    replace(link, end=min(link.end, local_end))
+                    for link in original_links[index - 1] if link.start < local_end
+                ]
+            separator = " " if continued else "\n\n"
+            if cut is not None or (continued and current.text.endswith(("«", "“", "("))):
+                separator = ""
             offset = len(current.text) + len(separator)
             mapping[index] = (len(output) - 1, offset)
             current.text += separator + page.text
             current.source_pages.extend((pos + offset, number) for pos, number in page.source_pages)
+            current.literary_blocks.extend(
+                (a + offset, b + offset, kind) for a, b, kind in page.literary_blocks
+            )
             current.headings.extend(
                 (a + offset, b + offset, c) for a, b, c in page.headings
             )
@@ -459,21 +759,12 @@ def combine_pages(chapters, outline, cancel):
             from .books import Footnote
 
             current.footnotes.extend(
-                Footnote(n.start + offset, n.end + offset, n.text)
+                Footnote(n.start + offset, n.end + offset, n.text, n.styles)
                 for n in page.footnotes
             )
         chapter, offset = mapping[index]
-        # On a newly appended page, its own headings are still local. On a
-        # merged page, use original page-local ranges, then map to output.
-        for start, end, level in page.headings:
-            # Only explicit numbered chapters become inferred TOC entries.
-            label = page.text[start:end]
-            if _HEADING.fullmatch(label):
-                inferred.append(
-                    NavigationEntry(
-                        label, chapter, offset + start, level=max(0, level - 1)
-                    )
-                )
+        for start, label, rank in titles:
+            inferred.append(NavigationEntry(label, chapter, offset + start, rank))
     for chapter in output:
         chapter.links = []
     for index, links in enumerate(original_links):
@@ -505,13 +796,22 @@ def combine_pages(chapters, outline, cancel):
             for e in outline
         ]
     else:
+        # Keep the XHTML heading tags consistent with the inferred TOC.
+        levels = {}
+        for entry, depth in zip(inferred, outline_depths(e.level for e in inferred)):
+            entry.level = depth
+            levels[entry.chapter, entry.offset] = depth + 1
+        for index, chapter in enumerate(output):
+            chapter.headings = [
+                (a, b, levels.get((index, a), level)) for a, b, level in chapter.headings
+            ]
         entries = inferred or [
             NavigationEntry(ch.title, i) for i, ch in enumerate(output)
         ]
     return output, entries
 
 
-def page_text(blocks, illustrations=(), page=None):
+def page_text(blocks, illustrations=(), page=None, *, footer=None):
     from .illustrations import InlineImage
 
     pieces, headings, positions = [], [], []
@@ -526,7 +826,12 @@ def page_text(blocks, illustrations=(), page=None):
         offset += len(paragraph.text)
     text = "\n\n".join(pieces)
     images = []
-    for x, y, right, bottom, image in illustrations:
+    captions = pdf_captions(positions, illustrations) if illustrations else {}
+    for index, (x, y, right, bottom, image) in enumerate(illustrations):
+        if index in captions:
+            offset, span = captions[index]
+            images.append(InlineImage(offset, image, caption=span))
+            continue
         if positions:
             # Prefer the nearest block in the same column, then the vertical
             # reading position. Attach before a following block or after an
@@ -546,7 +851,7 @@ def page_text(blocks, illustrations=(), page=None):
         text,
         headings,
         sorted(images, key=lambda i: i.offset),
-        (_printed_footnotes(page, blocks, text) if page is not None else []),
+        (_printed_footnotes(page, blocks, text, footer=footer) if page is not None else []),
     )
 
 

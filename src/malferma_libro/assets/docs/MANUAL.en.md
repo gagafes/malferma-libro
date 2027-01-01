@@ -2,6 +2,8 @@
 
 A GTK 4 and libadwaita reader for Linux, with DEB packages for
 Debian 13 and Ubuntu 24.04 and an RPM for Fedora 45.
+Use the .pkg.tar.zst package on Arch Linux or Manjaro. On Nura Linux edge for ARM64, use the native .apk with apk-tools 3. AppImage and .run bundles are available for x86_64 and aarch64 systems with glibc.
+
 This English guide is bundled with the application and is available without
 an internet connection. Open it from the main menu, with F1 by default, or with
 `malferma-libro --manual=en`.
@@ -15,6 +17,13 @@ guide. In a terminal, `--manual` selects the language from the locale environmen
 The shortcuts in this guide refer to the default profile. If you have
 customized them, open “Keyboard shortcuts” in the main menu to see
 the currently active bindings.
+
+## What's new in 0.10.0
+
+- **Conversion.** Open the converter from the toolbar or library. Drop books into the queue, compare the preview with the original and check the whole book. Choose Export and select a folder to save outside the library.
+- **Notes and history.** Click a note number to read the note beside the text. Auto-scroll pauses. Use the clock on the bottom bar to revisit up to 128 locations per book.
+- **Appearance.** Ctrl+Shift+D cycles through five modes. Edit the Day, Evening and Night profiles. Apply a reading style to all text books or only the current book.
+- **Facing pages.** F8 starts or pauses auto-scroll. Use + and − next to the number to adjust the speed.
 
 ## First launch and opening books
 
@@ -68,7 +77,7 @@ menu and additional page tools. The accessibility menu contains reading aids. Ho
 A command that is unavailable in the current section is disabled or hidden.
 
 Related commands are grouped: opening and navigation are on the left,
-search and book tools are nearer the center, day/night and fullscreen are
+search and book tools are nearer the center, theme selection and fullscreen are
 beside each other, and Accessibility and the main menu are at the outer edge.
 One previous/next pair stays in the toolbar at every window width.
 The table of contents is the sole chapter list. The three text-size commands
@@ -87,8 +96,10 @@ Interface text is 15% larger than the system font and follows its family
 and desktop scale. Book text size is configured separately.
 
 The header centers the book title and author. The bottom toolbar contains
-the page slider, page counter, reading percentage and narration controls.
+navigation history, footnotes, the page slider, reading progress and narration controls.
 Completion messages appear briefly over the window.
+
+In narrow windows the book title and author appear between navigation and reading controls. Hover over a truncated title to see it in full. When the bottom bar has limited space, the page counter uses the short form “12–13 / 320”. Its full description remains available in the tooltip and to screen readers.
 
 The window uses a thin border and a light shadow. The outer border is hidden
 when maximized or fullscreen. You can still resize the window by dragging
@@ -198,13 +209,13 @@ view a scan without a text layer, but cannot search for words in its image.
 
 ## Text size and appearance
 
-The day/night button in the top bar or Ctrl+Shift+D switches both the window
-and the book page between light and dark appearance. Ctrl+Shift+В also works
-with the Russian layout. The choice is saved. Your reading position is
-preserved, and paused narration does not resume by itself. Original PDF/DjVu/CBZ
-page appearance remains unchanged. System appearance and sepia are
-still available in the full settings; the button explicitly selects day
-or night mode.
+Choose Day, Evening or Night in the Theme menu. Use the pencil beside a profile to adjust paper, brightness, text contrast and line spacing. Apply saves and activates it. To restore a profile, choose Reset and then Apply. Evening starts with sepia at 88% brightness. User settings and Default remain available. Ctrl+Shift+D cycles through all five modes.
+
+In paginated prose, edge punctuation can extend slightly into the margin. The reader moves lines together where possible to avoid isolated first and last lines. Hyphenate long words adds discretionary syllable breaks in Russian prose without changing the book file.
+
+**Navigation history.** After a jump, select the clock between the double arrows on the bottom bar to revisit a location. The arrows or Backspace and Shift+Backspace move back and forward. Up to 128 positions are saved per book across sessions. Links, contents, bookmarks, quotes, search results and explicit page or book jumps count. Paging and footnote previews do not. A new jump replaces the forward path. Clear history affects only the open book and keeps bookmarks and reading position.
+
+Single arrows browse footnotes and the button between them opens notes. Each control can be hidden in panel settings.
 
 The “Accessibility” menu in the reader's top bar provides three buttons:
 decrease text size, restore the standard size and increase text size.
@@ -213,10 +224,9 @@ Ctrl+0 and Ctrl++. For text books the standard size is 20; Settings provides
 a range of 12–96. For PDF, DjVu and CBZ the same buttons change page zoom:
 the standard zoom is 100%, with a range of 25–300%.
 
-Open “Settings” from the main menu or press Ctrl+,. Window and page
-appearance are configured separately:
+Open “Settings” from the main menu or press Ctrl+,.
 
-- The window follows the system theme by default. You can choose a light or dark window in Settings.
+- The window follows the system theme by default. Change modes with the Theme button on the top bar.
 - Symbolic icons follow the system theme.
 - A new library uses white pages with a Ceratopsian surround. You can change both colors separately under Reading. Select **Restore default colors** to restore both. System, day, sepia and night palettes are also available.
 - Book font: system, Noto Serif, Noto Sans or Liberation Serif. Additional
@@ -415,7 +425,7 @@ For reflowable books, set margins, maximum text width and hyphenation separately
 
 For PDF, DjVu and CBZ, the shared slider selects a spread. The **Book page** menu offers width and whole-page fitting and 90° rotation. The top-bar rotation button turns the document by 90°. Page rotation preferences set the button direction and the current document angle. Fit and rotation are saved for each book. You can hide individual controls in the panel settings.
 
-PDF, DjVu and CBZ use continuous scrolling by default in single-page **Fit width** mode. Hold ↑ or ↓ to scroll smoothly across pages. Change this setting in **Page layout**. The bottom bar shows the page number. The choice is saved per book and suspended in spreads or whole-page mode. Auto-scroll works in all three formats in single-page mode. Switching to a spread stops it and hides the footer button.
+PDF, DjVu and CBZ use continuous scrolling by default in single-page **Fit width** mode. Hold ↑ or ↓ to scroll smoothly across pages. Change this setting in **Page layout**. The bottom bar shows the page number. The choice is saved per book and suspended in spreads or whole-page mode. Auto-scroll also works in a spread. When both pages fit, the reader allows twice as much time as for one page.
 
 In PDF, DjVu and CBZ, press **Space** in the reading area or **F8** to start or pause auto-scroll. Adjust speed in the footer. Scrolling continues on the next page. When the page fits, the delay in seconds is the viewport height in pixels divided by the speed. Auto-scroll stays on when you use the wheel or turn a page manually. Scroll down at the bottom to turn forward or up at the top to return to the bottom of the previous page.
 
@@ -510,7 +520,7 @@ a book open.
 | Ctrl+F | Search the current section |
 | Ctrl+, | Settings |
 | Ctrl+Shift+A | Open Accessibility, even when the top bar is hidden |
-| Ctrl+Shift+D | Switch day / night mode |
+| Ctrl+Shift+D | Cycle themes |
 | Ctrl+1 | My books |
 | Ctrl+2 | Reading |
 | Ctrl+3 | Online libraries |
@@ -522,14 +532,14 @@ a book open.
 | F11 | Enter or leave fullscreen mode |
 | F10 | Reveal the hidden top bar and focus its buttons |
 | Escape | Close a menu, cancel a gesture or leave fullscreen |
-| Space / F8 | Start or pause auto-scroll in single-page mode, including PDF, DjVu and CBZ |
+| Space / F8 | Start or pause auto-scroll in single-page and spread modes, including PDF, DjVu and CBZ |
 | Shift+Space | Narrate / pause / resume with focus in the reading area |
 | Ctrl+Shift+S | Stop narration |
 | F1 | Open this guide |
 | Ctrl+? (Ctrl+Shift+/) | Show keyboard shortcuts |
 | Ctrl+Q | Close the main window |
 
-Use the slider or enter a speed from 8 to 160 pixels per second before starting, during auto-scroll or on pause. The speed applies to all books and is saved across restarts.
+Use + and − or enter a speed from 8 to 160 pixels per second before starting, during auto-scroll or on pause. The speed applies to all books and is saved across restarts.
 
 In Reading, the arrow keys navigate even after you click a toolbar button,
 a contents entry or the page slider. Text fields, open menus and dialogs keep
@@ -665,13 +675,14 @@ protect application resources without changing the original book.
 HTML/XHTML is converted to text without JavaScript execution, browser layout,
 CSS or external file/image loading. Markdown uses CommonMark through
 `markdown-it-py`: headings, lists, quotations, code blocks and emphasized
-content become readable text. Supported links are active. HTML and Markdown show embedded PNG, JPEG and WebP data URIs and keep the alt text. Raw HTML in Markdown remains literal. A standalone `[TOC]` paragraph opens the reader's contents. Pipe tables are displayed row by row. Footnotes such as `[^1]` open in a fitted window without the return link. HTML/XHTML and Markdown files are limited
+content become readable text. Supported links are active. HTML and Markdown show embedded PNG, JPEG and WebP data URIs and keep the alt text. Raw HTML in Markdown remains literal. A standalone `[TOC]` paragraph opens the reader's contents. Pipe tables are displayed row by row. Footnotes such as `[^1]` open next to the reference. HTML/XHTML and Markdown files are limited
 to 64 MiB, with at most 32 × 1024 × 1024 decoded characters.
 Complex markup nesting can exceed separate parser limits even in a smaller file.
 
 Recognized EPUB and FB2 footnotes, and HTML/XHTML links marked as footnote
-references, open in a separate window without moving the book. The window fits
-short notes and scrolls long ones.
+references, open beside the reference. Scroll long notes independently.
+Press Esc, click the close button or click outside to dismiss the note.
+Automatic scrolling pauses while the note is open.
 
 CBZ is a ZIP archive of page images. PNG and JPEG are supported; WebP requires
 a suitable installed GdkPixbuf loader. Pages use natural path/filename order,
@@ -731,11 +742,11 @@ Book font preferences list the installed font families and support search. Add f
 
 ## Auto-scroll
 
-Click the auto-scroll button in the bottom bar to start or stop scrolling. Open the arrow next to it to adjust the speed with a vertical slider or enter a value from 8 to 160 pixels per second. You can adjust the speed while stopped or scrolling, and the reader remembers it. In single-page mode, Space in the reading area and F8 also toggle auto-scroll. DRM-free MOBI requires libmobi-tools.
+Click the auto-scroll button in the bottom bar to start or stop scrolling. Click the number next to it. Use + and − or enter a value from 8 to 160 pixels per second. You can adjust the speed while stopped or scrolling, and the reader remembers it. In both layouts, Space in the reading area and F8 also toggle auto-scroll. DRM-free MOBI requires libmobi-tools.
 
-## Reading tools in 0.8
+## Reading tools
 
-Use the sidebar in My Books to filter by smart shelf or collection. Click the star to mark a favorite. Pin a catalog in the online library to keep it near the top.
+Use the button beside the library filter to show the shelves. In narrow windows the sidebar overlays the books and closes when you select a shelf. Its name appears in the header. Quotes, statistics and the EPUB converter stay at the bottom of the sidebar as you scroll. Click the star to mark a favorite. Pin a catalog in the online library to keep it near the top.
 
 Select a passage and choose a color. In Quotes, search your notes and open a match to return to the book. PDF and DjVu need a text layer for text selection. Open Search and expand **Page text** for text quotes. Where copying is permitted, select available text directly on the PDF page and press **Ctrl+C**. Press **Esc** to clear the selection. Hold **Shift** or enable **Select area** in the PDF context menu to select a region instead. Drag a rectangle in PDF, DjVu or CBZ to save a PNG or recognize text with optional Tesseract and language data.
 
@@ -777,24 +788,100 @@ Click an embedded link to reach its destination. Right-click an internal link an
 
 The current section is highlighted in the top toolbar. The main menu groups book actions, library management, settings and help. Rotation is displayed only for paged books. The context menu offers actions appropriate to a link, text selection or page region.
 
-Settings has five tabs: Interface (window, toolbars and startup), Reading (page appearance, typography, layout, gestures and rotation), Accessibility, Narration and Keyboard shortcuts. Page brightness and contrast use consistent sliders. Auto-scroll speed remains in its bottom-bar menu. Quotes and statistics are grouped after the library shelves.
+Settings has five tabs: Interface (toolbars and startup), Reading (page appearance, typography, layout, gestures and rotation), Accessibility, Narration and Keyboard shortcuts. Page brightness and contrast use consistent sliders. Auto-scroll speed remains in its bottom-bar menu. Quotes and statistics are grouped after the library shelves.
+
+Settings reopen on the last tab you used until you quit the app. In Reading, use Typography for first-line indentation, justification and hyphenation. Reading navigation groups page turn animation and mouse gestures.
+
+**Reading style.** Choose a style for all text books or override it for the open book. Use global style follows the shared selection. Default uses your regular typography settings. Custom saves line spacing, first-line indent, paragraph spacing and justification. The preview is approximate. Original files and fixed-layout pages are unchanged.
+
+**Text books.** In font settings, choose Paragraph spacing, em. At 20 px, 0.5 adds 10 px after a paragraph. Automatic restores the original spacing. Under appearance, select a heading color and a page texture from Paper, Linen, Parchment or Canvas. The reader adjusts heading colors too close to the background. High contrast temporarily disables both customizations.
 
 ## Convert to EPUB
 
 Drop files into the converter window. For one book you can edit the title, author, language and cover. Page options appear for PDF, DjVu and CBZ.
 
-In My books, open a book's actions menu and choose **Convert to EPUB**. The Library section of the main menu opens the batch converter. The converter displays only its queue. Choose **Add from library…** to search by title or author and select books; results are paged in groups of ten, and selections persist across pages and searches. **Add files…** opens the system multi-file picker. Remove items from the queue without deleting originals. Finished EPUBs appear in My books; source books, bookmarks and reading progress remain unchanged. To save a separate file, use **Save EPUB copy…** in an EPUB book's actions.
+In My books, open a book's actions menu and choose **Convert to EPUB**. The Library section of the main menu opens the batch converter. The converter displays only its queue. Choose **Add from library…** to search by title or author and select books; results are paged in groups of ten, and selections persist across pages and searches. **Add files…** opens the system multi-file picker. Remove items from the queue without deleting originals. Source books, bookmarks and reading progress remain unchanged.
+
+Choose **Add folder…** or drag a folder into the converter to search it and its subfolders for supported books. Hidden entries and symbolic links are skipped. Cancelling the search leaves the queue unchanged. Review the list and choose **Convert** to create one EPUB per book.
+
+**Add to My Books** is selected by default. To save EPUBs without adding them to the library, select **Export**, choose a folder and click **Convert**. The folder applies to the whole queue. Existing files are preserved by numbering new copies, such as Book (2).epub. The results show the saved paths. To save a separate file, use **Save EPUB copy…** in an EPUB book's actions.
 
 For one book, choose a PNG or JPEG cover up to 4 MiB and 4 megapixels. Reset the selection to use the original cover where available. Inline illustrations are preserved.
 
 The EPUB includes both EPUB 3 navigation and a matching NCX for older readers. Readers that support EPUB page lists can jump to original PDF, DjVu and CBZ page numbers, even after range selection or paragraph merging. Right-to-left languages use right-to-left page progression.
 
+**Book structure.** In TXT and in PDF or DjVu without an authored outline, the converter looks for standalone part, chapter and section headings. For example, “4.1 Origins” can appear under “Chapter IV”. In TXT, repeated short uppercase headings followed by substantial text can also appear in the contents. Review ambiguous cases manually.
+
+**Columns and margin notes.** When reflowing PDF and DjVu pages, the converter uses available line coordinates. It reads columns in sequence up to a spanning heading or block. Narrow small-print side notes follow the nearest paragraph. OCR uses recognized word positions to order columns. Check complex tables and pages with unclear gutters. Choose image pages for an exact visual layout.
+
+When reflowing PDF and DjVu, the converter builds tables from three or more aligned rows with numerical data or known column labels. Standalone formulas made of recognized characters get separate blocks. Check merged cells, stacked fractions and scans without text layers. OCR can correct one similar Latin letter, 0 or 3 in a lowercase Russian word if a confident reading of the word occurs on the same page.
+
+**Footnotes after OCR.** The converter matches bracketed numbers, superscripts, asterisks, † and ‡ to small-print notes at the bottom of the same page. Each reference has a return link. If several notes on one page use the same marker, their text stays in place without an inferred link. Check pages manually if OCR missed a marker entirely.
+
+When reflowing PDF and DjVu, the converter also checks the first footnote at the bottom of the next page. A unique matching marker on the previous page with no local reference on the current page can receive a link and a backlink. This requires line coordinates and both pages in the selected range. Paragraph reconstruction considers punctuation and prepositions before names and dates.
+
+**Scan cleanup.** With **Reflow document text** enabled, the converter removes isolated lines of scan debris and stray byte order marks in OCR text. **Remove repeated headers and footers** also removes recurring margin labels and sequential page numbers from PDF, DjVu and OCR output. This requires text coordinates and at least three pages in the selected range. The original page numbers remain in EPUB navigation. Turn off header removal to keep printed numbers in the text.
+
+The converter formats paired straight quotes, dashes and nonbreaking spaces in Russian text. If the language is unknown, it uses Cyrillic as a cue. EPUB styles indent consecutive prose paragraphs. FB2 stanzas and epigraphs keep their grouping. In TXT, PDF and DjVu, detection of short stanzas and quotations with a separate attribution such as “— А. Пушкин” depends on preserved line breaks.
+
+Before saving, the converter compares prepared text with EPUB sections and checks separately stored footnotes. It ignores spacing, line breaks, quotes and dashes. Warnings list affected EPUB section numbers or a count of suspect footnotes. Section numbers can differ from original chapters and page numbers. Conversion stops if paragraph reconstruction changes the text. This check cannot detect text missed by OCR.
+
+Choose “Edit contents” beside a queued book. A temporary EPUB is generated for the selected range. Select an entry to change its title, level or destination. Add inserts a new entry after the selection. Name it and select a paragraph or section. Remove deletes only the entry. Keep at least one entry. Reset restores the automatic contents. Apply saves edits for this queued book. Close without applying to discard changes. Review the contents again if the page range or structure changes.
+
+For a single book, expand Metadata and open Publication details. Set the series, volume number, publisher, publication year, ISBN, genre and multiline description. Blank fields retain available FB2 and HTML metadata during conversion. Re-enter the volume when changing series. Use a four-digit year. ISBN-10 and ISBN-13 checksums are verified. Spaces and hyphens are accepted. Batch conversion keeps each book’s metadata separate.
+
+In Cover design, Automatic preserves existing covers and creates missing ones, using a consistent style for each series. Original only disables generation. Midnight, Linen and Garnet replace the cover in the output EPUB. A manually selected image takes priority. You can override the style for individual books. Check the cover at the start of the EPUB preview. Covers are generated locally at 1200 × 1800 pixels.
+
+Under Conversion profile, use + to save current settings under a name. Select a profile to apply it. The last choice is remembered. The controls update, rename or delete a profile and restore defaults. Profiles include mode, image quality, size target, OCR language, text and illustration settings and cover style. Book metadata, selected image, contents, page range and export folder stay separate. Restored queues keep their own settings.
+
 Long TXT chapters split at paragraph boundaries into files targeting 240 KiB. Only the original sections appear in the contents. A single oversized paragraph stays intact.
 
-The built-in converter works locally without an external conversion engine. Supported input: FB2/FB2.ZIP, DRM-free MOBI and AZW/AZW3, TXT, HTML, Markdown, DOCX, ODT, PDF, DjVu and CBZ. It creates EPUB 3 with available headings, contents, notes, internal links, illustrations and metadata. Supported semantic markup, lists and tables are retained in HTML, Markdown and Office documents; long documents are split at headings. For HTML or Markdown with separate image files, select the original with Add files…: only local images from its directory and subdirectories are read. Remote resources are not fetched and embedded executable Office objects are unsupported.
+The built-in converter works locally without an external conversion engine. Supported input: FB2/FB2.ZIP, DRM-free MOBI and AZW/AZW3, TXT, HTML, Markdown, DOCX, ODT, RTF, PDF, DjVu and CBZ. It creates EPUB 3 with available headings, contents, notes, internal links, illustrations and metadata. Supported semantic markup, lists and tables are retained in HTML, Markdown and Office documents; long documents are split at headings. For HTML or Markdown with separate image files, select the original with Add files…: only local images from its directory and subdirectories are read. Remote resources are not fetched and embedded executable Office objects are unsupported.
+
+**Reprocess EPUB.** Choose **Reprocess EPUB** from the book menu or drop the file into the converter. Edit metadata or the cover and save a separate copy. Blank fields keep their original values. The EPUB version (2 or 3), chapters, styles, fonts, illustrations and navigation are retained. The contents editor is disabled for this operation. Signed, encrypted and multiple-rendition editions are unsupported. Use **Save EPUB copy…** for an exact copy.
+
+**Collections.** Add at least two books to a new queue and enable Combine into one EPUB. Enter a title and use the up arrow to change the order. Each book gets its own section in the table of contents. Choose the library or export to a folder. The result uses one reflowable layout, so original formatting can change. Originals are kept. Restart the collection from the beginning after closing the application.
+
+**Splitting into volumes.** Add one book to a new queue, enable Split into volumes and select 2 to 20 volumes. The converter prefers contents entries, then chapters and finally paragraph breaks. Choose fewer volumes if there are too few boundaries. Each volume has its own contents and number. Cross-volume links become notes naming the volume and section. Formatting may change. All volumes are checked before saving. Cancelling during publication leaves already saved volumes in the library or selected folder.
+
+**EPUB recovery.** Add a damaged file directly to the converter and open the preview. The converter can restore the pointer to a unique package without changing chapters. For deeper damage it tries to rebuild an EPUB 3 from available chapters. Check the warnings, order and layout. If reading order is lost, the converter uses navigation and file names. Missing text cannot be recreated. Unreadable or unsafe archives produce no copy.
+
+**CSS templates.** Choose one of four styles in the converter or keep Default to preserve existing EPUB styles. Adjust line spacing, first-line indent, paragraph spacing and justification. The sample is approximate and reader preferences can override the result. Expand CSS to edit the rules and save your settings in a profile. Fixed-layout pages are skipped. Only a subset of CSS is accepted, up to 4096 characters, without imports or external resources.
+
+```css
+body { font-family: serif; line-height: 1.3; }
+p { text-indent: 1.2em; margin-bottom: 0.1em; }
+h1, h2 { text-align: center; }
+```
+
+Open the EPUB converter with the second button from the left on the top bar (book with an arrow). The library sidebar and main menu open the same queue.
+
+**Settings for one book.** With several books in the queue, click the gear on a row. For example, choose a page range and OCR language for one PDF and image mode for another. Select Apply. A highlighted gear marks settings that stay with this book even when the shared profile changes. Choose Reset in the book settings to use the shared settings again. The destination applies to the entire queue.
+
+The reader controls line spacing in converted EPUBs. In Malferma Libro, select a recognized footnote number and close the popup to keep reading in place. In a reader that opens a separate notes page, follow ↩ or the linked number to return. Shared notes can have several return links. For TXT, PDF and DjVu, the converter can pair bracketed numbers with unambiguous definitions under a separate Notes, Footnotes or Endnotes heading. Image-only pages have no text links.
+
+Choose an RTF file in the converter or drag it into the queue. Conversion preserves paragraphs, marked heading levels, basic emphasis, footnote text, ordinary web links and embedded PNG and JPEG images. Unicode and Windows-1251 are supported. Tables are flattened into rows of text. Page layout, fonts and complex drawings may differ. The converter does not fetch external files or run embedded objects.
+
+**One book in two formats.** Newly converted EPUBs added to the library share a card with the exact source PDF if both are in the library. Choose a format from the card menu. The last format used opens by default. Switching formats restores the matching passage or the start of the corresponding page. Pages omitted from a partial conversion leave the EPUB position unchanged. Bookmarks and text quotes with notes are copied only for unique text matches. Copies can be edited or deleted independently. Originals are preserved. Image selections stay in the PDF.
+
+The progress bar appears above the current cover when available. Select EPUB converter again to reopen the minimized window. Pause takes effect after the current book. Resume continues the queue. The estimate in HH:MM:SS starts after one book and excludes pauses. In the results, retry only failed books after fixing their sources or choose Save to… to copy all EPUBs to a folder. Each distinct book is copied once, including available results from a restored queue. Conflicting names receive a number. Cancelling leaves completed files intact.
+
+Open the EPUB converter and drag a book card from the library into its window. To add several books, tick their checkboxes and drag any checked card. The queue skips duplicates. Originals stay in the library.
+
+Settings appear beside the queue in wide windows and below it in narrow ones. When you add a second book, the converter keeps the first book’s title, author, language and cover until you remove that book. These edits return when it is the only book left. In a narrow preview, switch between Original and EPUB without converting again.
+
+Preview is available for every input format. Text documents use approximate pages. For structured files the converter creates a temporary EPUB before displaying the sample.
+
+**Full preview.** Choose Check whole book to build one temporary EPUB with your current settings and edited contents. For PDF, DjVu and CBZ the check covers the selected page range. Scans may take time. Search Chapters for a heading to jump to its target paragraph. The matching original position is approximate for flowing text.
+
+Pages to review lists pages flagged during conversion and those with a highlighted replacement character (�). Select a page to compare it with the original. The report includes internal link checks and note counts. Navigation reuses the temporary EPUB. Closing the preview removes it. Check again after changing settings.
+
+The results compare the EPUB with detected contents entries, images and note references before export. Repeated references count separately. A dash means the source count is unknown. Matching totals do not guarantee complete recognition. The link count includes EPUB navigation. Review the listed original PDF or DjVu pages for uncertain structure or missing or damaged text, even after OCR. For image pages, zero selects automatic sizing. A target in MiB lets the converter adjust JPEG quality across the remaining pages. A warning indicates an unmet target.
 
 PDF, DjVu and CBZ offer automatic mode, text mode (no page-image fallback for missing text), and image pages (fixed-layout EPUB). For text-layer PDFs, the converter reconstructs column order, paragraphs and line breaks and preserves supported semantic font styles. Recurring margin labels can be removed. When illustration extraction is enabled, raster artwork and recognizable graphical areas, including diagrams and tables, are retained. Reliably matched text links, bookmarks and recognizable printed notes are preserved; links to explicit notes sections become footnotes, while bibliography links remain navigational. Complex diagrams, tables and unusual notes may require review. Choose image pages for exact visual layout. OCR uses installed Tesseract with a separate increased rendering resolution; automatic mode preserves the original page when recognition is unreliable.
 
-Conversion runs in the background; the background-operations button fills as work progresses. Cancel at any time; completed books remain. Identical EPUBs are not added again and are counted separately. Each EPUB is reopened and checked, and individual failures do not stop the rest. Unavailable or unsupported source illustrations are reported. Large scans may need smaller ranges or lower image quality: output is limited to 64 MiB with 32 MiB of embedded raster images; an over-limit book is not partially imported.
+**Automatic OCR language selection.** Choose Automatic under OCR language (optional). OCR is off by default. For each book the converter considers its declared language, available text and, with the osd model, the script of a scan. It uses up to three installed Tesseract models per pass and lists their codes in the report. If the declared model is missing, automatic page mode retains scans as images while text mode stops on a page without text. For uncommon languages or complex bilingual books, set the codes manually, e.g. `rus+eng`.
 
-TXT retains source text and derives a contents list from explicit chapter headings. Unambiguous publisher metadata or user overrides supply title and author. HTML retains a marked contents list, supported links and notes, including legacy Project Gutenberg notes. MOBI retains supported semantic styles. DRM, RTF and CBR are not supported by the built-in converter. Source files are not changed.
+The separate converter window shows the current book, progress, warnings and results. Reading and library browsing remain available. Closing a busy converter minimizes it. Reopen it from the library or use Stop to cancel. A batch can pause after the current book. Choose Back to settings to return to the queue. Cancel at any time; completed books remain. Identical EPUBs are not added again and are counted separately. Each EPUB is reopened and checked, and individual failures do not stop the rest. Unavailable or unsupported source illustrations are reported. Large scans may need smaller ranges or lower image quality: output is limited to 64 MiB with 32 MiB of embedded raster images; an over-limit book is not partially imported.
+
+TXT retains source text and derives a contents list from explicit chapter headings. Unambiguous publisher metadata or user overrides supply title and author. HTML retains a marked contents list, supported links and notes, including legacy Project Gutenberg notes. MOBI retains supported semantic styles. DRM and CBR are not supported by the built-in converter. Source files are not changed.

@@ -134,6 +134,8 @@ class ReaderHarness(KeyboardNavigationMixin, PageNumberMixin):
         self.adjustment = Adjustment(value)
         self.reader_scroll = SimpleNamespace(get_vadjustment=lambda: self.adjustment)
         self.moves, self.restores, self.positions = [], [], []
+        self.jump_targets = []
+
         self._spread_turns = []
         self.saves = self.manual_scrolls = 0
         self.scroll_intents, self.chapter_intents = [], []
@@ -150,6 +152,9 @@ class ReaderHarness(KeyboardNavigationMixin, PageNumberMixin):
 
     _reader_layout_key = None
     _reading_spread_size = 1
+
+    def remember_jump(self, chapter, offset):
+        self.jump_targets.append((chapter, offset))
 
     def start_page_transition(self, direction):
         self.last_direction = direction
@@ -169,7 +174,8 @@ class ReaderHarness(KeyboardNavigationMixin, PageNumberMixin):
     def queue_document_scroll(self, delta, *, cap):
         self.document_scroll_requests.append((delta, cap))
 
-    def display_chapter(self, index, offset, *, auto_scroll=False):
+    def display_chapter(self, index, offset, *, auto_scroll=False, save=True):
+        self.save_before_turn = save
         self.moves.append((index, offset))
         self.chapter_intents.append(auto_scroll)
 
@@ -328,6 +334,8 @@ class ReadingNavigationTests(unittest.TestCase):
         fixed = ReaderHarness(paged=True)
         fixed.move_reading_spread(1)
         self.assertEqual(fixed.chapter_intents, [True])
+        self.assertFalse(fixed.save_before_turn)
+        self.assertEqual(fixed.saves, 1)
 
     def test_text_right_at_end_opens_next_chapter_at_top(self):
         reader = ReaderHarness(value=1500)
@@ -377,6 +385,7 @@ class ReadingNavigationTests(unittest.TestCase):
         reader = ReaderHarness()
         reader.handle_reader_navigation("End", {"control"})
         self.assertEqual(reader.moves, [(1, 7000)])
+        self.assertEqual(reader.jump_targets, [(1, 7000)])
         self.assertEqual(reader.saves, 1)
 
     def test_vertical_arrows_scroll_document_pages(self):

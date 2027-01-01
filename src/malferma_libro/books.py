@@ -76,6 +76,7 @@ class Footnote:
     start: int
     end: int
     text: str
+    styles: tuple[tuple[int, int, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -142,6 +143,11 @@ class Book:
     language: str = ""
 
     conversion_warnings: list[str] = field(default_factory=list)
+    compact_paragraphs: bool = False
+    conversion_report: dict = field(default_factory=dict)
+    source_pdf_id: str = ""
+    linked_position: tuple | None = None
+    publication: dict[str, str] = field(default_factory=dict)
 
     @property
     def page_document(self) -> PdfDocument | DjvuDocument | CbzDocument | None:
@@ -282,18 +288,23 @@ def _clean_positions(text: str, positions: dict[object, int]) -> tuple[str, dict
     """
     if not positions:
         return _clean_text(text), {}
+    # Single ASCII spaces and bare newlines already have their final
+    # representation. Avoid allocating a slice and a mapping step per word.
+    ordered = sorted(positions.items(), key=lambda item: item[1])
     for expression, replacement in (
         (r"\r\n|[\r\v\f\x1c-\x1e\x85\u2028\u2029]", "\n"),
-        (r"[^\S\n]+", " "),
-        (r" *\n *", "\n"),
+        (r"[^\S\n ][^\S\n]*| [^\S\n]+", " "),
+        (r" \n ?|\n ", "\n"),
         (r"\n{3,}", "\n\n"),
         (r"^\s+|\s+$", ""),
     ):
-        ordered = sorted(positions.items(), key=lambda item: item[1])
+        pattern = re.compile(expression)
+        if not pattern.search(text):
+            continue
         mapped: dict[object, int] = {}
         parts: list[str] = []
         index = cursor = length = 0
-        for match in re.finditer(expression, text):
+        for match in pattern.finditer(text):
             while index < len(ordered) and ordered[index][1] < match.start():
                 key, offset = ordered[index]
                 mapped[key] = length + offset - cursor
@@ -313,6 +324,8 @@ def _clean_positions(text: str, positions: dict[object, int]) -> tuple[str, dict
             index += 1
         parts.append(text[cursor:])
         text, positions = "".join(parts), mapped
+        # The transformation is monotone, so insertion order remains sorted.
+        ordered = list(mapped.items())
     return text, {key: min(len(text), max(0, offset)) for key, offset in positions.items()}
 
 
@@ -333,7 +346,8 @@ def _title_kind(title: str) -> str:
     # Exact section labels are useful in older books without semantic markup;
     # ordinary chapter titles mentioning notes must remain ordinary chapters.
     label = title.casefold().strip(" \t\r\n.:;—–-[]()")
-    if label in {"примечания", "сноски", "комментарии", "notes", "endnotes", "footnotes", "commentary"}:
+    if label in {"примечания", "примѣчанія", "сноски", "комментарии", "примітки", "виноски",
+                 "notes", "endnotes", "footnotes", "commentary", "anmerkungen", "fußnoten"}:
         return "notes"
     if label in {"приложение", "приложения", "appendix", "appendices"}:
         return "appendix"
@@ -466,6 +480,7 @@ class _TextHTML(HTMLParser):
         self.note_positions: dict[object, int] = {}
         self.note_frames: dict[int, list[object]] = {}
         self.note_links: list[tuple[str, bool]] = []
+        self.css_note_refs: set[int] = set()
         self.backlink_indices: set[int] = set()
         self._legacy_note_anchor: str | None = None
         self._last_text_end = 0
@@ -583,12 +598,19 @@ class _TextHTML(HTMLParser):
                     self._legacy_note_anchor = anchor
                 if tag not in self._void:
                     depth = len(self.elements)
+                    # Some EPUBs link to a numbered heading, with the note in
+                    # the rest of its section and a return link outside it.
+                    if (depth > 1 and self.elements[-2][0] == "section"
+                            and tag in {"h1", "h2", "h3", "h4", "h5", "h6"}):
+                        self.note_frames.setdefault(depth - 1, []).append(("section-end", anchor))
                     if return_number and anchor == "fn-" + return_number[1]:
                         depth -= 1
                     self.note_frames.setdefault(depth, []).append(("target", anchor))
         if tag == "a" and (href := attributes.get("href")):
             tokens = (attributes.get("epub:type") or "").split() + (attributes.get("role") or "").split()
             index = len(self.note_links)
+            if "note-ref" in classes:
+                self.css_note_refs.add(index)
             legacy_ref = False
             if self.conversion_kinds is not None:
                 marker = re.fullmatch(r"linknoteref-([0-9.]+[a-zA-Z]?)", attributes.get("id") or "")
@@ -620,6 +642,7 @@ class _TextHTML(HTMLParser):
             literary = (
                 "epigraph" if "doc-epigraph" in roles or types & {"epigraph", "z3998:epigraph"}
                 else "verse" if types & {"poem", "verse", "stanza", "z3998:poem", "z3998:verse", "z3998:stanza"}
+                else "sidebar" if tag == "aside" and "sidebar" in types
                 else "quote" if tag == "blockquote" else ""
             )
             if literary and len(self.literary_kinds) < MAX_LITERARY_BLOCKS:
@@ -716,8 +739,9 @@ class _HTMLContent:
     anchor_kinds: dict[str, str]
     kind: str
     images: list[_ImageReference] = field(default_factory=list)
-    note_links: list[tuple[int, int, str, bool]] = field(default_factory=list)
+    note_links: list[tuple[int, int, str, bool, bool]] = field(default_factory=list)
     note_ends: dict[str, int] = field(default_factory=dict)
+    section_notes: dict[str, tuple[str, str]] = field(default_factory=dict)
     headings: list[tuple[int, int, int]] = field(default_factory=list)
     literary_blocks: list[tuple[int, int, str]] = field(default_factory=list)
     backlinks: list[tuple[int, int]] = field(default_factory=list)
@@ -739,6 +763,29 @@ def _styled_ranges(text, positions, kinds, prefix):
 
 def heading_ranges(text, positions, levels):
     return _styled_ranges(text, positions, levels, "heading")
+
+
+def _numbered_sections(text, positions, anchors, ends, headings):
+    """Match only a numbered heading followed by prose in its own section."""
+    sections = {}
+    starts = [start for start, _, _ in headings]
+    for key, right in positions.items():
+        if not isinstance(key, tuple) or key[0] != "section-end":
+            continue
+        anchor = key[1]
+        left, body = anchors[anchor], ends[anchor]
+        if not (0 < body - left <= 32 and 0 < right - body <= 32768):
+            continue
+        number = text[left:body].strip()
+        if not number.isdecimal():
+            continue
+        # A section containing several headings may combine unrelated notes.
+        next_heading = bisect_left(starts, body)
+        if next_heading < len(starts) and starts[next_heading] < right:
+            continue
+        if note := text[body:right].strip():
+            sections[anchor] = (number, note)
+    return sections
 
 
 def _html_details(data: bytes, label: str, *, image_limit: int = 0, for_conversion: bool = False) -> _HTMLContent:
@@ -779,12 +826,14 @@ def _html_details(data: bytes, label: str, *, image_limit: int = 0, for_conversi
               for index, image in enumerate(parser.images)]
     anchors = {key: offset for key, offset in mapped.items() if isinstance(key, str)}
     kind = parser.root_kind or ("notes" if parser.note_text and not parser.main_text else "")
-    links = [(mapped[("start", i)], mapped[("end", i)], href, explicit)
+    links = [(mapped[("start", i)], mapped[("end", i)], href, explicit, i in parser.css_note_refs)
              for i, (href, explicit) in enumerate(parser.note_links) if ("end", i) in mapped]
     ends = {key[1]: offset for key, offset in mapped.items()
             if isinstance(key, tuple) and key[0] == "target"}
-    return _HTMLContent(text, parser.heading, anchors, parser.anchor_kinds, kind, images, links, ends,
-                        heading_ranges(text, mapped, parser.heading_levels),
+    headings = heading_ranges(text, mapped, parser.heading_levels)
+    sections = _numbered_sections(text, mapped, anchors, ends, headings)
+    return _HTMLContent(text, parser.heading, anchors, parser.anchor_kinds, kind, images, links, ends, sections,
+                        headings,
                         _styled_ranges(text, mapped, parser.literary_kinds, "literary"),
                         parser.popup_backlinks(text, mapped),
                         _styled_ranges(text, mapped, parser.conversion_kinds or (), "conversion"),
@@ -1171,7 +1220,8 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive, for_conversion: boo
         resolved_notes: dict[tuple[str, str], str] = {}
         for source_path, content in details.items():
             chapter = chapters[locations[source_path]]
-            for start, end, href, explicit in content.note_links:
+            backlinks = set(content.backlinks)
+            for start, end, href, explicit, css_ref in content.note_links:
                 if start >= end:
                     continue
                 if web_link(href):
@@ -1202,7 +1252,13 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive, for_conversion: boo
                     continue
                 target_index = locations.get(target_path)
                 in_notes_chapter = target_index is not None and chapters[target_index].kind == "notes"
-                if not (explicit or target.kind == "notes" or in_notes_chapter
+                if css_ref and (start, end) not in backlinks and end - start <= 16:
+                    section = target.section_notes.get(fragment)
+                    if section and chapter.text[start:end].strip() in (section[0], f"[{section[0]}]"):
+                        chapter.footnotes.append(Footnote(start, end, section[1]))
+                        continue
+                if (start, end) in backlinks or not (
+                        explicit or target.kind == "notes" or in_notes_chapter
                         or target.anchor_kinds.get(fragment) == "notes"):
                     if target_index is not None:
                         chapter.links.append(BookLink(start, end, target_index, target.anchors[fragment]))
@@ -1251,8 +1307,23 @@ def _epub(path: Path, *, cancel=None, archive_type=_Archive, for_conversion: boo
             # Optional artwork must never prevent opening a readable book.
             pass
         warnings = [_("Illustrations not preserved: {count}").format(count=artwork.missing)] if for_conversion and artwork.missing else []
-        return Book(title, author, chapters, "EPUB", outline=outline, cover=cover, language=language,
-                    conversion_warnings=warnings)
+        # Older Libro exports predate the current stylesheet. Keep the
+        # canonical text (including all offsets) intact for existing copies.
+        compact = (
+            package_path == "EPUB/package.opf" and root.get("unique-identifier") == "bookid"
+            and bool(re.fullmatch(r"urn:sha256:[0-9a-f]{64}", _inline(_child(metadata, "identifier"))))
+            and "EPUB/nav.xhtml" in nav_paths and "EPUB/chapter-00001.xhtml" in locations
+        )
+        if compact:
+            from .converter_navigation import style_printed_titles
+            from .epub_notes import link_text_endnotes
+
+            style_printed_titles(chapters, cancel)
+            link_text_endnotes(chapters, cancel)
+        from .converter_metadata import epub_publication
+        return Book(title, author, chapters, "EPUB", publication=epub_publication(metadata), outline=outline, cover=cover, language=language,
+                    conversion_warnings=warnings, compact_paragraphs=compact,
+                    conversion_report={"missing": artwork.missing} if artwork.missing else {})
     finally:
         archive.close()
 
@@ -1336,7 +1407,9 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                     positions[("caption-start", previous_image)] = start
                     positions[("caption-end", previous_image)] = length
                 previous_image = (previous_count if child_tag == "image" and len(artwork) > previous_count
-                                  and artwork[previous_count][2] and not (child.tail or "").strip() else None)
+                                  and (artwork[previous_count][2] or (
+                                      conversion_styles is not None and tag in {"section", "body"}
+                                  )) and not (child.tail or "").strip() else None)
             else:
                 previous_image = None
             if child.tail:
@@ -1369,7 +1442,10 @@ def _fb2_render(element: ET.Element, *, include_sections: bool = False,
                     start += 1
                 while end > start and text[end - 1].isspace():
                     end -= 1
-                if end - start == len(title) and text.startswith(title, start):
+                from .converter_captions import numbered_caption
+
+                if ((title and end - start == len(title) and text.startswith(title, start))
+                        or (not title and end - start <= 600 and numbered_caption(text[start:end]))):
                     caption, title = (start, end), ""
             images.append(InlineImage(mapped[("image", index)], image, alt, caption, title))
     mapped_links = [(mapped[("link-start", i)], mapped[("link-end", i)], href, backlink)
@@ -1560,8 +1636,10 @@ def _fb2(data: bytes, path: Path, *, cancel=None, for_conversion=False) -> Book:
         pass
     language = _inline(_child(info, "lang")) if info is not None else ""
     warnings = [_("Illustrations not preserved: {count}").format(count=artwork.missing)] if for_conversion and artwork.missing else []
+    from .converter_metadata import fb2_publication
     return Book(title or path.stem.removesuffix(".fb2"), ", ".join(filter(None, authors)), chapters,
-                "FB2", outline=outline, cover=cover, language=language, conversion_warnings=warnings)
+                "FB2", outline=outline, cover=cover, language=language, publication=fb2_publication(description), conversion_warnings=warnings,
+                conversion_report={"missing": artwork.missing} if artwork.missing else {})
 
 
 def load_book(path: Path | str, *, cancel=None, source_name: str | None = None, djvu_session=None, for_conversion=False) -> Book:

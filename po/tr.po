@@ -2,7 +2,7 @@
 # Translations of the English source messages.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.9.0\nLanguage: tr\nLanguage-Team: Türkçe\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr "Project-Id-Version: Malferma Libro 0.10.0\nLanguage: tr\nLanguage-Team: Türkçe\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: src/malferma_libro/library_ui.py:203 src/malferma_libro/library_ui.py:323
 msgid " · Found: {count}"
@@ -47,6 +47,10 @@ msgstr ""
 #: src/malferma_libro/cbz.py:484 src/malferma_libro/djvu.py:491 src/malferma_libro/pdf.py:452
 msgid "A page image cannot replace the book file"
 msgstr "Kitap dosyası sayfa görüntüsüyle değiştirilemez"
+
+#: src/malferma_libro/converter_profiles.py:92 src/malferma_libro/converter_profiles.py:94
+msgid "A profile with this name already exists."
+msgstr ""
 
 #: src/malferma_libro/app.py:591
 msgid "About"
@@ -240,6 +244,10 @@ msgstr "Otomatik kaydırma"
 msgid "Automatic"
 msgstr "Otomatik"
 
+#: src/malferma_libro/converter_ui.py:574
+msgid "Automatic keeps existing covers. Choose a design to replace them. A selected image takes priority."
+msgstr ""
+
 #: src/malferma_libro/reader_preferences.py:83
 msgid "Automatic mode adjusts the page count to the reading area."
 msgstr "Otomatik kip, sayfa sayısını okuma alanına göre ayarlar."
@@ -263,6 +271,10 @@ msgstr "Ortalama hız, kelime/dk"
 #: src/malferma_libro/app.py:1157 src/malferma_libro/app.py:3755
 msgid "Back"
 msgstr "Geri"
+
+#: src/malferma_libro/converter_ui.py:1066
+msgid "Back to settings"
+msgstr ""
 
 #: src/malferma_libro/app.py:582 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Back up library"
@@ -295,6 +307,10 @@ msgstr "Kitap"
 #: src/malferma_libro/library_ui.py:487 src/malferma_libro/library_ui.py:489
 msgid "Book actions"
 msgstr "Kitap işlemleri"
+
+#: src/malferma_libro/converter_ui.py:642 src/malferma_libro/converter_ui.py:643
+msgid "Book description"
+msgstr ""
 
 #: src/malferma_libro/app.py:1771 src/malferma_libro/print_ui.py:254
 msgid "Book font"
@@ -355,6 +371,10 @@ msgstr "Eklenen kitaplar: {count}"
 #: src/malferma_libro/stats_ui.py:109
 msgid "Books finished"
 msgstr "Okunan kitaplar"
+
+#: src/malferma_libro/converter_ui.py:69
+msgid "Books remaining: {count}. Review the queue before continuing."
+msgstr ""
 
 #: src/malferma_libro/library_backup_ui.py:104
 msgid "Books restored: {count}"
@@ -456,6 +476,10 @@ msgstr "Dosya veya klasöre erişimi kontrol edip yeniden deneyin."
 msgid "Check name and conditions"
 msgstr "Adı ve koşulları kontrol edin"
 
+#: src/malferma_libro/converter_preview_ui.py:34
+msgid "Check whole book"
+msgstr "Kitabın tamamını denetle"
+
 #: src/malferma_libro/task_ui.py:298 src/malferma_libro/task_ui.py:298
 msgid "Choose a book…"
 msgstr "Kitap seç…"
@@ -524,6 +548,10 @@ msgstr "Menüyü kapat, hareketi iptal et veya tam ekrandan çık"
 msgid "Close main window"
 msgstr "Ana pencereyi kapat"
 
+#: src/malferma_libro/converter_ui.py:1055
+msgid "Closing this window during conversion minimizes it. Use Stop to cancel."
+msgstr ""
+
 #: src/malferma_libro/shelf_ui.py:206
 msgid "Collection"
 msgstr "Koleksiyon"
@@ -570,6 +598,10 @@ msgstr "Sürekli kaydırma"
 
 #: src/malferma_libro/converter_ui.py:43 src/malferma_libro/converter_ui.py:525
 msgid "Conversion is already running."
+msgstr ""
+
+#: src/malferma_libro/converter_profiles_ui.py:19 src/malferma_libro/converter_profiles_ui.py:25 src/malferma_libro/converter_profiles_ui.py:51
+msgid "Conversion profile"
 msgstr ""
 
 #: src/malferma_libro/converter_ui.py:547
@@ -648,6 +680,10 @@ msgstr "Kitaptan dosya çıkarılamadı: {name}"
 msgid "Could not find an available filename."
 msgstr "Kullanılabilir bir dosya adı bulunamadı."
 
+#: src/malferma_libro/converter_cover.py:205
+msgid "Could not generate the book cover."
+msgstr ""
+
 #: src/malferma_libro/app.py:3324 src/malferma_libro/document_links_ui.py:308
 msgid "Could not load page {page}"
 msgstr "{page}. sayfa yüklenemedi"
@@ -720,6 +756,10 @@ msgstr "PDF okunamadı: dosya bozuk veya yapısı desteklenmiyor"
 msgid "Could not read the book: {exc}"
 msgstr "Kitap okunamadı: {exc}"
 
+#: src/malferma_libro/converter_resume.py:141 src/malferma_libro/converter_resume.py:148
+msgid "Could not read the conversion queue."
+msgstr ""
+
 #: src/malferma_libro/speech.py:453
 msgid "Could not read the text aloud: {error}"
 msgstr "Metin seslendirilemedi: {error}"
@@ -768,6 +808,10 @@ msgstr "Yer imi kaydedilemedi"
 msgid "Could not save the catalog list"
 msgstr "Katalog listesi kaydedilemedi"
 
+#: src/malferma_libro/converter_resume.py:74
+msgid "Could not save the conversion queue."
+msgstr ""
+
 #: src/malferma_libro/illustration_ui.py:534 src/malferma_libro/region_ui.py:446
 msgid "Could not save the illustration."
 msgstr "Görsel kaydedilemedi."
@@ -799,6 +843,10 @@ msgstr "Piper ile konuşma sentezlenemedi."
 #: src/malferma_libro/app.py:1812
 msgid "Counterclockwise"
 msgstr "Saat yönünün tersine"
+
+#: src/malferma_libro/converter_ui.py:567
+msgid "Cover design"
+msgstr ""
 
 #: src/malferma_libro/catalog_tools.py:159
 msgid "Cover grid"
@@ -844,17 +892,9 @@ msgstr "Günlük hedef"
 msgid "Damaged ZIP book archive"
 msgstr "Bozuk ZIP kitap arşivi"
 
-#: src/malferma_libro/app.py:1694
-msgid "Dark"
-msgstr "Koyu"
-
 #: src/malferma_libro/app.py:1753
 msgid "Day"
 msgstr "Gündüz"
-
-#: src/malferma_libro/reader_preferences.py:116 src/malferma_libro/shortcuts.py:48
-msgid "Day / night mode"
-msgstr "Gündüz / gece modu"
 
 #: src/malferma_libro/app.py:1419 src/malferma_libro/app.py:1427 src/malferma_libro/app.py:722
 msgid "Decrease text size"
@@ -876,9 +916,17 @@ msgstr "Varsayılan metin boyutu"
 msgid "Delete book"
 msgstr "Kitabı sil"
 
+#: src/malferma_libro/converter_profiles_ui.py:128 src/malferma_libro/converter_profiles_ui.py:98 src/malferma_libro/converter_profiles_ui.py:110
+msgid "Delete profile"
+msgstr ""
+
 #: src/malferma_libro/library_ui.py:534
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "“{title}” kitabının kitaplık kopyası, yer imleri ve okuma konumu silinsin mi?"
+
+#: src/malferma_libro/converter_profiles_ui.py:100
+msgid "Delete the profile “{name}”?"
+msgstr ""
 
 #: src/malferma_libro/app.py:1842
 msgid "Detect from chapter text"
@@ -968,12 +1016,28 @@ msgstr "EPUB dosya listesinde yinelenen kimlik"
 msgid "Duplicate filenames in the book archive"
 msgstr "Kitap arşivinde yinelenen dosya adları"
 
+#: src/malferma_libro/converter_epub3.py:40
+msgid "EPUB 3 validation failed in {file} ({field})."
+msgstr ""
+
 #: src/malferma_libro/converter_ui.py:496
 msgid "EPUB conversion"
 msgstr ""
 
+#: src/malferma_libro/shelf_ui.py:190
+msgid "EPUB converter"
+msgstr "EPUB dönüştürücü"
+
 #: src/malferma_libro/converter_ui.py:623
 msgid "EPUB copy saved."
+msgstr ""
+
+#: src/malferma_libro/converter_preview_ui.py:14 src/malferma_libro/converter_preview_ui.py:179 src/malferma_libro/converter_ui.py:122
+msgid "EPUB preview"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py:47
+msgid "EPUB sections checked for text loss: {count}"
 msgstr ""
 
 #: src/malferma_libro/library_ui.py:111
@@ -984,6 +1048,10 @@ msgstr "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown
 msgid "Economy mode"
 msgstr "Tasarruf modu"
 
+#: src/malferma_libro/converter_toc_ui.py:14 src/malferma_libro/converter_ui.py:228
+msgid "Edit contents"
+msgstr ""
+
 #: src/malferma_libro/quote_ui.py:396
 msgid "Edit note and color"
 msgstr "Notu ve rengi düzenle"
@@ -991,14 +1059,6 @@ msgstr "Notu ve rengi düzenle"
 #: src/malferma_libro/converter_office.py:244 src/malferma_libro/converter_office.py:375 src/malferma_libro/converter_office.py:492
 msgid "Embedded Office document objects are not supported."
 msgstr ""
-
-#: src/malferma_libro/app.py:670
-msgid "Enable day mode"
-msgstr "Gündüz modunu aç"
-
-#: src/malferma_libro/app.py:670
-msgid "Enable night mode"
-msgstr "Gece modunu aç"
 
 #: src/malferma_libro/books.py:891
 msgid "Encrypted book archives are not supported"
@@ -1015,6 +1075,26 @@ msgstr "Bölümün veya sayfanın sonu"
 #: src/malferma_libro/storage.py:1164
 msgid "Enter a catalog name."
 msgstr "Bir katalog adı girin."
+
+#: src/malferma_libro/converter_metadata.py:50
+msgid "Enter a four-digit publication year."
+msgstr ""
+
+#: src/malferma_libro/converter_metadata.py:56
+msgid "Enter a numeric volume number."
+msgstr ""
+
+#: src/malferma_libro/converter_profiles.py:34
+msgid "Enter a profile name of up to 80 characters."
+msgstr ""
+
+#: src/malferma_libro/converter_metadata.py:74
+msgid "Enter a series name for this volume."
+msgstr ""
+
+#: src/malferma_libro/converter_metadata.py:62
+msgid "Enter a valid ISBN-10 or ISBN-13."
+msgstr ""
 
 #: src/malferma_libro/storage.py:318
 msgid "Enter the full OPDS catalog address: https://example.org/opds."
@@ -1112,6 +1192,10 @@ msgstr "Dipnot"
 msgid "Footnotes"
 msgstr "Dipnotlar"
 
+#: src/malferma_libro/converter_text_check.py:101
+msgid "Footnotes with possible text loss: {count}."
+msgstr ""
+
 #: src/malferma_libro/narration_ui.py:66
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "Kendi sesiniz için, aynı klasörde eşleşen .onnx.json dosyası bulunan .onnx dosyasını seçin. Kullanım koşullarını modelin yazarı belirler."
@@ -1132,6 +1216,10 @@ msgstr "Sayfa metninde bulundu: {query}"
 msgid "Found: {query}"
 msgstr "Bulundu: {query}"
 
+#: src/malferma_libro/converter_preview_ui.py:208
+msgid "Full preview · Temporary EPUB"
+msgstr "Tam önizleme · Geçici EPUB"
+
 #: src/malferma_libro/reader_preferences.py:117
 msgid "Fullscreen button"
 msgstr "Tam ekran düğmesi"
@@ -1143,6 +1231,14 @@ msgstr "Tam ekran modu"
 #: src/malferma_libro/__main__.py:115
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "Çalıştırmak için GTK 4, libadwaita ve PyGObject gereklidir. Debian 13 üzerinde şu komutu çalıştırın:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nUygulamayı /usr/bin/python3 ile başlatın.\nAyrıntılar: {error}"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Garnet"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:626
+msgid "Genre"
+msgstr ""
 
 #: src/malferma_libro/pagination.py:344
 msgid "Go to page"
@@ -1175,6 +1271,10 @@ msgstr "Bölümler veya sayfalar arasında geçiş yapmak için farenin sağ dü
 #: src/malferma_libro/reader_preferences.py:98
 msgid "Hyphenate long words"
 msgstr "Uzun sözcükleri hecele"
+
+#: src/malferma_libro/converter_ui.py:626
+msgid "ISBN"
+msgstr ""
 
 #: src/malferma_libro/search_ui.py:31
 msgid "Ignore diacritics"
@@ -1244,6 +1344,10 @@ msgstr "Arayüz"
 msgid "Interface language"
 msgstr "Arayüz dili"
 
+#: src/malferma_libro/converter_ui.py:75
+msgid "Interrupted conversion"
+msgstr ""
+
 #: src/malferma_libro/cbz.py:336 src/malferma_libro/cbz.py:437
 msgid "Invalid CBZ page parameters."
 msgstr "Geçersiz CBZ sayfa parametreleri."
@@ -1259,6 +1363,14 @@ msgstr "Geçersiz DjVu sayfa boyutları"
 #: src/malferma_libro/djvu.py:440
 msgid "Invalid DjVu zoom"
 msgstr "Geçersiz DjVu yakınlaştırma değeri"
+
+#: src/malferma_libro/converter_epub3.py:268
+msgid "Invalid EPUB link."
+msgstr ""
+
+#: src/malferma_libro/converter_epub3.py:116
+msgid "Invalid EPUB modification date."
+msgstr ""
 
 #: src/malferma_libro/epub_converter.py:120
 msgid "Invalid OCR language."
@@ -1396,9 +1508,17 @@ msgstr "Yatay"
 msgid "Language"
 msgstr "Dil"
 
+#: src/malferma_libro/converter_ui.py:621
+msgid "Leave fields blank to keep available source metadata."
+msgstr ""
+
 #: src/malferma_libro/scan_ui.py:171
 msgid "Left"
 msgstr "Sol"
+
+#: src/malferma_libro/converter_toc_ui.py:75 src/malferma_libro/converter_toc_ui.py:76
+msgid "Level"
+msgstr ""
 
 #: src/malferma_libro/app.py:579 src/malferma_libro/shelf_ui.py:162
 msgid "Library"
@@ -1420,13 +1540,17 @@ msgstr "Kitaplık geri yüklendi."
 msgid "Library sort order"
 msgstr "Kitaplık sıralaması"
 
-#: src/malferma_libro/app.py:1694
-msgid "Light"
-msgstr "Açık"
-
 #: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1797 src/malferma_libro/print_ui.py:261
 msgid "Line spacing"
 msgstr "Satır aralığı"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Linen"
+msgstr ""
+
+#: src/malferma_libro/converter_toc_ui.py:86 src/malferma_libro/converter_toc_ui.py:79
+msgid "Link to paragraph or section"
+msgstr ""
 
 #: src/malferma_libro/catalog_tools.py:159
 msgid "List view"
@@ -1498,6 +1622,10 @@ msgstr "En büyük metin genişliği"
 
 #: src/malferma_libro/converter_ui.py:298
 msgid "Metadata (single book)"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Midnight"
 msgstr ""
 
 #: src/malferma_libro/shelf_ui.py:210
@@ -1676,6 +1804,10 @@ msgstr "Not {number}"
 msgid "Notes"
 msgstr "Notlar"
 
+#: src/malferma_libro/epub_converter.py:1325
+msgid "OCR could not improve the text. Original text kept. Check pages {pages}."
+msgstr ""
+
 #: src/malferma_libro/epub_converter.py:1136
 msgid "OCR found no reliable text. Choose automatic or image mode."
 msgstr ""
@@ -1763,6 +1895,10 @@ msgstr "Aç…"
 #: src/malferma_libro/scan_ui.py:161
 msgid "Original"
 msgstr "Özgün"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Original only"
+msgstr ""
 
 #: src/malferma_libro/converter_ui.py:266
 msgid "Other languages…"
@@ -1912,6 +2048,10 @@ msgstr "Sayfalar"
 msgid "Pages side by side"
 msgstr "Yan yana sayfalar"
 
+#: src/malferma_libro/converter_preview_ui.py:59 src/malferma_libro/converter_preview_ui.py:203
+msgid "Pages to review"
+msgstr "İncelenecek sayfalar"
+
 #: src/malferma_libro/pagination.py:599
 msgid "Pages {first}–{last} of {pages}"
 msgstr "Sayfalar {first}–{last} / {pages}"
@@ -1947,6 +2087,14 @@ msgstr "Piper modeli (*.onnx)"
 #: src/malferma_libro/app.py:2497
 msgid "Piper voices"
 msgstr "Piper sesleri"
+
+#: src/malferma_libro/converter_text_check.py:95
+msgid "Possible text loss in EPUB sections: {sections}."
+msgstr ""
+
+#: src/malferma_libro/converter_toc_ui.py:18
+msgid "Preparing contents…"
+msgstr ""
 
 #: src/malferma_libro/converter_ui.py:249
 msgid "Preserve PDF illustrations"
@@ -1991,6 +2139,22 @@ msgstr "Baskı önizleme"
 #: src/malferma_libro/print_ui.py:103 src/malferma_libro/print_ui.py:57 src/malferma_libro/printing.py:269 src/malferma_libro/printing.py:91
 msgid "Printing is not allowed for this document."
 msgstr "Bu belgenin yazdırılmasına izin verilmiyor."
+
+#: src/malferma_libro/converter_profiles_ui.py:75 src/malferma_libro/converter_profiles_ui.py:76
+msgid "Profile name"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:617
+msgid "Publication details"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:625
+msgid "Publication year"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:625
+msgid "Publisher"
+msgstr ""
 
 #: src/malferma_libro/app.py:4588
 msgid "Quit application"
@@ -2096,6 +2260,10 @@ msgstr "Kataloğu kaldır"
 msgid "Remove catalogue…"
 msgstr "Kataloğu kaldır…"
 
+#: src/malferma_libro/converter_toc_ui.py:165
+msgid "Remove contents entry"
+msgstr ""
+
 #: src/malferma_libro/converter_ui.py:106
 msgid "Remove from queue"
 msgstr ""
@@ -2119,6 +2287,10 @@ msgstr ""
 #: src/malferma_libro/shelf_ui.py:292
 msgid "Remove shelf"
 msgstr "Rafı kaldır"
+
+#: src/malferma_libro/converter_profiles_ui.py:127 src/malferma_libro/converter_profiles_ui.py:72
+msgid "Rename profile"
+msgstr ""
 
 #: src/malferma_libro/scan_ui.py:332
 msgid "Reset"
@@ -2144,6 +2316,10 @@ msgstr "Kitaplar, yer imleri, raflar ve okuma istatistikleri bu yedekten geri y�
 msgid "Restore default colors"
 msgstr "Varsayılan renkleri geri yükle"
 
+#: src/malferma_libro/converter_profiles_ui.py:130
+msgid "Restore defaults"
+msgstr ""
+
 #: src/malferma_libro/library_backup.py:202 src/malferma_libro/library_backup_ui.py:28
 msgid "Restore is only available in an empty library."
 msgstr "Geri yükleme yalnızca boş bir kitaplıkta yapılabilir."
@@ -2151,6 +2327,10 @@ msgstr "Geri yükleme yalnızca boş bir kitaplıkta yapılabilir."
 #: src/malferma_libro/app.py:583 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Restore library from backup"
 msgstr "Kitaplığı yedekten geri yükle"
+
+#: src/malferma_libro/converter_profiles_ui.py:39
+msgid "Restored queue"
+msgstr ""
 
 #: src/malferma_libro/search_ui.py:366
 msgid "Result {number} of {count}"
@@ -2203,6 +2383,10 @@ msgstr ""
 #: src/malferma_libro/app.py:576 src/malferma_libro/pdf_export.py:92 src/malferma_libro/print_ui.py:155
 msgid "Save as PDF…"
 msgstr "PDF olarak kaydet…"
+
+#: src/malferma_libro/converter_profiles_ui.py:121 src/malferma_libro/converter_profiles_ui.py:72
+msgid "Save as new profile"
+msgstr ""
 
 #: src/malferma_libro/illustration_ui.py:455 src/malferma_libro/illustration_ui.py:520 src/malferma_libro/region_ui.py:433 src/malferma_libro/region_ui.py:454
 msgid "Save illustration…"
@@ -2328,6 +2512,10 @@ msgstr "Seçim bir alıntıyla çakışıyor"
 msgid "Sepia"
 msgstr "Sepya"
 
+#: src/malferma_libro/converter_ui.py:624
+msgid "Series"
+msgstr ""
+
 #: src/malferma_libro/app.py:1682 src/malferma_libro/app.py:586 src/malferma_libro/print_ui.py:239 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "Ayarlar"
@@ -2388,6 +2576,10 @@ msgstr "Akıcı"
 msgid "Some books could not be opened"
 msgstr "Bazı kitaplar açılamadı"
 
+#: src/malferma_libro/converter_preview_ui.py:164
+msgid "Some content is omitted from this preview."
+msgstr ""
+
 #: src/malferma_libro/app.py:1847
 msgid "Speed, %"
 msgstr "Hız, %"
@@ -2440,6 +2632,10 @@ msgstr "Sesli okumayı durdur"
 msgid "Stops narration and auto-scroll."
 msgstr "Sesli okumayı ve otomatik kaydırmayı durdurur."
 
+#: src/malferma_libro/converter_ui.py:572
+msgid "Style"
+msgstr ""
+
 #: src/malferma_libro/books.py:1631
 msgid "Supported formats: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, and CBZ"
 msgstr "EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown ve CBZ desteklenir"
@@ -2479,6 +2675,10 @@ msgstr "Metin boyutu"
 #: src/malferma_libro/speech.py:235
 msgid "Text to read aloud must be a string."
 msgstr "Seslendirilecek metin bir dize olmalıdır."
+
+#: src/malferma_libro/epub_converter.py:1613 src/malferma_libro/epub_converter.py:1571 src/malferma_libro/epub_converter.py:2104 src/malferma_libro/epub_converter.py:2083
+msgid "Text was lost during paragraph reconstruction."
+msgstr ""
 
 #: src/malferma_libro/cbz.py:408
 msgid "The CBZ archive contains no supported images."
@@ -2608,6 +2808,10 @@ msgstr "PDF işleyicisi geçersiz bir görüntü oluşturdu"
 msgid "The Piper voice files failed verification."
 msgstr "Piper ses dosyaları doğrulamadan geçemedi."
 
+#: src/malferma_libro/converter_rtf.py:124
+msgid "The RTF document is damaged or unsupported."
+msgstr ""
+
 #: src/malferma_libro/books.py:1652
 msgid "The TXT file contains binary data"
 msgstr "TXT dosyası ikili veri içeriyor"
@@ -2635,6 +2839,14 @@ msgstr "Kitapta bir dosya eksik: {name}"
 #: src/malferma_libro/app.py:1068 src/malferma_libro/app.py:4461
 msgid "The book is ready to read in your library."
 msgstr "Kitap, kitaplığınızda okunmaya hazır."
+
+#: src/malferma_libro/converter_toc.py:103
+msgid "The book layout changed. Reopen the contents editor."
+msgstr ""
+
+#: src/malferma_libro/converter_toc_ui.py:33
+msgid "The book layout changed. Review the new contents."
+msgstr ""
 
 #: src/malferma_libro/storage.py:514 src/malferma_libro/storage.py:534
 msgid "The book list and settings were restored from the latest backup."
@@ -2747,6 +2959,10 @@ msgstr "Yanıt boyut sınırını aşıyor."
 #: src/malferma_libro/opds.py:981
 msgid "The response format does not match the book format."
 msgstr "Yanıt biçimi kitap biçimiyle eşleşmiyor."
+
+#: src/malferma_libro/converter_preview_ui.py:100
+msgid "The sample may differ from the full book. Nothing is added to the library."
+msgstr ""
 
 #: src/malferma_libro/opds.py:295
 msgid "The server returned HTTP error {code}."
@@ -2864,6 +3080,10 @@ msgstr "Seslendirme için Piper yazılımını kullanıcı kılavuzundaki yöner
 msgid "Today"
 msgstr "Bugün"
 
+#: src/malferma_libro/converter_toc.py:60
+msgid "Too many destinations for the contents editor."
+msgstr ""
+
 #: src/malferma_libro/books.py:864
 msgid "Too many files in the book archive"
 msgstr "Kitap arşivinde çok fazla dosya var"
@@ -2948,6 +3168,10 @@ msgstr "Desteklenmeyen dosyalar: {files}"
 msgid "Untitled"
 msgstr "Adsız"
 
+#: src/malferma_libro/converter_profiles_ui.py:123
+msgid "Update profile"
+msgstr ""
+
 #: src/malferma_libro/keybindings_ui.py:171
 msgid "Use Ctrl, Alt or a function key."
 msgstr "Ctrl, Alt veya bir işlev tuşu kullanın."
@@ -2988,6 +3212,10 @@ msgstr "Ses modeli kurulu değil"
 msgid "Voice ready: {voice}"
 msgstr "Ses hazır: {voice}"
 
+#: src/malferma_libro/converter_ui.py:624
+msgid "Volume number"
+msgstr ""
+
 #: src/malferma_libro/app.py:2442 src/malferma_libro/auto_scroll_ui.py:104
 msgid "Wait for the page to load."
 msgstr "Sayfanın yüklenmesini bekleyin."
@@ -2999,10 +3227,6 @@ msgstr "Veriler bekleniyor…"
 #: src/malferma_libro/app.py:1190
 msgid "Whole page"
 msgstr "Tam sayfa"
-
-#: src/malferma_libro/app.py:1740
-msgid "Window appearance"
-msgstr "Pencere görünümü"
 
 #: src/malferma_libro/shelf_ui.py:112 src/malferma_libro/shelf_ui.py:212
 msgid "With notes"
@@ -3124,3 +3348,195 @@ msgstr "＋ Yer imi"
 
 #~ msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 #~ msgstr "Bu sayfanın metin katmanı yok. Taranmış görüntü görüntülenebilir; OCR henüz desteklenmiyor."
+
+#: src/malferma_libro/converter_report.py
+msgid "EPUB / detected in source · Contents {toc} · Images {images} · Note references {notes}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Internal links checked: {count}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Pages to review: {pages}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Image pages · target MiB (0 = automatic)"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "EPUB exceeds the size target. Resolution was preserved."
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Unresolved source links: {count}"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py
+msgid "Retry failed books"
+msgstr "Başarısız dönüştürmeleri yeniden dene"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Save to…"
+msgstr "Şuraya kaydet…"
+
+#: src/malferma_libro/converter_ui.py
+msgid "EPUB files saved: {count}"
+msgstr "Kaydedilen EPUB dosyaları: {count}"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Choose a local folder."
+msgstr "Yerel bir klasör seçin."
+
+#: src/malferma_libro/task_ui.py
+msgid "Paused"
+msgstr "Duraklatıldı"
+
+#: src/malferma_libro/task_ui.py
+msgid "Pausing after this book"
+msgstr "Bu kitaptan sonra duraklatılacak"
+
+#: src/malferma_libro/task_ui.py
+msgid "About {time} left"
+msgstr "Yaklaşık {time} kaldı"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Add folder…"
+msgstr "Klasör ekle…"
+
+#: src/malferma_libro/library_ui.py
+msgid "Reprocess EPUB"
+msgstr "EPUB dosyasını yeniden işle"
+
+#: src/malferma_libro/converter_recovery.py
+msgid "EPUB container repaired."
+msgstr "EPUB kapsayıcısı onarıldı."
+
+#: src/malferma_libro/converter_recovery.py
+msgid "EPUB rebuilt from available content. Check completeness and formatting."
+msgstr "EPUB mevcut içerikten yeniden oluşturuldu. Eksik içerik olup olmadığını ve biçimlendirmeyi kontrol edin."
+
+#: src/malferma_libro/converter_recovery.py
+msgid "Check the recovered chapter order."
+msgstr "Kurtarılan bölümlerin sırasını kontrol edin."
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "CSS templates"
+msgstr "CSS şablonları"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Classic"
+msgstr "Klasik"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Compact"
+msgstr "Sıkışık"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Spacious"
+msgstr "Ferah"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Modern"
+msgstr "Modern"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "First-line indent, em"
+msgstr "İlk satır girintisi, em"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Paragraph spacing, em"
+msgstr "Paragraf aralığı, em"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Invalid CSS template (maximum {limit} characters)."
+msgstr "Geçersiz CSS (≤ {limit} karakter)."
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Unsupported CSS or invalid value on line {line}."
+msgstr "Geçersiz CSS · satır {line}."
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Page texture"
+msgstr "Sayfa dokusu"
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Heading color"
+msgstr "Başlık rengi"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Combine into one EPUB"
+msgstr "Tek EPUB dosyasında birleştir"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Move up"
+msgstr "Yukarı taşı"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Split into volumes"
+msgstr "Ciltlere ayır"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Number of volumes"
+msgstr "Cilt sayısı"
+
+#: src/malferma_libro/converter_volumes.py
+msgid "Volume {number}"
+msgstr "Cilt {number}"
+
+#: src/malferma_libro/converter_volumes.py
+msgid "Not enough sections or paragraphs for this many volumes."
+msgstr "Bu kadar cilt için yeterli bölüm veya paragraf yok."
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Parchment"
+msgstr "Parşömen"
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Canvas"
+msgstr "Tuval"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "Reading style"
+msgstr "Okuma stili"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "This book"
+msgstr "Bu kitap"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "Use global style"
+msgstr "Genel stili kullan"
+
+#: src/malferma_libro/app.py
+msgid "Theme"
+msgstr "Tema"
+
+#: src/malferma_libro/app.py
+msgid "User settings"
+msgstr "Kullanıcı ayarları"
+
+#: src/malferma_libro/app.py
+msgid "Previous footnote"
+msgstr "Önceki dipnot"
+
+#: src/malferma_libro/app.py
+msgid "Next footnote"
+msgstr "Sonraki dipnot"
+
+#: src/malferma_libro/app.py
+msgid "Link history: back"
+msgstr "Bağlantı geçmişinde geri"
+
+#: src/malferma_libro/app.py
+msgid "Link history: forward"
+msgstr "Bağlantı geçmişinde ileri"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "Akşam"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "Gezinme geçmişi"

@@ -67,9 +67,9 @@
     <p xml:lang="dsb">Cytak EPUB, FB2, HTML/XHTML, Markdown, CBZ, TXT, PDF a DjVu z lokalneju knigłownju a OPDS-katalogami.</p>
     <p xml:lang="rue">Чіталка EPUB, FB2, HTML/XHTML, Markdown, CBZ, TXT, PDF і DjVu з локалнов бібліотеков і каталоґами OPDS.</p>
     <ul>
-      <li>Read EPUB, FB2 and TXT with adjustable fonts and day or night themes.</li>
-      <li xml:lang="ru">EPUB, FB2 и TXT с выбором шрифтов и дневным или ночным оформлением.</li>
-      <li xml:lang="eo">Legu EPUB, FB2 kaj TXT kun elekteblaj tiparoj kaj taga aŭ nokta etoso.</li>
+      <li>Read EPUB, FB2 and TXT with adjustable fonts and editable reading profiles.</li>
+      <li xml:lang="ru">EPUB, FB2 и TXT с выбором шрифтов и настраиваемыми профилями чтения.</li>
+      <li xml:lang="eo">Legu EPUB, FB2 kaj TXT kun elekteblaj tiparoj kaj agordeblaj legoprofiloj.</li>
       <li>Read HTML/XHTML and Markdown as text, and CBZ comics as image pages.</li>
       <li xml:lang="ru">HTML/XHTML и Markdown в текстовом режиме, комиксы CBZ — страницами-изображениями.</li>
       <li xml:lang="eo">Legu HTML/XHTML kaj Markdown kiel tekston kaj CBZ-bildstriojn kiel bildpaĝojn.</li>
@@ -155,6 +155,12 @@
   </categories>
   <content_rating type="oars-1.1" />
   <releases>
+    <release version="0.10.0" date="2027-01-01">
+      <description>
+        <p>Preview books before converting them to EPUB, edit the contents and export directly to a folder.</p>
+        <p>Revisit reading locations, open footnotes beside the text and edit the Day, Evening and Night profiles.</p>
+      </description>
+    </release>
     <release version="0.9.0" date="2026-12-26">
       <description>
         <p>Read PDFs, DjVu books and comics in night mode or as a continuous strip. Crop scans and split photographed spreads.</p>

@@ -44,7 +44,7 @@ class SleepTimerMixin:
                                    icon="alarm-symbolic")
         self.sleep_button.add_css_class("compact-toolbar-button")
         self.sleep_button.set_valign(Gtk.Align.CENTER)
-        self.reader_footer.append(self.sleep_button)
+        self.footer_main.append(self.sleep_button)
 
     def timer_page(self):
         span = reference_page_range(self._reading_progress_index, self.chapter_index, self.current_offset())

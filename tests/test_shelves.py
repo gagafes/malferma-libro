@@ -42,6 +42,15 @@ class Shelves(unittest.TestCase):
         for name, count in counts.items():
             self.assertEqual(count, sum(matches(book, {"rules": {"collection": name}}) for book in books))
 
+    def test_collection_counts_merge_memberships_per_pdf(self):
+        from malferma_libro.paired_formats import groups
+        from malferma_libro.shelves import collection_counts
+        books = [dict(id="a", format="PDF", collections="History, Art"),
+                 dict(id="b", format="EPUB", source_pdf_id="a", collections="art, Travel, TRAVEL"),
+                 dict(id="c", format="EPUB", source_pdf_id="a", collections="Travel, History"),
+                 dict(id="d", format="EPUB", collections="ART, travel")]
+        self.assertEqual(collection_counts(books, groups(books)), {"Art": 2, "History": 1, "Travel": 2})
+
     def test_rules(self):
         b = self.book
         self.assertFalse(matches(b, self.shelf))

@@ -2,7 +2,7 @@
 # Translations of the English source messages.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.9.0\nLanguage: fa\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n>1);\n"
+msgstr "Project-Id-Version: Malferma Libro 0.10.0\nLanguage: fa\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n>1);\n"
 
 #: src/malferma_libro/library_ui.py:203 src/malferma_libro/library_ui.py:323
 msgid " · Found: {count}"
@@ -47,6 +47,10 @@ msgstr ""
 #: src/malferma_libro/cbz.py:484 src/malferma_libro/djvu.py:491 src/malferma_libro/pdf.py:452
 msgid "A page image cannot replace the book file"
 msgstr "نمی‌توان پروندهٔ کتاب را با تصویر صفحه جایگزین کرد"
+
+#: src/malferma_libro/converter_profiles.py:92 src/malferma_libro/converter_profiles.py:94
+msgid "A profile with this name already exists."
+msgstr ""
 
 #: src/malferma_libro/app.py:591
 msgid "About"
@@ -240,6 +244,10 @@ msgstr "پیمایش خودکار"
 msgid "Automatic"
 msgstr "خودکار"
 
+#: src/malferma_libro/converter_ui.py:574
+msgid "Automatic keeps existing covers. Choose a design to replace them. A selected image takes priority."
+msgstr ""
+
 #: src/malferma_libro/reader_preferences.py:83
 msgid "Automatic mode adjusts the page count to the reading area."
 msgstr "در حالت خودکار، تعداد صفحه‌ها متناسب با فضای مطالعه تنظیم می‌شود."
@@ -263,6 +271,10 @@ msgstr "سرعت میانگین، واژه در دقیقه"
 #: src/malferma_libro/app.py:1157 src/malferma_libro/app.py:3755
 msgid "Back"
 msgstr "بازگشت"
+
+#: src/malferma_libro/converter_ui.py:1066
+msgid "Back to settings"
+msgstr ""
 
 #: src/malferma_libro/app.py:582 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Back up library"
@@ -295,6 +307,10 @@ msgstr "کتاب"
 #: src/malferma_libro/library_ui.py:487 src/malferma_libro/library_ui.py:489
 msgid "Book actions"
 msgstr "عملیات کتاب"
+
+#: src/malferma_libro/converter_ui.py:642 src/malferma_libro/converter_ui.py:643
+msgid "Book description"
+msgstr ""
 
 #: src/malferma_libro/app.py:1771 src/malferma_libro/print_ui.py:254
 msgid "Book font"
@@ -355,6 +371,10 @@ msgstr "کتاب‌های افزوده‌شده: {count}"
 #: src/malferma_libro/stats_ui.py:109
 msgid "Books finished"
 msgstr "کتاب‌های خوانده‌شده"
+
+#: src/malferma_libro/converter_ui.py:69
+msgid "Books remaining: {count}. Review the queue before continuing."
+msgstr ""
 
 #: src/malferma_libro/library_backup_ui.py:104
 msgid "Books restored: {count}"
@@ -456,6 +476,10 @@ msgstr "دسترسی به پرونده یا پوشه را بررسی کرده و
 msgid "Check name and conditions"
 msgstr "نام و شرط‌ها را بررسی کنید"
 
+#: src/malferma_libro/converter_preview_ui.py:34
+msgid "Check whole book"
+msgstr "بررسی کل کتاب"
+
 #: src/malferma_libro/task_ui.py:298 src/malferma_libro/task_ui.py:298
 msgid "Choose a book…"
 msgstr "انتخاب کتاب…"
@@ -524,6 +548,10 @@ msgstr "بستن منو، لغو حرکت یا خروج از حالت تمام�
 msgid "Close main window"
 msgstr "بستن پنجرهٔ اصلی"
 
+#: src/malferma_libro/converter_ui.py:1055
+msgid "Closing this window during conversion minimizes it. Use Stop to cancel."
+msgstr ""
+
 #: src/malferma_libro/shelf_ui.py:206
 msgid "Collection"
 msgstr "مجموعه"
@@ -570,6 +598,10 @@ msgstr "پیمایش پیوسته"
 
 #: src/malferma_libro/converter_ui.py:43 src/malferma_libro/converter_ui.py:525
 msgid "Conversion is already running."
+msgstr ""
+
+#: src/malferma_libro/converter_profiles_ui.py:19 src/malferma_libro/converter_profiles_ui.py:25 src/malferma_libro/converter_profiles_ui.py:51
+msgid "Conversion profile"
 msgstr ""
 
 #: src/malferma_libro/converter_ui.py:547
@@ -648,6 +680,10 @@ msgstr "استخراج پرونده‌ای از داخل کتاب ممکن نش�
 msgid "Could not find an available filename."
 msgstr "یافتن نام استفاده‌نشده برای پرونده ممکن نشد."
 
+#: src/malferma_libro/converter_cover.py:205
+msgid "Could not generate the book cover."
+msgstr ""
+
 #: src/malferma_libro/app.py:3324 src/malferma_libro/document_links_ui.py:308
 msgid "Could not load page {page}"
 msgstr "بارگیری صفحهٔ {page} ممکن نشد"
@@ -720,6 +756,10 @@ msgstr "خواندن PDF ممکن نشد: پرونده خراب است یا سا
 msgid "Could not read the book: {exc}"
 msgstr "خواندن کتاب ممکن نشد: {exc}"
 
+#: src/malferma_libro/converter_resume.py:141 src/malferma_libro/converter_resume.py:148
+msgid "Could not read the conversion queue."
+msgstr ""
+
 #: src/malferma_libro/speech.py:453
 msgid "Could not read the text aloud: {error}"
 msgstr "خواندن متن با صدا ممکن نشد: {error}"
@@ -768,6 +808,10 @@ msgstr "ذخیرهٔ نشانک ممکن نشد"
 msgid "Could not save the catalog list"
 msgstr "ذخیرهٔ لیست فهرست‌ها ممکن نشد"
 
+#: src/malferma_libro/converter_resume.py:74
+msgid "Could not save the conversion queue."
+msgstr ""
+
 #: src/malferma_libro/illustration_ui.py:534 src/malferma_libro/region_ui.py:446
 msgid "Could not save the illustration."
 msgstr "ذخیرهٔ تصویر ممکن نبود."
@@ -799,6 +843,10 @@ msgstr "تولید گفتار با Piper ممکن نشد."
 #: src/malferma_libro/app.py:1812
 msgid "Counterclockwise"
 msgstr "پادساعت‌گرد"
+
+#: src/malferma_libro/converter_ui.py:567
+msgid "Cover design"
+msgstr ""
 
 #: src/malferma_libro/catalog_tools.py:159
 msgid "Cover grid"
@@ -844,17 +892,9 @@ msgstr "هدف روزانه"
 msgid "Damaged ZIP book archive"
 msgstr "بایگانی ZIP کتاب خراب است"
 
-#: src/malferma_libro/app.py:1694
-msgid "Dark"
-msgstr "تیره"
-
 #: src/malferma_libro/app.py:1753
 msgid "Day"
 msgstr "روز"
-
-#: src/malferma_libro/reader_preferences.py:116 src/malferma_libro/shortcuts.py:48
-msgid "Day / night mode"
-msgstr "حالت روز / شب"
 
 #: src/malferma_libro/app.py:1419 src/malferma_libro/app.py:1427 src/malferma_libro/app.py:722
 msgid "Decrease text size"
@@ -876,9 +916,17 @@ msgstr "اندازهٔ پیش‌فرض متن"
 msgid "Delete book"
 msgstr "حذف کتاب"
 
+#: src/malferma_libro/converter_profiles_ui.py:128 src/malferma_libro/converter_profiles_ui.py:98 src/malferma_libro/converter_profiles_ui.py:110
+msgid "Delete profile"
+msgstr ""
+
 #: src/malferma_libro/library_ui.py:534
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "نسخهٔ کتابخانه‌ای «{title}»، نشانک‌ها و محل مطالعهٔ آن حذف شوند؟"
+
+#: src/malferma_libro/converter_profiles_ui.py:100
+msgid "Delete the profile “{name}”?"
+msgstr ""
 
 #: src/malferma_libro/app.py:1842
 msgid "Detect from chapter text"
@@ -968,12 +1016,28 @@ msgstr "شناسهٔ تکراری در فهرست پرونده‌های EPUB"
 msgid "Duplicate filenames in the book archive"
 msgstr "نام پرونده‌های تکراری در بایگانی کتاب"
 
+#: src/malferma_libro/converter_epub3.py:40
+msgid "EPUB 3 validation failed in {file} ({field})."
+msgstr ""
+
 #: src/malferma_libro/converter_ui.py:496
 msgid "EPUB conversion"
 msgstr ""
 
+#: src/malferma_libro/shelf_ui.py:190
+msgid "EPUB converter"
+msgstr "مبدل EPUB"
+
 #: src/malferma_libro/converter_ui.py:623
 msgid "EPUB copy saved."
+msgstr ""
+
+#: src/malferma_libro/converter_preview_ui.py:14 src/malferma_libro/converter_preview_ui.py:179 src/malferma_libro/converter_ui.py:122
+msgid "EPUB preview"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py:47
+msgid "EPUB sections checked for text loss: {count}"
 msgstr ""
 
 #: src/malferma_libro/library_ui.py:111
@@ -984,6 +1048,10 @@ msgstr "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown
 msgid "Economy mode"
 msgstr "حالت اقتصادی"
 
+#: src/malferma_libro/converter_toc_ui.py:14 src/malferma_libro/converter_ui.py:228
+msgid "Edit contents"
+msgstr ""
+
 #: src/malferma_libro/quote_ui.py:396
 msgid "Edit note and color"
 msgstr "ویرایش یادداشت و رنگ"
@@ -991,14 +1059,6 @@ msgstr "ویرایش یادداشت و رنگ"
 #: src/malferma_libro/converter_office.py:244 src/malferma_libro/converter_office.py:375 src/malferma_libro/converter_office.py:492
 msgid "Embedded Office document objects are not supported."
 msgstr ""
-
-#: src/malferma_libro/app.py:670
-msgid "Enable day mode"
-msgstr "فعال کردن حالت روز"
-
-#: src/malferma_libro/app.py:670
-msgid "Enable night mode"
-msgstr "فعال کردن حالت شب"
 
 #: src/malferma_libro/books.py:891
 msgid "Encrypted book archives are not supported"
@@ -1015,6 +1075,26 @@ msgstr "انتهای فصل یا صفحه"
 #: src/malferma_libro/storage.py:1164
 msgid "Enter a catalog name."
 msgstr "نام فهرست را وارد کنید."
+
+#: src/malferma_libro/converter_metadata.py:50
+msgid "Enter a four-digit publication year."
+msgstr ""
+
+#: src/malferma_libro/converter_metadata.py:56
+msgid "Enter a numeric volume number."
+msgstr ""
+
+#: src/malferma_libro/converter_profiles.py:34
+msgid "Enter a profile name of up to 80 characters."
+msgstr ""
+
+#: src/malferma_libro/converter_metadata.py:74
+msgid "Enter a series name for this volume."
+msgstr ""
+
+#: src/malferma_libro/converter_metadata.py:62
+msgid "Enter a valid ISBN-10 or ISBN-13."
+msgstr ""
 
 #: src/malferma_libro/storage.py:318
 msgid "Enter the full OPDS catalog address: https://example.org/opds."
@@ -1112,6 +1192,10 @@ msgstr "پانویس"
 msgid "Footnotes"
 msgstr "پانویس‌ها"
 
+#: src/malferma_libro/converter_text_check.py:101
+msgid "Footnotes with possible text loss: {count}."
+msgstr ""
+
 #: src/malferma_libro/narration_ui.py:66
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "برای صدای دلخواه، پروندهٔ .onnx را انتخاب کنید که پروندهٔ .onnx.json متناظر آن در همان پوشه باشد. شرایط استفاده را پدیدآورندهٔ مدل تعیین می‌کند."
@@ -1132,6 +1216,10 @@ msgstr "در متن صفحه یافت شد: {query}"
 msgid "Found: {query}"
 msgstr "یافت شد: {query}"
 
+#: src/malferma_libro/converter_preview_ui.py:208
+msgid "Full preview · Temporary EPUB"
+msgstr "پیش‌نمایش کامل · فایل موقت EPUB"
+
 #: src/malferma_libro/reader_preferences.py:117
 msgid "Fullscreen button"
 msgstr "دکمهٔ تمام‌صفحه"
@@ -1143,6 +1231,14 @@ msgstr "حالت تمام‌صفحه"
 #: src/malferma_libro/__main__.py:115
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "برای اجرا به GTK 4، libadwaita و PyGObject نیاز است. در Debian 13 اجرا کنید:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nبرنامه را با /usr/bin/python3 اجرا کنید.\nجزئیات: {error}"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Garnet"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:626
+msgid "Genre"
+msgstr ""
 
 #: src/malferma_libro/pagination.py:344
 msgid "Go to page"
@@ -1175,6 +1271,10 @@ msgstr "برای جابه‌جایی بین فصل‌ها یا صفحه‌ها،
 #: src/malferma_libro/reader_preferences.py:98
 msgid "Hyphenate long words"
 msgstr "شکستن واژه‌های بلند با خط تیره"
+
+#: src/malferma_libro/converter_ui.py:626
+msgid "ISBN"
+msgstr ""
 
 #: src/malferma_libro/search_ui.py:31
 msgid "Ignore diacritics"
@@ -1244,6 +1344,10 @@ msgstr "رابط کاربری"
 msgid "Interface language"
 msgstr "زبان رابط کاربری"
 
+#: src/malferma_libro/converter_ui.py:75
+msgid "Interrupted conversion"
+msgstr ""
+
 #: src/malferma_libro/cbz.py:336 src/malferma_libro/cbz.py:437
 msgid "Invalid CBZ page parameters."
 msgstr "پارامترهای صفحهٔ CBZ نامعتبر است."
@@ -1259,6 +1363,14 @@ msgstr "ابعاد صفحهٔ DjVu نامعتبر است"
 #: src/malferma_libro/djvu.py:440
 msgid "Invalid DjVu zoom"
 msgstr "بزرگ‌نمایی DjVu نامعتبر است"
+
+#: src/malferma_libro/converter_epub3.py:268
+msgid "Invalid EPUB link."
+msgstr ""
+
+#: src/malferma_libro/converter_epub3.py:116
+msgid "Invalid EPUB modification date."
+msgstr ""
 
 #: src/malferma_libro/epub_converter.py:120
 msgid "Invalid OCR language."
@@ -1396,9 +1508,17 @@ msgstr "افقی"
 msgid "Language"
 msgstr "زبان"
 
+#: src/malferma_libro/converter_ui.py:621
+msgid "Leave fields blank to keep available source metadata."
+msgstr ""
+
 #: src/malferma_libro/scan_ui.py:171
 msgid "Left"
 msgstr "چپ"
+
+#: src/malferma_libro/converter_toc_ui.py:75 src/malferma_libro/converter_toc_ui.py:76
+msgid "Level"
+msgstr ""
 
 #: src/malferma_libro/app.py:579 src/malferma_libro/shelf_ui.py:162
 msgid "Library"
@@ -1420,13 +1540,17 @@ msgstr "کتابخانه بازیابی شد."
 msgid "Library sort order"
 msgstr "مرتب‌سازی کتابخانه"
 
-#: src/malferma_libro/app.py:1694
-msgid "Light"
-msgstr "روشن"
-
 #: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1797 src/malferma_libro/print_ui.py:261
 msgid "Line spacing"
 msgstr "فاصلهٔ بین خطوط"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Linen"
+msgstr ""
+
+#: src/malferma_libro/converter_toc_ui.py:86 src/malferma_libro/converter_toc_ui.py:79
+msgid "Link to paragraph or section"
+msgstr ""
 
 #: src/malferma_libro/catalog_tools.py:159
 msgid "List view"
@@ -1498,6 +1622,10 @@ msgstr "بیشترین عرض متن"
 
 #: src/malferma_libro/converter_ui.py:298
 msgid "Metadata (single book)"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Midnight"
 msgstr ""
 
 #: src/malferma_libro/shelf_ui.py:210
@@ -1676,6 +1804,10 @@ msgstr "یادداشت {number}"
 msgid "Notes"
 msgstr "یادداشت‌ها"
 
+#: src/malferma_libro/epub_converter.py:1325
+msgid "OCR could not improve the text. Original text kept. Check pages {pages}."
+msgstr ""
+
 #: src/malferma_libro/epub_converter.py:1136
 msgid "OCR found no reliable text. Choose automatic or image mode."
 msgstr ""
@@ -1763,6 +1895,10 @@ msgstr "باز کردن…"
 #: src/malferma_libro/scan_ui.py:161
 msgid "Original"
 msgstr "اصل"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Original only"
+msgstr ""
 
 #: src/malferma_libro/converter_ui.py:266
 msgid "Other languages…"
@@ -1912,6 +2048,10 @@ msgstr "صفحه‌ها"
 msgid "Pages side by side"
 msgstr "صفحه‌ها در کنار هم"
 
+#: src/malferma_libro/converter_preview_ui.py:59 src/malferma_libro/converter_preview_ui.py:203
+msgid "Pages to review"
+msgstr "صفحه‌های نیازمند بررسی"
+
 #: src/malferma_libro/pagination.py:599
 msgid "Pages {first}–{last} of {pages}"
 msgstr "صفحه‌های {first}–{last} از {pages}"
@@ -1947,6 +2087,14 @@ msgstr "مدل Piper (*.onnx)"
 #: src/malferma_libro/app.py:2497
 msgid "Piper voices"
 msgstr "صداهای Piper"
+
+#: src/malferma_libro/converter_text_check.py:95
+msgid "Possible text loss in EPUB sections: {sections}."
+msgstr ""
+
+#: src/malferma_libro/converter_toc_ui.py:18
+msgid "Preparing contents…"
+msgstr ""
 
 #: src/malferma_libro/converter_ui.py:249
 msgid "Preserve PDF illustrations"
@@ -1991,6 +2139,22 @@ msgstr "پیش‌نمایش چاپ"
 #: src/malferma_libro/print_ui.py:103 src/malferma_libro/print_ui.py:57 src/malferma_libro/printing.py:269 src/malferma_libro/printing.py:91
 msgid "Printing is not allowed for this document."
 msgstr "چاپ این سند مجاز نیست."
+
+#: src/malferma_libro/converter_profiles_ui.py:75 src/malferma_libro/converter_profiles_ui.py:76
+msgid "Profile name"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:617
+msgid "Publication details"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:625
+msgid "Publication year"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:625
+msgid "Publisher"
+msgstr ""
 
 #: src/malferma_libro/app.py:4588
 msgid "Quit application"
@@ -2096,6 +2260,10 @@ msgstr "حذف فهرست"
 msgid "Remove catalogue…"
 msgstr "حذف فهرست…"
 
+#: src/malferma_libro/converter_toc_ui.py:165
+msgid "Remove contents entry"
+msgstr ""
+
 #: src/malferma_libro/converter_ui.py:106
 msgid "Remove from queue"
 msgstr ""
@@ -2119,6 +2287,10 @@ msgstr ""
 #: src/malferma_libro/shelf_ui.py:292
 msgid "Remove shelf"
 msgstr "حذف قفسه"
+
+#: src/malferma_libro/converter_profiles_ui.py:127 src/malferma_libro/converter_profiles_ui.py:72
+msgid "Rename profile"
+msgstr ""
 
 #: src/malferma_libro/scan_ui.py:332
 msgid "Reset"
@@ -2144,6 +2316,10 @@ msgstr "کتاب‌ها، نشانک‌ها، قفسه‌ها و آمار مطا
 msgid "Restore default colors"
 msgstr "بازگرداندن رنگ‌های پیش‌فرض"
 
+#: src/malferma_libro/converter_profiles_ui.py:130
+msgid "Restore defaults"
+msgstr ""
+
 #: src/malferma_libro/library_backup.py:202 src/malferma_libro/library_backup_ui.py:28
 msgid "Restore is only available in an empty library."
 msgstr "بازیابی فقط در کتابخانهٔ خالی امکان‌پذیر است."
@@ -2151,6 +2327,10 @@ msgstr "بازیابی فقط در کتابخانهٔ خالی امکان‌پذ
 #: src/malferma_libro/app.py:583 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Restore library from backup"
 msgstr "بازیابی کتابخانه از پشتیبان"
+
+#: src/malferma_libro/converter_profiles_ui.py:39
+msgid "Restored queue"
+msgstr ""
 
 #: src/malferma_libro/search_ui.py:366
 msgid "Result {number} of {count}"
@@ -2203,6 +2383,10 @@ msgstr ""
 #: src/malferma_libro/app.py:576 src/malferma_libro/pdf_export.py:92 src/malferma_libro/print_ui.py:155
 msgid "Save as PDF…"
 msgstr "ذخیره به صورت PDF…"
+
+#: src/malferma_libro/converter_profiles_ui.py:121 src/malferma_libro/converter_profiles_ui.py:72
+msgid "Save as new profile"
+msgstr ""
 
 #: src/malferma_libro/illustration_ui.py:455 src/malferma_libro/illustration_ui.py:520 src/malferma_libro/region_ui.py:433 src/malferma_libro/region_ui.py:454
 msgid "Save illustration…"
@@ -2328,6 +2512,10 @@ msgstr "انتخاب با یک نقل‌قول هم‌پوشانی دارد"
 msgid "Sepia"
 msgstr "سپیا"
 
+#: src/malferma_libro/converter_ui.py:624
+msgid "Series"
+msgstr ""
+
 #: src/malferma_libro/app.py:1682 src/malferma_libro/app.py:586 src/malferma_libro/print_ui.py:239 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "تنظیمات"
@@ -2388,6 +2576,10 @@ msgstr "روان"
 msgid "Some books could not be opened"
 msgstr "باز کردن برخی کتاب‌ها ممکن نشد"
 
+#: src/malferma_libro/converter_preview_ui.py:164
+msgid "Some content is omitted from this preview."
+msgstr ""
+
 #: src/malferma_libro/app.py:1847
 msgid "Speed, %"
 msgstr "سرعت، %"
@@ -2440,6 +2632,10 @@ msgstr "توقف خواندن با صدای بلند"
 msgid "Stops narration and auto-scroll."
 msgstr "خواندن با صدا و پیمایش خودکار را متوقف می‌کند."
 
+#: src/malferma_libro/converter_ui.py:572
+msgid "Style"
+msgstr ""
+
 #: src/malferma_libro/books.py:1631
 msgid "Supported formats: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, and CBZ"
 msgstr "قالب‌های EPUB، FB2، FB2.ZIP، TXT، PDF، DjVu، HTML، Markdown و CBZ پشتیبانی می‌شوند"
@@ -2479,6 +2675,10 @@ msgstr "اندازهٔ متن"
 #: src/malferma_libro/speech.py:235
 msgid "Text to read aloud must be a string."
 msgstr "متن خواندن با صدا باید رشتهٔ متنی باشد."
+
+#: src/malferma_libro/epub_converter.py:1613 src/malferma_libro/epub_converter.py:1571 src/malferma_libro/epub_converter.py:2104 src/malferma_libro/epub_converter.py:2083
+msgid "Text was lost during paragraph reconstruction."
+msgstr ""
 
 #: src/malferma_libro/cbz.py:408
 msgid "The CBZ archive contains no supported images."
@@ -2608,6 +2808,10 @@ msgstr "پردازشگر PDF تصویر نامعتبری ایجاد کرد"
 msgid "The Piper voice files failed verification."
 msgstr "پرونده‌های صدای Piper تأیید نشدند."
 
+#: src/malferma_libro/converter_rtf.py:124
+msgid "The RTF document is damaged or unsupported."
+msgstr ""
+
 #: src/malferma_libro/books.py:1652
 msgid "The TXT file contains binary data"
 msgstr "پروندهٔ TXT حاوی داده‌های دودویی است"
@@ -2635,6 +2839,14 @@ msgstr "این پرونده در کتاب وجود ندارد: {name}"
 #: src/malferma_libro/app.py:1068 src/malferma_libro/app.py:4461
 msgid "The book is ready to read in your library."
 msgstr "کتاب در کتابخانه آمادهٔ خواندن است."
+
+#: src/malferma_libro/converter_toc.py:103
+msgid "The book layout changed. Reopen the contents editor."
+msgstr ""
+
+#: src/malferma_libro/converter_toc_ui.py:33
+msgid "The book layout changed. Review the new contents."
+msgstr ""
 
 #: src/malferma_libro/storage.py:514 src/malferma_libro/storage.py:534
 msgid "The book list and settings were restored from the latest backup."
@@ -2747,6 +2959,10 @@ msgstr "اندازهٔ پاسخ از حد مجاز بیشتر است."
 #: src/malferma_libro/opds.py:981
 msgid "The response format does not match the book format."
 msgstr "قالب پاسخ با قالب کتاب یکسان نیست."
+
+#: src/malferma_libro/converter_preview_ui.py:100
+msgid "The sample may differ from the full book. Nothing is added to the library."
+msgstr ""
 
 #: src/malferma_libro/opds.py:295
 msgid "The server returned HTTP error {code}."
@@ -2864,6 +3080,10 @@ msgstr "برای خواندن با صدا، Piper را طبق دستورالعم
 msgid "Today"
 msgstr "امروز"
 
+#: src/malferma_libro/converter_toc.py:60
+msgid "Too many destinations for the contents editor."
+msgstr ""
+
 #: src/malferma_libro/books.py:864
 msgid "Too many files in the book archive"
 msgstr "تعداد پرونده‌ها در بایگانی کتاب بیش از حد مجاز است"
@@ -2948,6 +3168,10 @@ msgstr "فایل‌های پشتیبانی‌نشده: {files}"
 msgid "Untitled"
 msgstr "بدون عنوان"
 
+#: src/malferma_libro/converter_profiles_ui.py:123
+msgid "Update profile"
+msgstr ""
+
 #: src/malferma_libro/keybindings_ui.py:171
 msgid "Use Ctrl, Alt or a function key."
 msgstr "از Ctrl، Alt یا یک کلید تابع استفاده کنید."
@@ -2988,6 +3212,10 @@ msgstr "مدل صدا نصب نیست"
 msgid "Voice ready: {voice}"
 msgstr "صدا آماده است: {voice}"
 
+#: src/malferma_libro/converter_ui.py:624
+msgid "Volume number"
+msgstr ""
+
 #: src/malferma_libro/app.py:2442 src/malferma_libro/auto_scroll_ui.py:104
 msgid "Wait for the page to load."
 msgstr "منتظر بمانید تا صفحه بارگیری شود."
@@ -2999,10 +3227,6 @@ msgstr "در انتظار داده‌ها…"
 #: src/malferma_libro/app.py:1190
 msgid "Whole page"
 msgstr "تمام صفحه"
-
-#: src/malferma_libro/app.py:1740
-msgid "Window appearance"
-msgstr "ظاهر پنجره"
 
 #: src/malferma_libro/shelf_ui.py:112 src/malferma_libro/shelf_ui.py:212
 msgid "With notes"
@@ -3124,3 +3348,195 @@ msgstr "＋ نشانک"
 
 #~ msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 #~ msgstr "صفحه لایهٔ متنی ندارد. تصویر اسکن‌شده قابل مشاهده است؛ تشخیص نوری نویسه‌ها (OCR) هنوز پشتیبانی نمی‌شود."
+
+#: src/malferma_libro/converter_report.py
+msgid "EPUB / detected in source · Contents {toc} · Images {images} · Note references {notes}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Internal links checked: {count}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Pages to review: {pages}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Image pages · target MiB (0 = automatic)"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "EPUB exceeds the size target. Resolution was preserved."
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Unresolved source links: {count}"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py
+msgid "Retry failed books"
+msgstr "تلاش دوباره برای کتاب‌های ناموفق"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Save to…"
+msgstr "ذخیره در…"
+
+#: src/malferma_libro/converter_ui.py
+msgid "EPUB files saved: {count}"
+msgstr "فایل‌های EPUB ذخیره‌شده: {count}"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Choose a local folder."
+msgstr "یک پوشهٔ محلی انتخاب کنید."
+
+#: src/malferma_libro/task_ui.py
+msgid "Paused"
+msgstr "مکث"
+
+#: src/malferma_libro/task_ui.py
+msgid "Pausing after this book"
+msgstr "مکث پس از این کتاب"
+
+#: src/malferma_libro/task_ui.py
+msgid "About {time} left"
+msgstr "حدود {time} باقی مانده"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Add folder…"
+msgstr "افزودن پوشه…"
+
+#: src/malferma_libro/library_ui.py
+msgid "Reprocess EPUB"
+msgstr "پردازش دوبارهٔ EPUB"
+
+#: src/malferma_libro/converter_recovery.py
+msgid "EPUB container repaired."
+msgstr "محفظهٔ EPUB تعمیر شد."
+
+#: src/malferma_libro/converter_recovery.py
+msgid "EPUB rebuilt from available content. Check completeness and formatting."
+msgstr "EPUB از محتوای موجود بازسازی شد. کامل بودن و قالب‌بندی را بررسی کنید."
+
+#: src/malferma_libro/converter_recovery.py
+msgid "Check the recovered chapter order."
+msgstr "ترتیب فصل‌های بازیابی‌شده را بررسی کنید."
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "CSS templates"
+msgstr "قالب‌های CSS"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Classic"
+msgstr "کلاسیک"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Compact"
+msgstr "فشرده"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Spacious"
+msgstr "باز"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Modern"
+msgstr "مدرن"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "First-line indent, em"
+msgstr "تورفتگی سطر اول, em"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Paragraph spacing, em"
+msgstr "فاصلهٔ بندها, em"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Invalid CSS template (maximum {limit} characters)."
+msgstr "CSS نامعتبر (≤ {limit} نویسه)."
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Unsupported CSS or invalid value on line {line}."
+msgstr "CSS نامعتبر · سطر {line}."
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Page texture"
+msgstr "بافت صفحه"
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Heading color"
+msgstr "رنگ عنوان‌ها"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Combine into one EPUB"
+msgstr "ادغام در یک فایل EPUB"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Move up"
+msgstr "انتقال به بالا"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Split into volumes"
+msgstr "تقسیم به جلدها"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Number of volumes"
+msgstr "تعداد جلدها"
+
+#: src/malferma_libro/converter_volumes.py
+msgid "Volume {number}"
+msgstr "جلد {number}"
+
+#: src/malferma_libro/converter_volumes.py
+msgid "Not enough sections or paragraphs for this many volumes."
+msgstr "برای این تعداد جلد بخش یا بند کافی وجود ندارد."
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Parchment"
+msgstr "پوست‌نوشته"
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Canvas"
+msgstr "بوم"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "Reading style"
+msgstr "سبک مطالعه"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "This book"
+msgstr "این کتاب"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "Use global style"
+msgstr "استفاده از سبک عمومی"
+
+#: src/malferma_libro/app.py
+msgid "Theme"
+msgstr "پوسته"
+
+#: src/malferma_libro/app.py
+msgid "User settings"
+msgstr "تنظیمات کاربر"
+
+#: src/malferma_libro/app.py
+msgid "Previous footnote"
+msgstr "پانویس قبلی"
+
+#: src/malferma_libro/app.py
+msgid "Next footnote"
+msgstr "پانویس بعدی"
+
+#: src/malferma_libro/app.py
+msgid "Link history: back"
+msgstr "بازگشت در تاریخچهٔ پیوندها"
+
+#: src/malferma_libro/app.py
+msgid "Link history: forward"
+msgstr "جلو در تاریخچهٔ پیوندها"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "عصر"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "تاریخچهٔ پیمایش"

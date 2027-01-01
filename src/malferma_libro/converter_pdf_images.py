@@ -87,6 +87,9 @@ def main():
     doc = Poppler.Document.new_from_file(Path(source).as_uri(), None)
     root = Path(folder)
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from malferma_libro.converter_images import optimize_png
+    from malferma_libro.illustrations import MAX_IMAGE_BYTES, validate_illustration
     from converter_pdf_visuals import render_region, vector_regions
     from pdf_links_worker import links
 
@@ -150,12 +153,18 @@ def main():
             name = f"image-{index}-{len(rows)}.png"
             file = root / name
             surface.write_to_png(str(file))
-            # Lossless PNG is retained for diagrams and line art. Large opaque
-            # images can use JPEG to fit the resource limits.
-            if (
-                file.stat().st_size > 2 * 1024 * 1024
-                and surface.get_format() == cairo.FORMAT_RGB24
-            ):
+            if file.stat().st_size <= MAX_IMAGE_BYTES:
+                original = validate_illustration(file.read_bytes())
+                if original is None:
+                    raise ValueError("Invalid PDF illustration")
+                image = optimize_png(original, quality)
+                if image.kind == "jpeg":
+                    file.unlink()
+                    file = file.with_suffix(".jpg")
+                    file.write_bytes(image.data)
+            elif surface.get_format() == cairo.FORMAT_RGB24:
+                # The original exceeds the reader limit. Retain the existing
+                # bounded JPEG fallback for these opaque surfaces.
                 gi.require_version("GdkPixbuf", "2.0")
                 from gi.repository import GdkPixbuf
 

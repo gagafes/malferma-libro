@@ -207,13 +207,14 @@ class IllustrationUIMixin:
                     or (group[-1].caption_text and offset < text_length and text[offset] != "\n")):
                 inserts.append((offset, None))
         extra_runs = [(offset, len(content)) for offset, content in display_inserts]
+        extra_runs.extend((x, 1) for x in self._soft_breaks)
         self._reader_image_offsets = TextImageOffsets(text_length, [offset for offset, _reference in inserts],
                                                       extra_runs)
         inserts.extend(display_inserts)
         inserts.sort(key=lambda pair: pair[0])
         added = 0
         for offset, reference in inserts:
-            offset += self._reader_prefix_length + added
+            offset += self._reader_prefix_length + added + bisect_left(self._soft_breaks, offset)
             position = self.buffer.get_iter_at_offset(offset)
             if reference is None or isinstance(reference, str):
                 content = "\n" if reference is None else reference

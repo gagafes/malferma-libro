@@ -26,12 +26,14 @@ from build import (
     package_version,
     source_epoch,
     source_files,
+    stage_version,
 )
 
 
 def _stage_payload(root: Path, stage: Path) -> None:
     share = stage / "usr/share"
     _copy_tree(root / "src/malferma_libro", share / "malferma-libro/malferma_libro")
+    stage_version(share / "malferma-libro/malferma_libro", root)
     _copy_file(root / "packaging/malferma-libro", stage / "usr/bin/malferma-libro", 0o755)
     for name in ("applications", "icons", "metainfo"):
         _copy_tree(root / "data" / name, share / name)

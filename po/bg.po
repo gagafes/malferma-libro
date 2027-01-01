@@ -2,7 +2,7 @@
 # Translations of the English source messages.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.9.0\nLanguage: bg\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+msgstr "Project-Id-Version: Malferma Libro 0.10.0\nLanguage: bg\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: src/malferma_libro/library_ui.py:203 src/malferma_libro/library_ui.py:323
 msgid " · Found: {count}"
@@ -47,6 +47,10 @@ msgstr ""
 #: src/malferma_libro/cbz.py:484 src/malferma_libro/djvu.py:491 src/malferma_libro/pdf.py:452
 msgid "A page image cannot replace the book file"
 msgstr "Файлът на книгата не може да бъде заменен с изображение на страница"
+
+#: src/malferma_libro/converter_profiles.py:92 src/malferma_libro/converter_profiles.py:94
+msgid "A profile with this name already exists."
+msgstr ""
 
 #: src/malferma_libro/app.py:591
 msgid "About"
@@ -240,6 +244,10 @@ msgstr "Автоматично превъртане"
 msgid "Automatic"
 msgstr "Автоматично"
 
+#: src/malferma_libro/converter_ui.py:574
+msgid "Automatic keeps existing covers. Choose a design to replace them. A selected image takes priority."
+msgstr ""
+
 #: src/malferma_libro/reader_preferences.py:83
 msgid "Automatic mode adjusts the page count to the reading area."
 msgstr "Автоматичният режим съобразява броя на страниците с областта за четене."
@@ -263,6 +271,10 @@ msgstr "Средна скорост, думи/мин"
 #: src/malferma_libro/app.py:1157 src/malferma_libro/app.py:3755
 msgid "Back"
 msgstr "Назад"
+
+#: src/malferma_libro/converter_ui.py:1066
+msgid "Back to settings"
+msgstr ""
 
 #: src/malferma_libro/app.py:582 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Back up library"
@@ -295,6 +307,10 @@ msgstr "Книга"
 #: src/malferma_libro/library_ui.py:487 src/malferma_libro/library_ui.py:489
 msgid "Book actions"
 msgstr "Действия с книгата"
+
+#: src/malferma_libro/converter_ui.py:642 src/malferma_libro/converter_ui.py:643
+msgid "Book description"
+msgstr ""
 
 #: src/malferma_libro/app.py:1771 src/malferma_libro/print_ui.py:254
 msgid "Book font"
@@ -355,6 +371,10 @@ msgstr "Добавени книги: {count}"
 #: src/malferma_libro/stats_ui.py:109
 msgid "Books finished"
 msgstr "Прочетени книги"
+
+#: src/malferma_libro/converter_ui.py:69
+msgid "Books remaining: {count}. Review the queue before continuing."
+msgstr ""
 
 #: src/malferma_libro/library_backup_ui.py:104
 msgid "Books restored: {count}"
@@ -456,6 +476,10 @@ msgstr "Проверете достъпа до файла или папката 
 msgid "Check name and conditions"
 msgstr "Проверете името и условията"
 
+#: src/malferma_libro/converter_preview_ui.py:34
+msgid "Check whole book"
+msgstr "Проверка на цялата книга"
+
 #: src/malferma_libro/task_ui.py:298 src/malferma_libro/task_ui.py:298
 msgid "Choose a book…"
 msgstr "Избор на книга…"
@@ -524,6 +548,10 @@ msgstr "Затваряне на меню, отмяна на жест или из
 msgid "Close main window"
 msgstr "Затваряне на главния прозорец"
 
+#: src/malferma_libro/converter_ui.py:1055
+msgid "Closing this window during conversion minimizes it. Use Stop to cancel."
+msgstr ""
+
 #: src/malferma_libro/shelf_ui.py:206
 msgid "Collection"
 msgstr "Колекция"
@@ -570,6 +598,10 @@ msgstr "Непрекъснато превъртане"
 
 #: src/malferma_libro/converter_ui.py:43 src/malferma_libro/converter_ui.py:525
 msgid "Conversion is already running."
+msgstr ""
+
+#: src/malferma_libro/converter_profiles_ui.py:19 src/malferma_libro/converter_profiles_ui.py:25 src/malferma_libro/converter_profiles_ui.py:51
+msgid "Conversion profile"
 msgstr ""
 
 #: src/malferma_libro/converter_ui.py:547
@@ -648,6 +680,10 @@ msgstr "Файлът не може да бъде извлечен от книг�
 msgid "Could not find an available filename."
 msgstr "Не може да бъде намерено свободно име на файл."
 
+#: src/malferma_libro/converter_cover.py:205
+msgid "Could not generate the book cover."
+msgstr ""
+
 #: src/malferma_libro/app.py:3324 src/malferma_libro/document_links_ui.py:308
 msgid "Could not load page {page}"
 msgstr "Страница {page} не може да бъде заредена"
@@ -720,6 +756,10 @@ msgstr "PDF не може да бъде прочетен: файлът е пов
 msgid "Could not read the book: {exc}"
 msgstr "Книгата не може да бъде прочетена: {exc}"
 
+#: src/malferma_libro/converter_resume.py:141 src/malferma_libro/converter_resume.py:148
+msgid "Could not read the conversion queue."
+msgstr ""
+
 #: src/malferma_libro/speech.py:453
 msgid "Could not read the text aloud: {error}"
 msgstr "Текстът не може да бъде прочетен на глас: {error}"
@@ -768,6 +808,10 @@ msgstr "Отметката не може да бъде запазена"
 msgid "Could not save the catalog list"
 msgstr "Списъкът с каталози не може да бъде запазен"
 
+#: src/malferma_libro/converter_resume.py:74
+msgid "Could not save the conversion queue."
+msgstr ""
+
 #: src/malferma_libro/illustration_ui.py:534 src/malferma_libro/region_ui.py:446
 msgid "Could not save the illustration."
 msgstr "Илюстрацията не можа да бъде запазена."
@@ -799,6 +843,10 @@ msgstr "Речта не може да бъде синтезирана с Piper."
 #: src/malferma_libro/app.py:1812
 msgid "Counterclockwise"
 msgstr "Обратно на часовниковата стрелка"
+
+#: src/malferma_libro/converter_ui.py:567
+msgid "Cover design"
+msgstr ""
 
 #: src/malferma_libro/catalog_tools.py:159
 msgid "Cover grid"
@@ -844,17 +892,9 @@ msgstr "Дневна цел"
 msgid "Damaged ZIP book archive"
 msgstr "Повреден ZIP архив на книгата"
 
-#: src/malferma_libro/app.py:1694
-msgid "Dark"
-msgstr "Тъмен"
-
 #: src/malferma_libro/app.py:1753
 msgid "Day"
 msgstr "Дневен"
-
-#: src/malferma_libro/reader_preferences.py:116 src/malferma_libro/shortcuts.py:48
-msgid "Day / night mode"
-msgstr "Дневен / нощен режим"
 
 #: src/malferma_libro/app.py:1419 src/malferma_libro/app.py:1427 src/malferma_libro/app.py:722
 msgid "Decrease text size"
@@ -876,9 +916,17 @@ msgstr "Стандартен размер на текста"
 msgid "Delete book"
 msgstr "Изтриване на книгата"
 
+#: src/malferma_libro/converter_profiles_ui.py:128 src/malferma_libro/converter_profiles_ui.py:98 src/malferma_libro/converter_profiles_ui.py:110
+msgid "Delete profile"
+msgstr ""
+
 #: src/malferma_libro/library_ui.py:534
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "Да се изтрият ли библиотечното копие на „{title}“, отметките и мястото на четене?"
+
+#: src/malferma_libro/converter_profiles_ui.py:100
+msgid "Delete the profile “{name}”?"
+msgstr ""
 
 #: src/malferma_libro/app.py:1842
 msgid "Detect from chapter text"
@@ -968,12 +1016,28 @@ msgstr "Повтарящ се идентификатор в списъка с ф
 msgid "Duplicate filenames in the book archive"
 msgstr "Повтарящи се имена на файлове в архива на книгата"
 
+#: src/malferma_libro/converter_epub3.py:40
+msgid "EPUB 3 validation failed in {file} ({field})."
+msgstr ""
+
 #: src/malferma_libro/converter_ui.py:496
 msgid "EPUB conversion"
 msgstr ""
 
+#: src/malferma_libro/shelf_ui.py:190
+msgid "EPUB converter"
+msgstr "EPUB конвертор"
+
 #: src/malferma_libro/converter_ui.py:623
 msgid "EPUB copy saved."
+msgstr ""
+
+#: src/malferma_libro/converter_preview_ui.py:14 src/malferma_libro/converter_preview_ui.py:179 src/malferma_libro/converter_ui.py:122
+msgid "EPUB preview"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py:47
+msgid "EPUB sections checked for text loss: {count}"
 msgstr ""
 
 #: src/malferma_libro/library_ui.py:111
@@ -984,6 +1048,10 @@ msgstr "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown
 msgid "Economy mode"
 msgstr "Икономичен режим"
 
+#: src/malferma_libro/converter_toc_ui.py:14 src/malferma_libro/converter_ui.py:228
+msgid "Edit contents"
+msgstr ""
+
 #: src/malferma_libro/quote_ui.py:396
 msgid "Edit note and color"
 msgstr "Редактирай бележката и цвета"
@@ -991,14 +1059,6 @@ msgstr "Редактирай бележката и цвета"
 #: src/malferma_libro/converter_office.py:244 src/malferma_libro/converter_office.py:375 src/malferma_libro/converter_office.py:492
 msgid "Embedded Office document objects are not supported."
 msgstr ""
-
-#: src/malferma_libro/app.py:670
-msgid "Enable day mode"
-msgstr "Включване на дневен режим"
-
-#: src/malferma_libro/app.py:670
-msgid "Enable night mode"
-msgstr "Включване на нощен режим"
 
 #: src/malferma_libro/books.py:891
 msgid "Encrypted book archives are not supported"
@@ -1015,6 +1075,26 @@ msgstr "Край на главата или страницата"
 #: src/malferma_libro/storage.py:1164
 msgid "Enter a catalog name."
 msgstr "Посочете име на каталога."
+
+#: src/malferma_libro/converter_metadata.py:50
+msgid "Enter a four-digit publication year."
+msgstr ""
+
+#: src/malferma_libro/converter_metadata.py:56
+msgid "Enter a numeric volume number."
+msgstr ""
+
+#: src/malferma_libro/converter_profiles.py:34
+msgid "Enter a profile name of up to 80 characters."
+msgstr ""
+
+#: src/malferma_libro/converter_metadata.py:74
+msgid "Enter a series name for this volume."
+msgstr ""
+
+#: src/malferma_libro/converter_metadata.py:62
+msgid "Enter a valid ISBN-10 or ISBN-13."
+msgstr ""
 
 #: src/malferma_libro/storage.py:318
 msgid "Enter the full OPDS catalog address: https://example.org/opds."
@@ -1112,6 +1192,10 @@ msgstr "Бележка под линия"
 msgid "Footnotes"
 msgstr "Бележки под линия"
 
+#: src/malferma_libro/converter_text_check.py:101
+msgid "Footnotes with possible text loss: {count}."
+msgstr ""
+
 #: src/malferma_libro/narration_ui.py:66
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "За собствен глас изберете файла .onnx със съответния файл .onnx.json в същата папка. Условията за използване се определят от автора на модела."
@@ -1132,6 +1216,10 @@ msgstr "Намерено в текста на страницата: {query}"
 msgid "Found: {query}"
 msgstr "Намерено: {query}"
 
+#: src/malferma_libro/converter_preview_ui.py:208
+msgid "Full preview · Temporary EPUB"
+msgstr "Пълен преглед · Временен EPUB"
+
 #: src/malferma_libro/reader_preferences.py:117
 msgid "Fullscreen button"
 msgstr "Бутон за цял екран"
@@ -1143,6 +1231,14 @@ msgstr "Режим на цял екран"
 #: src/malferma_libro/__main__.py:115
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "За стартиране са необходими GTK 4, libadwaita и PyGObject. На Debian 13 изпълнете:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nСтартирайте приложението чрез /usr/bin/python3.\nПодробности: {error}"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Garnet"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:626
+msgid "Genre"
+msgstr ""
 
 #: src/malferma_libro/pagination.py:344
 msgid "Go to page"
@@ -1175,6 +1271,10 @@ msgstr "Задръжте десния бутон на мишката и я пр�
 #: src/malferma_libro/reader_preferences.py:98
 msgid "Hyphenate long words"
 msgstr "Сричкопренасяне на дълги думи"
+
+#: src/malferma_libro/converter_ui.py:626
+msgid "ISBN"
+msgstr ""
 
 #: src/malferma_libro/search_ui.py:31
 msgid "Ignore diacritics"
@@ -1244,6 +1344,10 @@ msgstr "Интерфейс"
 msgid "Interface language"
 msgstr "Език на интерфейса"
 
+#: src/malferma_libro/converter_ui.py:75
+msgid "Interrupted conversion"
+msgstr ""
+
 #: src/malferma_libro/cbz.py:336 src/malferma_libro/cbz.py:437
 msgid "Invalid CBZ page parameters."
 msgstr "Недопустими параметри на страницата CBZ."
@@ -1259,6 +1363,14 @@ msgstr "Недопустим размер на страницата DjVu"
 #: src/malferma_libro/djvu.py:440
 msgid "Invalid DjVu zoom"
 msgstr "Недопустим мащаб на DjVu"
+
+#: src/malferma_libro/converter_epub3.py:268
+msgid "Invalid EPUB link."
+msgstr ""
+
+#: src/malferma_libro/converter_epub3.py:116
+msgid "Invalid EPUB modification date."
+msgstr ""
 
 #: src/malferma_libro/epub_converter.py:120
 msgid "Invalid OCR language."
@@ -1396,9 +1508,17 @@ msgstr "Пейзажно"
 msgid "Language"
 msgstr "Език"
 
+#: src/malferma_libro/converter_ui.py:621
+msgid "Leave fields blank to keep available source metadata."
+msgstr ""
+
 #: src/malferma_libro/scan_ui.py:171
 msgid "Left"
 msgstr "Ляво"
+
+#: src/malferma_libro/converter_toc_ui.py:75 src/malferma_libro/converter_toc_ui.py:76
+msgid "Level"
+msgstr ""
 
 #: src/malferma_libro/app.py:579 src/malferma_libro/shelf_ui.py:162
 msgid "Library"
@@ -1420,13 +1540,17 @@ msgstr "Библиотеката е възстановена."
 msgid "Library sort order"
 msgstr "Сортиране на библиотеката"
 
-#: src/malferma_libro/app.py:1694
-msgid "Light"
-msgstr "Светъл"
-
 #: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1797 src/malferma_libro/print_ui.py:261
 msgid "Line spacing"
 msgstr "Междуредово разстояние"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Linen"
+msgstr ""
+
+#: src/malferma_libro/converter_toc_ui.py:86 src/malferma_libro/converter_toc_ui.py:79
+msgid "Link to paragraph or section"
+msgstr ""
 
 #: src/malferma_libro/catalog_tools.py:159
 msgid "List view"
@@ -1498,6 +1622,10 @@ msgstr "Максимална ширина на текста"
 
 #: src/malferma_libro/converter_ui.py:298
 msgid "Metadata (single book)"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Midnight"
 msgstr ""
 
 #: src/malferma_libro/shelf_ui.py:210
@@ -1676,6 +1804,10 @@ msgstr "Бележка {number}"
 msgid "Notes"
 msgstr "Бележки"
 
+#: src/malferma_libro/epub_converter.py:1325
+msgid "OCR could not improve the text. Original text kept. Check pages {pages}."
+msgstr ""
+
 #: src/malferma_libro/epub_converter.py:1136
 msgid "OCR found no reliable text. Choose automatic or image mode."
 msgstr ""
@@ -1763,6 +1895,10 @@ msgstr "Отваряне…"
 #: src/malferma_libro/scan_ui.py:161
 msgid "Original"
 msgstr "Оригинал"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Original only"
+msgstr ""
 
 #: src/malferma_libro/converter_ui.py:266
 msgid "Other languages…"
@@ -1912,6 +2048,10 @@ msgstr "Страници"
 msgid "Pages side by side"
 msgstr "Страници една до друга"
 
+#: src/malferma_libro/converter_preview_ui.py:59 src/malferma_libro/converter_preview_ui.py:203
+msgid "Pages to review"
+msgstr "Страници за проверка"
+
 #: src/malferma_libro/pagination.py:599
 msgid "Pages {first}–{last} of {pages}"
 msgstr "Страници {first}–{last} от {pages}"
@@ -1947,6 +2087,14 @@ msgstr "Модел Piper (*.onnx)"
 #: src/malferma_libro/app.py:2497
 msgid "Piper voices"
 msgstr "Гласове на Piper"
+
+#: src/malferma_libro/converter_text_check.py:95
+msgid "Possible text loss in EPUB sections: {sections}."
+msgstr ""
+
+#: src/malferma_libro/converter_toc_ui.py:18
+msgid "Preparing contents…"
+msgstr ""
 
 #: src/malferma_libro/converter_ui.py:249
 msgid "Preserve PDF illustrations"
@@ -1991,6 +2139,22 @@ msgstr "Преглед преди печат"
 #: src/malferma_libro/print_ui.py:103 src/malferma_libro/print_ui.py:57 src/malferma_libro/printing.py:269 src/malferma_libro/printing.py:91
 msgid "Printing is not allowed for this document."
 msgstr "Отпечатването на този документ е забранено."
+
+#: src/malferma_libro/converter_profiles_ui.py:75 src/malferma_libro/converter_profiles_ui.py:76
+msgid "Profile name"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:617
+msgid "Publication details"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:625
+msgid "Publication year"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py:625
+msgid "Publisher"
+msgstr ""
 
 #: src/malferma_libro/app.py:4588
 msgid "Quit application"
@@ -2096,6 +2260,10 @@ msgstr "Премахване на каталог"
 msgid "Remove catalogue…"
 msgstr "Премахване на каталог…"
 
+#: src/malferma_libro/converter_toc_ui.py:165
+msgid "Remove contents entry"
+msgstr ""
+
 #: src/malferma_libro/converter_ui.py:106
 msgid "Remove from queue"
 msgstr ""
@@ -2119,6 +2287,10 @@ msgstr ""
 #: src/malferma_libro/shelf_ui.py:292
 msgid "Remove shelf"
 msgstr "Премахване на рафта"
+
+#: src/malferma_libro/converter_profiles_ui.py:127 src/malferma_libro/converter_profiles_ui.py:72
+msgid "Rename profile"
+msgstr ""
 
 #: src/malferma_libro/scan_ui.py:332
 msgid "Reset"
@@ -2144,6 +2316,10 @@ msgstr "Да се възстановят ли книгите, отметките
 msgid "Restore default colors"
 msgstr "Възстановяване на цветовете по подразбиране"
 
+#: src/malferma_libro/converter_profiles_ui.py:130
+msgid "Restore defaults"
+msgstr ""
+
 #: src/malferma_libro/library_backup.py:202 src/malferma_libro/library_backup_ui.py:28
 msgid "Restore is only available in an empty library."
 msgstr "Възстановяването е възможно само в празна библиотека."
@@ -2151,6 +2327,10 @@ msgstr "Възстановяването е възможно само в пра�
 #: src/malferma_libro/app.py:583 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Restore library from backup"
 msgstr "Възстановяване на библиотеката от архив"
+
+#: src/malferma_libro/converter_profiles_ui.py:39
+msgid "Restored queue"
+msgstr ""
 
 #: src/malferma_libro/search_ui.py:366
 msgid "Result {number} of {count}"
@@ -2203,6 +2383,10 @@ msgstr ""
 #: src/malferma_libro/app.py:576 src/malferma_libro/pdf_export.py:92 src/malferma_libro/print_ui.py:155
 msgid "Save as PDF…"
 msgstr "Запазване като PDF…"
+
+#: src/malferma_libro/converter_profiles_ui.py:121 src/malferma_libro/converter_profiles_ui.py:72
+msgid "Save as new profile"
+msgstr ""
 
 #: src/malferma_libro/illustration_ui.py:455 src/malferma_libro/illustration_ui.py:520 src/malferma_libro/region_ui.py:433 src/malferma_libro/region_ui.py:454
 msgid "Save illustration…"
@@ -2328,6 +2512,10 @@ msgstr "Изборът се застъпва с цитат"
 msgid "Sepia"
 msgstr "Сепия"
 
+#: src/malferma_libro/converter_ui.py:624
+msgid "Series"
+msgstr ""
+
 #: src/malferma_libro/app.py:1682 src/malferma_libro/app.py:586 src/malferma_libro/print_ui.py:239 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "Настройки"
@@ -2388,6 +2576,10 @@ msgstr "Плавна"
 msgid "Some books could not be opened"
 msgstr "Някои книги не могат да бъдат отворени"
 
+#: src/malferma_libro/converter_preview_ui.py:164
+msgid "Some content is omitted from this preview."
+msgstr ""
+
 #: src/malferma_libro/app.py:1847
 msgid "Speed, %"
 msgstr "Скорост, %"
@@ -2440,6 +2632,10 @@ msgstr "Спиране на четенето на глас"
 msgid "Stops narration and auto-scroll."
 msgstr "Спира четенето на глас и автоматичното превъртане."
 
+#: src/malferma_libro/converter_ui.py:572
+msgid "Style"
+msgstr ""
+
 #: src/malferma_libro/books.py:1631
 msgid "Supported formats: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, and CBZ"
 msgstr "Поддържат се EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown и CBZ"
@@ -2479,6 +2675,10 @@ msgstr "Размер на текста"
 #: src/malferma_libro/speech.py:235
 msgid "Text to read aloud must be a string."
 msgstr "Текстът за четене на глас трябва да бъде низ."
+
+#: src/malferma_libro/epub_converter.py:1613 src/malferma_libro/epub_converter.py:1571 src/malferma_libro/epub_converter.py:2104 src/malferma_libro/epub_converter.py:2083
+msgid "Text was lost during paragraph reconstruction."
+msgstr ""
 
 #: src/malferma_libro/cbz.py:408
 msgid "The CBZ archive contains no supported images."
@@ -2608,6 +2808,10 @@ msgstr "Обработващата програма за PDF създаде не
 msgid "The Piper voice files failed verification."
 msgstr "Файловете на гласа на Piper не преминаха проверката."
 
+#: src/malferma_libro/converter_rtf.py:124
+msgid "The RTF document is damaged or unsupported."
+msgstr ""
+
 #: src/malferma_libro/books.py:1652
 msgid "The TXT file contains binary data"
 msgstr "TXT съдържа двоични данни"
@@ -2635,6 +2839,14 @@ msgstr "В книгата липсва файл: {name}"
 #: src/malferma_libro/app.py:1068 src/malferma_libro/app.py:4461
 msgid "The book is ready to read in your library."
 msgstr "Книгата е готова за четене в библиотеката."
+
+#: src/malferma_libro/converter_toc.py:103
+msgid "The book layout changed. Reopen the contents editor."
+msgstr ""
+
+#: src/malferma_libro/converter_toc_ui.py:33
+msgid "The book layout changed. Review the new contents."
+msgstr ""
 
 #: src/malferma_libro/storage.py:514 src/malferma_libro/storage.py:534
 msgid "The book list and settings were restored from the latest backup."
@@ -2747,6 +2959,10 @@ msgstr "Размерът на отговора надвишава допусти
 #: src/malferma_libro/opds.py:981
 msgid "The response format does not match the book format."
 msgstr "Форматът на отговора не съвпада с формата на книгата."
+
+#: src/malferma_libro/converter_preview_ui.py:100
+msgid "The sample may differ from the full book. Nothing is added to the library."
+msgstr ""
 
 #: src/malferma_libro/opds.py:295
 msgid "The server returned HTTP error {code}."
@@ -2864,6 +3080,10 @@ msgstr "За четене на глас инсталирайте Piper спор�
 msgid "Today"
 msgstr "Днес"
 
+#: src/malferma_libro/converter_toc.py:60
+msgid "Too many destinations for the contents editor."
+msgstr ""
+
 #: src/malferma_libro/books.py:864
 msgid "Too many files in the book archive"
 msgstr "Твърде много файлове в архива на книгата"
@@ -2948,6 +3168,10 @@ msgstr "Неподдържани файлове: {files}"
 msgid "Untitled"
 msgstr "Без заглавие"
 
+#: src/malferma_libro/converter_profiles_ui.py:123
+msgid "Update profile"
+msgstr ""
+
 #: src/malferma_libro/keybindings_ui.py:171
 msgid "Use Ctrl, Alt or a function key."
 msgstr "Използвайте Ctrl, Alt или функционален клавиш."
@@ -2988,6 +3212,10 @@ msgstr "Моделът на гласа не е инсталиран"
 msgid "Voice ready: {voice}"
 msgstr "Гласът е готов: {voice}"
 
+#: src/malferma_libro/converter_ui.py:624
+msgid "Volume number"
+msgstr ""
+
 #: src/malferma_libro/app.py:2442 src/malferma_libro/auto_scroll_ui.py:104
 msgid "Wait for the page to load."
 msgstr "Изчакайте страницата да се зареди."
@@ -2999,10 +3227,6 @@ msgstr "Изчакване на данни…"
 #: src/malferma_libro/app.py:1190
 msgid "Whole page"
 msgstr "Цяла страница"
-
-#: src/malferma_libro/app.py:1740
-msgid "Window appearance"
-msgstr "Облик на прозореца"
 
 #: src/malferma_libro/shelf_ui.py:112 src/malferma_libro/shelf_ui.py:212
 msgid "With notes"
@@ -3124,3 +3348,195 @@ msgstr "＋ Отметка"
 
 #~ msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 #~ msgstr "Страницата няма текстов слой. Сканираното изображение може да се разглежда; OCR все още не се поддържа."
+
+#: src/malferma_libro/converter_report.py
+msgid "EPUB / detected in source · Contents {toc} · Images {images} · Note references {notes}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Internal links checked: {count}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Pages to review: {pages}"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Image pages · target MiB (0 = automatic)"
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "EPUB exceeds the size target. Resolution was preserved."
+msgstr ""
+
+#: src/malferma_libro/converter_report.py
+msgid "Unresolved source links: {count}"
+msgstr ""
+
+#: src/malferma_libro/converter_ui.py
+msgid "Retry failed books"
+msgstr "Повтори неуспешните задачи"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Save to…"
+msgstr "Запазване в…"
+
+#: src/malferma_libro/converter_ui.py
+msgid "EPUB files saved: {count}"
+msgstr "Запазени EPUB файлове: {count}"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Choose a local folder."
+msgstr "Изберете локална папка."
+
+#: src/malferma_libro/task_ui.py
+msgid "Paused"
+msgstr "На пауза"
+
+#: src/malferma_libro/task_ui.py
+msgid "Pausing after this book"
+msgstr "Пауза след тази книга"
+
+#: src/malferma_libro/task_ui.py
+msgid "About {time} left"
+msgstr "Остават около {time}"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Add folder…"
+msgstr "Добавяне на папка…"
+
+#: src/malferma_libro/library_ui.py
+msgid "Reprocess EPUB"
+msgstr "Повторна обработка на EPUB"
+
+#: src/malferma_libro/converter_recovery.py
+msgid "EPUB container repaired."
+msgstr "Контейнерът EPUB е поправен."
+
+#: src/malferma_libro/converter_recovery.py
+msgid "EPUB rebuilt from available content. Check completeness and formatting."
+msgstr "EPUB е възстановен от наличното съдържание. Проверете пълнотата и оформлението."
+
+#: src/malferma_libro/converter_recovery.py
+msgid "Check the recovered chapter order."
+msgstr "Проверете реда на възстановените глави."
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "CSS templates"
+msgstr "CSS шаблони"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Classic"
+msgstr "Класически"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Compact"
+msgstr "Компактен"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Spacious"
+msgstr "Просторен"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Modern"
+msgstr "Модерен"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "First-line indent, em"
+msgstr "Отстъп на първия ред, em"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Paragraph spacing, em"
+msgstr "Разстояние между абзаците, em"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Invalid CSS template (maximum {limit} characters)."
+msgstr "Невалиден CSS (≤ {limit} знака)."
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Unsupported CSS or invalid value on line {line}."
+msgstr "Невалиден CSS · ред {line}."
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Page texture"
+msgstr "Текстура на страницата"
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Heading color"
+msgstr "Цвят на заглавията"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Combine into one EPUB"
+msgstr "Обединяване в един EPUB"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Move up"
+msgstr "Преместване нагоре"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Split into volumes"
+msgstr "Разделяне на томове"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Number of volumes"
+msgstr "Брой томове"
+
+#: src/malferma_libro/converter_volumes.py
+msgid "Volume {number}"
+msgstr "Том {number}"
+
+#: src/malferma_libro/converter_volumes.py
+msgid "Not enough sections or paragraphs for this many volumes."
+msgstr "Няма достатъчно раздели или абзаци за толкова томове."
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Parchment"
+msgstr "Пергамент"
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Canvas"
+msgstr "Платно"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "Reading style"
+msgstr "Стил на четене"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "This book"
+msgstr "Тази книга"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "Use global style"
+msgstr "Общ стил"
+
+#: src/malferma_libro/app.py
+msgid "Theme"
+msgstr "Тема"
+
+#: src/malferma_libro/app.py
+msgid "User settings"
+msgstr "Потребителски настройки"
+
+#: src/malferma_libro/app.py
+msgid "Previous footnote"
+msgstr "Предишна бележка под линия"
+
+#: src/malferma_libro/app.py
+msgid "Next footnote"
+msgstr "Следваща бележка под линия"
+
+#: src/malferma_libro/app.py
+msgid "Link history: back"
+msgstr "Назад в историята на връзките"
+
+#: src/malferma_libro/app.py
+msgid "Link history: forward"
+msgstr "Напред в историята на връзките"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "Вечерен"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "История на навигацията"

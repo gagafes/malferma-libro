@@ -1,7 +1,7 @@
 """Native smoke tests for authored hyperlinks and their return paths."""
 
 import unittest
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 from test_books import write_epub
 import test_gui_ui
@@ -35,6 +35,22 @@ class LinkNavigationNativeTest(unittest.TestCase):
                                                        self.Gdk.ModifierType(0)))
         self.pump(0.7)
 
+    def test_numbered_section_popup_keeps_reader_position_and_history(self):
+        path = write_epub(self.root / "sections.epub", overrides={
+            "OPS/nav.xhtml": '<nav xmlns:epub="http://www.idpf.org/2007/ops" epub:type="toc">'
+                             '<ol><li><a href="chapter.xhtml">Text</a></li></ol></nav>',
+            "OPS/chapter.xhtml": '<p>Read<a class="note-ref" href="notes.xhtml#N"><sup>[1]</sup></a></p>',
+            "OPS/notes.xhtml": '<section><h2 id="N">1</h2><p>Explanation.</p></section>',
+        })
+        book = self.open(path)
+        w = self.window
+        before = w.current_offset()
+        self.activate_link(book.chapters[0].text.index("[1]"))
+        self.assertIsNotNone(w.note_popup)
+        self.assertEqual((w.chapter_index, w.current_offset()), (0, before))
+        self.assertFalse(w.link_past or w.link_future)
+        w.note_popup.popdown()
+
     def test_printed_epub_notes_open_in_place(self):
         path = write_epub(self.root / "printed.epub", overrides={
             "OPS/chapter.xhtml": "<html><body><p>Read[1] and [1*].</p></body></html>",
@@ -42,10 +58,10 @@ class LinkNavigationNativeTest(unittest.TestCase):
         })
         book = self.open(path)
         before = self.window.current_offset()
-        with patch.object(self.window, "show_footnote") as popup:
+        with patch.object(self.window, "popup_footnote") as popup:
             for marker, body in (("[1]", "one"), ("[1*]", "two")):
                 self.activate_link(book.chapters[0].text.index(marker))
-                popup.assert_called_with(body)
+                popup.assert_called_with(self.window.text_view, ANY, body)
         self.assertEqual(self.window.current_offset(), before)
 
     def test_gutenberg_return_label_opens_complete_note_in_place(self):
@@ -55,9 +71,9 @@ class LinkNavigationNativeTest(unittest.TestCase):
         })
         book = self.open(path)
         before = self.window.current_offset()
-        with patch.object(self.window, "show_footnote") as popup:
+        with patch.object(self.window, "popup_footnote") as popup:
             self.activate_link(book.chapters[0].text.index("[5]"))
-            popup.assert_called_once_with("Explanation.")
+            popup.assert_called_once_with(self.window.text_view, ANY, "Explanation.")
         self.assertEqual(self.window.current_offset(), before)
 
     def test_epub_click_and_back_forward(self):
@@ -180,3 +196,36 @@ class LinkNavigationNativeTest(unittest.TestCase):
                 window.link_back.emit("clicked")
                 self.pump(0.7)
                 self.assertEqual((window.chapter_index, window.visible_offset()), (0, 0))
+
+    def test_converted_book_heading_and_notes_on_page(self):
+        from malferma_libro.epub_converter import convert_epub
+
+        src = self.root / "short.txt"
+        path = self.root / "short.epub"
+        src.write_text("Глава первая\n\nТекст[1].\n\nЕщё[2].\n\nПримечания\n\n1. Один.\n\n2. Два.")
+        convert_epub(src, path)
+        book = self.open(path)
+        w = self.window
+        self.assertTrue(w.notes_button.get_visible())
+        tag = w.heading_tags[book.chapters[0].headings[0][2] - 1]
+        self.assertGreater(tag.props.scale, 1)
+        self.assertTrue(w.reader_iter_at_offset(0).has_tag(tag))
+        first, second = book.chapters[0].footnotes
+        view = w.text_view
+        rect = view.get_iter_location(w.reader_iter_at_offset(first.start))
+        x, y = view.buffer_to_window_coords(self.Gtk.TextWindowType.WIDGET,
+                                            rect.x + rect.width // 2, rect.y + rect.height // 2)
+        self.assertIsNotNone(w.link_iterator(view, x, y))
+        w.notes_button.emit("clicked")
+        self.pump()
+        dialog = next(d for d in self.Gtk.Window.get_toplevels()
+                      if isinstance(d, self.Gtk.Dialog) and d.get_visible() and d.get_transient_for() is w)
+        children = list(test_gui_ui.descendants(dialog.get_content_area()))
+        buttons = [c for c in children if isinstance(c, self.Gtk.Button)]
+        text = next(c for c in children if isinstance(c, self.Gtk.TextView))
+        self.assertIn("Один.", text.get_buffer().props.text)
+        buttons[1].emit("clicked")
+        self.assertIn("Два.", text.get_buffer().props.text)
+        with patch.object(w, "jump_to_link") as jump:
+            buttons[2].emit("clicked")
+            jump.assert_called_once_with(0, second.start)

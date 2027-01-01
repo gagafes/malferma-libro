@@ -1,6 +1,14 @@
 {
   "screenshots": [
     {
+      "file": "ivanhoe.webp",
+      "scene": "ivanhoe",
+      "width": 1280,
+      "height": 771,
+      "sha256": "32b5bf0f992906bdf103e76f35978b5c908c1a1da079dbf650ed73450f919f76",
+      "capture_method": "Screenshot supplied by the project maintainer"
+    },
+    {
       "file": "moby-dick.png",
       "scene": "moby-dick",
       "width": 1282,

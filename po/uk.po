@@ -2,7 +2,7 @@
 # Translations of the English source messages.
 
 msgid ""
-msgstr "Project-Id-Version: Malferma Libro 0.9.0\nLanguage: uk\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
+msgstr "Project-Id-Version: Malferma Libro 0.10.0\nLanguage: uk\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);\n"
 
 #: src/malferma_libro/library_ui.py:203 src/malferma_libro/library_ui.py:323
 msgid " · Found: {count}"
@@ -47,6 +47,10 @@ msgstr "На сторінці немає тексту. Увімкніть OCR а
 #: src/malferma_libro/cbz.py:484 src/malferma_libro/djvu.py:491 src/malferma_libro/pdf.py:452
 msgid "A page image cannot replace the book file"
 msgstr "Не можна замінити файл книги зображенням сторінки"
+
+#: src/malferma_libro/converter_profiles.py:92 src/malferma_libro/converter_profiles.py:94
+msgid "A profile with this name already exists."
+msgstr "Профіль із такою назвою вже існує."
 
 #: src/malferma_libro/app.py:591
 msgid "About"
@@ -240,6 +244,10 @@ msgstr "Автопрокручування"
 msgid "Automatic"
 msgstr "Автоматично"
 
+#: src/malferma_libro/converter_ui.py:574
+msgid "Automatic keeps existing covers. Choose a design to replace them. A selected image takes priority."
+msgstr "Автоматичний режим зберігає наявні обкладинки. Щоб замінити їх, виберіть стиль. Власне зображення має пріоритет."
+
 #: src/malferma_libro/reader_preferences.py:83
 msgid "Automatic mode adjusts the page count to the reading area."
 msgstr "В автоматичному режимі кількість сторінок залежить від розміру області читання."
@@ -263,6 +271,10 @@ msgstr "Середня швидкість, слів/хв"
 #: src/malferma_libro/app.py:1157 src/malferma_libro/app.py:3755
 msgid "Back"
 msgstr "Назад"
+
+#: src/malferma_libro/converter_ui.py:1066
+msgid "Back to settings"
+msgstr "До налаштувань"
 
 #: src/malferma_libro/app.py:582 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Back up library"
@@ -295,6 +307,10 @@ msgstr "Книга"
 #: src/malferma_libro/library_ui.py:487 src/malferma_libro/library_ui.py:489
 msgid "Book actions"
 msgstr "Дії з книжкою"
+
+#: src/malferma_libro/converter_ui.py:642 src/malferma_libro/converter_ui.py:643
+msgid "Book description"
+msgstr "Анотація"
 
 #: src/malferma_libro/app.py:1771 src/malferma_libro/print_ui.py:254
 msgid "Book font"
@@ -355,6 +371,10 @@ msgstr "Додано книг: {count}"
 #: src/malferma_libro/stats_ui.py:109
 msgid "Books finished"
 msgstr "Прочитано книг"
+
+#: src/malferma_libro/converter_ui.py:69
+msgid "Books remaining: {count}. Review the queue before continuing."
+msgstr "Залишилося книг: {count}. Перш ніж продовжити, перевірте чергу."
 
 #: src/malferma_libro/library_backup_ui.py:104
 msgid "Books restored: {count}"
@@ -456,6 +476,10 @@ msgstr "Перевірте доступ до файлу або каталогу 
 msgid "Check name and conditions"
 msgstr "Перевірте назву й умови"
 
+#: src/malferma_libro/converter_preview_ui.py:34
+msgid "Check whole book"
+msgstr "Перевірити всю книжку"
+
 #: src/malferma_libro/task_ui.py:298 src/malferma_libro/task_ui.py:298
 msgid "Choose a book…"
 msgstr "Вибрати книгу…"
@@ -524,6 +548,10 @@ msgstr "Закрити меню, скасувати жест або вийти �
 msgid "Close main window"
 msgstr "Закрити головне вікно"
 
+#: src/malferma_libro/converter_ui.py:1055
+msgid "Closing this window during conversion minimizes it. Use Stop to cancel."
+msgstr "Під час конвертації закриття вікна згортає його. Щоб скасувати, натисніть кнопку зупинки."
+
 #: src/malferma_libro/shelf_ui.py:206
 msgid "Collection"
 msgstr "Колекція"
@@ -571,6 +599,10 @@ msgstr "Неперервне прокручування"
 #: src/malferma_libro/converter_ui.py:43 src/malferma_libro/converter_ui.py:525
 msgid "Conversion is already running."
 msgstr "Конвертація вже виконується."
+
+#: src/malferma_libro/converter_profiles_ui.py:19 src/malferma_libro/converter_profiles_ui.py:25 src/malferma_libro/converter_profiles_ui.py:51
+msgid "Conversion profile"
+msgstr "Профіль конвертації"
 
 #: src/malferma_libro/converter_ui.py:547
 msgid "Conversion results"
@@ -648,6 +680,10 @@ msgstr "Не вдалося розпакувати файл книги: {name}"
 msgid "Could not find an available filename."
 msgstr "Не вдалося підібрати вільне ім'я файлу."
 
+#: src/malferma_libro/converter_cover.py:205
+msgid "Could not generate the book cover."
+msgstr "Не вдалося створити обкладинку книги."
+
 #: src/malferma_libro/app.py:3324 src/malferma_libro/document_links_ui.py:308
 msgid "Could not load page {page}"
 msgstr "Не вдалося завантажити сторінку {page}"
@@ -720,6 +756,10 @@ msgstr "Не вдалося прочитати PDF: файл пошкоджен�
 msgid "Could not read the book: {exc}"
 msgstr "Не вдалося прочитати книгу: {exc}"
 
+#: src/malferma_libro/converter_resume.py:141 src/malferma_libro/converter_resume.py:148
+msgid "Could not read the conversion queue."
+msgstr "Не вдалося прочитати чергу конвертації."
+
 #: src/malferma_libro/speech.py:453
 msgid "Could not read the text aloud: {error}"
 msgstr "Не вдалося озвучити текст: {error}"
@@ -768,6 +808,10 @@ msgstr "Не вдалося зберегти закладку"
 msgid "Could not save the catalog list"
 msgstr "Не вдалося зберегти список каталогів"
 
+#: src/malferma_libro/converter_resume.py:74
+msgid "Could not save the conversion queue."
+msgstr "Не вдалося зберегти чергу конвертації."
+
 #: src/malferma_libro/illustration_ui.py:534 src/malferma_libro/region_ui.py:446
 msgid "Could not save the illustration."
 msgstr "Не вдалося зберегти ілюстрацію."
@@ -799,6 +843,10 @@ msgstr "Не вдалося синтезувати мовлення за доп�
 #: src/malferma_libro/app.py:1812
 msgid "Counterclockwise"
 msgstr "Проти годинникової стрілки"
+
+#: src/malferma_libro/converter_ui.py:567
+msgid "Cover design"
+msgstr "Оформлення обкладинки"
 
 #: src/malferma_libro/catalog_tools.py:159
 msgid "Cover grid"
@@ -844,17 +892,9 @@ msgstr "Денна ціль"
 msgid "Damaged ZIP book archive"
 msgstr "Пошкоджений ZIP-архів книги"
 
-#: src/malferma_libro/app.py:1694
-msgid "Dark"
-msgstr "Темний"
-
 #: src/malferma_libro/app.py:1753
 msgid "Day"
 msgstr "Денний"
-
-#: src/malferma_libro/reader_preferences.py:116 src/malferma_libro/shortcuts.py:48
-msgid "Day / night mode"
-msgstr "Денний / нічний режим"
 
 #: src/malferma_libro/app.py:1419 src/malferma_libro/app.py:1427 src/malferma_libro/app.py:722
 msgid "Decrease text size"
@@ -876,9 +916,17 @@ msgstr "Стандартний розмір тексту"
 msgid "Delete book"
 msgstr "Видалити книжку"
 
+#: src/malferma_libro/converter_profiles_ui.py:128 src/malferma_libro/converter_profiles_ui.py:98 src/malferma_libro/converter_profiles_ui.py:110
+msgid "Delete profile"
+msgstr "Видалити профіль"
+
 #: src/malferma_libro/library_ui.py:534
 msgid "Delete the library copy of “{title}”, its bookmarks and reading position?"
 msgstr "Видалити бібліотечну копію «{title}», її закладки й місце читання?"
+
+#: src/malferma_libro/converter_profiles_ui.py:100
+msgid "Delete the profile “{name}”?"
+msgstr "Видалити профіль «{name}»?"
 
 #: src/malferma_libro/app.py:1842
 msgid "Detect from chapter text"
@@ -968,13 +1016,29 @@ msgstr "Повторюваний ідентифікатор у списку фа
 msgid "Duplicate filenames in the book archive"
 msgstr "Повторювані імена файлів в архіві книги"
 
+#: src/malferma_libro/converter_epub3.py:40
+msgid "EPUB 3 validation failed in {file} ({field})."
+msgstr "Помилка перевірки EPUB 3 у файлі {file} ({field})."
+
 #: src/malferma_libro/converter_ui.py:496
 msgid "EPUB conversion"
 msgstr "Конвертація в EPUB"
 
+#: src/malferma_libro/shelf_ui.py:190
+msgid "EPUB converter"
+msgstr "Конвертер EPUB"
+
 #: src/malferma_libro/converter_ui.py:623
 msgid "EPUB copy saved."
 msgstr "Копію EPUB збережено."
+
+#: src/malferma_libro/converter_preview_ui.py:14 src/malferma_libro/converter_preview_ui.py:179 src/malferma_libro/converter_ui.py:122
+msgid "EPUB preview"
+msgstr "Попередній перегляд EPUB"
+
+#: src/malferma_libro/converter_report.py:47
+msgid "EPUB sections checked for text loss: {count}"
+msgstr "Розділів EPUB перевірено на втрату тексту — {count}"
 
 #: src/malferma_libro/library_ui.py:111
 msgid "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown · CBZ. Books are copied to the local library."
@@ -984,6 +1048,10 @@ msgstr "EPUB · MOBI · FB2 · FB2.ZIP · TXT · PDF · DjVu · HTML · Markdown
 msgid "Economy mode"
 msgstr "Економний режим"
 
+#: src/malferma_libro/converter_toc_ui.py:14 src/malferma_libro/converter_ui.py:228
+msgid "Edit contents"
+msgstr "Редагувати зміст"
+
 #: src/malferma_libro/quote_ui.py:396
 msgid "Edit note and color"
 msgstr "Змінити нотатку й колір"
@@ -991,14 +1059,6 @@ msgstr "Змінити нотатку й колір"
 #: src/malferma_libro/converter_office.py:244 src/malferma_libro/converter_office.py:375 src/malferma_libro/converter_office.py:492
 msgid "Embedded Office document objects are not supported."
 msgstr "Вбудовані об'єкти офісних документів не підтримуються."
-
-#: src/malferma_libro/app.py:670
-msgid "Enable day mode"
-msgstr "Увімкнути денний режим"
-
-#: src/malferma_libro/app.py:670
-msgid "Enable night mode"
-msgstr "Увімкнути нічний режим"
 
 #: src/malferma_libro/books.py:891
 msgid "Encrypted book archives are not supported"
@@ -1015,6 +1075,26 @@ msgstr "Кінець розділу або сторінки"
 #: src/malferma_libro/storage.py:1164
 msgid "Enter a catalog name."
 msgstr "Укажіть назву каталогу."
+
+#: src/malferma_libro/converter_metadata.py:50
+msgid "Enter a four-digit publication year."
+msgstr "Укажіть рік видання чотирма цифрами."
+
+#: src/malferma_libro/converter_metadata.py:56
+msgid "Enter a numeric volume number."
+msgstr "Укажіть номер тому цифрами."
+
+#: src/malferma_libro/converter_profiles.py:34
+msgid "Enter a profile name of up to 80 characters."
+msgstr "Введіть назву профілю до 80 символів."
+
+#: src/malferma_libro/converter_metadata.py:74
+msgid "Enter a series name for this volume."
+msgstr "Укажіть назву серії для цього тому."
+
+#: src/malferma_libro/converter_metadata.py:62
+msgid "Enter a valid ISBN-10 or ISBN-13."
+msgstr "Перевірте ISBN-10 або ISBN-13."
 
 #: src/malferma_libro/storage.py:318
 msgid "Enter the full OPDS catalog address: https://example.org/opds."
@@ -1112,6 +1192,10 @@ msgstr "Виноска"
 msgid "Footnotes"
 msgstr "Виноски"
 
+#: src/malferma_libro/converter_text_check.py:101
+msgid "Footnotes with possible text loss: {count}."
+msgstr "Виносок із можливими пропусками тексту — {count}."
+
 #: src/malferma_libro/narration_ui.py:66
 msgid "For a custom voice, choose the .onnx file with its matching .onnx.json file beside it. Usage terms are set by the model author."
 msgstr "Для власного голосу виберіть файл .onnx із відповідним файлом .onnx.json у тій самій теці. Умови використання визначає автор моделі."
@@ -1132,6 +1216,10 @@ msgstr "Знайдено в тексті сторінки: {query}"
 msgid "Found: {query}"
 msgstr "Знайдено: {query}"
 
+#: src/malferma_libro/converter_preview_ui.py:208
+msgid "Full preview · Temporary EPUB"
+msgstr "Уся книжка · Тимчасовий EPUB"
+
 #: src/malferma_libro/reader_preferences.py:117
 msgid "Fullscreen button"
 msgstr "Кнопка повноекранного режиму"
@@ -1143,6 +1231,14 @@ msgstr "Повноекранний режим"
 #: src/malferma_libro/__main__.py:115
 msgid "GTK 4, libadwaita, and PyGObject are required to run the application. On Debian 13, run:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nLaunch the application with /usr/bin/python3.\nDetails: {error}"
 msgstr "Для запуску потрібні GTK 4, libadwaita та PyGObject. На Debian 13 виконайте:\nsudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 poppler-utils djvulibre-bin\nЗапускайте застосунок через /usr/bin/python3.\nПодробиці: {error}"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Garnet"
+msgstr "Гранат"
+
+#: src/malferma_libro/converter_ui.py:626
+msgid "Genre"
+msgstr "Жанр"
 
 #: src/malferma_libro/pagination.py:344
 msgid "Go to page"
@@ -1175,6 +1271,10 @@ msgstr "Утримуйте праву кнопку миші та переміс�
 #: src/malferma_libro/reader_preferences.py:98
 msgid "Hyphenate long words"
 msgstr "Переносити довгі слова"
+
+#: src/malferma_libro/converter_ui.py:626
+msgid "ISBN"
+msgstr "ISBN"
 
 #: src/malferma_libro/search_ui.py:31
 msgid "Ignore diacritics"
@@ -1244,6 +1344,10 @@ msgstr "Інтерфейс"
 msgid "Interface language"
 msgstr "Мова інтерфейсу"
 
+#: src/malferma_libro/converter_ui.py:75
+msgid "Interrupted conversion"
+msgstr "Конвертацію перервано"
+
 #: src/malferma_libro/cbz.py:336 src/malferma_libro/cbz.py:437
 msgid "Invalid CBZ page parameters."
 msgstr "Неприпустимі параметри сторінки CBZ."
@@ -1259,6 +1363,14 @@ msgstr "Недопустимий розмір сторінки DjVu"
 #: src/malferma_libro/djvu.py:440
 msgid "Invalid DjVu zoom"
 msgstr "Недопустимий масштаб DjVu"
+
+#: src/malferma_libro/converter_epub3.py:268
+msgid "Invalid EPUB link."
+msgstr "Некоректне посилання в EPUB."
+
+#: src/malferma_libro/converter_epub3.py:116
+msgid "Invalid EPUB modification date."
+msgstr "Некоректна дата зміни EPUB."
 
 #: src/malferma_libro/epub_converter.py:120
 msgid "Invalid OCR language."
@@ -1396,9 +1508,17 @@ msgstr "Альбомна орієнтація"
 msgid "Language"
 msgstr "Мова"
 
+#: src/malferma_libro/converter_ui.py:621
+msgid "Leave fields blank to keep available source metadata."
+msgstr "Залиште поля порожніми, щоб зберегти наявні дані джерела."
+
 #: src/malferma_libro/scan_ui.py:171
 msgid "Left"
 msgstr "Ліворуч"
+
+#: src/malferma_libro/converter_toc_ui.py:75 src/malferma_libro/converter_toc_ui.py:76
+msgid "Level"
+msgstr "Рівень"
 
 #: src/malferma_libro/app.py:579 src/malferma_libro/shelf_ui.py:162
 msgid "Library"
@@ -1420,13 +1540,17 @@ msgstr "Бібліотеку відновлено."
 msgid "Library sort order"
 msgstr "Сортування бібліотеки"
 
-#: src/malferma_libro/app.py:1694
-msgid "Light"
-msgstr "Світлий"
-
 #: src/malferma_libro/accessibility_ui.py:263 src/malferma_libro/app.py:1797 src/malferma_libro/print_ui.py:261
 msgid "Line spacing"
 msgstr "Міжрядковий інтервал"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Linen"
+msgstr "Льон"
+
+#: src/malferma_libro/converter_toc_ui.py:86 src/malferma_libro/converter_toc_ui.py:79
+msgid "Link to paragraph or section"
+msgstr "Перехід до абзацу або розділу"
 
 #: src/malferma_libro/catalog_tools.py:159
 msgid "List view"
@@ -1499,6 +1623,10 @@ msgstr "Максимальна ширина тексту"
 #: src/malferma_libro/converter_ui.py:298
 msgid "Metadata (single book)"
 msgstr "Метадані (одна книга)"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Midnight"
+msgstr "Північ"
 
 #: src/malferma_libro/shelf_ui.py:210
 msgid "Min. quotes"
@@ -1676,6 +1804,10 @@ msgstr "Примітка {number}"
 msgid "Notes"
 msgstr "Примітки"
 
+#: src/malferma_libro/epub_converter.py:1325
+msgid "OCR could not improve the text. Original text kept. Check pages {pages}."
+msgstr "Не вдалося покращити текст за допомогою OCR. Збережено початковий текст. Перевірте текст на с. {pages}."
+
 #: src/malferma_libro/epub_converter.py:1136
 msgid "OCR found no reliable text. Choose automatic or image mode."
 msgstr "Не вдалося надійно розпізнати текст. Виберіть автоматичний режим або зображення."
@@ -1763,6 +1895,10 @@ msgstr "Відкрити…"
 #: src/malferma_libro/scan_ui.py:161
 msgid "Original"
 msgstr "Оригінал"
+
+#: src/malferma_libro/converter_ui.py:569
+msgid "Original only"
+msgstr "Лише оригінал"
 
 #: src/malferma_libro/converter_ui.py:266
 msgid "Other languages…"
@@ -1912,6 +2048,10 @@ msgstr "Сторінки"
 msgid "Pages side by side"
 msgstr "Сторінки поруч"
 
+#: src/malferma_libro/converter_preview_ui.py:59 src/malferma_libro/converter_preview_ui.py:203
+msgid "Pages to review"
+msgstr "Перевірити сторінки"
+
 #: src/malferma_libro/pagination.py:599
 msgid "Pages {first}–{last} of {pages}"
 msgstr "Сторінки {first}–{last} із {pages}"
@@ -1947,6 +2087,14 @@ msgstr "Модель Piper (*.onnx)"
 #: src/malferma_libro/app.py:2497
 msgid "Piper voices"
 msgstr "Голоси Piper"
+
+#: src/malferma_libro/converter_text_check.py:95
+msgid "Possible text loss in EPUB sections: {sections}."
+msgstr "Можливі пропуски тексту в розділах EPUB — {sections}."
+
+#: src/malferma_libro/converter_toc_ui.py:18
+msgid "Preparing contents…"
+msgstr "Підготовка змісту…"
 
 #: src/malferma_libro/converter_ui.py:249
 msgid "Preserve PDF illustrations"
@@ -1991,6 +2139,22 @@ msgstr "Попередній перегляд друку"
 #: src/malferma_libro/print_ui.py:103 src/malferma_libro/print_ui.py:57 src/malferma_libro/printing.py:269 src/malferma_libro/printing.py:91
 msgid "Printing is not allowed for this document."
 msgstr "Друк цього документа заборонено."
+
+#: src/malferma_libro/converter_profiles_ui.py:75 src/malferma_libro/converter_profiles_ui.py:76
+msgid "Profile name"
+msgstr "Назва профілю"
+
+#: src/malferma_libro/converter_ui.py:617
+msgid "Publication details"
+msgstr "Відомості про видання"
+
+#: src/malferma_libro/converter_ui.py:625
+msgid "Publication year"
+msgstr "Рік видання"
+
+#: src/malferma_libro/converter_ui.py:625
+msgid "Publisher"
+msgstr "Видавництво"
 
 #: src/malferma_libro/app.py:4588
 msgid "Quit application"
@@ -2096,6 +2260,10 @@ msgstr "Вилучити каталог"
 msgid "Remove catalogue…"
 msgstr "Вилучити каталог…"
 
+#: src/malferma_libro/converter_toc_ui.py:165
+msgid "Remove contents entry"
+msgstr "Видалити пункт змісту"
+
 #: src/malferma_libro/converter_ui.py:106
 msgid "Remove from queue"
 msgstr "Видалити з черги"
@@ -2119,6 +2287,10 @@ msgstr "Прибирати повторювані колонтитули"
 #: src/malferma_libro/shelf_ui.py:292
 msgid "Remove shelf"
 msgstr "Видалити полицю"
+
+#: src/malferma_libro/converter_profiles_ui.py:127 src/malferma_libro/converter_profiles_ui.py:72
+msgid "Rename profile"
+msgstr "Перейменувати профіль"
 
 #: src/malferma_libro/scan_ui.py:332
 msgid "Reset"
@@ -2144,6 +2316,10 @@ msgstr "Відновити книги, закладки, полиці та ст�
 msgid "Restore default colors"
 msgstr "Відновити типові кольори"
 
+#: src/malferma_libro/converter_profiles_ui.py:130
+msgid "Restore defaults"
+msgstr "Відновити типові налаштування"
+
 #: src/malferma_libro/library_backup.py:202 src/malferma_libro/library_backup_ui.py:28
 msgid "Restore is only available in an empty library."
 msgstr "Відновити копію можна лише в порожню бібліотеку."
@@ -2151,6 +2327,10 @@ msgstr "Відновити копію можна лише в порожню бі
 #: src/malferma_libro/app.py:583 src/malferma_libro/library_backup_ui.py:26 src/malferma_libro/library_backup_ui.py:61
 msgid "Restore library from backup"
 msgstr "Відновити бібліотеку з резервної копії"
+
+#: src/malferma_libro/converter_profiles_ui.py:39
+msgid "Restored queue"
+msgstr "Відновлена черга"
 
 #: src/malferma_libro/search_ui.py:366
 msgid "Result {number} of {count}"
@@ -2203,6 +2383,10 @@ msgstr "Зберегти копію EPUB…"
 #: src/malferma_libro/app.py:576 src/malferma_libro/pdf_export.py:92 src/malferma_libro/print_ui.py:155
 msgid "Save as PDF…"
 msgstr "Зберегти у PDF…"
+
+#: src/malferma_libro/converter_profiles_ui.py:121 src/malferma_libro/converter_profiles_ui.py:72
+msgid "Save as new profile"
+msgstr "Зберегти як новий профіль"
 
 #: src/malferma_libro/illustration_ui.py:455 src/malferma_libro/illustration_ui.py:520 src/malferma_libro/region_ui.py:433 src/malferma_libro/region_ui.py:454
 msgid "Save illustration…"
@@ -2328,6 +2512,10 @@ msgstr "Виділення перетинає межу цитати"
 msgid "Sepia"
 msgstr "Сепія"
 
+#: src/malferma_libro/converter_ui.py:624
+msgid "Series"
+msgstr "Серія"
+
 #: src/malferma_libro/app.py:1682 src/malferma_libro/app.py:586 src/malferma_libro/print_ui.py:239 src/malferma_libro/shortcuts.py:34
 msgid "Settings"
 msgstr "Налаштування"
@@ -2388,6 +2576,10 @@ msgstr "Плавна"
 msgid "Some books could not be opened"
 msgstr "Деякі книги не вдалося відкрити"
 
+#: src/malferma_libro/converter_preview_ui.py:164
+msgid "Some content is omitted from this preview."
+msgstr "Частину вмісту не показано в попередньому перегляді."
+
 #: src/malferma_libro/app.py:1847
 msgid "Speed, %"
 msgstr "Швидкість, %"
@@ -2440,6 +2632,10 @@ msgstr "Зупинити озвучення"
 msgid "Stops narration and auto-scroll."
 msgstr "Зупиняє озвучення й автопрокручування."
 
+#: src/malferma_libro/converter_ui.py:572
+msgid "Style"
+msgstr "Стиль"
+
 #: src/malferma_libro/books.py:1631
 msgid "Supported formats: EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown, and CBZ"
 msgstr "Підтримуються EPUB, MOBI, FB2, FB2.ZIP, TXT, PDF, DjVu, HTML, Markdown і CBZ"
@@ -2479,6 +2675,10 @@ msgstr "Розмір тексту"
 #: src/malferma_libro/speech.py:235
 msgid "Text to read aloud must be a string."
 msgstr "Текст озвучування має бути рядком."
+
+#: src/malferma_libro/epub_converter.py:1613 src/malferma_libro/epub_converter.py:1571 src/malferma_libro/epub_converter.py:2104 src/malferma_libro/epub_converter.py:2083
+msgid "Text was lost during paragraph reconstruction."
+msgstr "Під час відновлення абзаців виявлено втрату тексту."
 
 #: src/malferma_libro/cbz.py:408
 msgid "The CBZ archive contains no supported images."
@@ -2608,6 +2808,10 @@ msgstr "Обробник PDF створив недопустиме зображ�
 msgid "The Piper voice files failed verification."
 msgstr "Файли голосу Piper не пройшли перевірку."
 
+#: src/malferma_libro/converter_rtf.py:124
+msgid "The RTF document is damaged or unsupported."
+msgstr "Файл RTF пошкоджений або має непідтримуваний формат."
+
 #: src/malferma_libro/books.py:1652
 msgid "The TXT file contains binary data"
 msgstr "TXT містить двійкові дані"
@@ -2635,6 +2839,14 @@ msgstr "У книзі відсутній файл: {name}"
 #: src/malferma_libro/app.py:1068 src/malferma_libro/app.py:4461
 msgid "The book is ready to read in your library."
 msgstr "Книга готова до читання в бібліотеці."
+
+#: src/malferma_libro/converter_toc.py:103
+msgid "The book layout changed. Reopen the contents editor."
+msgstr "Структура книги змінилася. Знову відкрийте редактор змісту."
+
+#: src/malferma_libro/converter_toc_ui.py:33
+msgid "The book layout changed. Review the new contents."
+msgstr "Структура книги змінилася. Перевірте новий зміст."
 
 #: src/malferma_libro/storage.py:514 src/malferma_libro/storage.py:534
 msgid "The book list and settings were restored from the latest backup."
@@ -2747,6 +2959,10 @@ msgstr "Розмір відповіді перевищує допустиму м
 #: src/malferma_libro/opds.py:981
 msgid "The response format does not match the book format."
 msgstr "Формат відповіді не збігається з форматом книги."
+
+#: src/malferma_libro/converter_preview_ui.py:100
+msgid "The sample may differ from the full book. Nothing is added to the library."
+msgstr "Результат для всієї книги може відрізнятися. Фрагмент не зберігається в бібліотеці."
 
 #: src/malferma_libro/opds.py:295
 msgid "The server returned HTTP error {code}."
@@ -2864,6 +3080,10 @@ msgstr "Для озвучування встановіть Piper за інстр
 msgid "Today"
 msgstr "Сьогодні"
 
+#: src/malferma_libro/converter_toc.py:60
+msgid "Too many destinations for the contents editor."
+msgstr "Забагато точок переходу для редактора змісту."
+
 #: src/malferma_libro/books.py:864
 msgid "Too many files in the book archive"
 msgstr "Забагато файлів в архіві книги"
@@ -2948,6 +3168,10 @@ msgstr "Непідтримувані файли: {files}"
 msgid "Untitled"
 msgstr "Без назви"
 
+#: src/malferma_libro/converter_profiles_ui.py:123
+msgid "Update profile"
+msgstr "Оновити профіль"
+
 #: src/malferma_libro/keybindings_ui.py:171
 msgid "Use Ctrl, Alt or a function key."
 msgstr "Використовуйте Ctrl, Alt або функціональну клавішу."
@@ -2988,6 +3212,10 @@ msgstr "Модель голосу не встановлено"
 msgid "Voice ready: {voice}"
 msgstr "Голос готовий: {voice}"
 
+#: src/malferma_libro/converter_ui.py:624
+msgid "Volume number"
+msgstr "Номер тому"
+
 #: src/malferma_libro/app.py:2442 src/malferma_libro/auto_scroll_ui.py:104
 msgid "Wait for the page to load."
 msgstr "Дочекайтеся завантаження сторінки."
@@ -2999,10 +3227,6 @@ msgstr "Очікування даних…"
 #: src/malferma_libro/app.py:1190
 msgid "Whole page"
 msgstr "Ціла сторінка"
-
-#: src/malferma_libro/app.py:1740
-msgid "Window appearance"
-msgstr "Оформлення вікна"
 
 #: src/malferma_libro/shelf_ui.py:112 src/malferma_libro/shelf_ui.py:212
 msgid "With notes"
@@ -3124,3 +3348,195 @@ msgstr "＋ Закладка"
 
 #~ msgid "This page has no text layer. You can view the scan; OCR is not yet supported."
 #~ msgstr "Сторінка без текстового шару. Скан можна переглядати; OCR поки не підтримується."
+
+#: src/malferma_libro/converter_report.py
+msgid "EPUB / detected in source · Contents {toc} · Images {images} · Note references {notes}"
+msgstr "EPUB / виявлено в оригіналі · Пункти змісту {toc} · Ілюстрації {images} · Посилання на примітки {notes}"
+
+#: src/malferma_libro/converter_report.py
+msgid "Internal links checked: {count}"
+msgstr "Перевірено внутрішніх посилань — {count}"
+
+#: src/malferma_libro/converter_report.py
+msgid "Pages to review: {pages}"
+msgstr "Перевірте сторінки {pages}"
+
+#: src/malferma_libro/converter_report.py
+msgid "Image pages · target MiB (0 = automatic)"
+msgstr "Сторінки-зображення · ціль у МіБ (0 = авто)"
+
+#: src/malferma_libro/converter_report.py
+msgid "EPUB exceeds the size target. Resolution was preserved."
+msgstr "EPUB перевищує заданий розмір. Роздільність збережено."
+
+#: src/malferma_libro/converter_report.py
+msgid "Unresolved source links: {count}"
+msgstr "Посилання без адресата в оригіналі — {count}"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Retry failed books"
+msgstr "Повторити лише невдалі завдання"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Save to…"
+msgstr "Зберегти в…"
+
+#: src/malferma_libro/converter_ui.py
+msgid "EPUB files saved: {count}"
+msgstr "Збережено EPUB — {count}"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Choose a local folder."
+msgstr "Виберіть локальну теку."
+
+#: src/malferma_libro/task_ui.py
+msgid "Paused"
+msgstr "Пауза"
+
+#: src/malferma_libro/task_ui.py
+msgid "Pausing after this book"
+msgstr "Пауза після поточної книги"
+
+#: src/malferma_libro/task_ui.py
+msgid "About {time} left"
+msgstr "Залишилося приблизно {time}"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Add folder…"
+msgstr "Додати теку…"
+
+#: src/malferma_libro/library_ui.py
+msgid "Reprocess EPUB"
+msgstr "Повторно обробити EPUB"
+
+#: src/malferma_libro/converter_recovery.py
+msgid "EPUB container repaired."
+msgstr "Службові файли EPUB відновлено."
+
+#: src/malferma_libro/converter_recovery.py
+msgid "EPUB rebuilt from available content. Check completeness and formatting."
+msgstr "EPUB зібрано з доступних матеріалів. Перевірте повноту книги й оформлення."
+
+#: src/malferma_libro/converter_recovery.py
+msgid "Check the recovered chapter order."
+msgstr "Перевірте відновлений порядок розділів."
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "CSS templates"
+msgstr "Шаблони CSS"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Classic"
+msgstr "Класичний"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Compact"
+msgstr "Компактний"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Spacious"
+msgstr "Просторий"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Modern"
+msgstr "Сучасний"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "First-line indent, em"
+msgstr "Відступ першого рядка, em"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Paragraph spacing, em"
+msgstr "Інтервал між абзацами, em"
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Invalid CSS template (maximum {limit} characters)."
+msgstr "Помилка CSS (≤ {limit} символів)."
+
+#: src/malferma_libro/converter_css_ui.py
+msgid "Unsupported CSS or invalid value on line {line}."
+msgstr "Помилка CSS · рядок {line}."
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Page texture"
+msgstr "Текстура сторінки"
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Heading color"
+msgstr "Колір заголовків"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Combine into one EPUB"
+msgstr "Об’єднати в один EPUB"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Move up"
+msgstr "Перемістити вище"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Split into volumes"
+msgstr "Розділити на томи"
+
+#: src/malferma_libro/converter_ui.py
+msgid "Number of volumes"
+msgstr "Кількість томів"
+
+#: src/malferma_libro/converter_volumes.py
+msgid "Volume {number}"
+msgstr "Том {number}"
+
+#: src/malferma_libro/converter_volumes.py
+msgid "Not enough sections or paragraphs for this many volumes."
+msgstr "У книзі недостатньо розділів або абзаців. Виберіть менше томів."
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Parchment"
+msgstr "Пергамент"
+
+#: src/malferma_libro/reader_preferences.py
+msgid "Canvas"
+msgstr "Полотно"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "Reading style"
+msgstr "Стиль читання"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "This book"
+msgstr "Ця книга"
+
+#: src/malferma_libro/reader_styles_ui.py
+msgid "Use global style"
+msgstr "Як у всіх книгах"
+
+#: src/malferma_libro/app.py
+msgid "Theme"
+msgstr "Тема"
+
+#: src/malferma_libro/app.py
+msgid "User settings"
+msgstr "Налаштування користувача"
+
+#: src/malferma_libro/app.py
+msgid "Previous footnote"
+msgstr "Попередня виноска"
+
+#: src/malferma_libro/app.py
+msgid "Next footnote"
+msgstr "Наступна виноска"
+
+#: src/malferma_libro/app.py
+msgid "Link history: back"
+msgstr "Назад за посиланнями"
+
+#: src/malferma_libro/app.py
+msgid "Link history: forward"
+msgstr "Вперед за посиланнями"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "Вечірній"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "Історія переходів"

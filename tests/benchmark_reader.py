@@ -28,8 +28,8 @@ import zipfile
 import zlib
 
 
-FORMATS = ("epub", "fb2", "txt", "pdf", "cbz")
-FIXED = {"pdf", "cbz"}
+FORMATS = ("epub", "fb2", "txt", "pdf", "cbz", "djvu")
+FIXED = {"pdf", "cbz", "djvu"}
 PAGES = 16
 SWEEPS = 3
 TURNS = 6
@@ -72,6 +72,8 @@ def write_epub(path, sections):
     namespace = "http://www.w3.org/1999/xhtml"
     manifest = "".join(f'<item id="c{i}" href="c{i}.xhtml" media-type="application/xhtml+xml"/>'
                        for i in range(len(sections)))
+    manifest += "".join(f'<item id="art{i}" href="art{i}.png" media-type="image/png"/>'
+                        for i in range(len(sections)))
     spine = "".join(f'<itemref idref="c{i}"/>' for i in range(len(sections)))
     toc = "".join(f'<li><a href="c{i}.xhtml">Chapter {i + 1}</a></li>'
                   for i in range(len(sections)))
@@ -95,6 +97,8 @@ def write_epub(path, sections):
                          f'<ol>{toc}</ol></nav></body></html>')
         for i, section in enumerate(sections):
             text = "".join(f"<p>{html.escape(paragraph)}</p>" for paragraph in section)
+            zip_entry(archive, f"OPS/art{i}.png", comic_png(i, 480, 640), zipfile.ZIP_STORED)
+            text += f'<img src="art{i}.png" alt="Plate {i + 1}"/>'
             zip_entry(archive, f"OPS/c{i}.xhtml", f'<html xmlns="{namespace}">'
                              f"<head><title>Chapter {i + 1}</title></head><body>"
                              f"<h1>Chapter {i + 1}</h1>{text}</body></html>")
@@ -149,10 +153,26 @@ def comic_png(index, width=1000, height=1400):
             + chunk(b"IDAT", zlib.compress(pixels)) + chunk(b"IEND", b""))
 
 
+def write_djvu(path):
+    with tempfile.TemporaryDirectory() as work:
+        pages = []
+        for i in range(PAGES):
+            name = f"sheet-{i:02}.djvu"
+            rgb = bytes((40 + 10 * i, 75, 135)) * 600
+            rows = [rgb if y % 80 < 32 else b"\xee" * 1800 for y in range(800)]
+            (Path(work) / "sheet.ppm").write_bytes(b"P6\n600 800\n255\n" + b"".join(rows))
+            subprocess.run(["c44", "sheet.ppm", name], cwd=work, check=True, timeout=15)
+            pages.append(name)
+        subprocess.run(["djvm", "-c", "book.djvu", *pages], cwd=work, check=True, timeout=15)
+        path.write_bytes((Path(work) / "book.djvu").read_bytes())
+
+
 def write_fixture(path):
     kind = path.suffix[1:]
     if kind == "pdf":
         write_pdf(path)
+    elif kind == "djvu":
+        write_djvu(path)
     elif kind == "cbz":
         with zipfile.ZipFile(path, "w") as archive:
             for index in range(PAGES):
@@ -341,6 +361,10 @@ def run_reader(kind, fixture, metrics):
                                               for part in ("major", "minor", "micro"))
             window = case.window
             context = case.GLib.MainContext.default()
+            backend = window.get_display().__gtype__.name
+            metrics["display"] = backend
+            if os.environ.get("GDK_BACKEND") == "wayland" and "wayland" not in backend.lower():
+                raise RuntimeError(f"Expected Wayland, got {backend}")
             window.set_default_size(1200, 760)
             window.page_layout_selector.set_selected(1 if kind == "epub" else 0)
             window.turn_animation_selector.set_selected(0)
@@ -358,6 +382,8 @@ def run_reader(kind, fixture, metrics):
                 case.library.save_feature(record["id"], "document_continuous", False)
             elif sum(len(ch.text) for ch in book.chapters) < 100000:
                 raise RuntimeError("Text fixture was truncated")
+            if kind == "epub" and sum(len(c.images) for c in book.chapters) != 8:
+                raise RuntimeError("Missing EPUB illustrations")
             del book
             window.refresh_library()
             pump(context, .2)
@@ -443,6 +469,38 @@ def run_reader(kind, fixture, metrics):
                     raise RuntimeError(f"Page-turn sweep did not return to {first_position}: {final_position}")
                 rss_at_sweep_end.append(round(sampler.sample() / MIB, 2))
 
+            if kind not in FIXED:
+                adjustment = window.reader_scroll.get_vadjustment()
+                origin = adjustment.get_value()
+                # In whole-line mode GTK can realign a fractional line after
+                # validating the adjacent column. Target actual display lines
+                # and verify the character at the start of every painted frame.
+                view = window.text_view
+                # FB2 display titles and the first body character share
+                # reading offset zero. Use buffer offsets for visual motion.
+                def display_position():
+                    return window.chapter_index, view.page_lines()[0].get_offset()
+
+                line = view.page_lines()[0]
+                targets = [(origin, display_position())]
+                for _ in range(12):
+                    if not view.forward_display_line(line):
+                        raise RuntimeError("Fixture has insufficient scroll range")
+                    y = origin + view.get_iter_location(line).y - view.get_visible_rect().y
+                    targets.append((y, (window.chapter_index, line.get_offset())))
+                if any(a[1] >= b[1] for a, b in zip(targets, targets[1:])):
+                    raise RuntimeError("Scroll targets did not advance")
+                samples = []
+                for target, expected in targets[1:] + targets[-2::-1]:
+                    try:
+                        samples.append(painted(window, context, lambda y=target: adjustment.set_value(y),
+                                               lambda goal=expected: ready() and display_position() == goal))
+                    except TimeoutError as exc:
+                        raise RuntimeError(f"Scroll expected {expected} at {target}, got "
+                                           f"{display_position()} at {adjustment.get_value()}") from exc
+                metrics["scroll"] = distribution(samples)
+                if position() != first_position:
+                    raise RuntimeError("Scroll did not return to the original passage")
             summary = distribution(times)
             metrics.update(turn_count=summary["count"], turn_median_ms=summary["median_ms"],
                            turn_p95_ms=summary["p95_ms"], turn_max_ms=summary["max_ms"],
@@ -477,7 +535,7 @@ def run_format(kind, directory):
     result_file = directory / "result.json"
     home = directory / "home"
     home.mkdir()
-    env = dict(os.environ, HOME=str(home), RUN_GUI_TESTS="1", GDK_BACKEND="x11",
+    env = dict(os.environ, HOME=str(home), RUN_GUI_TESTS="1", GDK_BACKEND=os.environ.get("GDK_BACKEND", "x11"),
                GSK_RENDERER="cairo", GDK_SCALE="1", GDK_DPI_SCALE="1", GTK_A11Y="none")
     for option in ("DATA", "CONFIG", "CACHE", "STATE"):
         location = home / option.lower()

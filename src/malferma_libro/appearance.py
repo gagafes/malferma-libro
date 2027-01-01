@@ -25,6 +25,41 @@ FONT_FAMILIES = {
 }
 
 DEFAULT_PAGE_THEME = "default"
+PROFILE_PALETTES = {"light": "light", "evening": "sepia", "dark": "dark"}
+QUICK_THEMES = (*PROFILE_PALETTES, "user", "default")
+
+
+def reading_profile(mode, saved=None):
+    """Validate an independent palette. Missing spacing follows the book style."""
+    data = saved if isinstance(saved, dict) else {}
+    theme = data.get("theme")
+    result = {"theme": theme if theme in ("light", "sepia", "dark") else PROFILE_PALETTES[mode],
+              "brightness": 0.88 if mode == "evening" else 1.0, "page_contrast": 100}
+    for key, low, high in (("brightness", 0.3, 1), ("page_contrast", 60, 150), ("line_spacing", 1, 2)):
+        value = data.get(key)
+        if type(value) in (float, int) and low <= value <= high:
+            result[key] = round(value) if key == "page_contrast" else value
+    return result
+
+
+def theme_settings(settings):
+    """Apply a toolbar palette without overwriting the user's saved appearance."""
+    mode = settings.get("quick_theme", "user")
+    if mode == "user":
+        return settings
+    palette = {"theme": "default", "brightness": 1.0, "page_contrast": 100}
+    if mode in PROFILE_PALETTES:
+        palette = reading_profile(mode, settings.get("reading_profiles", {}).get(mode))
+        if settings.get("high_contrast"):
+            palette.pop("line_spacing", None)
+    scheme = {"default": "system", "sepia": "light"}.get(palette["theme"], palette["theme"])
+    return settings | palette | {
+        "interface_theme": scheme,
+        "reader_page_color": "", "reader_heading_color": "",
+        "reader_texture": "none",
+    }
+
+
 PAGE_THEMES = ("system", "light", "sepia", "dark", DEFAULT_PAGE_THEME)
 _DEFAULT_SURROUND_COLOR = "#557585"
 
@@ -104,6 +139,49 @@ def contrasting_text(colour: str) -> str:
     return "#000000" if _luminance(colour) >= 0.179 else "#ffffff"
 
 
+PAGE_TEXTURES = ("none", "paper", "linen", "parchment", "canvas")
+# Tenths of an em. Automatic preserves the book-specific spacing of earlier releases.
+PARAGRAPH_GAPS = (-1, *range(21))
+
+
+def paragraph_pixels(gap, size, leading):
+    if gap < 0:
+        return max(8, round(size * 0.4)), max(2, leading)
+    pixels = round(size * gap / 10)
+    return pixels, pixels
+
+
+def heading_ink(colour, paper, brightness, high_contrast):
+    """Retain the chosen hue where possible, without changing the saved swatch."""
+    if not colour or high_contrast:
+        return None
+    ink = _dim(colour, _brightness(brightness))
+    level = _luminance(paper)
+    target = 0 if level >= 0.179 else 255
+    channels = bytes.fromhex(ink[1:])
+    for step in range(21):
+        candidate = "#" + bytes(round(v + (target - v) * step / 20) for v in channels).hex()
+        low, high = sorted((level, _luminance(candidate)))
+        if (high + 0.05) >= 4.5 * (low + 0.05):
+            return candidate
+    return contrasting_text(paper)
+
+
+def texture_css(texture, ink, high_contrast):
+    """Paint the paper once underneath the text, independent of scrolling."""
+    if high_contrast or texture not in PAGE_TEXTURES[1:]:
+        return ""
+    # Only bundled seamless tiles. Their low alpha preserves the page colour
+    # and keeps the grain fixed as text scrolls across it.
+    tile = Path(__file__).resolve().parent / "assets" / "textures" / f"{texture}.png"
+    return (
+        f'.reader-spread .text-page-scroll {{ background-image: url("{tile.as_uri()}"); '
+        'background-repeat: repeat; background-size: 384px 384px; }\n'
+        ".text-page-scroll textview.reader-text, .text-page-scroll textview.reader-text text "
+        "{ background-color: transparent; background-image: none; }\n"
+    )
+
+
 # Stable order used by stored quotes: ochre, sage, blue, rose, lavender.
 LIGHT_MARKS = ("#eadcae", "#c3dac4", "#c3d6e5", "#e8c9c6", "#d9cce5")
 DARK_MARKS = ("#61563b", "#38574a", "#384f65", "#65464c", "#534963")
@@ -151,16 +229,8 @@ def reading_palette(theme, brightness, high_contrast, page_colour="", surround_c
     if page_colour and not high_contrast:
         background = _dim(page_colour, _brightness(brightness))
         foreground = contrasting_text(background)
-    if not surround_colour and theme == DEFAULT_PAGE_THEME:
-        surround_colour = _DEFAULT_SURROUND_COLOR
-    if surround_colour and not high_contrast:
-        surround = _dim(surround_colour, _brightness(brightness))
-    else:
-        blend = 0.10 if theme == "dark" else 0.065
-        surround = "#" + "".join(
-            f"{round(int(background[offset:offset + 2], 16) * (1 - blend) + int(foreground[offset:offset + 2], 16) * blend):02x}"
-            for offset in (1, 3, 5)
-        )
+    # The area outside the paper has its own colour, independent of page styles.
+    surround = surround_colour or _DEFAULT_SURROUND_COLOR
     if not high_contrast and contrast != 100:
         if contrast < 100:
             target, blend = background, (100 - contrast) / 100

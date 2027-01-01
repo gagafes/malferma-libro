@@ -318,6 +318,12 @@ class SearchMixin:
         if self.book is None or self.record is None or not 0 <= match.chapter < len(self.book.chapters):
             return
         self._capture_book_search_origin()
+        if match.chapter != self.chapter_index:
+            self.remember_jump(match.chapter, 0 if self.is_paged() else match.start)
+        elif not self.is_paged():
+            start, end = self.visible_text_offsets()
+            if not start <= match.start < end:
+                self.remember_jump(match.chapter, match.start)
         self._book_search_current = match
         self._speech_intent += 1
         self.speech.stop()
@@ -387,6 +393,7 @@ class SearchMixin:
         self._book_search_step_pending = 0
         self._book_search_pending = self._book_search_current = None
         self._clear_book_search_highlight()
+        self.remember_jump(origin[1], origin[2])
         self.display_chapter(origin[1], origin[2])
         self.search_popover.popdown()
         self.book_search_return.set_sensitive(False)

@@ -26,7 +26,9 @@ class FontCoverageTests(unittest.TestCase):
         if not register_fonts():
             raise unittest.SkipTest("Bundled fonts could not be registered through Fontconfig")
         cls.Pango = Pango
-        cls.font_map = PangoCairo.FontMap.get_default()
+        # Match application startup: register fonts before creating the map.
+        # Earlier tests may have cached the default map with only system fonts.
+        cls.font_map = PangoCairo.FontMap.new()
 
     def test_reader_font_choices_cover_the_supported_scripts(self):
         samples = (
@@ -44,7 +46,7 @@ class FontCoverageTests(unittest.TestCase):
             description.set_size(20 * self.Pango.SCALE)
             for sample in samples:
                 with self.subTest(font=family, text=sample):
-                    layout = self.Pango.Layout.new(self.font_map.create_context())
+                    layout = self.Pango.Layout.new(self.Pango.FontMap.create_context(self.font_map))
                     layout.set_font_description(description)
                     layout.set_text(sample, -1)
                     self.assertEqual(layout.get_unknown_glyphs_count(), 0)

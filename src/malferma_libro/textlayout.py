@@ -16,6 +16,29 @@ import unicodedata
 _PARAGRAPH_END = re.compile(r"\r\n|[\n\r\x1c-\x1e\x85\u2029]")
 
 
+def compact_separators(chapter) -> Iterator[int]:
+    """Extra display breaks in Libro prose, in original character offsets."""
+    protected = sorted([
+        *((a, b) for a, b, _ in chapter.headings),
+        *((a, b) for a, b, _ in chapter.literary_blocks),
+        *chapter.code_ranges,
+        *((image.offset, image.offset) for image in chapter.images),
+    ])
+    i = previous = 0
+    for gap in re.finditer(r"(?<!\n)\n\n(?!\n)", chapter.text):
+        # A run of explicit line breaks followed by a blank line (stanza,
+        # list, address) already carries its own vertical rhythm.
+        multiline = chapter.text.count("\n", previous, gap.start()) >= 2
+        previous = gap.end()
+        if multiline:
+            continue
+        while i < len(protected) and protected[i][1] < gap.start():
+            i += 1
+        if i < len(protected) and protected[i][0] <= gap.end():
+            continue
+        yield gap.start() + 1
+
+
 def first_strong_direction(text: str, fallback: str = "ltr") -> str:
     """Return the first strong Unicode direction, ignoring isolated content.
 
@@ -91,3 +114,51 @@ def document_is_rtl(book):
         if rtl + ltr >= 8192:
             break
     return rtl > ltr
+
+
+_RUSSIAN_WORD = re.compile(r"(?<![\w@./\-])[А-ЯЁа-яё][а-яё]{8,63}(?![\w@/\-])")
+_VOWEL = re.compile("[аеёиоуыэюя]")
+
+
+def discretionary_breaks(chapter, language):
+    """Conservative syllable hints for Russian prose, in original text coordinates."""
+    if language.lower().split("-")[0] not in ("ru", "", "und"):
+        return ()
+    # Bound auxiliary layout memory for huge single-chapter imports. Pango
+    # retains its native line breaking when the extra hints would be costly.
+    if len(chapter.text) > 2_000_000:
+        return ()
+    excluded = sorted([*chapter.code_ranges, *((a, b) for a, b, _ in chapter.headings),
+                       *((a, b) for a, b, kind in chapter.literary_blocks if kind in ("verse", "stanza")),
+                       *((n.start, n.end) for n in (*chapter.links, *chapter.footnotes)),
+                       *((img.offset, img.offset) for img in chapter.images)])
+    index = 0
+    points = []
+    for match in _RUSSIAN_WORD.finditer(chapter.text):
+        while index < len(excluded) and excluded[index][1] <= match.start():
+            index += 1
+        if index < len(excluded) and excluded[index][0] < match.end():
+            continue
+        word = match.group().lower()
+        vowels = [m.start() for m in _VOWEL.finditer(word)]
+        for left, right in zip(vowels, vowels[1:]):
+            # Keep й, ь and ъ with the preceding letter, and leave at least
+            # three characters on either side. Avoid ambiguous long clusters.
+            if not 2 <= right - left <= 4:
+                continue
+            cut = right - 1
+            if right - left == 4 and word[cut-1:right] in ("кр", "пр", "тр", "бр", "гр", "др", "пл", "кл"):
+                cut -= 1
+            if word[cut] in "йьъ":
+                cut += 1
+            if 3 <= cut <= len(word) - 3:
+                points.append(match.start() + cut)
+        if len(points) > 65000:
+            return ()
+    return tuple(points)
+
+
+def with_discretionary_breaks(text, points):
+    if not points:
+        return text
+    return "\u00ad".join(text[a:b] for a, b in zip(chain((0,), points), chain(points, (len(text),))))

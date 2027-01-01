@@ -565,6 +565,8 @@ class RegionMixin:
     def jump_quote(self, q, save=True):
         self.meter.pause()
         page = q["chapter"]
+        if save:
+            self.remember_jump(page, q.get("start", 0), force=self.is_paged())
         if not self.is_paged():
             self.display_chapter(page, q["start"], save=save)
         else:

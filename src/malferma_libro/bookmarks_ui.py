@@ -74,6 +74,7 @@ class BookmarkMixin:
             return
         if popover is not None:
             popover.popdown()
+        self.remember_jump(bookmark["chapter"], bookmark["offset"])
         self.display_chapter(bookmark["chapter"], bookmark["offset"], scan_half=bookmark.get("scan_half"))
 
     def remove_bookmark(self, book_id, bookmark):
@@ -95,7 +96,7 @@ class BookmarkMixin:
         # Imports are lazy because app.ReaderWindow inherits this mixin.
         from .app import accessible_label, button, label, margins
 
-        popover = Gtk.Popover()
+        popover = Gtk.Popover(has_arrow=False)
         box = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8))
         box.append(button(_("＋ Bookmark"), self.add_bookmark))
         from .shelf_ui import action

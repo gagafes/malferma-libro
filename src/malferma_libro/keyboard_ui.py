@@ -93,6 +93,7 @@ class KeyboardNavigationMixin:
         self.manual_scroll()
         index = len(self.book.chapters) - 1 if end else 0
         offset = self._navigation_end_offset(index) if end else 0
+        self.remember_jump(index, offset)
         if self.is_paged() and self.scan_split_active() and (index != self.chapter_index or self._scan_half != int(end)):
             self.display_chapter(index, offset, scan_half=int(end))
         elif index != self.chapter_index:

@@ -111,6 +111,45 @@ class LibraryScrollTests(unittest.TestCase):
         self.assertAlmostEqual(prev_y, y, delta=1)
         self.assertIs(prev_row, row, "Unchanged book card was recreated")
 
+    def test_search_respects_active_shelf_and_model_changes(self):
+        w = self.window
+        records = [book for book in self.library.books if book["title"].startswith("Book 00")]
+        records[0]["favorite"] = True
+        w.refresh_library()
+        self.wait_render()
+        index = next(i for i, (shelf, _) in enumerate(w._shelf_count_rows)
+                     if "favorite" in shelf["rules"])
+        w._shelf_select_buttons[index].emit("clicked")
+        self.wait_render()
+        count = w._shelf_count_rows[index][1]
+        with patch.object(w, "shelf_filter", wraps=w.shelf_filter) as recount:
+            for query in ("Book", "Book 00", "Missing"):
+                w.library_search.set_text(query)
+                self.pump(.4)
+                self.wait_render()
+                self.assertEqual(w._library_view_key[0], query)
+                self.assertEqual([row.book_id for row in self.rows()],
+                                 [] if query == "Missing" else [records[0]["id"]])
+                self.assertEqual(count.get_text(), "1")
+            self.assertEqual(recount.call_count, 0)
+        # A queued quote edit must reach its shelf even if a search cancels
+        # the previous rendering pass before it can flush the edit.
+        records[0]["quotes"] = [dict(text="Sample", chapter=0, start=0, color=0)]
+        w._pending_quote_books.add(records[0]["id"])
+        w.refresh_library(search_only=True)
+        self.wait_render()
+        quotes = next(label for shelf, label in w._shelf_count_rows if "quotes" in shelf["rules"])
+        self.assertEqual(quotes.get_text(), "1")
+        self.assertFalse(w._pending_quote_books)
+        records[1]["favorite"] = True
+        w.refresh_library()
+        self.wait_render()
+        self.assertEqual(count.get_text(), "2")
+        w.library_search.set_text("")
+        self.pump(.4)
+        self.wait_render()
+        self.assertEqual({row.book_id for row in self.rows()}, {book["id"] for book in records[:2]})
+
     def test_import_delete_and_filter_preserve_scroll(self):
         w = self.window
         w.library_sort.set_selected(3)  # Recently added
@@ -152,9 +191,12 @@ class LibraryScrollTests(unittest.TestCase):
 
         # Searching intentionally starts at the top. Unrelated additions
         # and successive deletions must not disturb that filtered viewport.
-        w.library_search.set_text("Book 00")
-        self.pump(0.4)
-        self.wait_render()
+        with patch.object(w, "shelf_filter", wraps=w.shelf_filter) as recount:
+            w.library_search.set_text("Book 00")
+            self.pump(0.4)
+            self.wait_render()
+            self.assertEqual(w._library_view_key[0], "Book 00")
+            self.assertEqual(recount.call_count, 0)
         self.assertEqual(adj.get_value(), 0)
         adj.set_value(adj.get_upper() * 0.4)
         self.pump()

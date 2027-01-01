@@ -58,3 +58,8 @@ class PrintedNoteTests(unittest.TestCase):
             })
             chapter = load_book(path).chapters[0]
             self.assertEqual([n.text for n in chapter.footnotes], ["one", "two"])
+
+    def test_adjacent_superscript_and_bracket_are_separate(self):
+        chapter = Chapter("One", "[1] A¹[2] [13]")
+        add_printed_notes([chapter, section(body="[1] One\n\n[2] Two\n\n[13] Last")])
+        self.assertEqual([n.text for n in chapter.footnotes], ["One", "One", "Two", "Last"])

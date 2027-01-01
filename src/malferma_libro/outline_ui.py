@@ -293,6 +293,7 @@ class OutlineMixin:
         if self.book.format in {"Markdown", "HTML", "EPUB", "MOBI"} and row.chapter_index == self.chapter_index:
             self.jump_to_link(row.chapter_index, row.outline_offset)
         else:
+            self.remember_jump(row.chapter_index, row.outline_offset)
             self.display_chapter(row.chapter_index, row.outline_offset)
         if self.reader_split.get_collapsed():
             self.reader_split.set_show_sidebar(False)

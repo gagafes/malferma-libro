@@ -1,5 +1,24 @@
 # Release validation
 
+## 0.10.0 preparation · Alpha 68 · 1 January 2027
+
+Baseline [a195b44](https://github.com/gagafes/malferma-libro/commit/a195b44046bacbb177ff29dccd8006a953cd6a6b) precedes the documentation refresh. These are development results. Final release checksums and desktop acceptance remain open.
+
+| Scope | Evidence |
+| --- | --- |
+| [Python checks](https://github.com/gagafes/malferma-libro/actions/runs/53110454143) | pytest passed 918 tests and skipped 191. Ruff, Bandit, Semgrep and pip-audit passed the configured checks. |
+| [Linux job](https://github.com/gagafes/malferma-libro/actions/runs/53110454175/job/164462983304) | GTK passed 191 of 191 cases under Xvfb and 17 of 17 illustration checks at 200% scale. EPUBCheck and the native performance checks passed. |
+| [Package checks](https://github.com/gagafes/malferma-libro/actions/runs/53110454175) | Debian 13 and Ubuntu 24.04 fresh installs and upgrades, Fedora 45 RPM and both portable architectures passed. |
+| [Nura package](https://github.com/gagafes/malferma-libro/actions/runs/53110454175/job/164462982983) | The Alpine edge ARM64 container installed the APK and opened a book. Physical Nura hardware remains unverified. |
+| Arch and Debian reference packages | Compared 237 installed files and their permissions. pacman read the Arch metadata. An installed Manjaro desktop session requires separate verification. |
+
+Reference SHA-256 values for the original test downloads only
+
+- DEB `0.10.0~alpha68-1` — `a321bdfb76016d9fff0f32aef80091c3b6036732d50d5e656067ca4b09eea6ec`
+- Arch `0.10.0alpha68-1` — `720c6323bb096dfbcfec840846d0a4aa93e75b447b5760fc5e0022943888dc41`
+
+Use the [release checklist](docs/RELEASE_CHECKLIST.md) for the approved release commit.
+
 ## Malferma Libro 0.8.0-1 · Compact statistics · 20 December 2026
 
 The only installed file changed from the desktop-tested candidate below is stats_ui.py. The daily goal's Save button now moves below the input on narrow screens. The previous DEB failed the expanded font regression. The corrected package passed at 100% and 200% under Xvfb, including saving and reopening the goal from disk. All 30 statistics locales opened. The maintainer confirmed the corrected DEB on Xfce, including resizing and saving the daily goal. The earlier physical printer result applies to the preceding DEB.

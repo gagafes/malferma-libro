@@ -2,7 +2,7 @@ name: Check and build
 
 on:
   push:
-    branches: [main]
+    branches: [main, testing]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -45,9 +45,23 @@ jobs:
           sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 \
             install -y --no-install-recommends python3 python3-gi python3-gi-cairo python3-markdown-it python3-mdit-py-plugins python3-defusedxml python3-setuptools python3-wheel dpkg-dev libarchive-tools \
             gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 gir1.2-gdkpixbuf-2.0 \
-            librsvg2-common poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools xvfb xauth dbus-x11 desktop-file-utils appstream
+            librsvg2-common poppler-utils gir1.2-poppler-0.18 djvulibre-bin libmobi-tools weston xvfb xauth dbus-x11 desktop-file-utils appstream
       - name: Check source and translations
         run: make check
+      - name: Validate generated books with EPUBCheck
+        timeout-minutes: 3
+        env:
+          PYTHONPATH: src:tests
+          EPUBCHECK_SHA256: '33350c61038e71dfb3d45a76aed04bf5481e6d5500cb780f6e98db8bbd15a28c'
+        run: |
+          checker="$(mktemp -d)"
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 \
+            https://github.com/w3c/epubcheck/releases/download/v5.4.0/epubcheck-5.4.0.zip \
+            -o "$checker/epubcheck.zip"
+          echo "$EPUBCHECK_SHA256  $checker/epubcheck.zip" | sha256sum --check
+          unzip -q "$checker/epubcheck.zip" -d "$checker"
+          export EPUBCHECK_JAR="$checker/epubcheck-5.4.0/epubcheck.jar"
+          /usr/bin/python3 -B -m unittest -v test_converter_epub3.EPUB3Tests.test_writer_samples
       - name: Check desktop launcher
         run: desktop-file-validate data/applications/*.desktop
       - name: Check AppStream metadata
@@ -59,6 +73,9 @@ jobs:
           GSK_RENDERER: cairo
           GTK_A11Y: none
         run: xvfb-run -a --server-args='-screen 0 1920x1200x24' dbus-run-session -- make performance-test
+      - name: Check native GTK scrolling and page turns under Wayland
+        timeout-minutes: 5
+        run: bash tests/check_wayland.sh
       - name: Summarize reader performance
         if: always() && steps.reader_performance.outcome != 'skipped' && steps.reader_performance.outcome != ''
         run: |
@@ -246,7 +263,7 @@ jobs:
           test "$(dpkg-deb -f "$1" Package)" = malferma-libro
           test "$(dpkg-deb -f "$1" Architecture)" = all
           candidate_version=$(dpkg-deb -f "$1" Version)
-          [[ "$candidate_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[1-9][0-9]*)?$ ]]
+          [[ "$candidate_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(~alpha[1-9][0-9]*)?(-[1-9][0-9]*)?$ ]]
           dpkg --compare-versions "$candidate_version" gt "$UPGRADE_BASELINE_VERSION"
           cp -- "$1" /tmp/malferma-candidate.deb
           printf 'CANDIDATE_VERSION=%s\n' "$candidate_version" >> "$GITHUB_ENV"
@@ -414,10 +431,48 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+  nura:
+    name: Nura Linux edge (aarch64)
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 12
+    env:
+      ALPINE: alpine:edge@sha256:2dea97a48e36f00d50cb2bb9dda99384da355affd1e2041e85dcf20321d9cc83
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Build native APK with Alpine apk-tools
+        run: |
+          version=$(python3 -B -c 'import sys; sys.path.insert(0,"packaging"); import build; print(build.package_version())')
+          version=${version/~alpha/_alpha}
+          echo "NURA_VERSION=$version" >> "$GITHUB_ENV"
+          mkdir dist-nura
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/dist-nura:/out" -w /src "$ALPINE" \
+            sh packaging/build_nura.sh /out "$version"
+      - name: Install in a clean ARM64 container and open a book
+        run: |
+          docker run --rm -v "$PWD/dist-nura:/packages:ro" -v "$PWD/packaging/check_portable.sh:/check.sh:ro" \
+            -w /packages -e NURA_VERSION "$ALPINE" sh -ec '
+              sha256sum -c SHA256SUMS
+              apk add --no-cache --allow-untrusted "./malferma-libro_${NURA_VERSION}_nura_aarch64.apk"
+              cd /
+              python3 -c "import gi, cairo, defusedxml, markdown_it, mdit_py_plugins; gi.require_version(\"Poppler\", \"0.18\"); from gi.repository import Poppler"
+              apk add --no-cache bash coreutils xvfb xdotool dbus util-linux
+              Xvfb :99 -screen 0 1280x900x24 -nolisten tcp &
+              export DISPLAY=:99 GSK_RENDERER=cairo
+              dbus-run-session -- bash /check.sh /usr/bin/malferma-libro "$NURA_VERSION"
+            '
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: malferma-libro-nura-edge-aarch64
+          path: dist-nura/*
+          if-no-files-found: error
+          compression-level: 0
+
   rpm:
     name: Build and install RPM on Fedora 45
     runs-on: ubuntu-24.04
-    container: quay.io/fedora/fedora:45@sha256:024ca3174951235b039b6103d7d99011f65d740c0d641645f76ce16056c76fa8
+    container: docker.io/library/fedora:45@sha256:a7d72ba2745b100a3351087472e5ee7b2450af7cf331e7673007e3817612839c
     timeout-minutes: 20
     defaults:
       run:
@@ -467,7 +522,7 @@ jobs:
 
   publish:
     if: github.event_name == 'workflow_dispatch' && inputs.publish_release && github.ref == 'refs/heads/main' && github.ref_protected
-    needs: [linux, debian, ubuntu, portable, rpm]
+    needs: [linux, debian, ubuntu, portable, rpm, nura]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: github-release
@@ -509,7 +564,11 @@ jobs:
         with:
           name: malferma-libro-rpm
           path: rpm
-      - name: Collect verified portable and RPM assets
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: malferma-libro-nura-edge-aarch64
+          path: nura
+      - name: Collect verified portable, RPM and Nura assets
         run: |
           set -euo pipefail
           version=$(/usr/bin/python3 -B -c 'import runpy; print(runpy.run_path("packaging/build.py")["package_version"]())')
@@ -524,12 +583,13 @@ jobs:
               mv -- "$directory/$file" dist/
             done
           done
-          file="malferma-libro-${version}.noarch.rpm"
-          test -f "rpm/$file"
-          expected=$(awk -v file="$file" '$2 == file { print $1 }' rpm/SHA256SUMS)
-          [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
-          printf '%s  %s\n' "$expected" "rpm/$file" | sha256sum --check --strict
-          mv -- "rpm/$file" dist/
+          for asset in "rpm/malferma-libro-${version}.noarch.rpm" "nura/malferma-libro_${version}_nura_aarch64.apk"; do
+            test -f "$asset" && test ! -L "$asset" || exit 1
+            expected=$(awk -v file="${asset##*/}" '$2 == file { print $1 }' "${asset%/*}/SHA256SUMS")
+            [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
+            printf '%s  %s\n' "$expected" "$asset" | sha256sum --check --strict
+            mv -- "$asset" dist/
+          done
           /usr/bin/python3 -B -c 'import sys; sys.path.insert(0,"packaging"); import build; build.write_checksums(build.ROOT / "dist", build.package_version())'
           (cd dist && sha256sum --check --strict SHA256SUMS)
       - name: Publish checked release files
@@ -558,6 +618,7 @@ jobs:
             "dist/malferma-libro_${version}_all.deb" \
             "dist/malferma-libro-${version}-any.pkg.tar.zst" \
             "dist/malferma-libro-${version}.noarch.rpm" \
+            "dist/malferma-libro_${version}_nura_aarch64.apk" \
             "dist/malferma-libro_${version}_x86_64.AppImage" \
             "dist/malferma-libro_${version}_aarch64.AppImage" \
             "dist/malferma-libro_${version}_x86_64.run" \

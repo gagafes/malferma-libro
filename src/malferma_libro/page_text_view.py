@@ -188,11 +188,104 @@ class PageTextView(Gtk.TextView):
             elif not self.forward_display_line(last):
                 last = self.get_buffer().get_end_iter()
             group = self.keep_group_before_break(first, last, visible.height)
+            if group is None:
+                group = self.balance_paragraph(first, last)
+                if group is not None:
+                    # Moving the first body line can strand a preceding title.
+                    kept = self.keep_group_before_break(first, group, visible.height)
+                    if kept is not None:
+                        group = kept
+                    elif any(group.has_tag(tag) and not group.starts_tag(tag)
+                             for tag in group.get_tags() if tag.props.name in (HEADING_KEEP_TAG, FIGURE_KEEP_TAG)):
+                        group = None
             if group is not None:
                 return first, group, top, max(top, self.get_iter_location(group).y)
         elif not self.forward_display_line(last):
             last = self.get_buffer().get_end_iter()
         return first, last, top, bottom
+
+    def balance_paragraph(self, first, stop):
+        """Keep two lines either side of a split where the viewport allows."""
+        if stop.is_end() or stop.starts_line() or stop.compare(first) <= 0:
+            return None
+        previous = stop.copy()
+        self.backward_display_line(previous)
+        if previous.compare(first) <= 0 or previous.get_line() != stop.get_line():
+            return None
+        if previous.starts_line():
+            return previous
+        following = stop.copy()
+        if self.forward_display_line(following) and following.get_line() == stop.get_line():
+            return None
+        # A three-line paragraph cannot split 2+2. Move all three if there
+        # is preceding content, otherwise prefer progress over a blank page.
+        earlier = previous.copy()
+        self.backward_display_line(earlier)
+        if earlier.starts_line() or earlier.compare(first) <= 0:
+            return earlier if earlier.compare(first) > 0 else None
+        return previous
+
+    def optical_edges(self, first, stop):
+        """Find punctuation touching the column, never spacing inside prose."""
+        left = self.get_left_margin()
+        right = self.get_width() - self.get_right_margin()
+        line = first.copy()
+        # A stale allocation must not trigger a scan to the end of a chapter.
+        for _row in range(min(256, self.get_height())):
+            if line.compare(stop) >= 0:
+                break
+            following = line.copy()
+            self.forward_display_line(following)
+            if following.compare(line) <= 0:
+                break
+            end = following.copy()
+            for _ in range(4):
+                if not end.backward_char() or not end.get_char().isspace():
+                    break
+            for it, side, marks in ((line, -1, "«“„‘‹(—"), (end, 1, ".,;:!?»”’›)…")):
+                if it.get_char() not in marks or it.ends_line():
+                    continue
+                pos = self.get_iter_location(it)
+                if pos.width < 3 or pos.height > 150:
+                    continue
+                x, y = self.buffer_to_window_coords(Gtk.TextWindowType.WIDGET, pos.x, pos.y)
+                gap = x - left if side < 0 else right - x - pos.width
+                if gap < -1 or gap > 2:
+                    continue
+                if any(tag.props.name in ("markdown-code", "footnote") or tag.props.background_set
+                       for tag in it.get_tags()):
+                    continue
+                shift = min(round(pos.width * (0.25 if it.get_char() == "—" else 0.45)),
+                            x if side < 0 else self.get_width() - x - pos.width)
+                if shift > 0:
+                    yield x, y, pos.width, pos.height, shift * side
+            line = following
+
+    def snapshot_prose(self, snapshot, first, stop):
+        # Reuse a single GTK render for all edge glyphs. This leaves Pango's
+        # metrics, selection, hit testing and the canonical text unchanged.
+        paper = getattr(self, "paper_colour", None)
+        edges = (list(self.optical_edges(first, stop))
+                 if paper and not self.get_buffer().get_has_selection() else [])
+        if not edges:
+            Gtk.TextView.do_snapshot(self, snapshot)
+            return
+        width, height = self.get_width(), self.get_height()
+        frame = Gtk.Snapshot.new()
+        Gtk.TextView.do_snapshot(self, frame)
+        page = frame.to_paintable(Graphene.Size().init(width, height))
+        if page is None:
+            Gtk.TextView.do_snapshot(self, snapshot)
+            return
+        page.snapshot(snapshot, width, height)
+        for x, y, w, h, dx in edges:
+            snapshot.append_color(paper, Graphene.Rect().init(x, y, w, h))
+            snapshot.push_clip(Graphene.Rect().init(x + dx, y, w, h))
+            snapshot.save()
+            snapshot.translate(Graphene.Point().init(dx, 0))
+            page.snapshot(snapshot, width, height)
+            snapshot.restore()
+            snapshot.pop()
 
     def keep_group_before_break(self, first, stop, page_height):
         """Keep a fitting heading or figure together without emptying a page."""
@@ -224,10 +317,10 @@ class PageTextView(Gtk.TextView):
         if not self.whole_lines or self.continuous_scroll:
             Gtk.TextView.do_snapshot(self, snapshot)
             return
-        _first, _last, top, bottom = self.page_lines()
+        first, stop, top, bottom = self.page_lines()
         _x, top = self.buffer_to_window_coords(Gtk.TextWindowType.WIDGET, 0, top)
         _x, bottom = self.buffer_to_window_coords(Gtk.TextWindowType.WIDGET, 0, bottom)
         clip = Graphene.Rect().init(0, top, self.get_width(), max(0, bottom - top))
         snapshot.push_clip(clip)
-        Gtk.TextView.do_snapshot(self, snapshot)
+        self.snapshot_prose(snapshot, first, stop)
         snapshot.pop()

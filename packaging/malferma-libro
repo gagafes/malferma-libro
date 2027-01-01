@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Launch the Debian-installed copy without pip or a virtual environment."""
+"""Launch the system-installed copy without pip or a virtual environment."""
 import runpy
 import sys
 
