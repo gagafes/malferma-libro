@@ -3532,3 +3532,7 @@ msgstr "Im Linkverlauf zurück"
 #: src/malferma_libro/app.py
 msgid "Link history: forward"
 msgstr "Im Linkverlauf vorwärts"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "Abend"

@@ -237,7 +237,9 @@ nach Wörtern durchsuchen.
 
 ## Textgröße und Darstellung
 
-Die Schaltfläche „Design“ bietet Tag, Nacht, Benutzereinstellungen und Standard. Die Benutzereinstellungen stellen Farben, Helligkeit, Kontrast und Struktur wieder her. Der Standardmodus behält die persönlichen Einstellungen bei. Ctrl+Shift+D wechselt zwischen den vier Modi. Die Leseposition bleibt erhalten.
+Wählen Sie unter „Design“ das Profil Tag, Abend oder Nacht. Über den Stift neben dem Profil ändern Sie Papierfarbe, Helligkeit, Textkontrast und Zeilenabstand. Mit „Anwenden“ speichern und aktivieren Sie das Profil. Das Abendprofil verwendet zunächst Sepia bei 88 % Helligkeit. Benutzereinstellungen und Standard bleiben verfügbar. Ctrl+Shift+D wechselt zwischen allen fünf Modi.
+
+In der Seitenansicht ragen Satzzeichen am Zeilenrand leicht in den Rand. Einzelne Absatzzeilen am Seitenanfang oder Seitenende werden nach Möglichkeit vermieden. Bei aktiver Silbentrennung erhalten lange russische Wörter zusätzliche Trennstellen.
 
 Unten links blättern einfache Pfeile durch die Fußnoten. Die mittlere Schaltfläche öffnet die Anmerkungen. Doppelpfeile navigieren im Linkverlauf. Die Schaltflächen lassen sich einzeln ausblenden.
 

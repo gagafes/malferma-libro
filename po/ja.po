@@ -3532,3 +3532,7 @@ msgstr "リンク履歴を戻る"
 #: src/malferma_libro/app.py
 msgid "Link history: forward"
 msgstr "リンク履歴を進む"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "夕方"

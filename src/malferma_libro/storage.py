@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
-from .appearance import DEFAULT_PAGE_THEME, PAGE_TEXTURES, PAGE_THEMES, PARAGRAPH_GAPS, QUICK_THEMES
+from .appearance import DEFAULT_PAGE_THEME, PAGE_TEXTURES, PAGE_THEMES, PARAGRAPH_GAPS, PROFILE_PALETTES, QUICK_THEMES, reading_profile
 from .i18n import _, N_, INTERFACE_LANGUAGE_CODES, LANGUAGE_CHOICES, SPEECH_LANGUAGE_CODES
 from .reading_styles import normalize_style
 from .shortcuts import normalize_custom_shortcuts
@@ -67,6 +67,7 @@ DEFAULT_SETTINGS = {
     "auto_scroll_speed": 14,
     "theme": DEFAULT_PAGE_THEME,
     "quick_theme": "user",
+    "reading_profiles": {},
     "reader_page_color": "",
     "reader_heading_color": "",
     "reader_texture": "none",
@@ -131,6 +132,11 @@ def _normalize_settings(settings: dict[str, Any]) -> dict[str, Any]:
     legacy_hyphenation = settings.get("auto_text_layout") is True
     settings = {"text_hyphenation": legacy_hyphenation} | settings
     settings = DEFAULT_SETTINGS | settings
+    profiles = settings["reading_profiles"]
+    settings["reading_profiles"] = {
+        mode: reading_profile(mode, profiles[mode]) for mode in PROFILE_PALETTES
+        if isinstance(profiles, dict) and isinstance(profiles.get(mode), dict)
+    }
     pins = settings["catalog_pins"]
     settings["catalog_pins"] = [x for x in pins if isinstance(x, str)] if isinstance(pins, list) else []
     settings["catalog_grid"] = settings["catalog_grid"] is True

@@ -25,7 +25,21 @@ FONT_FAMILIES = {
 }
 
 DEFAULT_PAGE_THEME = "default"
-QUICK_THEMES = ("light", "dark", "user", "default")
+PROFILE_PALETTES = {"light": "light", "evening": "sepia", "dark": "dark"}
+QUICK_THEMES = (*PROFILE_PALETTES, "user", "default")
+
+
+def reading_profile(mode, saved=None):
+    """Validate an independent palette. Missing spacing follows the book style."""
+    data = saved if isinstance(saved, dict) else {}
+    theme = data.get("theme")
+    result = {"theme": theme if theme in ("light", "sepia", "dark") else PROFILE_PALETTES[mode],
+              "brightness": 0.88 if mode == "evening" else 1.0, "page_contrast": 100}
+    for key, low, high in (("brightness", 0.3, 1), ("page_contrast", 60, 150), ("line_spacing", 1, 2)):
+        value = data.get(key)
+        if type(value) in (float, int) and low <= value <= high:
+            result[key] = round(value) if key == "page_contrast" else value
+    return result
 
 
 def theme_settings(settings):
@@ -33,10 +47,16 @@ def theme_settings(settings):
     mode = settings.get("quick_theme", "user")
     if mode == "user":
         return settings
-    return settings | {
-        "theme": mode, "interface_theme": "system" if mode == "default" else mode,
+    palette = {"theme": "default", "brightness": 1.0, "page_contrast": 100}
+    if mode in PROFILE_PALETTES:
+        palette = reading_profile(mode, settings.get("reading_profiles", {}).get(mode))
+        if settings.get("high_contrast"):
+            palette.pop("line_spacing", None)
+    scheme = {"default": "system", "sepia": "light"}.get(palette["theme"], palette["theme"])
+    return settings | palette | {
+        "interface_theme": scheme,
         "reader_page_color": "", "reader_heading_color": "",
-        "reader_texture": "none", "brightness": 1.0, "page_contrast": 100,
+        "reader_texture": "none",
     }
 
 

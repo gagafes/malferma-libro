@@ -63,13 +63,14 @@ from .helptext import MANUAL_LANGUAGES, manual_language, manual_text
 from .shortcuts import effective_binding, shortcut_for
 from .font_preferences import FontPreferencesMixin
 from .appearance import (
-    PAGE_THEMES, QUICK_THEMES, theme_settings, contrasting_text, font_css, heading_ink, paragraph_pixels, reader_theme, reading_palette, texture_css,
+    PAGE_THEMES, PROFILE_PALETTES, QUICK_THEMES, reading_profile, theme_settings, contrasting_text, font_css, heading_ink, paragraph_pixels, reader_theme, reading_palette, texture_css,
 )
 from .desktop import BOOK_EXTENSIONS, BOOK_FILTER_NAME, PortalFileChooser
 from .desktop_settings import DesktopAppearance
 from .dialog_ui import action_menu, dialog_size, fit_window, style_dialog
 from .speech import SpeechReader
-from .textlayout import compact_separators, document_is_rtl, heading_keep_ranges, paragraph_runs
+from .textlayout import (compact_separators, discretionary_breaks, document_is_rtl,
+                         heading_keep_ranges, paragraph_runs, with_discretionary_breaks)
 from .pdf import PdfDocument, PdfError
 from .djvu import DjvuError
 from .cbz import CbzDocument, CbzError
@@ -679,6 +680,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.theme_choices = {}
         for mode, title, icon in (
             ("light", _("Day"), "weather-clear-symbolic"),
+            ("evening", _("Evening"), "weather-few-clouds-night-symbolic"),
             ("dark", _("Night"), "weather-clear-night-symbolic"),
             ("user", _("User settings"), "preferences-desktop-appearance-symbolic"),
             ("default", _("Default"), "edit-undo-symbolic"),
@@ -687,9 +689,77 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             item.add_css_class("flat")
             check = Gtk.Image(icon_name="object-select-symbolic", hexpand=True, halign=Gtk.Align.END)
             item.get_child().append(check)
-            choices.append(item)
+            row = Gtk.Box(spacing=4)
+            item.set_hexpand(True)
+            row.append(item)
+            if mode in PROFILE_PALETTES:
+                edit = button(_("Settings"), lambda _b, key=mode: self.edit_reading_profile(key),
+                              compact=True, icon="document-edit-symbolic")
+                edit.add_css_class("flat")
+                bind(edit, tooltip_text=localized_join(" · ", (title, _("Settings"))))
+                accessible_label(edit, localized_join(" · ", (title, _("Settings"))))
+                row.append(edit)
+            choices.append(row)
             self.theme_choices[mode] = (title, icon, check, item)
         return menu
+
+    def edit_reading_profile(self, mode):
+        self.day_night_button.popdown()
+        title = self.theme_choices[mode][0]
+        dialog = translated(Gtk.Dialog, title=localized_join(" · ", (title, _("Settings"))),
+                            transient_for=self, modal=True, use_header_bar=False)
+        style_dialog(dialog, "compact")
+        translated_dialog_button(dialog, _("Cancel"), Gtk.ResponseType.CANCEL)
+        translated_dialog_button(dialog, _("Apply"), Gtk.ResponseType.APPLY)
+        box = margins(Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12), 14)
+        dialog.get_content_area().append(box)
+        themes = ("light", "sepia", "dark")
+        paper = translated_dropdown([_("Day"), _("Sepia"), _("Night")])
+        brightness = Gtk.SpinButton.new_with_range(30, 100, 1)
+        contrast = Gtk.SpinButton.new_with_range(60, 150, 1)
+        spacing = Gtk.SpinButton.new_with_range(1, 2, 0.1)
+        spacing.set_digits(1)
+        for caption, widget in ((_('Page background'), paper), (_('Page brightness, %'), brightness),
+                                (_('Text contrast, %'), contrast), (_('Line spacing'), spacing)):
+            row = Gtk.Box(spacing=12)
+            name = label(caption, wrap=True)
+            name.set_hexpand(True)
+            row.append(name)
+            accessible_label(widget, caption)
+            row.append(widget)
+            box.append(row)
+
+        inherited_spacing = self.library.settings["line_spacing"]
+
+        def fill(profile):
+            paper.set_selected(themes.index(profile["theme"]))
+            brightness.set_value(round(profile["brightness"] * 100))
+            contrast.set_value(profile["page_contrast"])
+            spacing.set_value(profile.get("line_spacing", inherited_spacing))
+
+        fill(reading_profile(mode, self.library.settings["reading_profiles"].get(mode)))
+        reset = button(_("Reset"), lambda _b: fill(reading_profile(mode)))
+        reset.set_halign(Gtk.Align.START)
+        box.append(reset)
+
+        def response(window, result):
+            if result == Gtk.ResponseType.APPLY:
+                profile = {"theme": themes[paper.get_selected()], "brightness": brightness.get_value() / 100,
+                           "page_contrast": contrast.get_value_as_int(), "line_spacing": round(spacing.get_value(), 1)}
+                if profile["line_spacing"] == inherited_spacing:
+                    profile.pop("line_spacing")
+                profiles = self.library.settings["reading_profiles"] | {mode: profile}
+                offset = self.current_offset() if self.book else None
+                if not self.save_settings({"reading_profiles": profiles, "quick_theme": mode}):
+                    return
+                self.apply_style()
+                if offset is not None:
+                    self.restore_position(offset)
+            window.destroy()
+
+        dialog.connect("response", response)
+        dialog.present()
+        return dialog
 
     def sync_day_night(self):
         if not hasattr(self, "day_night_button"):
@@ -1371,6 +1441,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                                                    weight=Pango.Weight.BOLD)
         self.note_popup = None
         self.install_link_handlers(self.text_view)
+        self._soft_breaks = ()
         self._reader_prefix_length = 0
         self._converted_text_tag = self.buffer.create_tag("converted-text")
         self._reader_direction_tags = {
@@ -1727,6 +1798,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         selected = self.selected_fixed_text()
         if selected:
             self.get_clipboard().set(selected)
+        elif self._soft_breaks and (bounds := self.buffer.get_selection_bounds()):
+            self.get_clipboard().set(self.clean_selection(bounds))
         else:
             self.buffer.copy_clipboard(self.get_clipboard())
         self.reading_context_popover.popdown()
@@ -1741,7 +1814,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         from .print_ui import print_selection
         bounds = self.buffer.get_selection_bounds()
         if bounds:
-            print_selection(self, self.buffer.get_text(*bounds, False))
+            print_selection(self, self.clean_selection(bounds))
 
     def show_print_preview(self, *_args):
         try:
@@ -2187,6 +2260,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         )
         self.style_quotes(background, foreground)
         self._turn_paper = background
+        paper = Gdk.RGBA()
+        paper.parse(background)
+        for column in (self.text_view, *(view for _scroll, view in self.extra_text_columns)):
+            column.paper_colour = paper
         user_theme = self.library.settings["theme"]
         self.sync_background_controls(reader_theme(user_theme, self.desktop_appearance.dark
                                                    if self.desktop_appearance else self.style_manager.get_dark()))
@@ -2937,8 +3014,14 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         """Translate stable book positions to the buffer's image-anchor positions."""
         if offset == 0 and not after_images:
             return self.buffer.get_start_iter()
-        return self.buffer.get_iter_at_offset(
-            self._reader_prefix_length + self._reader_image_offsets.to_buffer(offset, after_images=after_images))
+        position = self._reader_prefix_length + self._reader_image_offsets.to_buffer(offset, after_images=after_images)
+        iterator = self.buffer.get_iter_at_offset(position)
+        # A page starting after a discretionary hyphen must not return to
+        # the previous line when its canonical offset is restored.
+        if self._soft_breaks and not after_images and iterator.get_char() == "\u00ad":
+            if self.reader_text_offset(self.buffer.get_iter_at_offset(position + 1)) == offset:
+                iterator.forward_char()
+        return iterator
 
     def reader_text_offset(self, iterator):
         """Keep image anchors out of bookmarks, search, speech and page numbers."""
@@ -2962,15 +3045,17 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                    bool(self.book and self.book.compact_paragraphs), settings["font_size"])
 
     def set_reader_text(self, text, chapter=None):
-        """Style paragraphs without adding controls or changing text offsets."""
+        """Map presentation-only line breaks back to immutable book coordinates."""
         self.clear_chapter_illustrations()
-        self._reader_image_offsets = TextImageOffsets(len(text), ())
+        language = self.book.language[:64].strip().replace("_", "-") if self.book else ""
+        self._soft_breaks = (discretionary_breaks(chapter, language)
+                             if chapter and self.library.settings["text_hyphenation"] else ())
+        self._reader_image_offsets = TextImageOffsets(len(text), (), ((x, 1) for x in self._soft_breaks))
         prefix = chapter.display_title + "\n" if chapter and chapter.display_title else ""
         self._reader_prefix_length = len(prefix)
         self.apply_reading_tags()
-        text = prefix + text
+        text = prefix + with_discretionary_breaks(text, self._soft_breaks)
         self.buffer.set_text(text)
-        language = self.book.language[:64].strip().replace("_", "-") if self.book else ""
         if re.fullmatch(r"[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*", language):
             self.reader_hyphens_tag.set_property("language", language)
         else:
@@ -3010,7 +3095,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                                               self.reader_iter_at_offset(offset, after_images=True),
                                               self.reader_iter_at_offset(offset + 1))
             for start, end, level in chapter.headings:
-                headings.append((len(prefix) + start, len(prefix) + end))
+                headings.append((len(prefix) + self._reader_image_offsets.to_buffer(start),
+                                 len(prefix) + self._reader_image_offsets.to_buffer(end)))
                 self.buffer.apply_tag(self.heading_tags[level - 1],
                                       self.reader_iter_at_offset(start, after_images=True),
                                       self.reader_iter_at_offset(end))
@@ -3134,8 +3220,23 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         return next((link for link in self.book.chapters[self.chapter_index].links
                      if link.start <= offset < link.end), None)
 
+    def clean_selection(self, bounds):
+        value = self.buffer.get_text(*bounds, False)
+        if not self._soft_breaks:
+            return value
+        # Preserve author-supplied soft hyphens in the original passage.
+        start, end = (max(0, self.reader_text_offset(it)) for it in bounds)
+        original = self.book.chapters[self.chapter_index].text[start:end]
+        return original if "\u00ad" in original else value.replace("\u00ad", "")
+
+    def copy_clean_selection(self, view):
+        if self._soft_breaks and self.buffer.get_has_selection():
+            view.stop_emission_by_name("copy-clipboard")
+            self.copy_reader_text()
+
     def install_link_handlers(self, view):
         self.watch_quotes(view)
+        view.connect("copy-clipboard", self.copy_clean_selection)
         click = Gtk.GestureClick(button=1)
         click.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
         click.connect("pressed", self.link_pressed)

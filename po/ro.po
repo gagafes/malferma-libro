@@ -3532,3 +3532,7 @@ msgstr "Înapoi în istoricul legăturilor"
 #: src/malferma_libro/app.py
 msgid "Link history: forward"
 msgstr "Înainte în istoricul legăturilor"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "Seară"

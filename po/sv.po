@@ -3532,3 +3532,7 @@ msgstr "Bakåt i länkhistoriken"
 #: src/malferma_libro/app.py
 msgid "Link history: forward"
 msgstr "Framåt i länkhistoriken"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "Kväll"

@@ -3532,3 +3532,7 @@ msgstr "Bağlantı geçmişinde geri"
 #: src/malferma_libro/app.py
 msgid "Link history: forward"
 msgstr "Bağlantı geçmişinde ileri"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "Akşam"

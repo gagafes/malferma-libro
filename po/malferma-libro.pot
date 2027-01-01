@@ -3499,3 +3499,7 @@ msgstr ""
 #: src/malferma_libro/app.py
 msgid "Link history: forward"
 msgstr ""
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr ""

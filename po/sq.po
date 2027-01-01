@@ -3532,3 +3532,7 @@ msgstr "Prapa në historikun e lidhjeve"
 #: src/malferma_libro/app.py
 msgid "Link history: forward"
 msgstr "Përpara në historikun e lidhjeve"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "Mbrëmje"

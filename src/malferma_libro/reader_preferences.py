@@ -340,9 +340,14 @@ class ReaderPreferencesMixin(ReadingStylesMixin):
         }
         if selected < AUTOMATIC_PAGE_OPTION:
             changes["pages_per_view"] = selected + 1
+        reflow = changes["text_hyphenation"] != self.library.settings["text_hyphenation"]
         if not self.save_settings(changes):
             return
         self.sync_page_layout_menu()
+        if reflow and self.book and not self.is_paged():
+            self.apply_reader_layout()
+            self.display_chapter(self.chapter_index, offset, save=False)
+            return
         self.refresh_reader_layout(offset)
 
     def preferred_spread_size(self):

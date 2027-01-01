@@ -4513,16 +4513,83 @@ class ReaderInterfaceTests(unittest.TestCase):
                         (compact, standard))
         prefs.set_visible(False)
 
-    def test_four_theme_choices_and_custom_restoration(self):
+    def test_reading_profile_apply_and_cancel(self):
+        from malferma_libro.appearance import theme_settings
+
+        self.open_text_book()
+        w = self.window
+        for mode, value in (("light", 96), ("evening", 79), ("dark", 70)):
+            editor = w.edit_reading_profile(mode)
+            self.pump()
+            fields = [child for child in descendants(editor) if isinstance(child, self.Gtk.SpinButton)]
+            fields[0].set_value(value)
+            fields[2].set_value(1.4)
+            editor.response(self.Gtk.ResponseType.APPLY)
+            self.pump()
+            self.assertEqual(self.library.settings["quick_theme"], mode)
+            self.assertEqual(theme_settings(self.library.settings)["brightness"], value / 100)
+        editor = w.edit_reading_profile("light")
+        editor.response(self.Gtk.ResponseType.CANCEL)
+        self.assertEqual(self.library.settings["quick_theme"], "dark")
+        w.select_theme("evening")
+        self.assertEqual(theme_settings(self.library.settings)["brightness"], .79)
+
+    def test_optical_edges_paragraph_splits_and_note_positions(self):
+        from malferma_libro.books import Book, Chapter, Footnote
+
+        w = self.window
+        w.set_default_size(1120, 720)
+        w.page_layout_options[1].set_active(True)
+        w.text_hyphenation_switch.set_active(True)
+        text = ("«Соборы»[1]\n" + "Удивительные особенности архитектуры. " * 9 + "\n") * 20
+        index = text.rindex("[1]")
+        chapter = Chapter("One", text, footnotes=[Footnote(index, index + 3, "Body")])
+        book = Book("Prose", "", [chapter], "TXT", language="ru")
+        path = self.root / "prose.txt"
+        path.write_text(text)
+        w.show_book(self.library.import_book(path, book), book)
+        self.pump(.7)
+        self.assertTrue(w._soft_breaks)
+        self.assertTrue(w.reader_iter_at_offset(index).has_tag(w.footnote_tag))
+        for x in (*w._soft_breaks[:30], index, len(text)):
+            self.assertEqual(w.reader_text_offset(w.reader_iter_at_offset(x)), x)
+        view = w.text_view
+        first, stop = view.page_lines()[:2]
+        self.assertTrue(any(shift < 0 for *_, shift in view.optical_edges(first, stop)))
+        line = w.reader_iter_at_offset(text.index("Удивительные"))
+        lines = []
+        while line.get_line() == 1:
+            lines.append(line.copy())
+            if not view.forward_display_line(line):
+                break
+        self.assertGreaterEqual(len(lines), 4)
+        self.assertEqual(view.balance_paragraph(first, lines[1]).get_offset(), lines[0].get_offset())
+        self.assertEqual(view.balance_paragraph(first, lines[-1]).get_offset(), lines[-2].get_offset())
+        self.assertIsNone(view.balance_paragraph(lines[0], lines[1]))
+        for _ in range(3):
+            start, end = w.visible_text_offsets()
+            self.assertGreater(end, start)
+            w.move_reading_spread(1)
+            self.pump(.55)
+            self.assertEqual(w.visible_text_offsets()[0], end)
+        w.text_hyphenation_switch.set_active(False)
+        self.pump(.45)
+        self.assertFalse(w._soft_breaks)
+        self.assertTrue(w.reader_iter_at_offset(index).has_tag(w.footnote_tag))
+
+    def test_five_theme_choices_and_custom_restoration(self):
         window = self.window
         window.set_background("reader_texture", "linen")
         window.set_background("reader_page_color", "#456789")
-        self.assertEqual(len(window.theme_choices), 4)
+        self.assertEqual(len(window.theme_choices), 5)
         window.theme_choices["light"][3].emit("clicked")
         self.pump()
         self.assertEqual(window.day_night_button.get_icon_name(), "weather-clear-symbolic")
         self.assertTrue(window.day_night_button.has_css_class("day-mode-icon"))
         self.assertNotIn("background-size: 384px 384px", window.css.to_string())
+        window.toggle_day_night()
+        self.pump()
+        self.assertEqual(window._resolved_reader_theme(), "sepia")
         window.toggle_day_night()
         self.pump()
         self.assertEqual(window.day_night_button.get_icon_name(), "weather-clear-night-symbolic")

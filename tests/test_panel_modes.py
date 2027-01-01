@@ -123,13 +123,13 @@ class ToolbarLogicTests(unittest.TestCase):
         self.Window.browse_notes(w)
         self.assertEqual(w.show_footnote.call_args.args[0], "100")
 
-    def test_shortcut_cycles_four_modes_at_same_offset(self):
+    def test_shortcut_cycles_five_modes_at_same_offset(self):
         w = Mock()
         w.library.settings = _normalize_settings({"quick_theme": "light"})
         w.current_offset.return_value = 73
         w.save_settings.side_effect = lambda changes: w.library.settings.update(changes) or True
         w.select_theme.side_effect = lambda mode: self.Window.select_theme(w, mode)
-        for expected in ("dark", "user", "default", "light"):
+        for expected in ("evening", "dark", "user", "default", "light"):
             self.Window.toggle_day_night(w)
             self.assertEqual(w.library.settings["quick_theme"], expected)
             w.restore_position.assert_called_with(73)

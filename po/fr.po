@@ -3532,3 +3532,7 @@ msgstr "Lien précédent dans l’historique"
 #: src/malferma_libro/app.py
 msgid "Link history: forward"
 msgstr "Lien suivant dans l’historique"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "Soir"

@@ -3532,3 +3532,7 @@ msgstr "Zpět v historii odkazů"
 #: src/malferma_libro/app.py
 msgid "Link history: forward"
 msgstr "Vpřed v historii odkazů"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "Večer"

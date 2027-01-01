@@ -3532,3 +3532,7 @@ msgstr "سجل الروابط للخلف"
 #: src/malferma_libro/app.py
 msgid "Link history: forward"
 msgstr "سجل الروابط للأمام"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "المساء"

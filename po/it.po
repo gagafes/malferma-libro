@@ -3532,3 +3532,7 @@ msgstr "Indietro nella cronologia dei collegamenti"
 #: src/malferma_libro/app.py
 msgid "Link history: forward"
 msgstr "Avanti nella cronologia dei collegamenti"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "Sera"

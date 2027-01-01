@@ -3532,3 +3532,7 @@ msgstr "የአገናኝ ታሪክ ወደኋላ"
 #: src/malferma_libro/app.py
 msgid "Link history: forward"
 msgstr "የአገናኝ ታሪክ ወደፊት"
+
+#: src/malferma_libro/app.py
+msgid "Evening"
+msgstr "ምሽት"

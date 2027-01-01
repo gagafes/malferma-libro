@@ -200,7 +200,9 @@ view a scan without a text layer, but cannot search for words in its image.
 
 ## Text size and appearance
 
-The Theme button offers Day, Night, User settings and Default. User settings restores your colors, brightness, contrast and texture. Default leaves your preferences intact. Ctrl+Shift+D cycles through the four modes without moving your reading position.
+Choose Day, Evening or Night in the Theme menu. Use the pencil beside a profile to adjust paper, brightness, text contrast and line spacing. Apply saves and activates it. To restore a profile, choose Reset and then Apply. Evening starts with sepia at 88% brightness. User settings and Default remain available. Ctrl+Shift+D cycles through all five modes.
+
+In paginated prose, edge punctuation can extend slightly into the margin. The reader moves lines together where possible to avoid isolated first and last lines. Hyphenate long words adds discretionary syllable breaks in Russian prose without changing the book file.
 
 At the bottom left, single arrows browse footnotes and the center button opens notes. Double arrows move back and forward through link history. Each button can be hidden in panel settings.
 
