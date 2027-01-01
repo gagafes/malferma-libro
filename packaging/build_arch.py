@@ -19,7 +19,7 @@ import subprocess
 import tarfile
 import tempfile
 
-from build import ROOT, package_version, source_epoch
+from build import ROOT, arch_version, package_version, source_epoch
 
 
 DEPENDENCIES = (
@@ -58,7 +58,7 @@ def _stage(deb: Path, tree: Path, version: str, epoch: int) -> None:
         "\n".join((
             "pkgname = malferma-libro",
             "pkgbase = malferma-libro",
-            f"pkgver = {version}",
+            f"pkgver = {arch_version(version)}",
             "pkgdesc = GTK ebook reader and OPDS library",
             "url = https://github.com/gagafes/malferma-libro",
             f"builddate = {epoch}",
@@ -95,7 +95,7 @@ def build_arch(root: Path, deb: Path, output: Path, epoch: int) -> Path:
     if not shutil.which("bsdtar"):
         raise RuntimeError("bsdtar is required from libarchive")
     output.mkdir(parents=True, exist_ok=True)
-    name = f"malferma-libro-{version}-any.pkg.tar.zst"
+    name = f"malferma-libro-{arch_version(version)}-any.pkg.tar.zst"
     destination = output / name
     if destination.is_symlink():
         raise ValueError(f"Arch output must not be a symlink: {destination}")

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import logging
 import math
+import os
 import re
 
 from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, GObject, Gtk, Pango, Graphene
@@ -73,7 +74,7 @@ from .speech import SpeechReader
 from .textlayout import (compact_separators, discretionary_breaks, document_is_rtl,
                          heading_keep_ranges, paragraph_runs, with_discretionary_breaks)
 from .pdf import PdfDocument, PdfError
-from .djvu import DjvuError
+from .djvu import DjvuDocument, DjvuError
 from .cbz import CbzDocument, CbzError
 
 
@@ -1600,6 +1601,10 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
 
     def arrange_document_controls(self, _breakpoint, narrow):
         self._compact_header = narrow
+        if narrow:
+            # Reduce the footer minimum before GTK measures the resized window.
+            # The next allocation still decides whether history needs a second row.
+            self.set_footer_compact(True)
         # Leave room for both the window icon and the three window buttons
         # on Plasma. Keep the page jump and its neighbours together.
         navigation = self.reader_navigation
@@ -2310,7 +2315,17 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         slider_margin = (slider_track - slider_thumb) // 2
         footer_font_size = max(9, min(18, round(footer_height * 0.35)))
         header_title_size = max(9, round(header_height * 0.46))
-        style_key = (background, foreground, surrounding, notice_text, size, family, weight,
+        # Breeze's 6px thumb plus two 5px borders and -9px margins
+        # otherwise gives GTK a negative minimum across the scrollbar.
+        theme = os.environ.get("GTK_THEME")
+        if not theme and (gtk_settings := Gtk.Settings.get_default()) is not None:
+            theme = gtk_settings.get_property("gtk-theme-name")
+        breeze = (theme or "").lower().startswith("breeze")
+        scrollbar_css = (
+            "scrollbar.vertical slider { min-width: 8px; }\n"
+            "scrollbar.horizontal slider { min-height: 8px; }\n"
+        ) if breeze else ""
+        style_key = (breeze, background, foreground, surrounding, notice_text, size, family, weight,
                      settings["paragraph_gap"], settings["reader_heading_color"], settings["reader_texture"],
                      settings["line_spacing"], high_contrast,
                      active_style(settings, self.record)["name"], self.is_paged(),
@@ -2326,7 +2341,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             "box-shadow: 0 2px 6px alpha(black, 0.12); }\n"
         )
         stylesheet = (
-            frame_css + accent_css +
+            frame_css + accent_css + scrollbar_css +
             ".epub-converter .epub-drop-zone { border: 1px dashed alpha(@accent_color, 0.6); "
             "border-radius: 14px; background-color: alpha(@accent_bg_color, 0.045); }\n" +
             ".epub-converter .epub-symbol { color: @accent_color; background-color: alpha(@accent_bg_color, 0.12); "
@@ -2352,7 +2367,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             "button.stats-day.today { box-shadow: inset 0 0 0 2px @accent_color; }\n"
             "button.stats-day.chosen { background-color: @accent_bg_color; color: @accent_fg_color; }\n"
             ".compact-reader-header, .reader-footer { background-color: @window_bg_color; opacity: 1; }\n"
-            ".compact-reader-header { min-height: 0; }\n"
+            ".compact-reader-header { min-height: 0; padding: 0; }\n"
             f".compact-reader-header > windowhandle > box {{ padding: 0 {header_padding}px; }}\n"
             f".compact-reader-header windowcontrols > button {{ min-width: {window_button}px; "
             f"min-height: {window_button}px; padding: 0; margin: 0; }}\n"
@@ -2412,7 +2427,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             "background-color: @headerbar_bg_color; color: @headerbar_fg_color; "
             "box-shadow: inset 0 -1px alpha(currentColor, 0.1); }\n"
             "window.libro-dialog headerbar > windowhandle > box, .libro-bar > windowhandle > box { padding: 1px 5px; }\n"
-            "window.libro-dialog headerbar windowcontrols > button, .libro-bar windowcontrols > button { padding: 0; min-height: 22px; min-width: 22px; }\n"
+            "window.libro-dialog headerbar windowcontrols > button, .libro-bar windowcontrols > button { margin: 0; padding: 0; min-height: 22px; min-width: 22px; }\n"
             "window.libro-dialog headerbar label.title, window.libro-dialog label.heading, "
             ".reader-window label.shelf-title, .reader-window .library-book label.heading { font-weight: 600; }\n"
             ".reader-window label.shelf-title { margin: 10px 6px 3px; }\n"
@@ -3476,7 +3491,12 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                 self.executor.submit(prepare)
             return GLib.SOURCE_REMOVE
 
-        GLib.timeout_add(100, submit)
+        # Start decoding the next sheet at the first idle opportunity.
+        # Keep the debounce for image archives, which share the ZIP reader.
+        if isinstance(document, (PdfDocument, DjvuDocument)):
+            GLib.idle_add(submit)
+        else:
+            GLib.timeout_add(100, submit)
 
     def render_document_page(self, offset=0, autoplay=False, image_only=False, *, wait_for_size=True):
         """Rasterize the visible pages off the GTK thread and discard stale work."""

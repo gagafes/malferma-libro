@@ -59,14 +59,14 @@ def version(root: Path = ROOT) -> str:
             isinstance(target, ast.Name) and target.id == "__version__" for target in node.targets
         ):
             value = ast.literal_eval(node.value)
-            if isinstance(value, str) and re.fullmatch(r"\d+\.\d+\.\d+", value):
+            if isinstance(value, str) and re.fullmatch(r"\d+\.\d+\.\d+(?:a[1-9]\d*)?", value):
                 return value
-    raise ValueError("__version__ must be a literal major.minor.patch string")
+    raise ValueError("__version__ must be a literal major.minor.patch string with an optional alpha number")
 
 
 def package_version(root: Path = ROOT) -> str:
     """Keep Debian updates ordered without changing the application version."""
-    upstream = version(root)
+    upstream = version(root).replace("a", "~alpha")
     revision_path = root / "packaging/revision"
     if revision_path.is_symlink():
         raise ValueError("packaging/revision must be a regular file")
@@ -177,6 +177,20 @@ def _copy_tree(source: Path, destination: Path):
             _copy_file(path, destination / path.relative_to(source))
 
 
+def stage_version(application: Path, root: Path = ROOT):
+    """Match the packaged CLI to the DEB/RPM version while keeping Python metadata PEP 440."""
+    upstream = version(root)
+    if "a" in upstream:
+        init = application / "__init__.py"
+        init.write_text(init.read_text(encoding="utf-8").replace(
+            upstream, upstream.replace("a", "~alpha")), encoding="utf-8")
+
+
+def arch_version(release: str) -> str:
+    # libalpm sorts a tilde after the final release.
+    return release.replace("~alpha", "alpha")
+
+
 def build_deb(root: Path, output: Path, epoch: int) -> Path:
     """Stage only application/runtime assets and documentation, then call dpkg."""
     # Apply the same release boundary to both formats: a symlinked source
@@ -191,6 +205,7 @@ def build_deb(root: Path, output: Path, epoch: int) -> Path:
         stage = Path(temporary) / "package"
         stage.mkdir(mode=0o755)
         _copy_tree(root / "src/malferma_libro", stage / "usr/share/malferma-libro/malferma_libro")
+        stage_version(stage / "usr/share/malferma-libro/malferma_libro", root)
         _copy_file(root / "packaging/malferma-libro", stage / "usr/bin/malferma-libro", 0o755)
         for name in ("applications", "icons", "metainfo"):
             _copy_tree(root / "data" / name, stage / "usr/share" / name)
@@ -211,7 +226,12 @@ def build_deb(root: Path, output: Path, epoch: int) -> Path:
                 compressed.write(path.read_bytes())
             manual.chmod(0o644)
         payload = sorted(path for path in stage.rglob("*") if path.is_file())
-        installed_size = (sum(path.stat().st_size for path in payload) + 1023) // 1024
+        # Estimate disk usage in KiB on a 4 KiB filesystem, including directories.
+        # Avoid host-dependent st_blocks so repeat builds agree.
+        installed_size = 4 * sum(
+            1 if path.is_dir() else (path.stat().st_size + 4095) // 4096
+            for path in stage.rglob("*")
+        )
         control = stage / "DEBIAN"
         control.mkdir(mode=0o755)
         template = (root / "packaging/control.in").read_text(encoding="utf-8")
@@ -239,7 +259,7 @@ def write_checksums(output: Path, release_version: str):
                 "x86_64.AppImage", "aarch64.run", "aarch64.AppImage")
     paths = [output / f"malferma-libro_{release_version}_{suffix}"
              for suffix in suffixes]
-    paths.append(output / f"malferma-libro-{release_version}-any.pkg.tar.zst")
+    paths.append(output / f"malferma-libro-{arch_version(release_version)}-any.pkg.tar.zst")
     paths.append(output / f"malferma-libro-{release_version}.noarch.rpm")
     if any(path.is_symlink() for path in paths):
         raise ValueError("Release artifacts must not be symlinks")

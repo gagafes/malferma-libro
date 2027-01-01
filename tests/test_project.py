@@ -30,7 +30,7 @@ class CommandLineTests(unittest.TestCase):
         )
         self.assertEqual(result.stdout, f"Malferma Libro {__version__}\n")
         self.assertEqual(result.stderr, "")
-        self.assertRegex(__version__, r"^\d+\.\d+\.\d+$")
+        self.assertRegex(__version__, r"^\d+\.\d+\.\d+(?:a[1-9]\d*)?$")
 
     def test_dash_filename_after_separator_is_a_book(self):
         options = parse_arguments(["--", "-book.txt", "--version"])

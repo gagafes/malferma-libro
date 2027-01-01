@@ -689,7 +689,9 @@ class PageNumberMixin:
         orientation = Gtk.Orientation.VERTICAL if stacked else Gtk.Orientation.HORIZONTAL
         if self.reader_footer.get_orientation() != orientation:
             self.reader_footer.set_orientation(orientation)
-        compact = self._compact_header or width < 720
+        self.set_footer_compact(self._compact_header or width < 720)
+
+    def set_footer_compact(self, compact):
         if self._compact_footer == compact:
             return
         self._compact_footer = compact

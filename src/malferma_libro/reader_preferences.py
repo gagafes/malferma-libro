@@ -316,6 +316,7 @@ class ReaderPreferencesMixin(ReadingStylesMixin):
             control.set_size_request(top, top)
         for control in (*self.link_controls, self.speech_play, self.speech_stop, self.speech_menu_button, self.sleep_button):
             control.set_size_request(bottom, bottom)
+        self.page_scale.set_size_request(-1, bottom)
         self.auto_scroll_toggle.set_size_request(max(24, bottom), bottom)
         self.auto_scroll_menu.set_size_request(max(20, bottom // 2), bottom)
         width = settings["reader_sidebar_width"]

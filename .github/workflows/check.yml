@@ -263,7 +263,7 @@ jobs:
           test "$(dpkg-deb -f "$1" Package)" = malferma-libro
           test "$(dpkg-deb -f "$1" Architecture)" = all
           candidate_version=$(dpkg-deb -f "$1" Version)
-          [[ "$candidate_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[1-9][0-9]*)?$ ]]
+          [[ "$candidate_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(~alpha[1-9][0-9]*)?(-[1-9][0-9]*)?$ ]]
           dpkg --compare-versions "$candidate_version" gt "$UPGRADE_BASELINE_VERSION"
           cp -- "$1" /tmp/malferma-candidate.deb
           printf 'CANDIDATE_VERSION=%s\n' "$candidate_version" >> "$GITHUB_ENV"
@@ -444,7 +444,7 @@ jobs:
       - name: Build native APK with Alpine apk-tools
         run: |
           version=$(python3 -B -c 'import sys; sys.path.insert(0,"packaging"); import build; print(build.package_version())')
-          if [[ "$GITHUB_REF" == refs/heads/testing ]]; then version=0.10.0_alpha64-0; fi
+          version=${version/~alpha/_alpha}
           echo "NURA_VERSION=$version" >> "$GITHUB_ENV"
           mkdir dist-nura
           docker run --rm -v "$PWD:/src:ro" -v "$PWD/dist-nura:/out" -w /src "$ALPINE" \
