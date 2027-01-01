@@ -18,7 +18,7 @@ The interface has 30 translations. See the [release notes](packaging/release-not
 
 ## Installation and launch
 
-Download the package and `SHA256SUMS` from the **same** [GitHub release][latest release]. The examples below use the planned 0.10.0-1 filenames. Use the exact name from your download if the package revision differs. Close the reader before upgrading and keep a backup of your library.
+Download the package and `SHA256SUMS` from the **same** [GitHub release][latest release]. The examples below use the 0.10.0-1 filenames. Use the exact name from your download if the package revision differs. Close the reader before upgrading and keep a backup of your library.
 
 On Debian 13 or Ubuntu 24.04, save the DEB and `SHA256SUMS` to the same directory.
 

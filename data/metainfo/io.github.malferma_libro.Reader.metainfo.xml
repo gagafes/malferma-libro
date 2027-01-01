@@ -155,7 +155,7 @@
   </categories>
   <content_rating type="oars-1.1" />
   <releases>
-    <release version="0.10.0~alpha68" type="development" date="2027-01-01">
+    <release version="0.10.0" date="2027-01-01">
       <description>
         <p>Preview books before converting them to EPUB, edit the contents and export directly to a folder.</p>
         <p>Revisit reading locations, open footnotes beside the text and edit the Day, Evening and Night profiles.</p>

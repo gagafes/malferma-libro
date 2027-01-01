@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.10.0
+## 0.10.0 (packages 0.10.0-1)
 
 ### EPUB conversion
 
