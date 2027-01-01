@@ -3536,3 +3536,7 @@ msgstr "링크 기록에서 앞으로"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "저녁"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "이동 기록"

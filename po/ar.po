@@ -3536,3 +3536,7 @@ msgstr "سجل الروابط للأمام"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "المساء"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "سجل التنقل"

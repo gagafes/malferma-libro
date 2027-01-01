@@ -19,6 +19,7 @@ from urllib.parse import urlsplit
 
 from .appearance import DEFAULT_PAGE_THEME, PAGE_TEXTURES, PAGE_THEMES, PARAGRAPH_GAPS, PROFILE_PALETTES, QUICK_THEMES, reading_profile
 from .i18n import _, N_, INTERFACE_LANGUAGE_CODES, LANGUAGE_CHOICES, SPEECH_LANGUAGE_CODES
+from .navigation_history import normalize_history
 from .reading_styles import normalize_style
 from .shortcuts import normalize_custom_shortcuts
 from .tasks import check_cancel
@@ -51,7 +52,7 @@ DOCUMENT_ROTATIONS = (0, 90, 180, 270)
 LINE_SPACING_MIN, LINE_SPACING_MAX = 1.0, 2.0
 READER_ELEMENTS = frozenset({
     "open", "contents", "navigation", "title", "search", "bookmarks", "appearance", "fullscreen", "page_layout", "rotation",
-    "converter", "notes", "note_previous", "note_next", "link_back", "link_forward", "auto_scroll", "accessibility",
+    "converter", "notes", "note_previous", "note_next", "link_back", "link_forward", "history", "auto_scroll", "accessibility",
     "sidebar_title", "sidebar_groups", "sidebar_notes", "slider", "page_count", "percentage", "narration", "sleep_timer",
 })
 PANEL_SIZE_LIMITS = {
@@ -293,6 +294,8 @@ def _source_name(name: Any, format_name: str) -> str | None:
 def _book_metadata(book: dict[str, Any]) -> dict[str, Any]:
     """Normalize optional additions without invalidating an older library."""
     result = dict(book)
+    if "navigation_history" in book:
+        result["navigation_history"] = normalize_history(book["navigation_history"])
     if "reading_style" in book:
         result["reading_style"] = normalize_style(book["reading_style"], book=True)
     if "format_copies" in book:
@@ -1091,7 +1094,7 @@ class Library:
                 book.update(previous)
                 raise
 
-    def update_reading_progress(self, book_id: str, chapter: int, offset: int, percent: float, *, scan_half=None, continuous=None) -> None:
+    def update_reading_progress(self, book_id: str, chapter: int, offset: int, percent: float, *, scan_half=None, continuous=None, history=None) -> None:
         """Persist a position and its display progress in one transaction.
 
         Reaching the final position does not silently mark a book as finished:
@@ -1105,8 +1108,15 @@ class Library:
             half = scan_half if type(scan_half) is int and scan_half in (0, 1) else previous_half
             previous_continuous = book.get("document_continuous")
             adopt_continuous = continuous is True and previous_continuous is None
-            if previous == (chapter, offset, percent) and previous_half == half and not adopt_continuous:
+            previous_history = book.get("navigation_history")
+            updated = normalize_history(history) if history is not None else previous_history
+            if (previous == (chapter, offset, percent) and previous_half == half and not adopt_continuous
+                    and (updated or {}) == (previous_history or {})):
                 return
+            if updated:
+                book["navigation_history"] = updated
+            else:
+                book.pop("navigation_history", None)
             book.update(chapter=chapter, offset=offset, progress_percent=percent)
             if half is not None:
                 book["document_scan_half"] = half
@@ -1118,6 +1128,10 @@ class Library:
                 raise
             except Exception:
                 book.update(chapter=previous[0], offset=previous[1], progress_percent=previous[2])
+                if previous_history is None:
+                    book.pop("navigation_history", None)
+                else:
+                    book["navigation_history"] = previous_history
                 if previous_half is None:
                     book.pop("document_scan_half", None)
                 else:

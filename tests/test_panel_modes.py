@@ -201,7 +201,8 @@ class ToolbarLogicTests(unittest.TestCase):
         w.current_offset.return_value = 40
         w.save_progress()
         self.assertTrue(queued.cancelled())
-        w.library.update_reading_progress.assert_called_once_with("a", 3, 40, 12, scan_half=None, continuous=None)
+        w.library.update_reading_progress.assert_called_once_with("a", 3, 40, 12, scan_half=None, continuous=None,
+                                                               history={"past": (), "future": ()})
         self.Window._finish_progress_save(w, queued)
         w.show_error.assert_not_called()
 

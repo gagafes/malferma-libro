@@ -74,6 +74,7 @@ class BookmarkMixin:
             return
         if popover is not None:
             popover.popdown()
+        self.remember_jump(bookmark["chapter"], bookmark["offset"])
         self.display_chapter(bookmark["chapter"], bookmark["offset"], scan_half=bookmark.get("scan_half"))
 
     def remove_bookmark(self, book_id, bookmark):

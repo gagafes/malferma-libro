@@ -3536,3 +3536,7 @@ msgstr "Përpara në historikun e lidhjeve"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "Mbrëmje"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "Historiku i lundrimit"

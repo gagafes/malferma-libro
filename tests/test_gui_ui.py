@@ -4603,6 +4603,94 @@ class ReaderInterfaceTests(unittest.TestCase):
         if not window.style_manager.get_high_contrast():
             self.assertIn("background-size: 384px 384px", window.css.to_string())
 
+    def test_bookmark_outline_and_backspace(self):
+        from malferma_libro.books import Book, Chapter, NavigationEntry
+
+        w = self.window
+        path = self.root / "places.txt"
+        path.write_text("Start\nMiddle\nEnd")
+        chapters = [Chapter(title, (title + " paragraph. ") * 320) for title in ("Start", "Middle", "End")]
+        book = Book("Places", "", chapters, "TXT",
+                    outline=[NavigationEntry(ch.title, i) for i, ch in enumerate(chapters)])
+        record = self.library.import_book(path, book)
+        w.show_book(record, book)
+        self.pump(.65)
+        self.library.add_bookmark(record["id"], 2, 0, "End")
+        w.jump_to_bookmark(record["id"], record["bookmarks"][0])
+        self.pump(.55)
+        self.assertEqual(w.link_past, [(0, 0)])
+        row = next(r for r in w._outline_rows_by_order.values() if r.chapter_index == 1)
+        w.outline_selected(row)
+        self.pump(.6)
+        self.assertEqual(w.link_past, [(0, 0), (2, 0)])
+        w.focus_reading_surface()
+        self.assertTrue(w.on_key(None, self.Gdk.KEY_BackSpace, 0, self.Gdk.ModifierType(0)))
+        self.pump(.6)
+        self.assertEqual(w.chapter_index, 2)
+        self.assertTrue(w.on_key(None, self.Gdk.KEY_BackSpace, 0, self.Gdk.ModifierType.SHIFT_MASK))
+        self.pump(.6)
+        self.assertEqual(w.chapter_index, 1)
+
+    def test_navigation_history_round_trip_and_clear(self):
+        from malferma_libro.books import Book, Chapter
+        from malferma_libro.search import BookMatch
+        from malferma_libro.storage import Library
+
+        w = self.window
+        chapters = [Chapter("Section " + str(i), ("Sample paragraph. " * 200)) for i in range(4)]
+        book = Book("History", "", chapters, "TXT")
+        path = self.root / "history.txt"
+        path.write_text("A test book")
+        record = self.library.import_book(path, book)
+        w.show_book(record, book)
+        self.pump(.6)
+        self.assertFalse(w.history_button.get_visible())
+        w.move_reading_spread(1)
+        self.pump(.6)
+        self.assertFalse(w.link_past)
+        initial = w.visible_offset()
+        self.assertGreater(initial, 0)
+        w.go_book_edge(True)
+        self.pump(.6)
+        self.assertEqual(w.link_past, [(0, initial)])
+        w._show_book_search_match(BookMatch(1, 50, 56, "Section 1", "Sample"))
+        self.pump(.6)
+        self.assertEqual(w.chapter_index, 1)
+        self.assertEqual([x[0] for x in w.link_past], [0, 3])
+        self.assertTrue(w.history_button.get_visible())
+        dialog = w.show_navigation_history()
+        self.pump(.25)
+        items = next(child for child in descendants(dialog) if isinstance(child, self.Gtk.ListBox))
+        items.emit("row-activated", items.get_row_at_index(1))
+        self.pump(.6)
+        self.assertEqual(w.chapter_index, 0)
+        self.assertEqual(w.visible_offset(), initial)
+        self.assertEqual([x[0] for x in w.link_future], [1, 3])
+        w.save_progress()
+        self.assertEqual(Library(self.library.root).find(record["id"])["navigation_history"]["future"],
+                         w.link_future)
+        self.open_text_book()
+        self.pump(.4)
+        self.assertFalse(w.link_future or w.link_past)
+        w.show_book(record, book)
+        self.pump(.6)
+        self.assertTrue(w.visit_history(True))
+        self.pump(.5)
+        self.assertEqual(w.chapter_index, 3)
+        w.jump_quote({"chapter": 2, "start": 10})
+        self.pump(.5)
+        self.assertFalse(w.link_future)
+        self.assertEqual(w.chapter_index, 2)
+        dialog = w.show_navigation_history()
+        self.pump()
+        erase = next(b for b in descendants(dialog) if isinstance(b, self.Gtk.Button)
+                     and b.get_label() == "Clear history")
+        erase.emit("clicked")
+        self.pump()
+        self.assertFalse(w.history_button.get_visible())
+        self.assertNotIn("navigation_history", Library(self.library.root).find(record["id"]))
+        self.assertEqual(w.chapter_index, 2)
+
     def test_footer_history_and_panel_visibility(self):
         self.open_text_book()
         w = self.window
@@ -4614,7 +4702,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         for name, widget in (("converter", w.converter_button), ("appearance", w.day_night_button),
                              ("accessibility", w.accessibility_button), ("notes", w.notes_button),
                              ("note_previous", w.note_previous), ("note_next", w.note_next),
-                             ("link_back", w.link_back), ("link_forward", w.link_forward),
+                             ("link_back", w.link_back), ("history", w.history_button), ("link_forward", w.link_forward),
                              ("auto_scroll", w.auto_scroll_controls)):
             switch = w.reader_element_switches[name]
             switch.set_active(False)
@@ -4814,6 +4902,7 @@ class ReaderInterfaceTests(unittest.TestCase):
         scale.set_value(5)
         self.pump(0.55)
         self.assertEqual(window.chapter_index, 1)
+        self.assertEqual(window.link_past, [(0, 0)])
         self.assertEqual(scale.get_value(), 5, msg=(
             window._current_page_span, window.visible_offset(),
             window._pending_offset, window._restoring, window._page_seek_target,

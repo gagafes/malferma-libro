@@ -3536,3 +3536,7 @@ msgstr "Вперед за посиланнями"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "Вечірній"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "Історія переходів"

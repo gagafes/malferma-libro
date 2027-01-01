@@ -3527,12 +3527,16 @@ msgstr "Следующая сноска"
 
 #: src/malferma_libro/app.py
 msgid "Link history: back"
-msgstr "Назад по ссылкам"
+msgstr "Назад по истории переходов"
 
 #: src/malferma_libro/app.py
 msgid "Link history: forward"
-msgstr "Вперёд по ссылкам"
+msgstr "Вперёд по истории переходов"
 
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "Вечерний"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "История переходов"

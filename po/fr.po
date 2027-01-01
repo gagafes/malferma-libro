@@ -3536,3 +3536,7 @@ msgstr "Lien suivant dans l’historique"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "Soir"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "Historique de navigation"

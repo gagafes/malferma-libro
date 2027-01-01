@@ -3536,3 +3536,7 @@ msgstr "קדימה בהיסטוריית הקישורים"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "ערב"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "היסטוריית ניווט"

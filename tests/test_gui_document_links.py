@@ -266,6 +266,11 @@ class FixedLinksNativeTest(unittest.TestCase):
             self.wait_for(lambda: w.chapter_index == 2 and not w._restoring and w._document_ready)
             browser.assert_not_called()
         self.assertEqual(w._layout_page_anchor, 2)
+        w.save_progress()
+        from malferma_libro.storage import Library
+        restored = Library(self.library.root).find(w.record["id"])
+        self.assertEqual(restored["navigation_history"]["past"], w.link_past)
+        w.reset_link_history(book, restored)
         w.link_back.emit("clicked")
         self.wait_for(lambda: w.chapter_index == 0 and not w._restoring and w._document_ready)
         self.assertEqual(w._layout_page_anchor, origin_anchor)

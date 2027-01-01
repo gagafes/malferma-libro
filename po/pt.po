@@ -3536,3 +3536,7 @@ msgstr "Avançar no histórico de links"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "Entardecer"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "Histórico de navegação"

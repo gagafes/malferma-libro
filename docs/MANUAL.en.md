@@ -204,7 +204,9 @@ Choose Day, Evening or Night in the Theme menu. Use the pencil beside a profile 
 
 In paginated prose, edge punctuation can extend slightly into the margin. The reader moves lines together where possible to avoid isolated first and last lines. Hyphenate long words adds discretionary syllable breaks in Russian prose without changing the book file.
 
-At the bottom left, single arrows browse footnotes and the center button opens notes. Double arrows move back and forward through link history. Each button can be hidden in panel settings.
+**Navigation history.** After a jump, select the clock between the double arrows on the bottom bar to revisit a location. The arrows or Backspace and Shift+Backspace move back and forward. Up to 128 positions are saved per book across sessions. Links, contents, bookmarks, quotes, search results and explicit page or book jumps count. Paging and footnote previews do not. A new jump replaces the forward path. Clear history affects only the open book and keeps bookmarks and reading position.
+
+Single arrows browse footnotes and the button between them opens notes. Each control can be hidden in panel settings.
 
 The “Accessibility” menu in the reader's top bar provides three buttons:
 decrease text size, restore the standard size and increase text size.

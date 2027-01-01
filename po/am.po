@@ -3536,3 +3536,7 @@ msgstr "የአገናኝ ታሪክ ወደፊት"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "ምሽት"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "የአሰሳ ታሪክ"

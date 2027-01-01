@@ -423,6 +423,7 @@ class PageNumberMixin:
         destination = (chapter, offset)
         origin = (self.chapter_index, self.visible_offset())
         if destination != origin:
+            self.remember_jump(chapter, offset)
             self.start_page_transition(1 if destination > origin else -1)
         if chapter != self.chapter_index:
             self.display_chapter(chapter, offset, auto_scroll=True)

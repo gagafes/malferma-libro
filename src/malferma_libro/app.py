@@ -40,6 +40,7 @@ from .search_ui import SearchMixin
 from .immersive import ImmersiveMixin
 from .task_ui import TaskMixin
 from .bookmarks_ui import BookmarkMixin
+from .history_ui import HistoryMixin
 from .accessibility_ui import AccessibilityMixin
 from .pagination import PageNumberMixin
 from .page_text_view import HEADING_KEEP_TAG, PageTextView, display_scale
@@ -357,7 +358,7 @@ class _CatalogueView:
     trail: tuple = ()
 
 
-class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScrollMixin, ContinuousMixin, LibraryBackupMixin, LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, BookmarkMixin,
+class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScrollMixin, ContinuousMixin, LibraryBackupMixin, LibraryMixin, SearchMixin, ImmersiveMixin, TaskMixin, BookmarkMixin, HistoryMixin,
                    AccessibilityMixin, PageNumberMixin, OutlineMixin, CoverUIMixin, KeybindingsMixin, NarrationMixin,
                    KeyboardNavigationMixin, IllustrationUIMixin, ReaderPreferencesMixin, DocumentLinksMixin,
                    FontPreferencesMixin, ScanViewMixin, Adw.ApplicationWindow):
@@ -1284,6 +1285,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                                 icon="media-seek-backward-symbolic")
         self.link_forward = button(_("Link history: forward"), lambda _: self.visit_history(True), compact=True,
                                    icon="media-seek-forward-symbolic")
+        self.history_button = button(_("Navigation history"), self.show_navigation_history,
+                                     compact=True, icon="document-open-recent-symbolic")
         self.note_previous = button(_("Previous footnote"), lambda _: self.browse_notes(previous=True),
                                     compact=True, icon="go-previous-symbolic")
         self.notes_button = button(_("Notes"), self.browse_notes, compact=True,
@@ -1291,7 +1294,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.note_next = button(_("Next footnote"), lambda _: self.browse_notes(following=True),
                                 compact=True, icon="go-next-symbolic")
         self.note_controls = (self.note_previous, self.notes_button, self.note_next)
-        self.link_controls = (self.link_back, *self.note_controls, self.link_forward)
+        self.link_controls = (self.link_back, self.history_button, self.link_forward, *self.note_controls)
         self.has_notes = False
         for control in self.link_controls:
             control.set_focus_on_click(False)
@@ -2907,7 +2910,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             and record.get("format", "").casefold() in {"pdf", "djvu", "cbz"} else None)
         self._legacy_continuous_offset = int(record.get("offset", 0))
         self.set_book_direction(document_is_rtl(book))
-        self.reset_link_history()
+        self.reset_link_history(book, record)
         self._reading_progress_index = ReadingProgressIndex.from_book(book)
         try:
             self.library.mark_opened(record["id"], self._reading_progress_index.reference_pages[-1])
@@ -3157,13 +3160,9 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         if autoplay:
             self.start_speech(0)
 
-    def reset_link_history(self):
-        self.link_past, self.link_future = [], []
-        self._note_cursor = None
-        self.update_link_buttons()
-
     def update_link_buttons(self):
         hidden = self.library.settings["hidden_reader_elements"]
+        self.history_button.set_visible(bool(self.link_past or self.link_future) and "history" not in hidden)
         for key, control, history in (("link_back", self.link_back, self.link_past),
                                       ("link_forward", self.link_forward, self.link_future)):
             control.set_visible(bool(self.link_past or self.link_future) and key not in hidden)
@@ -3172,29 +3171,11 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             control.set_visible(self.has_notes and key not in hidden)
         self.link_navigation.set_visible(any(c.get_visible() for c in self.link_controls))
 
-    def visit_history(self, forward):
-        stack = self.link_future if forward else self.link_past
-        if not stack or self._restoring or not self.book:
-            return False
-        self.jump_to_link(*stack.pop(), forward=forward)
-        return True
-
     def jump_to_link(self, chapter, offset, horizontal=0, scan_half=None, view_state=None, *, forward=None, source_page=None, point=None):
         self.meter.pause()
-        history = self.link_future if forward is False else self.link_past
-        origin = self.chapter_index, self.visible_offset()
-        if self.is_paged():
-            # A link may be on the adjacent sheet of a continuous view or
-            # spread. The source viewport, not that clicked sheet, is what
-            # the reader expects Back to restore.
-            origin = (self._layout_page_anchor, self.current_offset(),
-                      self.fixed_horizontal_fraction(), self._scan_half if self.scan_split_active() else None,
-                      (self.document_zoom.get_value(), self._scan_original))
-        history.append(origin)
-        del history[:-128]
+        origin = self.history_position()
         if forward is None:
-            self.link_future.clear()
-        self.update_link_buttons()
+            self.remember_jump(chapter, offset, force=point is not None)
         self.start_page_transition(1 if (chapter, offset) > origin[:2] else -1)
         if self.is_paged():
             if view_state is not None:
@@ -4169,6 +4150,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                                         and "document_continuous" not in self.record
                                         and self._legacy_continuous_record is not self.record) else None,
                 )
+                options["history"] = {"past": tuple(self.link_past), "future": tuple(self.link_future)}
                 write = self.library.update_reading_progress
                 if background:
                     self._progress_future = self.executor.submit(write, *args, **options)

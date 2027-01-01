@@ -3536,3 +3536,7 @@ msgstr "Endavant en l’historial d’enllaços"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "Vespre"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "Historial de navegació"

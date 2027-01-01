@@ -3536,3 +3536,7 @@ msgstr "リンク履歴を進む"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "夕方"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "移動履歴"

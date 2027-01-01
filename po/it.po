@@ -3536,3 +3536,7 @@ msgstr "Avanti nella cronologia dei collegamenti"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "Sera"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "Cronologia di navigazione"

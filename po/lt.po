@@ -3536,3 +3536,7 @@ msgstr "Pirmyn nuorodų istorijoje"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "Vakaras"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "Naršymo istorija"

@@ -3536,3 +3536,7 @@ msgstr "Linkide ajaloos edasi"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "Õhtu"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "Navigeerimisajalugu"

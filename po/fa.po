@@ -3536,3 +3536,7 @@ msgstr "جلو در تاریخچهٔ پیوندها"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "عصر"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "تاریخچهٔ پیمایش"

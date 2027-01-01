@@ -3536,3 +3536,7 @@ msgstr "在链接历史中前进"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "傍晚"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "跳转历史"

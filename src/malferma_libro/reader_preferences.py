@@ -133,6 +133,7 @@ class ReaderPreferencesMixin(ReadingStylesMixin):
             )),
             (_("Reading bottom bar"), "reader_footer_height", _("Bottom bar height, px"), (
                 ("link_back", _("Link history: back")),
+                ("history", _("Navigation history")),
                 ("note_previous", _("Previous footnote")),
                 ("notes", _("Notes")),
                 ("note_next", _("Next footnote")),

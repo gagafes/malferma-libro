@@ -241,7 +241,9 @@ Wählen Sie unter „Design“ das Profil Tag, Abend oder Nacht. Über den Stift
 
 In der Seitenansicht ragen Satzzeichen am Zeilenrand leicht in den Rand. Einzelne Absatzzeilen am Seitenanfang oder Seitenende werden nach Möglichkeit vermieden. Bei aktiver Silbentrennung erhalten lange russische Wörter zusätzliche Trennstellen.
 
-Unten links blättern einfache Pfeile durch die Fußnoten. Die mittlere Schaltfläche öffnet die Anmerkungen. Doppelpfeile navigieren im Linkverlauf. Die Schaltflächen lassen sich einzeln ausblenden.
+**Navigationsverlauf.** Nach einem Sprung öffnet die Uhr zwischen den Doppelpfeilen unten links den Verlauf. Mit den Pfeilen oder der Rücktaste und Umschalt+Rücktaste blättern Sie im Verlauf zurück und vor. Bis zu 128 Positionen bleiben pro Buch gespeichert. Sprünge über Verweise, Inhaltsverzeichnis, Lesezeichen, Zitate, Suchergebnisse und Seitenwahl werden erfasst. Normales Blättern und die Fußnotenvorschau ändern den Verlauf nicht. Ein neuer Sprung ersetzt den Vorwärtspfad. Das Löschen betrifft nur den Verlauf des geöffneten Buchs. Leseposition und Lesezeichen bleiben erhalten.
+
+Die einfachen Pfeile wechseln zwischen Fußnoten. Die Schaltfläche dazwischen öffnet die Anmerkungen. Die Schaltflächen lassen sich einzeln ausblenden.
 
 Im Menü „Barrierefreiheit“ der oberen Leseleiste stehen drei Größenbefehle
 zur Verfügung: Text verkleinern, Standardgröße wiederherstellen und Text

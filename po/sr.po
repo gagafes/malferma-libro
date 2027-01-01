@@ -3536,3 +3536,7 @@ msgstr "Напред у историји веза"
 #: src/malferma_libro/app.py
 msgid "Evening"
 msgstr "Вече"
+
+#: src/malferma_libro/history_ui.py
+msgid "Navigation history"
+msgstr "Историја кретања"
