@@ -1,0 +1,39 @@
+name: Navigation screenshots
+on:
+  push:
+    branches: [qa/navigation-examples-010]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    container: debian:13
+    timeout-minutes: 10
+    steps:
+      - run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends git ca-certificates python3 python3-gi python3-gi-cairo python3-cairo python3-markdown-it python3-mdit-py-plugins python3-defusedxml gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-pango-1.0 gir1.2-gdkpixbuf-2.0 librsvg2-common adwaita-icon-theme xvfb xauth dbus-x11 imagemagick fonts-noto-core xdotool openbox poppler-utils
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Capture reader
+        env:
+          GSK_RENDERER: cairo
+          GDK_BACKEND: x11
+          GTK_A11Y: none
+          GSETTINGS_BACKEND: memory
+        run: |
+          mkdir -p shots
+          python3 packaging/build.py deb
+          sha256sum dist/*.deb
+          dpkg-deb -x dist/*.deb /tmp/ml
+          export PYTHONPATH=/tmp/ml/usr/share/malferma-libro
+          export XDG_DATA_HOME=/tmp/demo/data
+          mkdir -p "$XDG_DATA_HOME"
+          xvfb-run -a -s '-screen 0 1140x760x24' dbus-run-session -- bash -c 'openbox >/tmp/ob.log 2>&1 & sleep 1; xdotool mousemove 1100 740; python3 -Bu packaging/capture_navigation.py'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: reader-examples
+          path: shots/
+          retention-days: 3
