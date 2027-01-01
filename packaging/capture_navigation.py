@@ -66,3 +66,9 @@ it=w.reader_iter_at_offset(note.start)
 print('note',w.show_footnote_at(it))
 snap('04-note')
 print('tick after',w._auto_scroll_tick,'preserved',before==w.link_past)
+
+assert w.note_popup is not None and w.link_past==before and w._auto_scroll_tick is not None
+pos=w.visible_offset()
+pump(1)
+print("position",pos,w.visible_offset())
+assert w.visible_offset()==pos
