@@ -1,7 +1,7 @@
 """Native smoke tests for authored hyperlinks and their return paths."""
 
 import unittest
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 from test_books import write_epub
 import test_gui_ui
@@ -42,10 +42,10 @@ class LinkNavigationNativeTest(unittest.TestCase):
         })
         book = self.open(path)
         before = self.window.current_offset()
-        with patch.object(self.window, "show_footnote") as popup:
+        with patch.object(self.window, "popup_footnote") as popup:
             for marker, body in (("[1]", "one"), ("[1*]", "two")):
                 self.activate_link(book.chapters[0].text.index(marker))
-                popup.assert_called_with(body)
+                popup.assert_called_with(self.window.text_view, ANY, body)
         self.assertEqual(self.window.current_offset(), before)
 
     def test_gutenberg_return_label_opens_complete_note_in_place(self):
@@ -55,9 +55,9 @@ class LinkNavigationNativeTest(unittest.TestCase):
         })
         book = self.open(path)
         before = self.window.current_offset()
-        with patch.object(self.window, "show_footnote") as popup:
+        with patch.object(self.window, "popup_footnote") as popup:
             self.activate_link(book.chapters[0].text.index("[5]"))
-            popup.assert_called_once_with("Explanation.")
+            popup.assert_called_once_with(self.window.text_view, ANY, "Explanation.")
         self.assertEqual(self.window.current_offset(), before)
 
     def test_epub_click_and_back_forward(self):

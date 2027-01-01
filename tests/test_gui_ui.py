@@ -2148,16 +2148,15 @@ class ReaderInterfaceTests(unittest.TestCase):
         iterator = window.reader_iter_at_offset(note.start)
         self.assertTrue(window.show_footnote_at(iterator))
         self.pump()
-        dialog = next(item for item in self.Gtk.Window.get_toplevels()
-                      if isinstance(item, self.Gtk.Dialog) and item.get_visible()
-                      and item.get_transient_for() is window)
+        dialog = window.note_popup
+        self.assertIs(dialog.get_parent(), window.text_view)
         buffer = next(w for w in descendants(dialog) if isinstance(w, self.Gtk.TextView)).get_buffer()
         self.assertEqual(buffer.get_text(buffer.get_start_iter(), buffer.get_end_iter(), False), "First note.")
-        dialog.response(self.Gtk.ResponseType.CLOSE)
+        dialog.popdown()
         self.pump()
         self.assertEqual(window.current_offset(), before)
 
-    def test_footnote_dialog_grows_then_scrolls_without_moving_the_book(self):
+    def test_footnote_popup_grows_then_scrolls_without_moving_the_book(self):
         from malferma_libro.books import Footnote
 
         self.open_text_book()
@@ -2174,15 +2173,14 @@ class ReaderInterfaceTests(unittest.TestCase):
             chapter.footnotes[:] = [Footnote(0, 7, note_text)]
             self.assertTrue(window.show_footnote_at(iterator))
             self.pump(0.35)
-            dialog = next(item for item in self.Gtk.Window.get_toplevels()
-                          if isinstance(item, self.Gtk.Dialog) and item.get_visible()
-                          and item.get_transient_for() is window)
+            dialog = window.note_popup
             scroll = next(w for w in descendants(dialog) if isinstance(w, self.Gtk.ScrolledWindow))
             adjustment = scroll.get_vadjustment()
             can_scroll = adjustment.get_upper() > adjustment.get_page_size() + 1
             sizes.append((dialog.get_width(), dialog.get_height(), can_scroll))
-            dialog.response(self.Gtk.ResponseType.CLOSE)
+            dialog.popdown()
             self.pump()
+            self.assertIsNone(window.note_popup)
             self.assertEqual(window.current_offset(), initial)
         short, medium, long = sizes
         self.assertEqual(short[0], medium[0], sizes)

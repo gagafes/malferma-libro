@@ -167,7 +167,7 @@ class AutoScrollMixin:
     def advance_auto_scroll(self, _widget, clock):
         # Wait for the new viewport and its page-turn animation. Never spend
         # time from a render/restore on the next page, including whole-page fit.
-        if (GLib.get_monotonic_time() < self._auto_manual_until
+        if (self.note_popup is not None or GLib.get_monotonic_time() < self._auto_manual_until
                 or self._strip_scroll_tick is not None
                 or self._restoring or self._turn_tick is not None or self._mouse_active
                 or self._page_seek_source is not None

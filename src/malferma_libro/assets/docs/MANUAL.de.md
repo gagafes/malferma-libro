@@ -743,7 +743,7 @@ gesondert aufbereitet.
 
 TXT, HTML/XHTML und Markdown werden als Text dargestellt; das ursprüngliche
 Webseitenlayout und CSS werden nicht nachgebildet. Markdown wird nach
-CommonMark eingelesen. Pipe-Tabellen werden zeilenweise angezeigt; Fußnoten wie `[^1]` öffnen sich in einem passenden Fenster ohne Rücksprunglink.
+CommonMark eingelesen. Pipe-Tabellen werden zeilenweise angezeigt; Fußnoten wie `[^1]` öffnen sich direkt am Verweis. Drücken Sie Esc oder klicken Sie außerhalb der Fußnote, um sie zu schließen.
 In Markdown enthaltenes rohes HTML bleibt wörtlicher Text. HTML und Markdown zeigen eingebettete PNG-, JPEG- und WebP-Bilder aus Daten-URIs an. Der Alternativtext bleibt erhalten. Unterstützte Links sind anklickbar. Ein alleinstehender `[TOC]`-Absatz öffnet das Inhaltsverzeichnis. Eingerückte und mit Codezäunen markierte Codeblöcke bleiben als Text erhalten. JavaScript,
 externe Bilder und Netzwerkressourcen werden nicht ausgeführt oder geladen.
 HTML-/Markdown-Quelldateien dürfen bis zu 64 MiB groß sein; der dekodierte

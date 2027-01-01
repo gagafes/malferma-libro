@@ -662,13 +662,14 @@ protect application resources without changing the original book.
 HTML/XHTML is converted to text without JavaScript execution, browser layout,
 CSS or external file/image loading. Markdown uses CommonMark through
 `markdown-it-py`: headings, lists, quotations, code blocks and emphasized
-content become readable text. Supported links are active. HTML and Markdown show embedded PNG, JPEG and WebP data URIs and keep the alt text. Raw HTML in Markdown remains literal. A standalone `[TOC]` paragraph opens the reader's contents. Pipe tables are displayed row by row. Footnotes such as `[^1]` open in a fitted window without the return link. HTML/XHTML and Markdown files are limited
+content become readable text. Supported links are active. HTML and Markdown show embedded PNG, JPEG and WebP data URIs and keep the alt text. Raw HTML in Markdown remains literal. A standalone `[TOC]` paragraph opens the reader's contents. Pipe tables are displayed row by row. Footnotes such as `[^1]` open next to the reference. HTML/XHTML and Markdown files are limited
 to 64 MiB, with at most 32 × 1024 × 1024 decoded characters.
 Complex markup nesting can exceed separate parser limits even in a smaller file.
 
 Recognized EPUB and FB2 footnotes, and HTML/XHTML links marked as footnote
-references, open in a separate window without moving the book. The window fits
-short notes and scrolls long ones.
+references, open beside the reference. Scroll long notes independently.
+Press Esc, click the close button or click outside to dismiss the note.
+Automatic scrolling pauses while the note is open.
 
 CBZ is a ZIP archive of page images. PNG and JPEG are supported; WebP requires
 a suitable installed GdkPixbuf loader. Pages use natural path/filename order,

@@ -73,6 +73,43 @@ class ToolbarLogicTests(unittest.TestCase):
                 self.Window.refresh_reader_style(w)
         self.assertEqual(errors, [])
 
+    def test_footnote_stays_on_triggering_page(self):
+        from malferma_libro.books import Footnote
+
+        w = Mock(chapter_index=0, _restoring=False)
+        w.is_paged.return_value = False
+        w.buffer = self.Gtk.TextBuffer()
+        w.buffer.set_text("Text[1]")
+        w.footnote_tag = w.buffer.create_tag("footnote")
+        w.buffer.apply_tag(w.footnote_tag, w.buffer.get_iter_at_offset(4), w.buffer.get_end_iter())
+        w.reader_text_offset.side_effect = lambda it: it.get_offset()
+        w.book.chapters = [SimpleNamespace(footnotes=[Footnote(4, 7, "Note")])]
+        w.show_footnote_at.side_effect = lambda it, view: self.Window.show_footnote_at(w, it, view)
+        for view in (w.text_view, w.right_column):
+            gesture = Mock()
+            gesture.get_widget.return_value = view
+            it = w.buffer.get_iter_at_offset(5)
+            w.link_iterator.return_value = it
+            self.Window.footnote_clicked(w, gesture, 1, 25, 30)
+            w.popup_footnote.assert_called_once_with(view, it, "Note")
+            w.popup_footnote.reset_mock()
+        w.buffer.select_range(w.buffer.get_start_iter(), w.buffer.get_end_iter())
+        self.Window.footnote_clicked(w, gesture, 1, 25, 30)
+        w.popup_footnote.assert_not_called()
+        w.jump_to_link.assert_not_called()
+        w.display_chapter.assert_not_called()
+
+    def test_popup_pauses_motion_and_escape_dismisses(self):
+        from gi.repository import Gdk
+
+        w = Mock()
+        clock = Mock()
+        self.Window.advance_auto_scroll(w, None, clock)
+        w.reset_auto_scroll_motion.assert_called_once()
+        clock.get_frame_time.assert_not_called()
+        self.assertTrue(self.Window.on_key(w, None, Gdk.KEY_Escape, 0, 0))
+        w.note_popup.popdown.assert_called_once()
+
     def test_notes_follow_cursor_then_restart_at_new_position(self):
         w = Mock(_restoring=False, chapter_index=0, _note_cursor=None)
         w.is_paged.return_value = False

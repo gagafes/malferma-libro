@@ -1369,6 +1369,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.buffer = self.text_view.get_buffer()
         self.footnote_tag = self.buffer.create_tag("footnote", underline=Pango.Underline.SINGLE,
                                                    weight=Pango.Weight.BOLD)
+        self.note_popup = None
         self.install_link_handlers(self.text_view)
         self._reader_prefix_length = 0
         self._converted_text_tag = self.buffer.create_tag("converted-text")
@@ -3018,6 +3019,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
                                   self.buffer.get_iter_at_offset(start), self.buffer.get_iter_at_offset(end))
 
     def display_chapter(self, index, offset=0, save=True, autoplay=False, *, layout_anchor=None, auto_scroll=False, document_link_view=None, scan_half=None):
+        if self.note_popup is not None:
+            self.note_popup.popdown()
         self.close_fixed_link_preview()
         if auto_scroll and self._auto_scroll_tick is not None:
             self.reset_auto_scroll_motion()
@@ -3160,7 +3163,7 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             view.set_cursor_from_name("pointer" if tip else "text")
             view.set_tooltip_text(tip)
 
-    def show_footnote_at(self, iterator):
+    def show_footnote_at(self, iterator, view=None):
         if self.book is None or self.is_paged() or not iterator.has_tag(self.footnote_tag):
             return False
         offset = self.reader_text_offset(iterator)
@@ -3177,8 +3180,49 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             else:
                 self.jump_to_link(link.chapter, link.offset)
             return True
-        self.show_footnote(note.text)
+        self.popup_footnote(view or self.text_view, iterator, note.text)
         return True
+
+    def popup_footnote(self, view, iterator, value):
+        if self.note_popup is not None:
+            self.note_popup.popdown()
+        rect = view.get_iter_location(iterator)
+        rect.x, rect.y = view.buffer_to_window_coords(Gtk.TextWindowType.WIDGET, rect.x, rect.y)
+        pop = self.note_popup = Gtk.Popover(autohide=True, position=Gtk.PositionType.BOTTOM)
+        pop.set_parent(view)
+        pop.set_pointing_to(rect)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        header = Gtk.Box(spacing=8)
+        title = translated(Gtk.Label, label=_("Footnote"), xalign=0, hexpand=True,
+                           ellipsize=Pango.EllipsizeMode.END)
+        title.add_css_class("heading")
+        header.append(title)
+        close = button(_("Close"), lambda _: pop.popdown(), compact=True, icon="window-close-symbolic")
+        close.add_css_class("flat")
+        header.append(close)
+        box.append(header)
+        text = Gtk.TextView(editable=False, cursor_visible=False, wrap_mode=Gtk.WrapMode.WORD_CHAR,
+                            top_margin=6, bottom_margin=6, left_margin=6, right_margin=6)
+        accessible_label(text, _("Footnote"))
+        text.get_buffer().set_text(value)
+        width = max(120, min(420, self.get_width() - 88))
+        limit = max(64, min(340, self.get_height() // 2 - 60))
+        layout = text.create_pango_layout(value[:4096])
+        layout.set_width((width - 32) * Pango.SCALE)
+        layout.set_wrap(Pango.WrapMode.WORD_CHAR)
+        height = limit if len(value) > 4096 else min(limit, layout.get_pixel_size()[1] + 24)
+        scroll = Gtk.ScrolledWindow(child=text, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                    min_content_width=width, min_content_height=height)
+        box.append(scroll)
+        pop.set_child(box)
+
+        def closed(widget):
+            if self.note_popup is widget:
+                self.note_popup = None
+            GLib.idle_add(widget.unparent)
+
+        pop.connect("closed", closed)
+        pop.popup()
 
     def browse_notes(self, _button=None, *, previous=False, following=False):
         if not self.book or self.is_paged() or self._restoring:
@@ -3279,13 +3323,14 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         if count != 1 or self.buffer.get_has_selection():
             return
         iterator = self.link_iterator(gesture.get_widget(), x, y)
-        if iterator is not None and self.show_footnote_at(iterator):
+        if iterator is not None and self.show_footnote_at(iterator, gesture.get_widget()):
             gesture.set_state(Gtk.EventSequenceState.CLAIMED)
 
     def footnote_key_pressed(self, _controller, keyval, _keycode, modifiers):
         if keyval not in {Gdk.KEY_Return, Gdk.KEY_KP_Enter} or modifiers & Gtk.accelerator_get_default_mod_mask():
             return False
-        return self.show_footnote_at(self.buffer.get_iter_at_mark(self.buffer.get_insert()))
+        return self.show_footnote_at(self.buffer.get_iter_at_mark(self.buffer.get_insert()),
+                                     _controller.get_widget() if _controller else self.text_view)
 
     def is_paged(self):
         return self.page_document is not None
@@ -4793,6 +4838,11 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
             self._scroll_key = None
 
     def on_key(self, _controller, key, _code, state):
+        if self.note_popup is not None:
+            if key == Gdk.KEY_Escape:
+                self.note_popup.popdown()
+                return True
+            return False
         modifiers = frozenset(
             name for name, flag in (
                 ("control", Gdk.ModifierType.CONTROL_MASK),
@@ -4913,6 +4963,8 @@ class ReaderWindow(CatalogToolsMixin, StatisticsMixin, SleepTimerMixin, AutoScro
         self.close()
 
     def on_close(self, _window):
+        if self.note_popup is not None:
+            self.note_popup.popdown()
         self.flush_statistics()
         self.meter.pause()
         self.pause_auto_scroll()
