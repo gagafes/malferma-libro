@@ -1,4 +1,4 @@
-.TH MALFERMA-LIBRO 1 "2026-12-19" "Malferma Libro" "Benutzerbefehle"
+.TH MALFERMA-LIBRO 1 "2027-01-01" "Malferma Libro" "Benutzerbefehle"
 .SH BEZEICHNUNG
 malferma-libro \- GTK-Buchleseprogramm mit OPDS-Katalogen und Offline-Vorlesen
 .SH ÜBERSICHT
@@ -7,7 +7,7 @@ malferma-libro \- GTK-Buchleseprogramm mit OPDS-Katalogen und Offline-Vorlesen
 .RB [ \-\- ]
 .RI [ DATEI ...]
 .SH BESCHREIBUNG
-Malferma Libro ist ein Leseprogramm für Debian 13 und Ubuntu 24.04
+Malferma Libro ist ein Leseprogramm für Linux
 mit GTK 4 und libadwaita.
 Es importiert EPUB, DRM-freie MOBI-Dateien, FB2, FB2.ZIP, TXT, HTML/XHTML, Markdown, PDF, DjVu und CBZ
 in eine lokale Bibliothek. HTML verwendet .html, .htm oder .xhtml,
@@ -119,7 +119,7 @@ Angezeigt werden höchstens 200 Ergebnisse. Bei weiteren Treffern fordert ein
 Hinweis zum Eingrenzen der Suche auf. Die Suche ohne Unterscheidung von
 Groß- und Kleinschreibung bewahrt die ursprünglichen Unicode-Auswahlpositionen,
 auch bei Zeichenumwandlungen wie ß nach ss.
-Seiten, die nur ein Bild enthalten, sind nicht durchsuchbar; OCR ist nicht vorhanden.
+Seiten, die nur ein Bild enthalten, sind nicht durchsuchbar. OCR ist im Konverter verfügbar.
 CBZ enthält für die Anwendung keine Textebene und bietet daher weder
 Wortsuche noch Vorlesen.
 .SH SEITENANZEIGE
@@ -152,7 +152,7 @@ Bereits abgeschlossene Importe und gespeicherte Änderungen bleiben erhalten.
 Fehler bieten „Erneut versuchen“, wo dies möglich ist; bei fehlender Datei
 kann eine erneute Dateiauswahl angeboten werden.
 .SH OBERE LEISTE
-Die obere Leiste gruppiert Öffnen und Navigation, Buchwerkzeuge, Tag-/Nacht-
+Die obere Leiste gruppiert Öffnen und Navigation, Buchwerkzeuge, Designauswahl
 und Vollbildmodus sowie Barrierefreiheit und Hauptmenü. Die Textgröße stellen
 Sie unter „Barrierefreiheit“ ein. Ein Pfeilpaar in der Leiste öffnet das
 vorherige oder nächste Kapitel beziehungsweise die Seite; das Inhaltsverzeichnis
@@ -178,7 +178,7 @@ Das kompakte Menü „Barrierefreiheit“ öffnen, auch bei ausgeblendeter obere
 Leiste. Bei kyrillischer Tastaturbelegung funktioniert auch Ctrl+Shift+Ф.
 .TP
 .B Ctrl+Shift+D
-Fenster und Buchseite gemeinsam zwischen Tag- und Nachtmodus umschalten.
+Zwischen den fünf Darstellungsmodi wechseln.
 Bei russischer Tastaturbelegung funktioniert auch Ctrl+Shift+В.
 .TP
 .B Ctrl+1 / Ctrl+2 / Ctrl+3
@@ -203,7 +203,7 @@ Eine ausgeblendete obere Leiste zeigen und ihre Bedienelemente fokussieren.
 Ein aufklappbares Menü schließen, eine Geste abbrechen oder Vollbild verlassen.
 .TP
 .B Leertaste / F8
-Automatisches Scrollen im fortlaufenden Einzelseitenmodus starten oder pausieren. Die Startgeschwindigkeit beträgt 14 Pixel pro Sekunde und lässt sich währenddessen ändern.
+Automatisches Scrollen auf Einzel- und Doppelseiten starten oder anhalten. Die Geschwindigkeit mit + und − ändern.
 .TP
 .B Umschalt+Leertaste / Ctrl+Shift+S
 Bei Fokus im Lesebereich vorlesen oder pausieren / Vorlesen beenden.
@@ -274,14 +274,20 @@ Ein Wechsel des Modus gilt sofort. Bei „Standard“ bleibt das eigene Profil
 gespeichert. „Alle Tastenkombinationen zurücksetzen“ löscht dagegen sofort
 alle eigenen Belegungen und aktiviert das Standardprofil, ohne andere
 Einstellungen zu ändern.
-.SH TAG- UND NACHTMODUS
-Die Schaltfläche in der oberen Leiste oder standardmäßig Ctrl+Shift+D
-schaltet Fenster und Buchseite gemeinsam zwischen heller und dunkler
-Darstellung um. Die Auswahl wird gespeichert; Leseposition und pausiertes
-Vorlesen bleiben erhalten. Das Vorlesen wird nicht selbstständig fortgesetzt.
-Ursprüngliche Schriften und Farben der PDF-/DjVu-Seiten ändern sich nicht.
-Die ursprünglichen Bildfarben von CBZ bleiben ebenfalls erhalten.
-Systemdarstellung und Sepia bleiben in den vollständigen Einstellungen verfügbar.
+.SH DARSTELLUNG
+Ctrl+Shift+D wechselt zwischen Tag, Abend, Nacht, Benutzereinstellungen und Standard.
+Mit dem Stift neben einem Profil bearbeiten Sie dessen Darstellung.
+.SH NAVIGATION
+Das Uhrsymbol unten öffnet bis zu 128 Lesestellen pro Buch.
+Im Lesebereich führt die Rücktaste zurück, mit Umschalt vorwärts.
+Eine offene Fußnote pausiert das automatische Scrollen und erzeugt keinen Verlaufseintrag.
+.SH EPUB-KONVERTIERUNG
+Öffnen Sie den Konverter über die Werkzeugleiste oder die Bibliothek.
+Ziehen Sie Bücher oder einen Ordner in die Warteschlange. Vergleichen Sie die Vorschau
+mit der Vorlage, bearbeiten Sie das Inhaltsverzeichnis und prüfen Sie das ganze Buch.
+Exportieren Sie in einen Ordner oder übernehmen Sie das Ergebnis in die Bibliothek.
+Für OCR sind Tesseract und die passenden Sprachdaten erforderlich.
+Prüfen Sie komplexe Formeln, Tabellen und mehrdeutige Fußnoten am Original.
 .SH MAUSGESTEN
 Halten Sie im Lesebereich die rechte Maustaste gedrückt und ziehen Sie nach
 links zum nächsten Kapitel oder zur nächsten Seite, nach rechts zurück.
@@ -357,7 +363,7 @@ Stopp ist nur während der Wiedergabe oder einer Pause aktiv.
 Bei fehlendem Piper oder einer fehlenden Stimme bleibt eine Meldung mit
 einer Schaltfläche zur Einrichtung sichtbar.
 Dies schränkt weder Oberflächen- noch Buchsprachen ein.
-PDF-/DjVu-Vorlesen erfordert eine Textebene; OCR ist nicht vorhanden.
+PDF-/DjVu-Vorlesen erfordert eine Textebene. OCR ist im Konverter verfügbar.
 CBZ-Bildseiten können nicht vorgelesen werden.
 .SH DATEIEN
 .TP
@@ -424,8 +430,7 @@ malferma-libro \-\-manual=de
 malferma-libro \-\-license
 .fi
 .SH GRENZEN
-EPUB-CSS, Bilder im Text und interaktive Funktionen werden im Textmodus nicht nachgebildet.
-Die gesonderte Anzeige von Titelbildern bedeutet keine Unterstützung von Bildern im EPUB-Text.
+EPUB-Abbildungen werden unterstützt. Komplexe CSS-Regeln und interaktive Inhalte können abweichen.
 HTML/XHTML und Markdown erscheinen als Text statt mit ursprünglichem Browserlayout.
 Markdown wird nach CommonMark eingelesen, mit einfacher Darstellung von Pipe-Tabellen, und Fußnoten wie [^1].
 Rohes HTML in Markdown bleibt wörtlicher Text; Bilder liefern nur ihren
@@ -462,7 +467,7 @@ bereitet die erste gültig dekodierbare Seite als PNG mit höchstens 1024 Pixeln
 je Kante auf. Spätere Seiten bleiben lesbar. Die Titelbildgrenze von 4 MiB
 begrenzt nicht die CBZ-Quellseite; dafür gelten die gesonderten Quellbildgrenzen.
 CBZ hat keine Textebene;
-OCR, Wortsuche und Vorlesen stehen dafür nicht zur Verfügung.
+Wortsuche und Vorlesen sind ohne Textebene nicht verfügbar. Für ausgewählte Bereiche gibt es OCR.
 .SH LIZENZ
 Anwendungscode und Logo-/Symbolgrafiken stehen unter GNU GPL Version 3
 oder nach Ihrer Wahl jeder späteren Version. Sie werden ohne Gewährleistung

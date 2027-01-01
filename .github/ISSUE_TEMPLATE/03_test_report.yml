@@ -13,8 +13,8 @@ body:
     id: version
     attributes:
       label: Application and package version
-      description: Include the full DEB package version, or the commit if running from source.
-      placeholder: "App 0.8.0; DEB 0.8.0-1"
+      description: Include the full package version and architecture, or the commit if running from source.
+      placeholder: "Malferma Libro 0.10.0 / DEB 0.10.0-1"
     validations:
       required: true
   - type: dropdown
@@ -24,6 +24,11 @@ body:
       options:
         - DEB from a GitHub release
         - DEB from a GitHub Actions artifact
+        - Arch Linux or Manjaro package
+        - Fedora RPM
+        - Nura Linux APK (aarch64)
+        - AppImage
+        - Portable .run
         - Running from source
         - Other (describe below)
     validations:

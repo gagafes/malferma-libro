@@ -2,6 +2,8 @@
 
 Ein E-Book-Reader für Linux mit GTK 4 und libadwaita. Das DEB-Paket ist
 für Debian 13 und Ubuntu 24.04 bestimmt, das RPM-Paket für Fedora 45.
+Für Arch Linux und Manjaro gibt es ein Paket im Format .pkg.tar.zst, für Nura Linux edge auf ARM64 ein natives .apk für apk-tools 3. Für Systeme mit glibc stehen AppImage und .run für x86_64 und aarch64 bereit.
+
 Dieses vollständige deutsche Handbuch wird mit der Anwendung geliefert und
 ist ohne Internetverbindung verfügbar. Öffnen Sie es im Hauptmenü, standardmäßig mit F1
 oder ausdrücklich auf Deutsch mit `malferma-libro --manual=de`.
@@ -18,6 +20,13 @@ der Sprachumgebung. Mit `--manual=ru`, `--manual=en`, `--manual=de` oder
 Die Tastenkürzel in diesem Handbuch beziehen sich auf das Standardprofil.
 Wenn Sie eigene Kombinationen festgelegt haben, zeigt „Tastenkombinationen“
 im Hauptmenü die aktuell wirksamen Kürzel.
+
+## Neu in 0.10.0
+
+- **Konvertierung.** Öffnen Sie den Konverter über die Werkzeugleiste oder die Bibliothek. Ziehen Sie Bücher in die Warteschlange, vergleichen Sie die Vorschau mit dem Original und prüfen Sie das ganze Buch. Wählen Sie zum Export einen Ordner außerhalb der Bibliothek.
+- **Fußnoten und Verlauf.** Ein Klick auf eine Fußnotennummer öffnet die Anmerkung direkt am Text. Das automatische Scrollen pausiert. Das Uhrsymbol unten öffnet bis zu 128 gespeicherte Lesestellen pro Buch.
+- **Darstellung.** Ctrl+Shift+D wechselt zwischen fünf Modi. Die Profile Tag, Abend und Nacht lassen sich bearbeiten. Wählen Sie einen Lesestil für alle Textbücher oder nur für das aktuelle Buch.
+- **Doppelseiten.** F8 startet oder pausiert das automatische Scrollen. Ändern Sie die Geschwindigkeit mit + und − neben der Zahl.
 
 ## Erster Start und Öffnen von Büchern
 
@@ -85,7 +94,7 @@ einer Schaltfläche ruhen lassen, erscheint ein Hinweis. Befehle, die im
 aktuellen Bereich nicht verfügbar sind, werden deaktiviert oder ausgeblendet.
 
 Zusammengehörige Befehle sind gruppiert: Öffnen und Navigation befinden sich
-links, Suche und Buchwerkzeuge näher an der Mitte. Tag-/Nacht- und
+links, Suche und Buchwerkzeuge näher an der Mitte. Designauswahl und
 Vollbildmodus liegen nebeneinander, Barrierefreiheit und Hauptmenü am Rand.
 Ein einziges Paar zum Vor- und Zurückblättern bleibt bei jeder Fensterbreite
 in der Leiste. Das Inhaltsverzeichnis ist die einzige Kapitelliste. Die drei
@@ -844,7 +853,7 @@ Die Einstellung „Buchschrift“ zeigt installierte Schriftfamilien mit Suchfun
 
 Die Taste für den automatischen Bildlauf in der unteren Leiste startet oder stoppt den Bildlauf sofort. Klicken Sie auf die Zahl daneben. Verwenden Sie + und − oder geben Sie einen Wert ein. Die Geschwindigkeit lässt sich von 8 bis 160 Pixel pro Sekunde einstellen und wird gespeichert. In beiden Ansichten können Sie auch die Leertaste im Lesebereich oder F8 drücken. Für MOBI ohne DRM ist libmobi-tools erforderlich.
 
-## Lesewerkzeuge in Version 0.8
+## Lesewerkzeuge
 
 Öffnen Sie die Regale über die Schaltfläche neben dem Bibliotheksfilter. In schmalen Fenstern liegt die Seitenleiste über den Büchern und schließt sich nach der Auswahl. Der Regalname erscheint in der Kopfzeile. Zitate, Statistik und EPUB-Konverter bleiben beim Scrollen unten in der Seitenleiste sichtbar. Mit dem Stern markieren Sie Favoriten. In der Onlinebibliothek können Sie häufig genutzte Kataloge oben anheften.
 

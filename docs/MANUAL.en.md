@@ -2,6 +2,8 @@
 
 A GTK 4 and libadwaita reader for Linux, with DEB packages for
 Debian 13 and Ubuntu 24.04 and an RPM for Fedora 45.
+Use the .pkg.tar.zst package on Arch Linux or Manjaro. On Nura Linux edge for ARM64, use the native .apk with apk-tools 3. AppImage and .run bundles are available for x86_64 and aarch64 systems with glibc.
+
 This English guide is bundled with the application and is available without
 an internet connection. Open it from the main menu, with F1 by default, or with
 `malferma-libro --manual=en`.
@@ -15,6 +17,13 @@ guide. In a terminal, `--manual` selects the language from the locale environmen
 The shortcuts in this guide refer to the default profile. If you have
 customized them, open “Keyboard shortcuts” in the main menu to see
 the currently active bindings.
+
+## What's new in 0.10.0
+
+- **Conversion.** Open the converter from the toolbar or library. Drop books into the queue, compare the preview with the original and check the whole book. Choose Export and select a folder to save outside the library.
+- **Notes and history.** Click a note number to read the note beside the text. Auto-scroll pauses. Use the clock on the bottom bar to revisit up to 128 locations per book.
+- **Appearance.** Ctrl+Shift+D cycles through five modes. Edit the Day, Evening and Night profiles. Apply a reading style to all text books or only the current book.
+- **Facing pages.** F8 starts or pauses auto-scroll. Use + and − next to the number to adjust the speed.
 
 ## First launch and opening books
 
@@ -87,7 +96,7 @@ Interface text is 15% larger than the system font and follows its family
 and desktop scale. Book text size is configured separately.
 
 The header centers the book title and author. The bottom toolbar contains
-the page slider, page counter, reading percentage and narration controls.
+navigation history, footnotes, the page slider, reading progress and narration controls.
 Completion messages appear briefly over the window.
 
 In narrow windows the book title and author appear between navigation and reading controls. Hover over a truncated title to see it in full. When the bottom bar has limited space, the page counter uses the short form “12–13 / 320”. Its full description remains available in the tooltip and to screen readers.
@@ -735,7 +744,7 @@ Book font preferences list the installed font families and support search. Add f
 
 Click the auto-scroll button in the bottom bar to start or stop scrolling. Click the number next to it. Use + and − or enter a value from 8 to 160 pixels per second. You can adjust the speed while stopped or scrolling, and the reader remembers it. In both layouts, Space in the reading area and F8 also toggle auto-scroll. DRM-free MOBI requires libmobi-tools.
 
-## Reading tools in 0.8
+## Reading tools
 
 Use the button beside the library filter to show the shelves. In narrow windows the sidebar overlays the books and closes when you select a shelf. Its name appears in the header. Quotes, statistics and the EPUB converter stay at the bottom of the sidebar as you scroll. Click the star to mark a favorite. Pin a catalog in the online library to keep it near the top.
 
@@ -779,7 +788,7 @@ Click an embedded link to reach its destination. Right-click an internal link an
 
 The current section is highlighted in the top toolbar. The main menu groups book actions, library management, settings and help. Rotation is displayed only for paged books. The context menu offers actions appropriate to a link, text selection or page region.
 
-Settings has five tabs: Interface (window, toolbars and startup), Reading (page appearance, typography, layout, gestures and rotation), Accessibility, Narration and Keyboard shortcuts. Page brightness and contrast use consistent sliders. Auto-scroll speed remains in its bottom-bar menu. Quotes and statistics are grouped after the library shelves.
+Settings has five tabs: Interface (toolbars and startup), Reading (page appearance, typography, layout, gestures and rotation), Accessibility, Narration and Keyboard shortcuts. Page brightness and contrast use consistent sliders. Auto-scroll speed remains in its bottom-bar menu. Quotes and statistics are grouped after the library shelves.
 
 Settings reopen on the last tab you used until you quit the app. In Reading, use Typography for first-line indentation, justification and hyphenation. Reading navigation groups page turn animation and mouse gestures.
 
